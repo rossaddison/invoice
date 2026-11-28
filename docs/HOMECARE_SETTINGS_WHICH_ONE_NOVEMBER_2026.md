@@ -42,5 +42,6 @@ state, not on any settings form.
 ## Tests
 
 `HomeCareNeedsPanelTest` (6) renders the HomeCare tab with stand-ins and the real English messages. Making a secret of `0`
-count as set, or reading the sign-up setting the wrong way round, each make tests fail. The panel's text is English only,
-like the other recent additions; the other languages show the message key until they are translated.
+count as set, or reading the sign-up setting the wrong way round, each make tests fail. All of the panel's text goes through the translator, but
+only English exists so far, like the other recent additions: the other 30 languages show the English text (the translator's
+fallback locale is `en`), not the message key, until a translation is added to `resources/messages/<locale>/app.php`.
