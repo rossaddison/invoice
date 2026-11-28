@@ -33,6 +33,7 @@ import { initInvIndex } from './inv-index.js';
 import { initQuoteIndex } from './quote-index.js';
 import { initSalesOrderIndex } from './salesorder-index.js';
 import { initE164PhoneFields } from './phone-e164.js';
+import { initPhoneFields } from './phone-field.js';
 import { initHomeCareOffline } from './homecare-offline.js';
 import { initHomeCareInstallPrompt } from './homecare-install-prompt.js';
 import { initCompanyPrivate } from './company-private.js';
@@ -98,6 +99,7 @@ class InvoiceApp {
         initJavascriptAnalysisFaq();
         initCodeceptionChecklistFaq();
         initE164PhoneFields();
+        initPhoneFields();
         initCalendar();
         initMultiDatePicker();
         initClientAddresses();

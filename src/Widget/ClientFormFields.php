@@ -84,12 +84,14 @@ final readonly class ClientFormFields
     /**
      * Client telephone field
      * @param array<string, string> $extraAttributes
+     * @param array<array-key, mixed> $countries the app's country list (code => name) for the phone drop-down
      */
     public function clientTelephoneField(
         ClientForm $form,
         string $fieldName,
         string $labelKey,
-        array $extraAttributes = []
+        array $extraAttributes = [],
+        array $countries = [],
     ): string {
         $value = match ($fieldName) {
             'client_mobile' => $form->client_mobile,
@@ -99,41 +101,56 @@ final readonly class ClientFormFields
         };
 
         $placeholderKey = $fieldName === 'client_mobile' ? 'mobile.placeholder' : $labelKey;
-        // client_mobile is the only one of these three with a
-        // #[Regex('/^\+[1-9]\d{1,14}$/')] rule (ClientForm.php) -- E.164,
-        // leading '+' required. A genuinely blank field already shows the
-        // "+447700900000" placeholder correctly (an empty `value` doesn't
-        // hide it) -- but a legacy local-format number already stored
-        // without one (e.g. '07726232648') is non-empty, so the
-        // placeholder never shows and the raw, already-invalid value is
-        // all the user sees, with no visual cue why saving keeps failing.
-        // Prepending '+' here doesn't fix the number (it's still not
-        // valid E.164 -- that needs an actual country code, which this
-        // method has no way to infer), but at least surfaces the missing
-        // '+' visually so the user can see what to fix, rather than a
-        // silent validation failure on an unrelated field elsewhere on
-        // the form. Found 2026-08-31 via a real client's blocked save.
-        $displayValue = $value ?? '';
-        if ($fieldName === 'client_mobile' && $displayValue !== '' && !str_starts_with($displayValue, '+')) {
-            $displayValue = '+' . $displayValue;
-        }
+        // mobile and phone are drawn by PhoneField: a country drop-down in front of the number, E.164 submitted, a red
+        // line with an icon when the number cannot be read, and for a mobile a green line saying what it is used for
+        if ($fieldName === 'client_mobile' || $fieldName === 'client_phone') {
+            $isMobile = $fieldName === 'client_mobile';
 
+            return new PhoneField($this->translator)->render(
+                $form,
+                $fieldName,
+                (string) $value,
+                new PhoneFieldOptions(
+                    labelKey: $labelKey,
+                    placeholderKey: $placeholderKey,
+                    strict: $isMobile,
+                    hintKey: $isMobile ? 'phone.hint.mobile' : null,
+                    countries: $this->countryNames($countries),
+                ),
+                $extraAttributes,
+            );
+        }
+        // fax: a plain telephone field (the legacy-number note on E.164 now lives in PhoneField::shown())
         $field = Field::telephone($form, $fieldName)
             ->label($this->translator->translate($labelKey))
             ->addInputAttributes([
                 'placeholder' => $this->translator->translate($placeholderKey),
-                'value' => $displayValue,
+                'value' => $value ?? '',
                 'class' => 'form-control form-control-lg',
                 'id' => $fieldName,
                 ...$extraAttributes,
             ])
             ->required(false);
 
-        if ($fieldName === 'client_mobile') {
-            $field = $field->hint($this->translator->translate('mobile.hint'));
+        return $field->render();
+    }
+
+    /**
+     * @param array<array-key, mixed> $countries
+     *
+     * @return array<string, string> only the entries that are a name for a code
+     */
+    private function countryNames(array $countries): array
+    {
+        $names = [];
+        /** @var scalar|null $name */
+        foreach ($countries as $code => $name) {
+            if (is_string($name) && '' !== $name) {
+                $names[(string) $code] = $name;
+            }
         }
 
-        return $field->render();
+        return $names;
     }
 
     /**

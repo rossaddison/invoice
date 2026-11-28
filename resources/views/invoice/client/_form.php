@@ -149,13 +149,14 @@ use Yiisoft\Json\Json;
   <?= $formFields->clientTextField($form, 'client_surname', 'client.surname', false); ?>
   <?= $formFields->clientEmailField($form); ?>
   <?php
-    $mobileDefaultRegionKey = array_search($form->client_country ?? $selectedCountry, $countries, true);
+    // a new client has an empty country, not a missing one: fall back to the default country setting for both
+    $phoneCountry = ($form->client_country ?? '') !== '' ? $form->client_country : $selectedCountry;
+    $mobileDefaultRegionKey = array_search($phoneCountry, $countries, true);
     $mobileDefaultRegion = $mobileDefaultRegionKey === false ? '' : (string) $mobileDefaultRegionKey;
   ?>
   <?= $formFields->clientTelephoneField($form, 'client_mobile', 'mobile', [
-    'data-e164' => '1',
-    'data-e164-default-region' => $mobileDefaultRegion,
-  ]); ?>
+    'data-phone-region' => $mobileDefaultRegion,
+  ], $countries); ?>
   <?= $formFields->clientTextField($form, 'client_group', 'client.group', false); ?>
   <?= Field::select($form, 'client_frequency')
     ->label($translator->translate('client.frequency'))
@@ -363,7 +364,9 @@ use Yiisoft\Json\Json;
  <?= Html::openTag('div', ['class' => 'tab-pane', 'id' => 'pane-details', 'role' => 'tabpanel']); ?>
 
   <?= Html::tag('h5', $translator->translate('contact.information'), ['class' => 'mb-3']); ?>
-  <?= $formFields->clientTelephoneField($form, 'client_phone', 'phone'); ?>
+  <?= $formFields->clientTelephoneField($form, 'client_phone', 'phone', [
+    'data-phone-region' => $mobileDefaultRegion,
+  ], $countries); ?>
   <?= $formFields->clientUrlField($form); ?>
   <?= Html::tag('button', $translator->translate('client.contact.more'), [
       'type' => 'button',
