@@ -557,6 +557,9 @@ final class HomeCareSignupController
             'client_id' => $clientId,
             'group_id' => $groupId,
             'status_id' => 2,
+            // The sign-up supplies the service the day it is raised. Without a tax point saveInv() leaves the one
+            // Inv's constructor invents (2024-01-01) when the client's VAT id is an empty string.
+            'date_tax_point' => (new \DateTimeImmutable('now'))->format('Y-m-d'),
             'discount_amount' => 0.00,
             'password' => '',
             'terms' => '',
@@ -641,6 +644,8 @@ final class HomeCareSignupController
         $invEntity = $d->iR->repoInvUnLoadedquery($invId);
         if ($invEntity !== null) {
             $invEntity->setStatusId(4);
+            // the invoice says how it was paid: Cash, not the default method it was raised with
+            $invEntity->setPaymentMethod($cashMethod->reqId());
             $d->iR->save($invEntity);
         }
         return true;
