@@ -585,6 +585,10 @@ final class HomeCareSignupController
                 if (strlen($saved->getNumber() ?? '') === 0) {
                     $saved->setNumber((string) $d->gR->generateNumber($invoiceBody['group_id'], true));
                 }
+                // Inv's constructor makes its InvAmount without the link back to the invoice. Here the invoice is
+                // recalculated in the same request, so that unlinked amount is still the one the ORM holds and saving
+                // it fails ("invAmount.inv can not be null"). On every other path the amount is reloaded first.
+                $saved->getInvAmount()->setInv($saved);
                 $d->iR->save($saved);
                 $invId = $saved->reqId();
 
