@@ -56,8 +56,11 @@ a real, uniquely-named placeholder — `not_set_yet_<timestamp>` — under the
 lowest-id `CategoryPrimary` (the same "pragmatic fallback" pattern already
 used for `TaxRateRepository`/`UnitRepository::repoFirstByIdQuery()` when
 auto-creating the house-number `Product`), so staff can find and rename it
-later without two unrelated new-area signups ever merging. This resolution
-happens at confirm-click time, matching the "no durable side effects before
+later. Two unrelated new-area signups never merge on a `null`; but a street that
+already sits under a placeholder **reuses it** (`HomeCareAreaPlaceholder`), so two
+residents of the same house are matched (see
+[HOMECARE_SIGNUP_LIVE_FIXES_NOVEMBER_2026.md](HOMECARE_SIGNUP_LIVE_FIXES_NOVEMBER_2026.md)).
+This resolution happens at confirm-click time, matching the "no durable side effects before
 confirmation" rule above.
 
 ## Rendering — must inherit the site layout
