@@ -1249,6 +1249,7 @@ return [
     'layout.password-verify' => 'אשר את הסיסמה שלך',
     'layout.password-verify.new' => 'אשר את הסיסמה החדשה שלך',
     'layout.password.new' => 'סיסמה חדשה',
+    'layout.password.otp' => 'סיסמת OTP',
     'layout.password.otp.6' => 'סיסמת OTP (6 ספרות)',
     'layout.password.otp.6.8' => 'סיסמת OTP (6 ספרות) / קודי שחזור גיבוי (8 ספרות)',
     'layout.password.otp.6.first' => 'הזינו את הקוד בן 6 הספרות מאפליקציית האימות שלכם',

@@ -1249,6 +1249,7 @@ return [
     'layout.password-verify' => 'Tabbatar da kalmar sirrinku',
     'layout.password-verify.new' => 'Tabbatar da sabon kalmar sirrinku',
     'layout.password.new' => 'Sabuwar Kalmar wucewa',
+    'layout.password.otp' => 'Kalmar sirri ta OTP',
     'layout.password.otp.6' => 'Kalmar wucewa ta OTP (lambobi 6)',
     'layout.password.otp.6.8' => 'Kalmar wucewa ta OTP (lambobi 6) / Lambobin farfadowa da Ajiyayyen (lambobi 8)',
     'layout.password.otp.6.first' => 'Shigar da lambar lambobi 6 daga manhajar tantancewar ku',

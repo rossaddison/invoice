@@ -1249,6 +1249,7 @@ return [
     'layout.password-verify' => 'Patvirtinkite slaptažodį',
     'layout.password-verify.new' => 'Patvirtinkite naują slaptažodį',
     'layout.password.new' => 'Naujas slaptažodis',
+    'layout.password.otp' => 'Vienkartinis slaptažodis',
     'layout.password.otp.6' => 'Vienkartinis slaptažodis (6 skaitmenys)',
     'layout.password.otp.6.8' => 'Vienkartinis slaptažodis (6 skaitmenys) / Atsarginės kopijos atkūrimo kodai (8 skaitmenys)',
     'layout.password.otp.6.first' => 'Įveskite 6 skaitmenų kodą iš autentifikavimo programėlės',

@@ -1264,6 +1264,7 @@ return [
     'layout.password-verify' => 'Jẹrisi ọrọ igbaniwọle rẹ',
     'layout.password-verify.new' => 'Jẹrisi ọrọ igbaniwọle tuntun rẹ',
     'layout.password.new' => 'Ọrọ aṣina Tuntun',
+    'layout.password.otp' => 'Ọrọigbaniwọle OTP',
     'layout.password.otp.6' => 'Ọrọigbaniwọle OTP (awọn nọmba 6)',
     'layout.password.otp.6.8' => 'Ọrọigbaniwọle OTP (awọn nọmba 6) / Awọn koodu Imularada Afẹyinti (awọn nọmba 8)',
     'layout.password.otp.6.first' => 'Tẹ koodu oni-nọmba mẹfa lati inu ohun elo afọwọsi rẹ sii',

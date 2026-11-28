@@ -1249,6 +1249,7 @@ return [
     'layout.password-verify' => 'Kwenye paswọọdụ gị',
     'layout.password-verify.new' => 'Kwado paswọọdụ ọhụrụ gị',
     'layout.password.new' => 'Okwuntughe Ọhụrụ',
+    'layout.password.otp' => 'Paswọọdụ OTP',
     'layout.password.otp.6' => 'Okwuntughe OTP (ọnụọgụ 6)',
     'layout.password.otp.6.8' => 'Okwuntughe OTP (ọnụọgụ 6) / Koodu mgbake ndabere (ọnụọgụ 8)',
     'layout.password.otp.6.first' => 'Tinye koodu ọnụọgụ isii site na ngwa onye na-enyocha gị',

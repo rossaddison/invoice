@@ -1249,6 +1249,7 @@ return [
     'layout.password-verify' => 'Bevestig jou wagwoord',
     'layout.password-verify.new' => 'Bevestig jou nuwe wagwoord',
     'layout.password.new' => 'Nuwe Wagwoord',
+    'layout.password.otp' => 'OTP-wagwoord',
     'layout.password.otp.6' => 'OTP-wagwoord (6 syfers)',
     'layout.password.otp.6.8' => 'OTP-wagwoord (6 syfers) / Rugsteunherstelkodes (8 syfers)',
     'layout.password.otp.6.first' => 'Voer die 6-syferkode van jou verifikasie-app in',

@@ -1249,6 +1249,7 @@ return [
     'layout.password-verify' => 'Пацвердзіце свой пароль',
     'layout.password-verify.new' => 'Пацвердзіце свой новы пароль',
     'layout.password.new' => 'Новы пароль',
+    'layout.password.otp' => 'Аднаразовы пароль',
     'layout.password.otp.6' => 'Аднаразовы пароль (6 лічбаў)',
     'layout.password.otp.6.8' => 'Аднаразовы пароль (6 лічбаў) / Рэзервовыя коды аднаўлення (8 лічбаў)',
     'layout.password.otp.6.first' => 'Увядзіце 6-значны код з праграмы аўтэнтыфікацыі',

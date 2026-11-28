@@ -434,6 +434,7 @@ return [
     'contact.information' => 'معلومات الاتصال',
     'continue' => 'يكمل',
     'continue.with.developer.sandbox.hmrc' => 'متابعة مع Developer Gov Sandbox UK',
+    'continue.with.developersandboxhmrc' => 'تابع مع Developer Gov Sandbox UK',
     'continue.with.facebook' => 'متابعة مع الفيسبوك',
     'continue.with.github' => 'متابعة مع Github',
     'continue.with.google' => 'متابعة مع جوجل',

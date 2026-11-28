@@ -1249,6 +1249,7 @@ return [
     'layout.password-verify' => 'Dearbhaich am facal-faire agad',
     'layout.password-verify.new' => 'Dearbhaich am facal-faire ùr agad',
     'layout.password.new' => 'Facal-faire Ùr',
+    'layout.password.otp' => 'Facal-faire OTP',
     'layout.password.otp.6' => 'Facal-faire OTP (6 àireamhan)',
     'layout.password.otp.6.8' => 'Facal-faire OTP (6 àireamhan) / Còdan Ath-bheothachaidh Cùl-taice (8 àireamhan)',
     'layout.password.otp.6.first' => 'Cuir a-steach an còd 6-dhigitach bhon aplacaid dearbhaidh agad',
