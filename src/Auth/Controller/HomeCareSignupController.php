@@ -6,6 +6,7 @@ namespace App\Auth\Controller;
 
 use App\Auth\AuthService;
 use App\Auth\Form\HomeCareSignupForm;
+use App\Auth\HomeCareAreaPlaceholder;
 use App\Auth\HomeCareHouseDecision;
 use App\Auth\HomeCareSignupEmailService;
 use App\Auth\SignupLanguage;
@@ -468,9 +469,11 @@ final class HomeCareSignupController
      * Resolves the pending signup's chosen secondary category to a concrete
      * CategorySecondary id. When the customer picked
      * `NEW_AREA_SECONDARY_CATEGORY_ID` (no existing option matched their
-     * area), auto-creates a placeholder CategorySecondary — named
-     * `not_set_yet_<timestamp>` so it's unmistakably a placeholder — under
-     * the lowest-id CategoryPrimary, for staff to file and rename later.
+     * area), uses the placeholder CategorySecondary that already holds a street
+     * of that name (so a second resident of the same house meets the first), or
+     * else auto-creates one — named `not_set_yet_<timestamp>` so it's
+     * unmistakably a placeholder — under the lowest-id CategoryPrimary, for
+     * staff to file and rename later.
      * Returns null only if there is no CategoryPrimary at all to file it
      * under (unconfigured install), signalling the caller to bail out.
      */
@@ -480,6 +483,10 @@ final class HomeCareSignupController
         if ($categorySecondaryId !== HomeCareSignupForm::NEW_AREA_SECONDARY_CATEGORY_ID) {
             return $categorySecondaryId;
         }
+        $existing = $d->areaPlaceholder->existingFor($pending->getStreet());
+        if (null !== $existing) {
+            return $existing;
+        }
         $categoryPrimary = $d->cpR->repoFirstByIdQuery();
         if ($categoryPrimary === null) {
             return null;
@@ -487,7 +494,7 @@ final class HomeCareSignupController
         $categorySecondary = new CategorySecondary();
         $d->categorySecondaryService->saveCategorySecondary($categorySecondary, [
             'category_primary_id' => (string) $categoryPrimary->reqId(),
-            'name' => 'not_set_yet_' . time(),
+            'name' => HomeCareAreaPlaceholder::NAME_PREFIX . time(),
         ]);
         return $categorySecondary->reqId();
     }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Auth\Controller;
 
+use App\Auth\HomeCareAreaPlaceholder;
 use App\Auth\HomeCareHouseClient;
 use App\Auth\TokenRepository as tR;
 use App\Invoice\CategoryPrimary\CategoryPrimaryRepository as cpR;
@@ -70,6 +71,7 @@ final class HomeCareSignupConfirmDeps
         public readonly pendingR $pendingR,
         public readonly HomeCareHouseClient $houseClient,
         public readonly RecordOwnerRepair $ownerRepair,
+        public readonly HomeCareAreaPlaceholder $areaPlaceholder,
     ) {
     }
 }

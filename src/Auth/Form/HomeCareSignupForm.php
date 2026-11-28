@@ -40,7 +40,9 @@ final class HomeCareSignupForm extends FormModel implements RulesProviderInterfa
      * real CategorySecondary id, since those are auto-increment primary keys
      * starting at 1. HomeCareSignupController::confirm() auto-creates a
      * placeholder CategorySecondary (named `not_set_yet_<timestamp>`) for
-     * staff to rename later, rather than resolving this to an existing row.
+     * staff to rename later, rather than resolving this to a listed row. A street
+     * that already sits under a placeholder reuses it (HomeCareAreaPlaceholder),
+     * so two residents of one house are not given a street each.
      */
     public const int NEW_AREA_SECONDARY_CATEGORY_ID = 0;
 

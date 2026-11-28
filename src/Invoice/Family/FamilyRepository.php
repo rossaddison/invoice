@@ -177,6 +177,21 @@ final class FamilyRepository extends Select\Repository
     }
 
     /**
+     * Every family (street) with this exact name, whatever area (secondary category) it is filed under.
+     *
+     * @return list<Family>
+     */
+    public function repoFamiliesByNameQuery(string $name): array
+    {
+        $families = [];
+        /** @var Family $family */
+        foreach ($this->select()->where('family_name', $name)->orderBy('id', 'ASC')->fetchAll() as $family) {
+            $families[] = $family;
+        }
+        return $families;
+    }
+
+    /**
      * Returns all families ordered by street_sort_order ASC, then family_name ASC.
      * Used exclusively by the cleaning-run street order drag-and-drop view.
      */
