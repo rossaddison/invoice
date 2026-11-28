@@ -4,7 +4,8 @@ A HomeCare household belongs to a **dwelling** (a house on a street), and a clie
 `client.dwelling_id`. The older way, the **Generate products** button on the family list, made one house **Product** per
 house number and linked a client to the product (`productclient/associate-multiple`). That is being replaced: the
 Dwelling Generator makes the dwellings, then a page links each one to a client. The product generator is **not**
-removed; the new button sits beside it.
+removed; while Home Care is on, both generators are items of one **Generate** drop-down on the family list (while it is
+off, the family list keeps its single Generate products button).
 
 ## Using it
 
@@ -13,12 +14,15 @@ It appears only while **Home Care is switched on** (the HomeCare tab, `homecare_
 
 1. Give each street (family) a **comma list** of its house numbers on the family form, for example `1, 2, 3, 4A, 6`.
    This is the same list the product generator reads; the product prefix is not needed here.
-2. On `/invoice/family`, tick the families and press **🏠 Generate Dwellings**.
+2. On `/invoice/family`, tick the families, open the **Generate** drop-down and choose **🏠 Generate Dwellings**.
 3. A page opens with one row per dwelling and a drop-down of clients. Choose a client for the rows you want and press
    **Save**. A blank row is skipped, so you can link some now and the rest later from the client form's Dwelling field.
 
-The button is an ordinary form post: the family checkboxes join the button's form with the HTML `form` attribute, so no
-JavaScript is involved and the page's Content-Security-Policy is not touched.
+The menu item is an ordinary form post: the family checkboxes join its form with the HTML `form` attribute, so no
+JavaScript is involved and the page's Content-Security-Policy is not touched. That empty form is written **after** the
+toolbar's own form closes, because a browser drops a form tag nested inside another form and the button would then
+belong to no form. The one script change is that choosing **Generate Products** closes the drop-down: its click handler
+stops the click before Bootstrap can.
 
 ## The rules
 

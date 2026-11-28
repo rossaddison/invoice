@@ -188,38 +188,70 @@ final class FamilyListWidget extends Widget
                 ->csrf($this->csrf)
                 ->open()
             . $addFamily
-            . (new Div())->addClass(self::DIV_FLOAT)->content($generateProductsButton)->encode(false)->render()
-            . $this->generateDwellingsButton()
+            . $this->generateControls($generateProductsButton)
             . (new Div())->addClass(self::DIV_FLOAT)->content($toolbarFilter)->encode(false)->render()
             . (new Div())->addClass(self::DIV_FLOAT)->content($toolbarReset)->encode(false)->render()
-            . (new Form())->close();
+            . (new Form())->close()
+            // after the toolbar form closes: a form cannot sit inside another form, and the browser would drop it
+            . $this->dwellingsForm();
     }
 
     /**
-     * The Dwelling Generator: an empty form of its own, and a submit button that joins it by its id. The family
-     * checkboxes join the same form (see buildColumns()), so ticking families and pressing the button posts
-     * family_ids[] without any JavaScript.
+     * The generators. While Home Care is off, the one Generate products button. While it is on, a Generate drop-down
+     * with both: Generate products (the same link, so the page script still finds it by its id) and Generate dwellings,
+     * the Dwelling Generator: a submit button that joins an empty form of its own (see dwellingsForm()) by its id.
+     * The family checkboxes join the same form (see buildColumns()), so ticking families and pressing the button
+     * posts family_ids[] without any JavaScript.
      */
-    private function generateDwellingsButton(): string
+    private function generateControls(string $generateProductsButton): string
+    {
+        if (!$this->homeCareEnabled) {
+            return (new Div())->addClass(self::DIV_FLOAT)->content($generateProductsButton)->encode(false)->render();
+        }
+        $t = $this->translator;
+        $products = (new A())
+            ->addAttributes(['type' => 'reset'])
+            ->addClass('dropdown-item')
+            ->href('#')
+            ->content('☑️' . $t->translate('generate') . ' ' . $t->translate('products') . '🏭')
+            ->id('btn-generate-products')
+            ->render();
+        $dwellings = Html::button('🏠 ' . $t->translate('generate') . ' ' . $t->translate('dwellings'))
+            ->type('submit')
+            ->addAttributes(['form' => self::DWELLINGS_FORM_ID])
+            ->addClass('dropdown-item')
+            ->id('btn-generate-dwellings')
+            ->render();
+        $toggle = Html::button('🏭 ' . $t->translate('generate'))
+            ->type('button')
+            ->addClass('btn btn-success dropdown-toggle')
+            ->id('btn-generate')
+            ->addAttributes(['data-bs-toggle' => 'dropdown', 'aria-expanded' => 'false'])
+            ->render();
+        $menu = Html::tag('ul', '<li>' . $products . '</li><li>' . $dwellings . '</li>', ['class' => 'dropdown-menu'])
+            ->encode(false)
+            ->render();
+        $group = (new Div())->addClass('btn-group')->content($toggle . $menu)->encode(false)->render();
+
+        return (new Div())->addClass(self::DIV_FLOAT)->content($group)->encode(false)->render();
+    }
+
+    /**
+     * The Dwelling Generator's form: empty, with the CSRF token, posting to family/generateDwellings. The button and
+     * the family checkboxes belong to it through their form attribute, so it can sit outside the toolbar form.
+     */
+    private function dwellingsForm(): string
     {
         if (!$this->homeCareEnabled) {
             return '';
         }
-        $t = $this->translator;
-        $form = (new Form())
+
+        return (new Form())
             ->post($this->urlGenerator->generate('family/generateDwellings'))
             ->csrf($this->csrf)
             ->id(self::DWELLINGS_FORM_ID)
             ->addAttributes(['hx-boost' => 'false'])
             ->open() . (new Form())->close();
-        $button = Html::button('🏠 ' . $t->translate('generate') . ' ' . $t->translate('dwellings'))
-            ->type('submit')
-            ->addAttributes(['form' => self::DWELLINGS_FORM_ID])
-            ->addClass('btn btn-success')
-            ->id('btn-generate-dwellings')
-            ->render();
-
-        return $form . (new Div())->addClass(self::DIV_FLOAT)->content($button)->encode(false)->render();
     }
 
     /** @return list<CheckboxColumn|DataColumn|ActionColumn> */
@@ -231,7 +263,7 @@ final class FamilyListWidget extends Widget
         $csR = $this->csR;
         $ug  = $this->urlGenerator;
         $t   = $this->translator;
-        // while Home Care is on the checkboxes also belong to the Dwelling Generator's form (see generateDwellingsButton())
+        // while Home Care is on the checkboxes also belong to the Dwelling Generator's form (see generateControls())
         $dwellingsForm = $this->homeCareEnabled ? self::DWELLINGS_FORM_ID : null;
 
         return [

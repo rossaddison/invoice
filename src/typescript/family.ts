@@ -57,6 +57,11 @@ export class FamilyHandler {
         if (target.closest('#btn-generate-products')) {
             event.preventDefault();
             event.stopPropagation();
+            // this handler stops the click before Bootstrap can close the Generate drop-down, so close it here
+            const generateToggle = document.getElementById('btn-generate');
+            if (generateToggle) {
+                (globalThis as any).bootstrap?.Dropdown?.getInstance(generateToggle)?.hide();
+            }
             const checkedBoxes = document.querySelectorAll<HTMLInputElement>(
                 'input[type="checkbox"][name="family_ids[]"]:checked'
             );

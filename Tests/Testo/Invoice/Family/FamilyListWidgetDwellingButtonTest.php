@@ -45,6 +45,41 @@ final class FamilyListWidgetDwellingButtonTest
         Assert::true(str_contains($html, '/invoice/family/generateDwellings'));
     }
 
+    public function whileHomeCareIsOnBothGeneratorsAreInOneDropDown(): void
+    {
+        $html = $this->toolbar(true);
+
+        Assert::true(str_contains($html, 'id="btn-generate"'));
+        Assert::true(str_contains($html, 'data-bs-toggle="dropdown"'));
+        Assert::true(str_contains($html, 'class="dropdown-menu"'));
+        // both generators are menu items, and the product one keeps the id the page script looks for
+        Assert::true(str_contains($html, 'class="dropdown-item" href="#" id="btn-generate-products"')
+            || (str_contains($html, 'dropdown-item') && str_contains($html, 'id="btn-generate-products"')));
+        Assert::same(substr_count($html, 'dropdown-item'), 2);
+    }
+
+    public function whileHomeCareIsOffThereIsNoDropDownJustTheProductButton(): void
+    {
+        $html = $this->toolbar(false);
+
+        Assert::false(str_contains($html, 'dropdown'));
+        Assert::true(str_contains($html, 'btn btn-success'));
+        Assert::true(str_contains($html, 'id="btn-generate-products"'));
+    }
+
+    public function theDwellingsFormIsNotInsideTheToolbarForm(): void
+    {
+        $html = $this->toolbar(true);
+
+        // a form inside a form is dropped by the browser, and the button would then belong to no form at all
+        $toolbarFormEnds = (int) strpos($html, '</form>');
+        $dwellingsFormStarts = (int) strpos($html, 'id="generate-dwellings-form"');
+        Assert::true($toolbarFormEnds > 0);
+        Assert::true($dwellingsFormStarts > $toolbarFormEnds);
+        Assert::same(substr_count($html, '<form'), 2);
+        Assert::same(substr_count($html, '</form>'), 2);
+    }
+
     public function theFormCarriesTheCsrfToken(): void
     {
         $html = $this->toolbar(true);
