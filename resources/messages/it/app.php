@@ -1875,7 +1875,7 @@ return [
     'refund.failed' => 'Rimborso tramite %s non riuscito. Controlla i registri del gateway di pagamento per i dettagli.',
     'refund.no.provider.reference' => 'Per questo pagamento non è stato registrato alcun riferimento di pagamento %s, pertanto non può essere rimborsato automaticamente.',
     'refund.recorded' => 'Rimborso effettuato tramite %s. Riferimento fornitore: %s',
-    'refund.successful' => 'Il rimborso tramite % è stato effettuato con successo.',
+    'refund.successful' => 'Il rimborso tramite %s è stato effettuato con successo.',
     'region' => 'Regionas',
     'reject' => 'Atmesti',
     'reject.this.quote' => 'Atmesti šią citatą',

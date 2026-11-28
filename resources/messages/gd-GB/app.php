@@ -1801,7 +1801,7 @@ return [
     'quote.rejected' => 'Chaidh an luachan seo a dhiùltadh',
     'quote.sales.order.created.from.quote' => 'Òrdugh Reic air a chruthachadh bho Luachan agus chuir thu a-steach Àireamh an Òrdugh Ceannach agad!',
     'quote.sales.order.not.created.from.quote' => 'Cha deach an t-Òrdugh Reic a chruthachadh bhon Luachan! Òrdugh Reic Dùblaichte. Dèan lethbhreac den Luachan agad gu luachan eile agus an uairsin dèan lethbhreac dheth chun òrdugh reic. Feumaidh òrdugh reic co-ionnan a bhith aig gach luachan.',
-    'quote.status.email.body' => 'Tha an luachan %2$s aig an neach-dèiligidh %1$s Ceangal ris a’ luachan: %4$s',
+    'quote.status.email.body' => 'Tha an luachan %3$s %2$s aig an neach-dèiligidh %1$s Ceangal ris a’ luachan: %4$s',
     'quote.status.email.subject' => 'Luachan %3$s neach-dèiligidh %1$s %2$s',
     'quote.tax' => 'Cìs Luachan',
     'quote.tax.rate' => 'Ìre Cìse Luachan',
