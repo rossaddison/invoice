@@ -3732,6 +3732,30 @@ prior to importing and no existing documents e.g. Invoices.',
 
   // === HOME-CARE QR AUTO-INVOICE ===
   'homecare.auto.invoice.enabled' => 'Enable Home Care QR Auto-Invoice',
+  'homecare.needs.title' => 'What Home Care needs',
+  'homecare.needs.intro' => 'Home Care is two separate things, each with its own setting. Check both below.',
+  'homecare.needs.switch.title' => 'The Home Care switch',
+  'homecare.needs.switch.body' => 'The setting "%s", below. When it is on: scanning a client\'s QR code makes their next invoice,'
+    . ' the Generate drop-down on the family list gains Generate Dwellings, the Print QR code buttons appear for staff and'
+    . ' guests, and the Home Care run filters and the column settings on this tab apply. Leave it off if you do not do'
+    . ' recurring home-care jobs.',
+  'homecare.needs.signup.title' => 'Public sign-up',
+  'homecare.needs.signup.body' => 'The setting "%s", on the General tab. No leaves the sign-up form open and Yes closes it.'
+    . ' It does not switch Home Care on or off, and it has no effect on QR scans or Generate Dwellings. For sign-up to work'
+    . ' you also need:',
+  'homecare.needs.item.turnstile' => 'a Turnstile Secret Key (Turnstile tab)',
+  'homecare.needs.item.group' => 'a default invoice group',
+  'homecare.needs.item.taxrate.unit' => 'at least one tax rate and one unit',
+  'homecare.needs.item.cash' => 'a payment method named exactly Cash (for the "I have already paid cash" choice)',
+  'homecare.needs.item.mail' => 'working email settings, so the confirmation email is sent (SYMFONY_MAILER_* and SENDER_EMAIL in .env)',
+  'homecare.needs.status.on' => 'On',
+  'homecare.needs.status.off' => 'Off',
+  'homecare.needs.status.open' => 'Open',
+  'homecare.needs.status.closed' => 'Closed',
+  'homecare.needs.status.set' => 'Set',
+  'homecare.needs.status.not.set' => 'Not set',
+  'homecare.needs.note' => 'The badges are read from your settings. The tax rate and unit, the Cash payment method and the email'
+    . ' settings cannot be checked from here.',
   'homecare.current.run' => 'Current Run',
   'homecare.lead.worker' => 'Lead worker (allocates the run)',
   'homecare.crew' => 'Today\'s crew',

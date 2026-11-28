@@ -43,6 +43,75 @@ $toggleableColumns = [
 echo H::openTag('div', ['class' => 'row']); //1
  echo H::openTag('div', ['class' => 'col-12 col-md-8 offset-md-2']); //2
 
+  // What Home Care needs: plain words, always visible (the info icons below only show in debug mode). The status
+  // badges are read from the settings; the other needs cannot be checked from here.
+  $badge = static fn (bool $ok, string $on, string $off): string => H::tag(
+   'span',
+   H::encode($ok ? $on : $off),
+   ['class' => 'badge ms-1 ' . ($ok ? 'text-bg-success' : 'text-bg-secondary')]
+  )->encode(false)->render();
+  $isSet = static fn (string $value): bool => '' !== trim($value) && '0' !== trim($value);
+  $switchOn = $s->getSetting('homecare_auto_invoice_enabled') === '1';
+  $signupOpen = $s->getSetting('stop_homecare_signing_up') !== '1';
+  echo H::openTag('div', ['class' => 'card mb-3', 'id' => 'homecare-needs']); //needs-card
+   echo H::openTag('div', ['class' => 'card-header']);
+    echo new H6()->content($translator->translate('homecare.needs.title'));
+   echo H::closeTag('div');
+   echo H::openTag('div', ['class' => 'card-body']);
+    echo H::tag('p', H::encode($translator->translate('homecare.needs.intro')));
+    echo H::openTag('ol', ['class' => 'mb-2']);
+     echo H::openTag('li', ['class' => 'mb-2']);
+      echo H::tag('strong', H::encode($translator->translate('homecare.needs.switch.title')));
+      echo $badge(
+       $switchOn,
+       $translator->translate('homecare.needs.status.on'),
+       $translator->translate('homecare.needs.status.off')
+      );
+      echo H::tag('br');
+      echo H::encode(sprintf(
+       $translator->translate('homecare.needs.switch.body'),
+       $translator->translate('homecare.auto.invoice.enabled')
+      ));
+     echo H::closeTag('li');
+     echo H::openTag('li', ['class' => 'mb-2']);
+      echo H::tag('strong', H::encode($translator->translate('homecare.needs.signup.title')));
+      echo $badge(
+       $signupOpen,
+       $translator->translate('homecare.needs.status.open'),
+       $translator->translate('homecare.needs.status.closed')
+      );
+      echo H::tag('br');
+      echo H::encode(sprintf(
+       $translator->translate('homecare.needs.signup.body'),
+       $translator->translate('stop.homecare.signing.up')
+      ));
+      echo H::openTag('ul', ['class' => 'mt-1 mb-0']);
+       echo H::openTag('li');
+        echo H::encode($translator->translate('homecare.needs.item.turnstile'));
+        echo $badge(
+         $isSet($s->getSetting('turnstile_secret_key')),
+         $translator->translate('homecare.needs.status.set'),
+         $translator->translate('homecare.needs.status.not.set')
+        );
+       echo H::closeTag('li');
+       echo H::openTag('li');
+        echo H::encode($translator->translate('homecare.needs.item.group'));
+        echo $badge(
+         $isSet($s->getSetting('default_invoice_group')),
+         $translator->translate('homecare.needs.status.set'),
+         $translator->translate('homecare.needs.status.not.set')
+        );
+       echo H::closeTag('li');
+       echo H::tag('li', H::encode($translator->translate('homecare.needs.item.taxrate.unit')));
+       echo H::tag('li', H::encode($translator->translate('homecare.needs.item.cash')));
+       echo H::tag('li', H::encode($translator->translate('homecare.needs.item.mail')));
+      echo H::closeTag('ul');
+     echo H::closeTag('li');
+    echo H::closeTag('ol');
+    echo H::tag('small', H::encode($translator->translate('homecare.needs.note')), ['class' => 'text-body-secondary']);
+   echo H::closeTag('div');
+  echo H::closeTag('div'); //needs-card
+
   echo H::openTag('div', ['class' => 'alert alert-info mb-3']); //android-rotate-tip
    echo H::tag('strong', H::encode($translator->translate('homecare.mobile.rotate.tip.title')));
    echo ' ' . H::encode($translator->translate('homecare.mobile.rotate.tip.body'));

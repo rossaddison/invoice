@@ -464,15 +464,29 @@ trait SettingTooltipTrait
                 . ' function',
             ],
             'homecare_auto_invoice_enabled' => [
-                'why' => 'Master switch for the public, unauthenticated'
-                . ' home-care QR-scan endpoint. When on, scanning a client\'s'
-                . ' QR code auto-generates their next invoice, but only when'
-                . ' their last paid invoice contained at least one'
-                . ' Service-type product and no invoice has been raised since'
-                . ' that payment. Leave off for businesses that do not use'
-                . ' the recurring home-care QR-scan flow.',
-                'where' => 'src/Invoice/Inv/HomeCareCleaningEligibilityService.php'
-                . ' and src/Invoice/Inv/Trait/HomeCareScan.php.',
+                'why' => 'The Home Care master switch. Turn it on for a business'
+                . ' that does recurring home-care jobs (window cleaning and the'
+                . ' like); leave it off for one that does not. While on: (1)'
+                . ' scanning a client\'s QR code auto-generates their next'
+                . ' invoice, but only when their last paid invoice contained at'
+                . ' least one Service-type product and no invoice has been'
+                . ' raised since that payment; (2) the Generate drop-down on'
+                . ' the family list gains Generate Dwellings, and its link'
+                . ' dwellings to clients page works; (3) the staff client page'
+                . ' and the guest page show a Print QR code button; (4) the'
+                . ' invoice list and the guest grid use the Home Care run'
+                . ' filters and the hidden-column settings below. QR'
+                . ' auto-invoicing can also be paused for one client on that'
+                . ' client\'s record. It does NOT open or close the'
+                . ' public sign-up form: that is No home care signup needed on'
+                . ' the General tab.',
+                'where' => 'src/Invoice/Inv/HomeCareCleaningEligibilityService.php,'
+                . ' src/Invoice/Inv/Trait/HomeCareScan.php,'
+                . ' src/Invoice/Family/FamilyController.php (generateDwellings),'
+                . ' src/Invoice/Dwelling/DwellingController.php (linkClients),'
+                . ' resources/views/invoice/client/view.php,'
+                . ' resources/views/invoice/inv/guest.php and'
+                . ' src/Invoice/Inv/Widget/InvsColumnBuilder.php.',
             ],
             'capture_gps_on_send' => [
                 'why' => 'Placeholder for a not-yet-built feature: capturing the'
@@ -568,13 +582,24 @@ trait SettingTooltipTrait
                 'where' => 'src/Invoice/HomeCareRunSheet/HomeCareRunSheetVisionService.php.',
             ],
             'stop_homecare_signing_up' => [
-                'why' => 'Blocks the public HomeCare signup form'
-                . ' (/homecare-signup) at the controller, redirecting away'
-                . ' instead of accepting new signups. Turn on for a business'
-                . ' that has stopped taking new home-care customers through'
-                . ' self-signup, without having to disable the whole'
-                . ' home-care QR auto-invoice feature for existing clients.',
-                'where' => 'src/Auth/Controller/HomeCareSignupController.php',
+                'why' => 'Labelled No home care signup needed. Yes closes the'
+                . ' public HomeCare signup form (/homecare-signup): it redirects'
+                . ' away instead of accepting new signups, and the front page'
+                . ' hides its link. No (the default) leaves signup open. Use Yes'
+                . ' for a business that has stopped taking new home-care'
+                . ' customers through self-signup, without switching off Home'
+                . ' Care for existing clients. This is NOT the Home Care master'
+                . ' switch (the HomeCare tab\'s auto-invoice setting) and has no'
+                . ' effect on QR scans or the Generate Dwellings button. For'
+                . ' signup to work you also need: a Turnstile Secret Key on the'
+                . ' Turnstile tab; at least one tax rate and one unit; a default'
+                . ' invoice group; a payment method named exactly Cash for the'
+                . ' I have already paid cash choice; and working email settings'
+                . ' (SYMFONY_MAILER_* and SENDER_EMAIL in .env, a Gmail app'
+                . ' password if Gmail is used) so the confirmation email is sent.',
+                'where' => 'src/Auth/Controller/HomeCareSignupController.php,'
+                . ' src/ViewInjection/LayoutViewInjection.php and'
+                . ' resources/views/site/index_windowcleaning.php.',
             ],
             'include_delivery_period' => [
                 'why' => 'A group of business terms providing information on the'
