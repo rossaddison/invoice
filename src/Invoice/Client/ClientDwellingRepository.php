@@ -43,6 +43,21 @@ final class ClientDwellingRepository extends Select\Repository
     }
 
     /**
+     * Every Client that holds no Dwelling yet: the clients a generated dwelling can be linked to.
+     *
+     * @return list<Client>
+     */
+    public function repoClientsWithoutDwelling(): array
+    {
+        $clients = [];
+        /** @var Client $client */
+        foreach ($this->select()->where(['dwelling_id' => null])->fetchAll() as $client) {
+            $clients[] = $client;
+        }
+        return $clients;
+    }
+
+    /**
      * Every Client that holds the Dwelling. One is the rule; more than one is data that needs staff.
      *
      * @return list<Client>

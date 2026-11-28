@@ -111,7 +111,7 @@ final readonly class DwellingService
      *
      * @return array{0: int, 1: ?string}
      */
-    private static function parseHouseNumber(string $raw): array
+    public static function parseHouseNumber(string $raw): array
     {
         $trimmed = trim($raw);
         if (preg_match('/^(\d+)\s*([A-Za-z]*)$/', $trimmed, $matches) === 1) {

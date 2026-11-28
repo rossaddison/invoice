@@ -17,6 +17,7 @@ use Yiisoft\Data\Paginator\OffsetPaginator;
  * @var string $csrf
  * @var string $gridSummary
  * @var string $sortString
+ * @var bool $homeCareEnabled
  * @var string $modal_generate_products
  */
 
@@ -28,6 +29,7 @@ echo FamilyListWidget::widget()
     ->withCsR($csR)
     ->withCsrf($csrf)
     ->withGridSummary($gridSummary)
+    ->withHomeCareEnabled($homeCareEnabled)
     ->withSortString($sortString)
     ->render();
 

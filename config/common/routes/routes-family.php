@@ -71,6 +71,13 @@ return [
             ->middleware(RoutePermission::check(Permissions::EDIT_INV))
             ->action([FamilyController::class, 'generateProducts']),
 
+        // Generate dwellings (one per house number of the comma list) from the ticked families; only while Home Care
+        // is switched on. A plain form post, so it needs no JavaScript.
+        Route::post('/family/generateDwellings')
+            ->name('family/generateDwellings')
+            ->middleware(RoutePermission::check(Permissions::EDIT_INV))
+            ->action([FamilyController::class, 'generateDwellings']),
+
         // Cleaning run: display drag-and-drop street order page
         Route::get('/family/street-order')
             ->name('family/streetOrder')

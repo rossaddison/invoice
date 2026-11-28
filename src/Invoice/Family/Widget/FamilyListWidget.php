@@ -34,6 +34,7 @@ final class FamilyListWidget extends Widget
     private const string DOM_ID = 'FamilyGridView';
     private const string ROUTE_INDEX = 'family/index';
     private const string DIV_FLOAT = 'float-end m-3';
+    private const string DWELLINGS_FORM_ID = 'generate-dwellings-form';
 
     private ?OffsetPaginator $paginator = null;
     private ?CategoryPrimaryRepository $cpR = null;
@@ -41,6 +42,7 @@ final class FamilyListWidget extends Widget
     private string|\Stringable $csrf = '';
     private string $gridSummary = '';
     private string $sortString = '-id';
+    private bool $homeCareEnabled = false;
 
     public function __construct(
         private readonly CurrentRoute $currentRoute,
@@ -74,6 +76,14 @@ final class FamilyListWidget extends Widget
     {
         $new = clone $this;
         $new->csrf = $csrf;
+        return $new;
+    }
+
+    /** The Dwelling Generator button and its checkboxes appear only while Home Care is switched on. */
+    public function withHomeCareEnabled(bool $homeCareEnabled): static
+    {
+        $new = clone $this;
+        $new->homeCareEnabled = $homeCareEnabled;
         return $new;
     }
 
@@ -179,9 +189,37 @@ final class FamilyListWidget extends Widget
                 ->open()
             . $addFamily
             . (new Div())->addClass(self::DIV_FLOAT)->content($generateProductsButton)->encode(false)->render()
+            . $this->generateDwellingsButton()
             . (new Div())->addClass(self::DIV_FLOAT)->content($toolbarFilter)->encode(false)->render()
             . (new Div())->addClass(self::DIV_FLOAT)->content($toolbarReset)->encode(false)->render()
             . (new Form())->close();
+    }
+
+    /**
+     * The Dwelling Generator: an empty form of its own, and a submit button that joins it by its id. The family
+     * checkboxes join the same form (see buildColumns()), so ticking families and pressing the button posts
+     * family_ids[] without any JavaScript.
+     */
+    private function generateDwellingsButton(): string
+    {
+        if (!$this->homeCareEnabled) {
+            return '';
+        }
+        $t = $this->translator;
+        $form = (new Form())
+            ->post($this->urlGenerator->generate('family/generateDwellings'))
+            ->csrf($this->csrf)
+            ->id(self::DWELLINGS_FORM_ID)
+            ->addAttributes(['hx-boost' => 'false'])
+            ->open() . (new Form())->close();
+        $button = Html::button('🏠 ' . $t->translate('generate') . ' ' . $t->translate('dwellings'))
+            ->type('submit')
+            ->addAttributes(['form' => self::DWELLINGS_FORM_ID])
+            ->addClass('btn btn-success')
+            ->id('btn-generate-dwellings')
+            ->render();
+
+        return $form . (new Div())->addClass(self::DIV_FLOAT)->content($button)->encode(false)->render();
     }
 
     /** @return list<CheckboxColumn|DataColumn|ActionColumn> */
@@ -193,18 +231,21 @@ final class FamilyListWidget extends Widget
         $csR = $this->csR;
         $ug  = $this->urlGenerator;
         $t   = $this->translator;
+        // while Home Care is on the checkboxes also belong to the Dwelling Generator's form (see generateDwellingsButton())
+        $dwellingsForm = $this->homeCareEnabled ? self::DWELLINGS_FORM_ID : null;
 
         return [
             new CheckboxColumn(
-                content: static function (Checkbox $input, DataContext $context): string {
+                content: static function (Checkbox $input, DataContext $context) use ($dwellingsForm): string {
                     $family = $context->data;
                     if (($family instanceof Family) && (($id = $family->reqId()) > 0)) {
                         return $input
-                            ->addAttributes([
+                            ->addAttributes(array_filter([
                                 'id'             => $id,
                                 'name'           => 'family_ids[]',
                                 'data-bs-toggle' => 'tooltip',
-                            ])
+                                'form'           => $dwellingsForm,
+                            ], static fn (mixed $v): bool => null !== $v))
                             ->value($id)
                             ->disabled(
                                 null !== $family->getFamilyCommalist()

@@ -26,6 +26,11 @@ return [
                 ->name('dwelling/delete')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([DwellingController::class, 'delete']),
+        // The page after the Dwelling Generator: link each new dwelling to a client (one dwelling per client).
+        Route::methods([Method::GET, Method::POST], '/dwelling/link-clients')
+                ->name('dwelling/linkClients')
+                ->middleware(RoutePermission::check(Permissions::EDIT_INV))
+                ->action([DwellingController::class, 'linkClients']),
         Route::methods([Method::GET, Method::POST], '/dwelling/view/{id}')
                 ->name('dwelling/view')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Invoice\Dwelling;
 
 use App\Invoice\BaseController;
+use App\Invoice\Client\ClientDwellingRepository;
+use App\Invoice\Client\ClientOptionLabels;
 use App\Infrastructure\Persistence\Dwelling\Dwelling;
 use App\Invoice\Family\FamilyRepository;
 use App\Invoice\Setting\SettingRepository as sR;
@@ -94,6 +96,102 @@ final class DwellingController extends BaseController
                 ? (int) $settingRepository->getSetting('default_list_limit') : 1,
         ];
         return $this->webViewRenderer->render('index', $parameters);
+    }
+
+    /**
+     * The page after the Dwelling Generator (?dwelling_ids=1,2,3): one row per dwelling, with a drop-down of the clients
+     * that hold no dwelling yet. A dwelling can have one client and a client one dwelling, so a row whose dwelling is
+     * already held shows its client instead of a drop-down. Only the dwellings named in the address can be linked here.
+     * Only while Home Care is switched on.
+     */
+    public function linkClients(
+        Request $request,
+        DwellingRepository $dwellingRepository,
+        FamilyRepository $familyRepository,
+        ClientDwellingRepository $held,
+        DwellingClientLinker $linker,
+    ): Response {
+        if ($this->sR->getSetting('homecare_auto_invoice_enabled') !== '1') {
+            $this->flash->add('warning', $this->translator->translate('dwellings.generate.homecare.off'), true);
+            return $this->webService->getRedirectResponse('family/index');
+        }
+        $queryParams = $request->getQueryParams();
+        $raw = isset($queryParams['dwelling_ids']) && is_string($queryParams['dwelling_ids']) ? $queryParams['dwelling_ids'] : '';
+        $ids = array_values(array_unique(array_filter(
+            array_map('intval', explode(',', $raw)),
+            static fn (int $id): bool => $id > 0,
+        )));
+        if ($ids === []) {
+            return $this->webService->getRedirectResponse('family/index');
+        }
+        $query = ['dwelling_ids' => implode(',', $ids)];
+        if ($request->getMethod() === Method::POST) {
+            $this->saveLinks($request, $ids, $linker);
+            return $this->webService->getRedirectResponse('dwelling/linkClients', [], $query);
+        }
+
+        $rows = [];
+        foreach ($ids as $id) {
+            $dwelling = $dwellingRepository->repoDwellingQuery($id);
+            if (null === $dwelling) {
+                continue;
+            }
+            $familyId = $dwelling->getFamilyId();
+            $family = null !== $familyId ? $familyRepository->repoFamilyquery($familyId) : null;
+            $holder = $held->repoClientsByDwelling($id)[0] ?? null;
+            $rows[] = [
+                'id' => $id,
+                'street' => $family?->getFamilyName() ?? '',
+                'number' => $dwelling->getHouseNumberDisplay(),
+                'sort' => [$family?->getFamilyName() ?? '', $dwelling->getHouseNumberNumeric(), $dwelling->getHouseNumberSuffix() ?? ''],
+                'heldBy' => null !== $holder ? $holder->getClientFullName() : null,
+            ];
+        }
+        usort($rows, static fn (array $a, array $b): int => $a['sort'] <=> $b['sort']);
+
+        return $this->webViewRenderer->render('link_clients', [
+            'alert' => $this->alert(),
+            'rows' => $rows,
+            'clients' => ClientOptionLabels::for($held->repoClientsWithoutDwelling()),
+            'actionUrl' => $query,
+        ]);
+    }
+
+    /**
+     * @param list<int> $allowed the dwellings named in the address: no other dwelling can be linked from here
+     */
+    private function saveLinks(Request $request, array $allowed, DwellingClientLinker $linker): void
+    {
+        $body = $request->getParsedBody();
+        $posted = is_array($body) && isset($body['client_for']) && is_array($body['client_for']) ? $body['client_for'] : [];
+        /** @var array<int, int> $clientByDwelling */
+        $clientByDwelling = [];
+        foreach ($allowed as $dwellingId) {
+            $clientByDwelling[$dwellingId] = isset($posted[$dwellingId]) && is_scalar($posted[$dwellingId])
+                ? (int) $posted[$dwellingId]
+                : 0;
+        }
+        $result = $linker->link($clientByDwelling);
+        if ($result->linked !== []) {
+            $this->flash->add(
+                'success',
+                sprintf($this->translator->translate('dwelling.link.saved'), count($result->linked)),
+                true,
+            );
+        }
+        $reasons = [
+            DwellingLinkResult::CLIENT_HAS_DWELLING => 'dwelling.link.refused.client.has.dwelling',
+            DwellingLinkResult::DWELLING_TAKEN => 'dwelling.link.refused.dwelling.taken',
+            DwellingLinkResult::CLIENT_TWICE => 'dwelling.link.refused.client.twice',
+            DwellingLinkResult::NOT_FOUND => 'dwelling.link.refused.not.found',
+        ];
+        foreach ($result->refused as $dwellingId => $reason) {
+            $this->flash->add(
+                'warning',
+                sprintf($this->translator->translate($reasons[$reason] ?? $reasons[DwellingLinkResult::NOT_FOUND]), '#' . $dwellingId),
+                true,
+            );
+        }
     }
 
     public function delete(
