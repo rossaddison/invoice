@@ -141,6 +141,7 @@ final class HomeCareSignupController
         FormHydrator $formHydrator,
         HomeCareSignupConfirmDeps $d,
         Request $request,
+        CurrentRoute $currentRoute,
     ): Response {
         // Opening the emailed link (GET) only shows a button. The one-time token is used up, and the
         // account provisioned, by the POST: a mail scanner that fetches the URL cannot do either.
@@ -150,7 +151,10 @@ final class HomeCareSignupController
             ]);
         }
 
-        return $this->provisionConfirmedSignup($language, $tokenMasked, $tokenType, $formHydrator, $d);
+        // the routes sit under /{_language}; the generator must be told which one when it builds the QR link
+        $locale = $currentRoute->getArgument('_language') ?? 'en';
+
+        return $this->provisionConfirmedSignup($language, $tokenMasked, $tokenType, $formHydrator, $d, $locale);
     }
 
     /**
@@ -163,6 +167,7 @@ final class HomeCareSignupController
         string $tokenType,
         FormHydrator $formHydrator,
         HomeCareSignupConfirmDeps $d,
+        string $locale,
     ): Response {
         $resolved = $this->resolveAndActivateSignup($tokenMasked, $tokenType, $d);
         if ($resolved instanceof Response) {
@@ -196,7 +201,10 @@ final class HomeCareSignupController
         // generate anything until HomeCareCleaningEligibilityService sees a
         // paid invoice with a Service-type item on file.
         $token = $d->clientService->getOrCreateQrToken($client);
-        $scanUrl = $this->urlGenerator->generateAbsolute('public/homecare-scan', ['token' => $token]);
+        $scanUrl = $this->urlGenerator->generateAbsolute(
+            'public/homecare-scan',
+            ['_language' => $locale, 'token' => $token],
+        );
         $qrDataUri = $d->clientService->renderQrDataUri($scanUrl);
 
         return $this->renderConfirmed($paidNow ? 'paid' : 'unpaid', $qrDataUri);

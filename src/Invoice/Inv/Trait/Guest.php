@@ -31,6 +31,7 @@ use Yiisoft\{
     Data\Reader\DataReaderInterface as DRI,
     Data\Reader\SortableDataInterface as SDI,
     Json\Json,
+    Router\CurrentRoute,
     Router\HydratorAttribute\RouteArgument,
     Router\UrlGeneratorInterface,
 };
@@ -323,12 +324,18 @@ trait Guest
         ClientService $clientService,
         UrlGeneratorInterface $urlGenerator,
         InvGuestDeps $d,
+        CurrentRoute $currentRoute,
     ): Response {
         $client = $this->resolveGuestQrClient($clientR, $d);
         if (null === $client) {
             return $this->webService->getNotFoundResponse();
         }
-        return $this->renderClientQrPrint($client, $clientService, $urlGenerator);
+        return $this->renderClientQrPrint(
+            $client,
+            $clientService,
+            $urlGenerator,
+            $currentRoute->getArgument('_language') ?? 'en',
+        );
     }
 
     private function resolveGuestQrClient(ClientR $clientR, InvGuestDeps $d): ?Client
@@ -352,9 +359,11 @@ trait Guest
         Client $client,
         ClientService $clientService,
         UrlGeneratorInterface $urlGenerator,
+        string $locale,
     ): Response {
         $token = $clientService->getOrCreateQrToken($client);
-        $scanUrl = $urlGenerator->generateAbsolute('public/homecare-scan', ['token' => $token]);
+        // the routes sit under /{_language}; the generator must be told which one
+        $scanUrl = $urlGenerator->generateAbsolute('public/homecare-scan', ['_language' => $locale, 'token' => $token]);
         return $this->webViewRenderer->renderPartial('//invoice/_shared/qr_print', [
             'client' => $client,
             'qrDataUri' => $clientService->renderQrDataUri($scanUrl),

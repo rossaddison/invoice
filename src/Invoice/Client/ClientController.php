@@ -143,7 +143,11 @@ final class ClientController extends BaseController
             return $this->webService->getRedirectResponse(self::ROUTE_INDEX);
         }
         $token = $clientService->getOrCreateQrToken($client);
-        $scanUrl = $urlGenerator->generateAbsolute('public/homecare-scan', ['token' => $token]);
+        // the routes sit under /{_language}; the generator must be told which one
+        $scanUrl = $urlGenerator->generateAbsolute(
+            'public/homecare-scan',
+            ['_language' => $currentRoute->getArgument('_language') ?? 'en', 'token' => $token],
+        );
         return $this->webViewRenderer->renderPartial('//invoice/_shared/qr_print', [
             'client' => $client,
             'qrDataUri' => $clientService->renderQrDataUri($scanUrl),

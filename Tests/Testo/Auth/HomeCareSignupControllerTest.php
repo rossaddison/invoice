@@ -93,6 +93,15 @@ final class HomeCareSignupControllerTest
         return $request->withParsedBody($method === 'POST' ? ['HomeCareSignup' => ['login' => $body]] : null);
     }
 
+    /** The route confirm() reads the /{_language} segment from: the live URLs are /en/... */
+    private function routeInEnglish(): CurrentRoute
+    {
+        $route = TypedMock::of(CurrentRoute::class);
+        $route->shouldReceive('getArgument')->with('_language')->andReturn('en');
+
+        return $route;
+    }
+
     private function location(ResponseInterface $response): string
     {
         return $response->getHeaderLine(Header::LOCATION);
@@ -106,7 +115,7 @@ final class HomeCareSignupControllerTest
 
         $response = $controller->signup(
             $this->request('POST'),
-            TypedMock::of(CurrentRoute::class),
+            $this->routeInEnglish(),
             $hydrator,
             TypedMock::of(HomeCareSignupForm::class),
             TypedMock::of(HomeCareSignupDeps::class),
@@ -123,7 +132,7 @@ final class HomeCareSignupControllerTest
 
         $response = $controller->signup(
             $this->request('POST'),
-            TypedMock::of(CurrentRoute::class),
+            $this->routeInEnglish(),
             $hydrator,
             TypedMock::of(HomeCareSignupForm::class),
             TypedMock::of(HomeCareSignupDeps::class),
@@ -142,7 +151,7 @@ final class HomeCareSignupControllerTest
 
         $response = $controller->signup(
             $this->request('POST'),
-            TypedMock::of(CurrentRoute::class),
+            $this->routeInEnglish(),
             $hydrator,
             $form,
             TypedMock::of(HomeCareSignupDeps::class),
@@ -206,6 +215,7 @@ final class HomeCareSignupControllerTest
                 TypedMock::of(FormHydrator::class),
                 $deps,
                 $this->request($method),
+                $this->routeInEnglish(),
             );
 
             Assert::same($response->getHeaderLine('X-View'), 'signupconfirm:');
@@ -222,7 +232,7 @@ final class HomeCareSignupControllerTest
 
         $response = $controller->signup(
             $this->request('POST'),
-            TypedMock::of(CurrentRoute::class),
+            $this->routeInEnglish(),
             $hydrator,
             $form,
             TypedMock::of(HomeCareSignupDeps::class),
@@ -272,6 +282,7 @@ final class HomeCareSignupControllerTest
             TypedMock::of(FormHydrator::class),
             $deps,
             $this->request('POST'),
+            $this->routeInEnglish(),
         );
 
         Assert::same($this->location($response), 'site/index');
@@ -290,6 +301,7 @@ final class HomeCareSignupControllerTest
             TypedMock::of(FormHydrator::class),
             $deps,
             $this->request('POST'),
+            $this->routeInEnglish(),
         );
 
         Assert::same($this->location($response), 'site/index');
@@ -318,6 +330,7 @@ final class HomeCareSignupControllerTest
             TypedMock::of(FormHydrator::class),
             $deps,
             $this->request('POST'),
+            $this->routeInEnglish(),
         );
 
         Assert::same($response->getHeaderLine('X-View'), 'homecaresignup_confirmed:expired');
@@ -345,6 +358,7 @@ final class HomeCareSignupControllerTest
             TypedMock::of(FormHydrator::class),
             $deps,
             $this->request('POST'),
+            $this->routeInEnglish(),
         );
 
         Assert::same($response->getHeaderLine('X-View'), 'homecaresignup_confirmed:expired');
@@ -373,6 +387,7 @@ final class HomeCareSignupControllerTest
             TypedMock::of(FormHydrator::class),
             $deps,
             $this->request('POST'),
+            $this->routeInEnglish(),
         );
 
         // past the expiry check, stopped later by the missing UserInv
@@ -395,6 +410,7 @@ final class HomeCareSignupControllerTest
             TypedMock::of(FormHydrator::class),
             $deps,
             $this->request('POST'),
+            $this->routeInEnglish(),
         );
 
         Assert::same($response->getHeaderLine('X-View'), 'homecaresignup_confirmed:expired');
@@ -416,6 +432,7 @@ final class HomeCareSignupControllerTest
             TypedMock::of(FormHydrator::class),
             $deps,
             $this->request('POST'),
+            $this->routeInEnglish(),
         );
 
         Assert::same($response->getHeaderLine('X-View'), 'homecaresignup_confirmed:expired');
@@ -436,6 +453,7 @@ final class HomeCareSignupControllerTest
             TypedMock::of(FormHydrator::class),
             $deps,
             $this->request('POST'),
+            $this->routeInEnglish(),
         );
 
         Assert::true(true);
