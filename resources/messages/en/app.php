@@ -81,6 +81,7 @@ return [
   'allowance.or.charge.quote' => 'Quote Allowance or Charge',
   'allowance.or.charge.inv.add' => 'Add Invoice Allowance or Charge',
   'allowance.or.charge.quote.add' => 'Add Quote Allowance or Charge',
+  'allowance.or.charge.item' => 'Invoice Item Allowance or Charge',
   'allowance.or.charge.item.invoice' => 'Invoice Item Allowance or Charge',
   'allowance.or.charge.item.quote' => 'Quote Item Allowance or Charge',
   'allowance.or.charge.item.add' => 'Allowance/Charge'
@@ -508,6 +509,7 @@ return [
   'cookie.consent.preferences' => 'Cookie preferences',
   'contact.information' => 'Contact Information',
   'continue' => 'Continue',
+  'continue.with.developersandboxhmrc' => 'Continue with Developer Gov Sandbox UK',
   'continue.with.facebook' => 'Continue with Facebook',
   'continue.with.github' => 'Continue with Github',
   'continue.with.google' => 'Continue with Google',
@@ -674,6 +676,7 @@ return [
     . ' delete any invoices, quotes and payments'
     . ' related to this client. Are you sure you'
     . ' want to permanently delete this client?',
+  'delete.invoice' => 'Delete Invoice',
   'delete.invoice.archive' => 'Archive Invoice',
   'delete.invoice.action' => 'Delete Invoice Action',
   'delete.invoice.date.soft.deleted' => 'Soft Deleted (Details Restorable)',
@@ -1376,6 +1379,7 @@ prior to importing and no existing documents e.g. Invoices.',
   'layout.password-verify' => 'Confirm your password',
   'layout.password-verify.new' => 'Confirm your new password',
   'layout.password.new' => 'New Password',
+  'layout.password.otp' => 'OTP Password',
   'layout.password.otp.6.first' => 'Enter the 6-digit code from your'
     . ' authenticator app',
   'layout.password.otp.6.8' => 'Enter the 6-digit code from your'
@@ -2881,6 +2885,9 @@ prior to importing and no existing documents e.g. Invoices.',
     . ' experienced,'
     . ' and diligent individuals.',
   'site.soletrader.testimonial.we' => 'These are the testimonials',
+  'site.soletrader.testimonial.worker1' => 'This is my testimonial',
+  'site.soletrader.testimonial.worker2' => 'This is my testimonial',
+  'site.soletrader.testimonial.worker3' => 'This is my testimonial',
   'site.todays.date' => 'Today\'s date',
   'six.months' => 'Six Months',
   'smtp.mail.from' => 'SMTP Sender Address for system emails',
