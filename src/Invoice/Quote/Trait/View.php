@@ -514,12 +514,16 @@ trait View
         QTRR $quotetaxrateRepository
     ): Response {
         try {
-            $this->quote_tax_rate_service->deleteQuoteTaxRate(
-                $this->quotetaxrate($id, $quotetaxrateRepository)
-            );
-            $this->flashMessage('info', $this->translator->translate(
-                'record.successfully.deleted'
-            ));
+            $quote_tax_rate = $this->quotetaxrate($id, $quotetaxrateRepository);
+            if (null === $quote_tax_rate) {
+                // already gone (a stale page): nothing to delete, and a null must never reach the repository
+                $this->flashMessage('warning', $this->translator->translate('no.records'));
+            } else {
+                $this->quote_tax_rate_service->deleteQuoteTaxRate($quote_tax_rate);
+                $this->flashMessage('info', $this->translator->translate(
+                    'record.successfully.deleted'
+                ));
+            }
         } catch (\Exception $e) {
             unset($e);
             $this->flashMessage('danger', $this->translator->translate(

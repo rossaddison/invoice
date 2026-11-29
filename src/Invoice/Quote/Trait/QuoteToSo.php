@@ -437,8 +437,8 @@ trait QuoteToSo
             $soA->setTotal(
                 $basis_quote->getTotal() ?? 0.00
             );
+            $soR->save($newSo);
         }
-        $soR->save($newSo);
     }
 
     private function quoteToSoQuoteItems(

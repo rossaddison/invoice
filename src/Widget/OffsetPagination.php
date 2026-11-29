@@ -11,6 +11,7 @@ use Yiisoft\Widget\Widget;
 
 final class OffsetPagination extends Widget
 {
+    /** @var array<string, mixed> */
     private array $options = [];
 
     private ?Closure $urlGenerator = null;
@@ -47,6 +48,8 @@ final class OffsetPagination extends Widget
      *
      * {Related logic: see \Yiisoft\Html\Html::renderTagAttributes()} for
      *  details on how attributes are being rendered.
+     *
+     * @param array<string, mixed> $value
      *
      * @psalm-suppress PossiblyUnusedMethod
      */
@@ -169,8 +172,7 @@ final class OffsetPagination extends Widget
 
     protected function initOptions(): void
     {
-        Html::addCssClass($this->options, [
-            'aria-label' => 'Page navigation',
-        ]);
+        // an attribute of the <nav>, not a CSS class (it was passed to addCssClass, so the nav never carried it)
+        $this->options['aria-label'] ??= 'Page navigation';
     }
 }

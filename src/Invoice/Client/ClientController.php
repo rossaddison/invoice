@@ -119,7 +119,9 @@ final class ClientController extends BaseController
     {
         $cId = $currentRoute->getArgument('id');
         if (null !== $cId) {
-            return $cR->repoClientquery((int) $cId);
+            // the nullable lookup: repoClientquery() is declared to return a Client but returns null for an id that
+            // is gone, which is a TypeError (a 500) before any caller can say "not found"
+            return $cR->repoClientqueryOrig((int) $cId);
         }
         return null;
     }
@@ -433,8 +435,15 @@ final class ClientController extends BaseController
 
     public function delete(CurrentRoute $currentRoute, cR $cR): Response
     {
+        $client = $this->client($currentRoute, $cR);
+        if (null === $client) {
+            // already gone (a stale page, or the same delete sent twice): there is nothing to delete, and a null must
+            // never reach the repository, whose writer throws a TypeError that the catch below does not catch
+            $this->flashMessage('warning', $this->translator->translate('client.not.found'));
+            return $this->webService->getRedirectResponse(self::ROUTE_INDEX);
+        }
         try {
-            $this->clientService->deleteClient($this->client($currentRoute, $cR));
+            $this->clientService->deleteClient($client);
             $this->flashMessage(
                 'info',
                 $this->translator->translate('record.successfully.deleted')

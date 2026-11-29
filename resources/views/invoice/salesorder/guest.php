@@ -71,8 +71,15 @@ $resetColumnWidths = new HtmlButton()
 // now carries that too, added without touching the existing (deliberate
 // -- each tab keeps hinting at its own status color when inactive)
 // class logic.
-$soStatusTab = static fn (string $label, int $statusValue, string $inactiveClass, array $extraAttrs = []): string =>
-    Html::a(
+$soStatusTab = static function (
+    string $label,
+    int $statusValue,
+    string $inactiveClass,
+    array $extraAttrs = []
+) use ($urlGenerator, $status): string {
+    // the extra attributes are named, e.g. 'title' => '...'
+    /** @var array<string, string> $extraAttrs */
+    return Html::a(
         $label,
         $urlGenerator->generate('salesorder/guest', ['page' => 1, 'status' => $statusValue]),
         array_filter([
@@ -81,6 +88,7 @@ $soStatusTab = static fn (string $label, int $statusValue, string $inactiveClass
             ...$extraAttrs,
         ]),
     )->render();
+};
 
 $statusBar =   new Div()
     ->addClass('btn-group index-options')

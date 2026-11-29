@@ -383,8 +383,13 @@ trait View
     ): Response {
         try {
             $inv_tax_rate = $this->invtaxrate($id, $invtaxrateRepository);
-            $this->inv_tax_rate_service->deleteInvTaxRate($inv_tax_rate);
-            $this->flashMessage('info', $this->translator->translate('record.successfully.deleted'));
+            if (null === $inv_tax_rate) {
+                // already gone (a stale page): nothing to delete, and a null must never reach the repository
+                $this->flashMessage('warning', $this->translator->translate('no.records'));
+            } else {
+                $this->inv_tax_rate_service->deleteInvTaxRate($inv_tax_rate);
+                $this->flashMessage('info', $this->translator->translate('record.successfully.deleted'));
+            }
         } catch (\Exception $e) {
             $this->flashMessage('danger', $e->getMessage());
             unset($e);
