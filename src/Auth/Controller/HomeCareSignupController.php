@@ -653,6 +653,9 @@ final class HomeCareSignupController
             'amount' => $total,
             'note' => 'HomeCare signup — paid cash',
         ]);
+        // The invoice list reads paid and balance from the invoice amount, which only a recalculation updates from the
+        // payments: without this the invoice was Paid with 0.00 paid and the whole total still owing until someone opened it.
+        $d->invRecalculator->recalculate($invId);
         $invEntity = $d->iR->repoInvUnLoadedquery($invId);
         if ($invEntity !== null) {
             $invEntity->setStatusId(4);
