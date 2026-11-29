@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Invoice\PaymentInformation;
 
+use App\Invoice\PaymentInformation\Service\StripeKeyMode;
 use App\Invoice\PaymentInformation\Service\StripePaymentService;
 use App\Invoice\Setting\SettingRepository;
 use PHPUnit\Framework\MockObject\Stub;
@@ -68,6 +69,55 @@ final class StripePaymentServiceTest extends TestCase
             'gateway_stripe_publishableKey' => 'pk_test_123',
         ]);
         self::assertTrue($service->isConfigured());
+    }
+
+    public function testIsConfiguredTrueForTwoLiveKeys(): void
+    {
+        $service = $this->makeService([
+            'gateway_stripe_secretKey' => 'sk_live_123',
+            'gateway_stripe_publishableKey' => 'pk_live_123',
+        ]);
+        self::assertTrue($service->isConfigured());
+        self::assertSame(StripeKeyMode::Live, $service->secretKeyMode());
+    }
+
+    public function testIsConfiguredFalseWhenLiveSecretMeetsTestPublishable(): void
+    {
+        $service = $this->makeService([
+            'gateway_stripe_secretKey' => 'sk_live_123',
+            'gateway_stripe_publishableKey' => 'pk_test_123',
+        ]);
+        self::assertTrue($service->keysMismatch());
+        self::assertFalse($service->isConfigured());
+    }
+
+    public function testIsConfiguredFalseWhenTestSecretMeetsLivePublishable(): void
+    {
+        $service = $this->makeService([
+            'gateway_stripe_secretKey' => 'sk_test_123',
+            'gateway_stripe_publishableKey' => 'pk_live_123',
+        ]);
+        self::assertFalse($service->isConfigured());
+    }
+
+    public function testIsConfiguredFalseWhenKeysAreNotStripeKeys(): void
+    {
+        $service = $this->makeService([
+            'gateway_stripe_secretKey' => 'something',
+            'gateway_stripe_publishableKey' => 'something',
+        ]);
+        self::assertSame(StripeKeyMode::Unknown, $service->secretKeyMode());
+        self::assertFalse($service->isConfigured());
+    }
+
+    public function testKeyModeFromPrefixCoversRestrictedKeys(): void
+    {
+        self::assertSame(StripeKeyMode::Test, StripeKeyMode::fromKey('rk_test_abc'));
+        self::assertSame(StripeKeyMode::Live, StripeKeyMode::fromKey('rk_live_abc'));
+        self::assertSame(StripeKeyMode::Unknown, StripeKeyMode::fromKey(''));
+        self::assertSame(StripeKeyMode::Unknown, StripeKeyMode::fromKey('whsec_test_abc'));
+        self::assertSame('LIVE MODE', StripeKeyMode::Live->label());
+        self::assertSame('TEST MODE', StripeKeyMode::Test->label());
     }
 
     public function testGetPublishableKeyReturnsEmptyWhenNotSet(): void

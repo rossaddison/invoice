@@ -1009,6 +1009,7 @@ final class PaymentInformationController
             'total'          => $ctx->total,
             'companyLogo'    => $this->logoRenderer->companyLogo(),
             'stripeLogo'     => $this->logoRenderer->stripeLogo(),
+            'stripe_mode'    => $this->stripePaymentService->secretKeyMode(),
             'title'          => Stripe::getApiVersion()
                                     . ' - PCI Compliant - is enabled. ',
         ];

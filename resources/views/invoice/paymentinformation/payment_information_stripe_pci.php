@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Invoice\Asset\pciAsset\StripeVersionTenAsset;
+use App\Invoice\PaymentInformation\Service\StripeKeyMode;
 use Yiisoft\Html\Html as H;
 
 /**
@@ -43,6 +44,7 @@ use Yiisoft\Html\Html as H;
  * @var string $pci_client_publishable_key
  * @var string $stripeLogo
  * @var string $title
+ * @var StripeKeyMode $stripe_mode
  */
 
 $assetManager->register(StripeVersionTenAsset::class);
@@ -95,6 +97,11 @@ if ($disable_form === false) {
         echo H::closeTag('div');
         echo H::tag('br');
         echo H::tag('Div', H::tag('H4', $title));
+        // Stripe's mode is the key prefix, so say which one is in use.
+        echo H::tag('div', H::tag('span', $stripe_mode->label(), [
+            'class' => 'badge fs-6 '
+                . ($stripe_mode === StripeKeyMode::Live ? 'text-bg-danger' : 'text-bg-warning'),
+        ]), ['class' => 'text-center']);
         echo H::openTag('div', ['class' => 'text-center']);
          echo $stripeLogo;
         echo H::closeTag('div');

@@ -50,7 +50,41 @@ class StripePaymentService implements PaymentGatewayInterface
         );
         $publishableKey = $this->getPublishableKey();
 
-        return $secretKey !== '' && $publishableKey !== '';
+        if ($secretKey === '' || $publishableKey === '') {
+            return false;
+        }
+
+        if ($this->keysMismatch()) {
+            $this->logger->error('Stripe keys refused: the secret and publishable keys are for different modes.', [
+                'secret_mode' => $this->secretKeyMode()->value,
+                'publishable_mode' => $this->publishableKeyMode()->value,
+            ]);
+            return false;
+        }
+
+        return true;
+    }
+
+    public function secretKeyMode(): StripeKeyMode
+    {
+        return StripeKeyMode::fromKey((string) $this->settings->decode(
+            $this->settings->getSetting('gateway_stripe_secretKey') ?: ''
+        ));
+    }
+
+    public function publishableKeyMode(): StripeKeyMode
+    {
+        return StripeKeyMode::fromKey($this->getPublishableKey());
+    }
+
+    /**
+     * A test key beside a live key, or either key not recognisable as Stripe's,
+     * fails the pair. The Stripe form must not start on such a pair.
+     */
+    public function keysMismatch(): bool
+    {
+        $secret = $this->secretKeyMode();
+        return $secret === StripeKeyMode::Unknown || $secret !== $this->publishableKeyMode();
     }
 
     public function getPublishableKey(): string
