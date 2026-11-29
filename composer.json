@@ -169,6 +169,7 @@
         "google/protobuf": ">=5.36.2",
         "guzzlehttp/promises": ">=2.6.2",
         "mockery/mockery": "^1.6.12",
+        "phpstan/phpstan": "^2.3.7",
         "phpunit/php-code-coverage": ">=14.2.2",
         "phpunit/phpunit": ">=13.1.4",
         "rector/rector": "^2.9.2",

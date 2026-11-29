@@ -1,0 +1,18 @@
+# PHPStan runs beside Psalm (psalm.xml): Psalm stays the strict gate at errorLevel 1, PHPStan is a second opinion that
+# is updated more often and reads some things Psalm does not (the Yii packages' own PHPStan types, for one).
+# It starts at level 1 with a baseline and is raised one level at a time: see
+# docs/PSALM_VS_PHPSTAN_EVALUATION_NOVEMBER_2026.md. Run: vendor/bin/phpstan analyse
+includes:
+    - phpstan-baseline.neon
+
+parameters:
+    level: 1
+    paths:
+        - config
+        - src
+    excludePaths:
+        analyse:
+            # Legacy language files are plain arrays, nothing to analyse
+            - src/Invoice/Language
+    tmpDir: runtime/phpstan
+    reportUnmatchedIgnoredErrors: true

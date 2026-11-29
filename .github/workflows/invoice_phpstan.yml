@@ -1,0 +1,82 @@
+on:
+  pull_request:
+    branches:
+      main
+    paths-ignore:
+      - 'docs/**'
+      - 'README.md'
+      - 'CHANGELOG.md'
+      - '.gitignore'
+      - '.gitattributes'
+
+  push:
+    branches:
+      main
+    paths-ignore:
+      - 'docs/**'
+      - 'README.md'
+      - 'CHANGELOG.md'
+      - '.gitignore'
+      - '.gitattributes'
+
+  schedule:
+    - cron: '0 1 * * *'
+
+name: invoice phpstan
+
+# PHPStan beside Psalm (invoice_static.yml), not instead of it. Level and baseline are in phpstan.neon and
+# phpstan-baseline.neon; see docs/PSALM_VS_PHPSTAN_EVALUATION_NOVEMBER_2026.md.
+jobs:
+  phpstan:
+    name: PHPStan PHP ${{ matrix.php }}-${{ matrix.os }}
+
+    runs-on: ${{ matrix.os }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            php: '8.5'
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Install PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: fileinfo, pdo, pdo_sqlite, intl, gd, openssl, dom, json, mbstring, curl
+          tools: composer:v2
+          coverage: none
+          # The full codebase needs more than the 128M default
+          ini-values: memory_limit=-1
+
+      - name: Determine composer cache directory
+        run: echo "COMPOSER_CACHE_DIR=$(composer config cache-dir)" >> $GITHUB_ENV
+
+      - name: Cache dependencies installed with composer
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ${{ env.COMPOSER_CACHE_DIR }}
+          key: php${{ matrix.php }}-composer-${{ hashFiles('**/composer.lock') }}
+          restore-keys: |
+            php${{ matrix.php }}-composer-
+
+      # `install` from composer.lock, as in invoice_static.yml: an unrelated pull request must not turn red because a
+      # package released that morning. Upgrades are deliberate: `composer update` locally, then run PHPStan.
+      - name: Install dependencies with composer
+        run: composer install --prefer-dist --no-interaction --no-progress --optimize-autoloader --ansi
+
+      - name: Cache PHPStan result cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: runtime/phpstan
+          key: phpstan-${{ matrix.php }}-${{ github.sha }}
+          restore-keys: |
+            phpstan-${{ matrix.php }}-
+
+      # --error-format=github makes each error an annotation on the pull request's changed line
+      - name: PHPStan
+        run: vendor/bin/phpstan analyse --no-progress --error-format=github
