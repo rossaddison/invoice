@@ -483,10 +483,15 @@ final class HomeCareSignupController
         if ($categorySecondaryId !== HomeCareSignupForm::NEW_AREA_SECONDARY_CATEGORY_ID) {
             return $categorySecondaryId;
         }
-        $existing = $d->areaPlaceholder->existingFor($pending->getStreet());
-        if (null !== $existing) {
-            return $existing;
-        }
+        return $d->areaPlaceholder->existingFor($pending->getStreet()) ?? $this->createPlaceholderArea($d);
+    }
+
+    /**
+     * A new "not set yet" placeholder area under the lowest-id CategoryPrimary, or null when there is no CategoryPrimary at all
+     * to file it under (an unconfigured install).
+     */
+    private function createPlaceholderArea(HomeCareSignupConfirmDeps $d): ?int
+    {
         $categoryPrimary = $d->cpR->repoFirstByIdQuery();
         if ($categoryPrimary === null) {
             return null;

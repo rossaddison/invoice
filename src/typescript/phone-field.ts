@@ -97,7 +97,7 @@ export function countryChoices(raw: string | undefined): Array<{ code: CountryCo
             return undefined;
         }
     })();
-    return [...getCountries()].sort().map((code) => ({ code, name: names?.of(code) }));
+    return [...getCountries()].sort((a, b) => a.localeCompare(b)).map((code) => ({ code, name: names?.of(code) }));
 }
 
 function parseCountryList(raw: string | undefined): Record<string, string> | undefined {

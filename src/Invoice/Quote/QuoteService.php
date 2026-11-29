@@ -74,23 +74,7 @@ final readonly class QuoteService
         $previousClientId = $model->hasIdentity() ? $model->getClientId() : null;
         $this->persist($array, $model);
 
-        /**
-         * Give a legitimate quote number to a quote that currently:
-         * 1. Exists
-         * 2. Has no quote number
-         * 3. Has a status of 'draft'
-         */
-        if ($model->hasIdentity() &&
-            (strlen($model->getNumber() ?? '') == 0)  &&
-            ($array['status_id'] == 1)) {
-            $model->setNumber(
-                (string) $gR->generateNumber(
-                    (int) $array['group_id'],
-                    true
-                )
-            );
-        }
-
+        $this->numberADraft($model, $array, $gR);
         $datetime_created = new \DateTimeImmutable();
         /**
          * @var string $array['date_created']
@@ -103,6 +87,40 @@ final readonly class QuoteService
             ) ?: new \DateTimeImmutable('1901/01/01')
         );
 
+        $this->applyFields($model, $array);
+        if (!$model->hasIdentity()) {
+            $this->initNewQuote($model, $array, $s, $gR, $user);
+        } elseif ($this->clientChanged($previousClientId, $array) && !isset($array['user_id'])) {
+            $this->giveToUser($model, $user);
+        }
+        $this->repository->save($model);
+        return $model;
+    }
+
+    /**
+     * Give a legitimate quote number to a quote that currently:
+     * 1. Exists
+     * 2. Has no quote number
+     * 3. Has a status of 'draft'
+     *
+     * @param array $array
+     */
+    private function numberADraft(Quote $model, array $array, GR $gR): void
+    {
+        if ($model->hasIdentity()
+            && 0 === strlen($model->getNumber() ?? '')
+            && 1 == $array['status_id']) {
+            $model->setNumber((string) $gR->generateNumber((int) $array['group_id'], true));
+        }
+    }
+
+    /**
+     * The fields that are given in the array, and only those.
+     *
+     * @param array $array
+     */
+    private function applyFields(Quote $model, array $array): void
+    {
         isset($array['inv_id']) ?
             $model->setInvId((int) $array['inv_id']) : '';
         isset($array['so_id']) ?
@@ -127,13 +145,6 @@ final readonly class QuoteService
             $model->setPassword((string) $array['password']) : '';
         isset($array['notes']) ?
             $model->setNotes((string) $array['notes']) : '';
-        if (!$model->hasIdentity()) {
-            $this->initNewQuote($model, $array, $s, $gR, $user);
-        } elseif ($this->clientChanged($previousClientId, $array) && !isset($array['user_id'])) {
-            $this->giveToUser($model, $user);
-        }
-        $this->repository->save($model);
-        return $model;
     }
 
     /**

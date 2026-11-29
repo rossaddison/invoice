@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Invoice\Dwelling;
 
+use App\Infrastructure\Persistence\Client\Client;
 use App\Invoice\Client\ClientDwellingRepository;
 use App\Invoice\Client\ClientRepository;
 
@@ -57,22 +58,23 @@ final readonly class DwellingClientLinker
      */
     private function refusal(int $dwellingId, int $clientId, array $usedClients): ?string
     {
-        if (null === $this->dwellings->repoDwellingQuery($dwellingId)) {
-            return DwellingLinkResult::NOT_FOUND;
-        }
-        if (isset($usedClients[$clientId])) {
-            return DwellingLinkResult::CLIENT_TWICE;
-        }
-        $client = $this->clients->repoClientqueryOrig($clientId);
-        if (null === $client) {
-            return DwellingLinkResult::NOT_FOUND;
-        }
-        $has = $client->getDwellingId();
-        if (null !== $has && $has > 0) {
-            return DwellingLinkResult::CLIENT_HAS_DWELLING;
-        }
-        if ($this->held->isClaimedByAnother($dwellingId, $clientId)) {
-            return DwellingLinkResult::DWELLING_TAKEN;
+        $client = null;
+        // the client is looked up the first time a check needs them, and not again
+        $lookup = function () use (&$client, $clientId): ?Client {
+            return $client ??= $this->clients->repoClientqueryOrig($clientId);
+        };
+        // in order: the first that applies refuses the pair, and a check only runs when the ones before it passed
+        $checks = [
+            [DwellingLinkResult::NOT_FOUND, fn (): bool => null === $this->dwellings->repoDwellingQuery($dwellingId)],
+            [DwellingLinkResult::CLIENT_TWICE, static fn (): bool => isset($usedClients[$clientId])],
+            [DwellingLinkResult::NOT_FOUND, static fn (): bool => null === $lookup()],
+            [DwellingLinkResult::CLIENT_HAS_DWELLING, static fn (): bool => ($lookup()?->getDwellingId() ?? 0) > 0],
+            [DwellingLinkResult::DWELLING_TAKEN, fn (): bool => $this->held->isClaimedByAnother($dwellingId, $clientId)],
+        ];
+        foreach ($checks as [$reason, $applies]) {
+            if ($applies()) {
+                return $reason;
+            }
         }
 
         return null;

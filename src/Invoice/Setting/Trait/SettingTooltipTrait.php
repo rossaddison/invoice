@@ -229,6 +229,11 @@ trait SettingTooltipTrait
 
     private function tooltipArrayB(): array
     {
+        return array_merge($this->tooltipArrayB1(), $this->tooltipArrayB2());
+    }
+
+    private function tooltipArrayB1(): array
+    {
         return [
             'default_list_limit' => [
                 'why' => 'This value is used with the Paginator to limit the'
@@ -296,6 +301,12 @@ trait SettingTooltipTrait
                 'where' => 'views/layout/invoice and also in'
                 . ' InvoiceController/install_default_settings_on_first_run',
             ],
+        ];
+    }
+
+    private function tooltipArrayB2(): array
+    {
+        return [
             'email_send_method' => [
                 'why' => 'Symfony mailer is now the default mailer. '
                 . 'What is ESMTP? In response to the rampant spam problem on'
@@ -482,7 +493,7 @@ trait SettingTooltipTrait
                 . ' the General tab.',
                 'where' => 'src/Invoice/Inv/HomeCareCleaningEligibilityService.php,'
                 . ' src/Invoice/Inv/Trait/HomeCareScan.php,'
-                . ' src/Invoice/Family/FamilyController.php (generateDwellings),'
+                . ' src/Invoice/Family/GenerateDwellingsAction.php,'
                 . ' src/Invoice/Dwelling/DwellingController.php (linkClients),'
                 . ' resources/views/invoice/client/view.php,'
                 . ' resources/views/invoice/inv/guest.php and'

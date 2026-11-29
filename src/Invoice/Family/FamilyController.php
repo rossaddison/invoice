@@ -8,7 +8,6 @@ use App\Invoice\BaseController;
 use App\Infrastructure\Persistence\Family\Family;
 use App\Infrastructure\Persistence\FamilyCustom\FamilyCustom;
 use App\Infrastructure\Persistence\Product\Product;
-use App\Invoice\Dwelling\DwellingGenerator;
 use App\Invoice\Enum\ProductType;
 use App\Invoice\Family\Widget\FamilyListWidget;
 use App\Invoice\Setting\SettingRepository as sR;
@@ -102,13 +101,14 @@ final class FamilyController extends BaseController
             '',
         );
         $body = $request->getParsedBody();
+        $homeCareEnabled = $this->sR->getSetting('homecare_auto_invoice_enabled') === '1';
         $widget = FamilyListWidget::widget()
             ->withPaginator($paginator)
             ->withCpR($cpR)
             ->withCsR($csR)
             ->withCsrf((string) (is_array($body) ? ($body['_csrf'] ?? '') : ''))
             ->withGridSummary($gridSummary)
-            ->withHomeCareEnabled($this->homeCareEnabled())
+            ->withHomeCareEnabled($homeCareEnabled)
             ->withSortString($sortString);
         if ($request->hasHeader('Hx-Request')) {
             return $htmlResponseFactory->createResponse($widget->render());
@@ -120,7 +120,7 @@ final class FamilyController extends BaseController
             'paginator'               => $paginator,
             'gridSummary'             => $gridSummary,
             'sortString'              => $sortString,
-            'homeCareEnabled'         => $this->homeCareEnabled(),
+            'homeCareEnabled'         => $homeCareEnabled,
             'modal_generate_products' => $this->indexModalGenerateProducts($taxRateRepository, $unitRepository),
         ];
         return $this->webViewRenderer->render('index', $parameters);
@@ -578,81 +578,6 @@ final class FamilyController extends BaseController
         }
         return $this->factory->createResponse(Json::encode($responseData))
             ->withHeader('Content-Type', 'application/json');
-    }
-
-    /**
-     * Whether Home Care is switched on (HomeCare tab, auto invoice): the Dwelling Generator is part of it.
-     */
-    private function homeCareEnabled(): bool
-    {
-        return $this->sR->getSetting('homecare_auto_invoice_enabled') === '1';
-    }
-
-    /**
-     * The Dwelling Generator: one Dwelling for each house number of the comma list of every ticked family, then on to
-     * the page where each dwelling is linked to a client. A house number that already has a dwelling is not made
-     * again but is still offered for linking. Only while Home Care is switched on.
-     */
-    public function generateDwellings(Request $request, fR $familyRepository, DwellingGenerator $generator): Response
-    {
-        if (!$this->homeCareEnabled()) {
-            $this->flash->add('warning', $this->translator->translate('dwellings.generate.homecare.off'), true);
-            return $this->webService->getRedirectResponse('family/index');
-        }
-        $body = $request->getParsedBody();
-        $familyIds = is_array($body) && isset($body['family_ids'])
-            ? array_map(static fn (mixed $v): int => is_scalar($v) ? (int) $v : 0, array_values((array) $body['family_ids']))
-            : [];
-        if ($familyIds === []) {
-            $this->flash->add('warning', $this->translator->translate('dwellings.generate.no.family.ticked'), true);
-            return $this->webService->getRedirectResponse('family/index');
-        }
-        $created = 0;
-        $existing = 0;
-        /** @var list<int> $dwellingIds */
-        $dwellingIds = [];
-        /** @var list<string> $invalid */
-        $invalid = [];
-        foreach ($familyIds as $familyId) {
-            $family = $familyRepository->repoFamilyquery($familyId);
-            if (null === $family) {
-                continue;
-            }
-            $commalist = trim($family->getFamilyCommalist() ?? '');
-            if ('' === $commalist) {
-                $this->flash->add(
-                    'warning',
-                    sprintf($this->translator->translate('dwellings.generate.family.no.commalist'), $family->getFamilyName() ?? ''),
-                    true,
-                );
-                continue;
-            }
-            $result = $generator->generate($family->reqId(), $commalist);
-            $created += count($result->createdIds);
-            $existing += count($result->existingIds);
-            $dwellingIds = [...$dwellingIds, ...$result->allIds()];
-            $invalid = [...$invalid, ...$result->invalid];
-        }
-        $this->flash->add(
-            'success',
-            sprintf($this->translator->translate('dwellings.generated.summary'), $created, $existing),
-            true,
-        );
-        if ($invalid !== []) {
-            $this->flash->add(
-                'warning',
-                sprintf($this->translator->translate('dwellings.generated.invalid'), implode(', ', $invalid)),
-                true,
-            );
-        }
-        if ($dwellingIds === []) {
-            return $this->webService->getRedirectResponse('family/index');
-        }
-        return $this->webService->getRedirectResponse(
-            'dwelling/linkClients',
-            [],
-            ['dwelling_ids' => implode(',', array_unique($dwellingIds))],
-        );
     }
 
     /**

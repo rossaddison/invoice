@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Auth\Permissions;
 use App\Invoice\Family\FamilyController;
+use App\Invoice\Family\GenerateDwellingsAction;
 use App\Middleware\RoutePermission;
 use Yiisoft\DataResponse\Middleware\JsonDataResponseMiddleware;
 use Yiisoft\Http\Method;
@@ -76,7 +77,7 @@ return [
         Route::post('/family/generateDwellings')
             ->name('family/generateDwellings')
             ->middleware(RoutePermission::check(Permissions::EDIT_INV))
-            ->action([FamilyController::class, 'generateDwellings']),
+            ->action([GenerateDwellingsAction::class, 'generate']),
 
         // Cleaning run: display drag-and-drop street order page
         Route::get('/family/street-order')

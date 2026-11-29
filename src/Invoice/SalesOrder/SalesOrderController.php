@@ -477,43 +477,63 @@ final class SalesOrderController extends BaseController
         SalesOrderEditDependencies $d,
     ): Response {
         $so = $this->salesorder($currentRoute, $d->soR);
-        if (!$so || !($this->rbac->isObserver($so, $d->ucR, $d->uiR) || $this->rbac->isAdmin()
-                || $this->rbac->isAccountant())) {
+        if (!$so || !$this->mayEdit($so, $d)) {
             return $this->webService->getRedirectResponse('salesorder/index');
         }
         $form = SalesOrderForm::show($so);
         $parameters = $this->editParameters($so, $form, $d);
         if ($request->getMethod() === Method::POST) {
-            $body = $request->getParsedBody();
-            if ($formHydrator->populateFromPostAndValidate($form, $request) && is_array($body)) {
-                // A customer (observer) may not change the client, status, discount, links or guest credentials
-                $isStaff = $this->rbac->isAdmin() || $this->rbac->isAccountant();
-                // staff may move the order to another client; it then belongs to that client's user
-                $toSave = $isStaff
-                    ? $d->ownerFollowsClient->forStaffSave($so, $body)
-                    : SalesOrderEditInput::forObserver($body, $so);
-                if (null === $toSave) {
-                    $this->flashMessage('warning', $this->translator->translate('record.client.no.single.active.user'));
-                    $parameters['alert'] = $this->alert();
-                    $parameters['form'] = $form;
-                    return $this->webViewRenderer->render('_form_edit', $parameters);
-                }
-                $this->salesorderService->saveSo($so, $toSave);
-                $this->flashMessage(
-                    'success',
-                    $this->translator->translate(
-                        'record.successfully.updated'
-                    )
-                );
-                return $this->webService->getRedirectResponse(
-                    'salesorder/index'
-                );
+            $response = $this->saveEdit($request, $formHydrator, $d, $so, $form, $parameters);
+            if (null !== $response) {
+                return $response;
             }
-            $parameters['errors'] =
-            $form->getValidationResult()->getErrorMessagesIndexedByProperty();
-            $parameters['form'] = $form;
         }
         return $this->webViewRenderer->render('_form_edit', $parameters);
+    }
+
+    /**
+     * Who may open the edit form: the customer the order belongs to (observer), an administrator or an accountant.
+     */
+    private function mayEdit(SalesOrder $so, SalesOrderEditDependencies $d): bool
+    {
+        return $this->rbac->isObserver($so, $d->ucR, $d->uiR) || $this->rbac->isAdmin() || $this->rbac->isAccountant();
+    }
+
+    /**
+     * The posted edit form: saved and on to the list, or null when the form is to be shown again, with the reasons in
+     * $parameters (failed validation) or the warning from a staff move to a client without a single active user.
+     *
+     * @param array<string, mixed> $parameters the view parameters, completed here when the form is shown again
+     */
+    private function saveEdit(
+        Request $request,
+        FormHydrator $formHydrator,
+        SalesOrderEditDependencies $d,
+        SalesOrder $so,
+        SalesOrderForm $form,
+        array &$parameters,
+    ): ?Response {
+        $body = $request->getParsedBody();
+        if (!$formHydrator->populateFromPostAndValidate($form, $request) || !is_array($body)) {
+            $parameters['errors'] = $form->getValidationResult()->getErrorMessagesIndexedByProperty();
+            $parameters['form'] = $form;
+            return null;
+        }
+        // A customer (observer) may not change the client, status, discount, links or guest credentials
+        $isStaff = $this->rbac->isAdmin() || $this->rbac->isAccountant();
+        // staff may move the order to another client; it then belongs to that client's user
+        $toSave = $isStaff
+            ? $d->ownerFollowsClient->forStaffSave($so, $body)
+            : SalesOrderEditInput::forObserver($body, $so);
+        if (null === $toSave) {
+            $this->flashMessage('warning', $this->translator->translate('record.client.no.single.active.user'));
+            $parameters['alert'] = $this->alert();
+            $parameters['form'] = $form;
+            return null;
+        }
+        $this->salesorderService->saveSo($so, $toSave);
+        $this->flashMessage('success', $this->translator->translate('record.successfully.updated'));
+        return $this->webService->getRedirectResponse('salesorder/index');
     }
 
     /**

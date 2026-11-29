@@ -277,46 +277,62 @@ final class ClientController extends BaseController
         $form = $parameters['form'];
         $parameters = array_merge($parameters, $this->dwellingParameters($d->dwellingPicker, $client->getDwellingId()));
 
-        if ($request->getMethod() === Method::POST) {
-            $body = $request->getParsedBody() ?? [];
-            if (is_array($body) && $this->dwellingClaimed(self::postedDwellingId($body), $client->reqId(), $d->dwellingPicker)) {
-                $parameters['errors'] = $this->dwellingClaimedErrors();
-            } elseif (is_array($body) && ($nameErrors = $d->nameGuard->errorsForEdit($client, $body, $form->getFormName())) !== []) {
-                // keep what was typed on the form, and show its own field errors next to the refusal
-                $formHydrator->populateAndValidate($form, $body);
-                $parameters['form']   = $form;
-                $parameters['errors'] = array_merge(
-                    $form->getValidationResult()->getErrorMessagesIndexedByProperty(),
-                    $nameErrors,
-                );
-            } elseif (is_array($body)) {
-                $returned_form = $this->saveFormFields($body, $form, $client, $formHydrator);
-                $parameters['body'] = $body;
-                if ($returned_form->isValid() && $client->hasIdentity()) {
-                    $this->processCustomFields(
-                        $body,
-                        $formHydrator,
-                        $this->clientCustomFieldProcessor,
-                        $client->reqId()
-                    );
-                    $this->flashMessage(
-                        'info',
-                        $this->translator->translate('record.successfully.updated')
-                    );
-                    $redirect = $this->redirectAfterEdit($origin);
-                    if (null !== $redirect) {
-                        return $redirect;
-                    }
-                } else {
-                    $parameters['form']   = $returned_form;
-                    $parameters['errors'] =
-                        $returned_form->getValidationResult()
-                                      ->getErrorMessagesIndexedByProperty();
-                }
+        $body = $request->getParsedBody() ?? [];
+        if ($request->getMethod() === Method::POST && is_array($body)) {
+            $posted = $this->editPosted($body, $parameters, $form, $client, $origin, $formHydrator, $d);
+            if ($posted instanceof Response) {
+                return $posted;
             }
+            $parameters = $posted;
         }
 
         return $this->webViewRenderer->render('_form', $parameters);
+    }
+
+    /**
+     * The posted edit form. The redirect Response when it was saved and the origin has somewhere to go back to, otherwise
+     * the view parameters with what to show again: the refusals (dwelling already held, name taken) or the saved form.
+     *
+     * @param array<array-key, mixed> $body
+     * @param array<string, mixed> $parameters
+     *
+     * @return array<string, mixed>|Response
+     */
+    private function editPosted(
+        array $body,
+        array $parameters,
+        ClientForm $form,
+        Client $client,
+        ?string $origin,
+        FormHydrator $formHydrator,
+        ClientEditDeps $d,
+    ): array|Response {
+        if ($this->dwellingClaimed(self::postedDwellingId($body), $client->reqId(), $d->dwellingPicker)) {
+            $parameters['errors'] = $this->dwellingClaimedErrors();
+            return $parameters;
+        }
+        $nameErrors = $d->nameGuard->errorsForEdit($client, $body, $form->getFormName());
+        if ([] !== $nameErrors) {
+            // keep what was typed on the form, and show its own field errors next to the refusal
+            $formHydrator->populateAndValidate($form, $body);
+            $parameters['form']   = $form;
+            $parameters['errors'] = array_merge(
+                $form->getValidationResult()->getErrorMessagesIndexedByProperty(),
+                $nameErrors,
+            );
+            return $parameters;
+        }
+        $returned_form = $this->saveFormFields($body, $form, $client, $formHydrator);
+        $parameters['body'] = $body;
+        if (!$returned_form->isValid() || !$client->hasIdentity()) {
+            $parameters['form']   = $returned_form;
+            $parameters['errors'] = $returned_form->getValidationResult()->getErrorMessagesIndexedByProperty();
+            return $parameters;
+        }
+        $this->processCustomFields($body, $formHydrator, $this->clientCustomFieldProcessor, $client->reqId());
+        $this->flashMessage('info', $this->translator->translate('record.successfully.updated'));
+
+        return $this->redirectAfterEdit($origin) ?? $parameters;
     }
 
     /**

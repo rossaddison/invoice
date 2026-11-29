@@ -34,19 +34,25 @@ final readonly class HomeCareHouseClient
         if ([] === $clients) {
             return HomeCareHouseDecision::create();
         }
-        if (count($clients) > 1) {
-            return HomeCareHouseDecision::taken();
-        }
-        $client = $clients[0];
+
+        // more than one client on the house is for staff; one is joined only when it can be
+        return 1 === count($clients) && $this->canJoin($clients[0], $accountEmail)
+            ? HomeCareHouseDecision::link($clients[0])
+            : HomeCareHouseDecision::taken();
+    }
+
+    /**
+     * A client can be joined when it has no user yet (a client has one user) and does not carry a different email (that is staff's
+     * data, not this resident's to replace): no email, or the same one.
+     */
+    private function canJoin(Client $client, string $accountEmail): bool
+    {
         if (null !== $this->userClients->repoUserquery($client->reqId())) {
-            return HomeCareHouseDecision::taken();
+            return false;
         }
         $existingEmail = mb_strtolower(trim($client->getClientEmail()));
-        if ('' !== $existingEmail && $existingEmail !== mb_strtolower(trim($accountEmail))) {
-            return HomeCareHouseDecision::taken();
-        }
 
-        return HomeCareHouseDecision::link($client);
+        return '' === $existingEmail || $existingEmail === mb_strtolower(trim($accountEmail));
     }
 
     /**

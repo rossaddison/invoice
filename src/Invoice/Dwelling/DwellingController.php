@@ -111,18 +111,10 @@ final class DwellingController extends BaseController
         ClientDwellingRepository $held,
         DwellingClientLinker $linker,
     ): Response {
-        if ($this->sR->getSetting('homecare_auto_invoice_enabled') !== '1') {
-            $this->flash->add('warning', $this->translator->translate('dwellings.generate.homecare.off'), true);
-            return $this->webService->getRedirectResponse('family/index');
-        }
-        $queryParams = $request->getQueryParams();
-        $raw = isset($queryParams['dwelling_ids']) && is_string($queryParams['dwelling_ids']) ? $queryParams['dwelling_ids'] : '';
-        $ids = array_values(array_unique(array_filter(
-            array_map('intval', explode(',', $raw)),
-            static fn (int $id): bool => $id > 0,
-        )));
-        if ($ids === []) {
-            return $this->webService->getRedirectResponse('family/index');
+        $ids = $this->dwellingIdsInAddress($request);
+        $stop = $this->stopLinking($ids);
+        if (null !== $stop) {
+            return $stop;
         }
         $query = ['dwelling_ids' => implode(',', $ids)];
         if ($request->getMethod() === Method::POST) {
@@ -130,6 +122,59 @@ final class DwellingController extends BaseController
             return $this->webService->getRedirectResponse('dwelling/linkClients', [], $query);
         }
 
+        return $this->webViewRenderer->render('link_clients', [
+            'alert' => $this->alert(),
+            'rows' => $this->linkRows($ids, $dwellingRepository, $familyRepository, $held),
+            'clients' => ClientOptionLabels::for($held->repoClientsWithoutDwelling()),
+            'actionUrl' => $query,
+        ]);
+    }
+
+    /**
+     * The dwelling ids named in the address (?dwelling_ids=1,2,3), each once, no zero or negative.
+     *
+     * @return list<int>
+     */
+    private function dwellingIdsInAddress(Request $request): array
+    {
+        $queryParams = $request->getQueryParams();
+        $raw = isset($queryParams['dwelling_ids']) && is_string($queryParams['dwelling_ids']) ? $queryParams['dwelling_ids'] : '';
+
+        return array_values(array_unique(array_filter(
+            array_map('intval', explode(',', $raw)),
+            static fn (int $id): bool => $id > 0,
+        )));
+    }
+
+    /**
+     * Where to send the visitor instead of showing the page: back to the family list with a warning while Home Care is
+     * switched off, back to it silently when the address names no dwelling; null when the page can be shown.
+     *
+     * @param list<int> $ids
+     */
+    private function stopLinking(array $ids): ?Response
+    {
+        if ($this->sR->getSetting('homecare_auto_invoice_enabled') !== '1') {
+            $this->flash->add('warning', $this->translator->translate('dwellings.generate.homecare.off'), true);
+            return $this->webService->getRedirectResponse('family/index');
+        }
+
+        return [] === $ids ? $this->webService->getRedirectResponse('family/index') : null;
+    }
+
+    /**
+     * One row per dwelling that still exists, in street and house-number order: who holds it, if anybody.
+     *
+     * @param list<int> $ids
+     *
+     * @return list<array{id: int, street: string, number: string, sort: array, heldBy: ?string}>
+     */
+    private function linkRows(
+        array $ids,
+        DwellingRepository $dwellingRepository,
+        FamilyRepository $familyRepository,
+        ClientDwellingRepository $held,
+    ): array {
         $rows = [];
         foreach ($ids as $id) {
             $dwelling = $dwellingRepository->repoDwellingQuery($id);
@@ -149,14 +194,8 @@ final class DwellingController extends BaseController
         }
         usort($rows, static fn (array $a, array $b): int => $a['sort'] <=> $b['sort']);
 
-        return $this->webViewRenderer->render('link_clients', [
-            'alert' => $this->alert(),
-            'rows' => $rows,
-            'clients' => ClientOptionLabels::for($held->repoClientsWithoutDwelling()),
-            'actionUrl' => $query,
-        ]);
+        return $rows;
     }
-
     /**
      * @param list<int> $allowed the dwellings named in the address: no other dwelling can be linked from here
      */
