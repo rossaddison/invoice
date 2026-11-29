@@ -54,20 +54,20 @@ final class UnitRepository extends Select\Repository
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|Unit|null $unit
+     * @param array|Unit $unit
      * @throws Throwable
      */
-    public function save(array|Unit|null $unit): void
+    public function save(array|Unit $unit): void
     {
         $this->entityWriter->write([$unit]);
     }
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|Unit|null $unit
+     * @param array|Unit $unit
      * @throws Throwable
      */
-    public function delete(array|Unit|null $unit): void
+    public function delete(array|Unit $unit): void
     {
         $this->entityWriter->delete([$unit]);
     }

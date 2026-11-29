@@ -91,20 +91,20 @@ final class ProductRepository extends Select\Repository implements ProductReposi
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|Product|null $product
+     * @param array|Product $product
      * @throws Throwable
      */
-    public function save(array|Product|null $product): void
+    public function save(array|Product $product): void
     {
         $this->entityWriter->write([$product]);
     }
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|Product|null $product
+     * @param array|Product $product
      * @throws Throwable
      */
-    public function delete(array|Product|null $product): void
+    public function delete(array|Product $product): void
     {
         $this->entityWriter->delete([$product]);
     }

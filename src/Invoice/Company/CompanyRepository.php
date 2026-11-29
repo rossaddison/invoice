@@ -55,20 +55,20 @@ final class CompanyRepository extends Select\Repository
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|Company|null $company
+     * @param array|Company $company
      * @throws Throwable
      */
-    public function save(array|Company|null $company): void
+    public function save(array|Company $company): void
     {
         $this->entityWriter->write([$company]);
     }
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|Company|null $company
+     * @param array|Company $company
      * @throws Throwable
      */
-    public function delete(array|Company|null $company): void
+    public function delete(array|Company $company): void
     {
         $this->entityWriter->delete([$company]);
     }

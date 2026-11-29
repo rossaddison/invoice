@@ -80,22 +80,22 @@ final class RecoveryCodeRepository extends Select\Repository
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|RecoveryCode|null $backup
+     * @param array|RecoveryCode $backup
      * @psalm-param TEntity $backup
      * @throws Throwable
      */
-    public function save(array|RecoveryCode|null $backup): void
+    public function save(array|RecoveryCode $backup): void
     {
         $this->entityWriter->write([$backup]);
     }
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|RecoveryCode|null $backup
+     * @param array|RecoveryCode $backup
 
      * @throws Throwable
      */
-    public function delete(array|RecoveryCode|null $backup): void
+    public function delete(array|RecoveryCode $backup): void
     {
         $this->entityWriter->delete([$backup]);
     }

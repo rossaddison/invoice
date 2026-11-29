@@ -55,20 +55,20 @@ final class QuoteCustomRepository extends Select\Repository
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|QuoteCustom|null $quotecustom
+     * @param array|QuoteCustom $quotecustom
      * @throws Throwable
      */
-    public function save(array|QuoteCustom|null $quotecustom): void
+    public function save(array|QuoteCustom $quotecustom): void
     {
         $this->entityWriter->write([$quotecustom]);
     }
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|QuoteCustom|null $quotecustom
+     * @param array|QuoteCustom $quotecustom
      * @throws Throwable
      */
-    public function delete(array|QuoteCustom|null $quotecustom): void
+    public function delete(array|QuoteCustom $quotecustom): void
     {
         $this->entityWriter->delete([$quotecustom]);
     }

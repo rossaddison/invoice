@@ -53,19 +53,19 @@ final class CustomValueRepository extends Select\Repository
     }
 
     /**
-     * @param array|CustomValue|null $customvalue
+     * @param array|CustomValue $customvalue
      */
-    public function save(array|CustomValue|null $customvalue): void
+    public function save(array|CustomValue $customvalue): void
     {
         $this->entityWriter->write([$customvalue]);
     }
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|CustomValue|null $customvalue
+     * @param array|CustomValue $customvalue
      * @throws Throwable
      */
-    public function delete(array|CustomValue|null $customvalue): void
+    public function delete(array|CustomValue $customvalue): void
     {
         $this->entityWriter->delete([$customvalue]);
     }

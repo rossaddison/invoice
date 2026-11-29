@@ -52,17 +52,17 @@ final class ProductCustomRepository extends Select\Repository
     }
 
     /**
-     * @param array|ProductCustom|null $productcustom
+     * @param array|ProductCustom $productcustom
      */
-    public function save(array|ProductCustom|null $productcustom): void
+    public function save(array|ProductCustom $productcustom): void
     {
         $this->entityWriter->write([$productcustom]);
     }
 
     /**
-     * @param array|ProductCustom|null $productcustom
+     * @param array|ProductCustom $productcustom
      */
-    public function delete(array|ProductCustom|null $productcustom): void
+    public function delete(array|ProductCustom $productcustom): void
     {
         $this->entityWriter->delete([$productcustom]);
     }

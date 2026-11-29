@@ -55,20 +55,20 @@ final class QuoteTaxRateRepository extends Select\Repository
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|QuoteTaxRate|null $quotetaxrate
+     * @param array|QuoteTaxRate $quotetaxrate
      * @throws Throwable
      */
-    public function save(array|QuoteTaxRate|null $quotetaxrate): void
+    public function save(array|QuoteTaxRate $quotetaxrate): void
     {
         $this->entityWriter->write([$quotetaxrate]);
     }
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|QuoteTaxRate|null $quotetaxrate
+     * @param array|QuoteTaxRate $quotetaxrate
      * @throws Throwable
      */
-    public function delete(array|QuoteTaxRate|null $quotetaxrate): void
+    public function delete(array|QuoteTaxRate $quotetaxrate): void
     {
         $this->entityWriter->delete([$quotetaxrate]);
     }

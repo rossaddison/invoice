@@ -55,20 +55,20 @@ final class ClientCustomRepository extends Select\Repository
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|ClientCustom|null $clientcustom
+     * @param array|ClientCustom $clientcustom
      * @throws Throwable
      */
-    public function save(array|ClientCustom|null $clientcustom): void
+    public function save(array|ClientCustom $clientcustom): void
     {
         $this->entityWriter->write([$clientcustom]);
     }
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|ClientCustom|null $clientcustom
+     * @param array|ClientCustom $clientcustom
      * @throws Throwable
      */
-    public function delete(array|ClientCustom|null $clientcustom): void
+    public function delete(array|ClientCustom $clientcustom): void
     {
         $this->entityWriter->delete([$clientcustom]);
     }

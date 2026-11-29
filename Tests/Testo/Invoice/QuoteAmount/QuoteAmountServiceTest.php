@@ -325,18 +325,4 @@ final class QuoteAmountServiceTest
         $service = new QuoteAmountService($repo, $qR);
         $service->deleteQuoteAmount($model);
     }
-
-    public function deleteQuoteAmountCallsRepositoryDeleteWithNull(): void
-    {
-        /** @var QuoteAmountRepository&m\MockInterface $repo */
-        $repo = m::mock(QuoteAmountRepository::class);
-        $e = $repo->expects('delete');
-        $e->once()->with(null);
-
-        /** @var QuoteRepository&m\MockInterface $qR */
-        $qR = m::mock(QuoteRepository::class);
-
-        $service = new QuoteAmountService($repo, $qR);
-        $service->deleteQuoteAmount(null);
-    }
 }

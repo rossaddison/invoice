@@ -54,20 +54,20 @@ final class GroupRepository extends Select\Repository
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|Group|null $group
+     * @param array|Group $group
      * @throws Throwable
      */
-    public function save(array|Group|null $group): void
+    public function save(array|Group $group): void
     {
         $this->entityWriter->write([$group]);
     }
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|Group|null $group
+     * @param array|Group $group
      * @throws Throwable
      */
-    public function delete(array|Group|null $group): void
+    public function delete(array|Group $group): void
     {
         $this->entityWriter->delete([$group]);
     }

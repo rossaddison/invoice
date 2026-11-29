@@ -65,9 +65,9 @@ final readonly class CompanyService
     }
 
     /**
-     * @param array|Company|null $model
+     * @param array|Company $model
      */
-    public function deleteCompany(array|Company|null $model): void
+    public function deleteCompany(array|Company $model): void
     {
         $this->repository->delete($model);
     }

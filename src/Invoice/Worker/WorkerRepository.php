@@ -79,20 +79,20 @@ final class WorkerRepository extends Select\Repository
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|Worker|null $worker
+     * @param array|Worker $worker
      * @throws Throwable
      */
-    public function save(array|Worker|null $worker): void
+    public function save(array|Worker $worker): void
     {
         $this->entityWriter->write([$worker]);
     }
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|Worker|null $worker
+     * @param array|Worker $worker
      * @throws Throwable
      */
-    public function delete(array|Worker|null $worker): void
+    public function delete(array|Worker $worker): void
     {
         $this->entityWriter->delete([$worker]);
     }

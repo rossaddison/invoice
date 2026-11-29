@@ -82,9 +82,9 @@ final readonly class ClientNoteService
     }
 
     /**
-     * @param array|ClientNote|null $model
+     * @param array|ClientNote $model
      */
-    public function deleteClientNote(array|ClientNote|null $model): void
+    public function deleteClientNote(array|ClientNote $model): void
     {
         $this->repository->delete($model);
     }

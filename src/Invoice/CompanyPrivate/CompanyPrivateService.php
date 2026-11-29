@@ -82,9 +82,9 @@ final readonly class CompanyPrivateService
     }
 
     /**
-     * @param array|CompanyPrivate|null $model
+     * @param array|CompanyPrivate $model
      */
-    public function deleteCompanyPrivate(array|CompanyPrivate|null $model): void
+    public function deleteCompanyPrivate(array|CompanyPrivate $model): void
     {
         $this->repository->delete($model);
     }

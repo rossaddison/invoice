@@ -56,9 +56,9 @@ final readonly class SalesOrderTaxRateService
     }
 
     /**
-     * @param array|SalesOrderTaxRate|null $model
+     * @param array|SalesOrderTaxRate $model
      */
-    public function deleteSalesOrderTaxRate(array|SalesOrderTaxRate|null $model): void
+    public function deleteSalesOrderTaxRate(array|SalesOrderTaxRate $model): void
     {
         $this->repository->delete($model);
     }

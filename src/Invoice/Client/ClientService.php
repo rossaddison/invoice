@@ -138,9 +138,9 @@ final readonly class ClientService
     }
 
     /**
-     * @param array|Client|null $model
+     * @param array|Client $model
      */
-    public function deleteClient(array|Client|null $model): void
+    public function deleteClient(array|Client $model): void
     {
         $this->repository->delete($model);
     }

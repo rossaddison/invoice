@@ -54,20 +54,20 @@ final class InvItemAmountRepository extends Select\Repository
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|InvItemAmount|null $invitemamount
+     * @param array|InvItemAmount $invitemamount
      * @throws Throwable
      */
-    public function save(array|InvItemAmount|null $invitemamount): void
+    public function save(array|InvItemAmount $invitemamount): void
     {
         $this->entityWriter->write([$invitemamount]);
     }
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|InvItemAmount|null $invitemamount
+     * @param array|InvItemAmount $invitemamount
      * @throws Throwable
      */
-    public function delete(array|InvItemAmount|null $invitemamount): void
+    public function delete(array|InvItemAmount $invitemamount): void
     {
         $this->entityWriter->delete([$invitemamount]);
     }

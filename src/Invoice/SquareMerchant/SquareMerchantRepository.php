@@ -39,20 +39,20 @@ final class SquareMerchantRepository extends Select\Repository
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|SquareMerchant|null $squareMerchant
+     * @param array|SquareMerchant $squareMerchant
      * @throws Throwable
      */
-    public function save(array|SquareMerchant|null $squareMerchant): void
+    public function save(array|SquareMerchant $squareMerchant): void
     {
         $this->entityWriter->write([$squareMerchant]);
     }
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|SquareMerchant|null $squareMerchant
+     * @param array|SquareMerchant $squareMerchant
      * @throws Throwable
      */
-    public function delete(array|SquareMerchant|null $squareMerchant): void
+    public function delete(array|SquareMerchant $squareMerchant): void
     {
         $this->entityWriter->delete([$squareMerchant]);
     }

@@ -82,21 +82,21 @@ final class ClientRepository extends Select\Repository implements ClientReposito
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|Client|null $client
+     * @param array|Client $client
      * @psalm-param TEntity $client
      * @throws Throwable
      */
-    public function save(array|Client|null $client): void
+    public function save(array|Client $client): void
     {
         $this->entityWriter->write([$client]);
     }
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|Client|null $client
+     * @param array|Client $client
      * @throws Throwable
      */
-    public function delete(array|Client|null $client): void
+    public function delete(array|Client $client): void
     {
         $this->entityWriter->delete([$client]);
     }

@@ -8,9 +8,9 @@ use App\Infrastructure\Persistence\HomeCareRunSheetItem\HomeCareRunSheetItem;
 
 interface HomeCareRunSheetItemRepositoryInterface
 {
-    public function save(array|HomeCareRunSheetItem|null $item): void;
+    public function save(array|HomeCareRunSheetItem $item): void;
 
-    public function delete(array|HomeCareRunSheetItem|null $item): void;
+    public function delete(array|HomeCareRunSheetItem $item): void;
 
     /**
      * Every item snapshotted into a run sheet at export time, in the order

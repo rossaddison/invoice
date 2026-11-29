@@ -9,9 +9,9 @@ use DateTimeImmutable;
 
 interface HomeCareVisitRepositoryInterface
 {
-    public function save(array|HomeCareVisit|null $visit): void;
+    public function save(array|HomeCareVisit $visit): void;
 
-    public function delete(array|HomeCareVisit|null $visit): void;
+    public function delete(array|HomeCareVisit $visit): void;
 
     /**
      * Finds the (client_id, visited_at) row if one already exists —

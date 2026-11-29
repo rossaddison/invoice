@@ -45,20 +45,20 @@ final class GeneratorRelationRepository extends Select\Repository
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|GentorRelation|null $generatorrelation
+     * @param array|GentorRelation $generatorrelation
      * @throws Throwable
      */
-    public function save(array|GentorRelation|null $generatorrelation): void
+    public function save(array|GentorRelation $generatorrelation): void
     {
         $this->entityWriter->write([$generatorrelation]);
     }
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|GentorRelation|null $generatorrelation
+     * @param array|GentorRelation $generatorrelation
      * @throws Throwable
      */
-    public function delete(array|GentorRelation|null $generatorrelation): void
+    public function delete(array|GentorRelation $generatorrelation): void
     {
         $this->entityWriter->delete([$generatorrelation]);
     }

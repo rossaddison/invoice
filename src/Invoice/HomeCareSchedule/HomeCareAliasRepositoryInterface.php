@@ -8,7 +8,7 @@ use App\Infrastructure\Persistence\HomeCareAlias\HomeCareAlias;
 
 interface HomeCareAliasRepositoryInterface
 {
-    public function save(array|HomeCareAlias|null $alias): void;
+    public function save(array|HomeCareAlias $alias): void;
 
     /**
      * What a name written in the schedule is known to mean, if it has been confirmed before.

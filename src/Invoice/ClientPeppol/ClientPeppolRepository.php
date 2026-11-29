@@ -57,22 +57,22 @@ final class ClientPeppolRepository extends Select\Repository implements ClientPe
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|ClientPeppol|null $clientpeppol
+     * @param array|ClientPeppol $clientpeppol
      * @psalm-param TEntity $clientpeppol
      * @throws Throwable
      */
-    public function save(array|ClientPeppol|null $clientpeppol): void
+    public function save(array|ClientPeppol $clientpeppol): void
     {
         $this->entityWriter->write([$clientpeppol]);
     }
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|ClientPeppol|null $clientpeppol
+     * @param array|ClientPeppol $clientpeppol
 
      * @throws Throwable
      */
-    public function delete(array|ClientPeppol|null $clientpeppol): void
+    public function delete(array|ClientPeppol $clientpeppol): void
     {
         $this->entityWriter->delete([$clientpeppol]);
     }

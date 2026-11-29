@@ -56,22 +56,22 @@ final class DeliveryPartyRepository extends Select\Repository
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|DeliveryParty|null $deliveryparty
+     * @param array|DeliveryParty $deliveryparty
      * @psalm-param TEntity $deliveryparty
      * @throws Throwable
      */
-    public function save(array|DeliveryParty|null $deliveryparty): void
+    public function save(array|DeliveryParty $deliveryparty): void
     {
         $this->entityWriter->write([$deliveryparty]);
     }
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|DeliveryParty|null $deliveryparty
+     * @param array|DeliveryParty $deliveryparty
 
      * @throws Throwable
      */
-    public function delete(array|DeliveryParty|null $deliveryparty): void
+    public function delete(array|DeliveryParty $deliveryparty): void
     {
         $this->entityWriter->delete([$deliveryparty]);
     }

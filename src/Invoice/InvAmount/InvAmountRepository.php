@@ -53,17 +53,17 @@ final class InvAmountRepository extends Select\Repository
     }
 
     /**
-     * @param array|InvAmount|null $invamount
+     * @param array|InvAmount $invamount
      */
-    public function save(array|InvAmount|null $invamount): void
+    public function save(array|InvAmount $invamount): void
     {
         $this->entityWriter->write([$invamount]);
     }
 
     /**
-     * @param array|InvAmount|null $invamount
+     * @param array|InvAmount $invamount
      */
-    public function delete(array|InvAmount|null $invamount): void
+    public function delete(array|InvAmount $invamount): void
     {
         $this->entityWriter->delete([$invamount]);
     }

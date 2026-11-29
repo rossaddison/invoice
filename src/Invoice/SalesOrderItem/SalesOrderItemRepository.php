@@ -55,20 +55,20 @@ final class SalesOrderItemRepository extends Select\Repository
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|SalesOrderItem|null $salesorderitem
+     * @param array|SalesOrderItem $salesorderitem
      * @throws Throwable
      */
-    public function save(array|SalesOrderItem|null $salesorderitem): void
+    public function save(array|SalesOrderItem $salesorderitem): void
     {
         $this->entityWriter->write([$salesorderitem]);
     }
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|SalesOrderItem|null $salesorderitem
+     * @param array|SalesOrderItem $salesorderitem
      * @throws Throwable
      */
-    public function delete(array|SalesOrderItem|null $salesorderitem): void
+    public function delete(array|SalesOrderItem $salesorderitem): void
     {
         $this->entityWriter->delete([$salesorderitem]);
     }

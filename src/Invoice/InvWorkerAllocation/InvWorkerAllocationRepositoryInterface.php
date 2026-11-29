@@ -9,9 +9,9 @@ use App\Invoice\Enum\AllocationSide;
 
 interface InvWorkerAllocationRepositoryInterface
 {
-    public function save(array|InvWorkerAllocation|null $allocation): void;
+    public function save(array|InvWorkerAllocation $allocation): void;
 
-    public function delete(array|InvWorkerAllocation|null $allocation): void;
+    public function delete(array|InvWorkerAllocation $allocation): void;
 
     /**
      * Every allocation on one house, whichever side.

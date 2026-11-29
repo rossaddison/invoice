@@ -58,11 +58,10 @@ final readonly class QuoteTaxRateService
     }
 
     /**
-     * @param array|QuoteTaxRate|null $model
+     * @param array|QuoteTaxRate $model
      */
-    public function deleteQuoteTaxRate(
-        array|QuoteTaxRate|null $model
-    ): void {
+    public function deleteQuoteTaxRate(array|QuoteTaxRate $model): void
+    {
         $this->repository->delete($model);
     }
 }

@@ -181,9 +181,9 @@ final readonly class QuoteAmountService
     }
 
     /**
-     * @param QuoteAmount|null $model
+     * @param QuoteAmount $model
      */
-    public function deleteQuoteAmount(?QuoteAmount $model): void
+    public function deleteQuoteAmount(QuoteAmount $model): void
     {
         $this->repository->delete($model);
     }

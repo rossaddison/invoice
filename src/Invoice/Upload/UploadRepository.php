@@ -85,20 +85,20 @@ final class UploadRepository extends Select\Repository
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|Upload|null $upload
+     * @param array|Upload $upload
      * @throws Throwable
      */
-    public function save(array|Upload|null $upload): void
+    public function save(array|Upload $upload): void
     {
         $this->entityWriter->write([$upload]);
     }
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|Upload|null $upload
+     * @param array|Upload $upload
      * @throws Throwable
      */
-    public function delete(array|Upload|null $upload): void
+    public function delete(array|Upload $upload): void
     {
         $this->entityWriter->delete([$upload]);
     }

@@ -26,21 +26,21 @@ final class HomeCareVisitRepository extends Select\Repository implements HomeCar
     }
 
     /**
-     * @param array|HomeCareVisit|null $visit
+     * @param array|HomeCareVisit $visit
      * @throws Throwable
      */
     #[\Override]
-    public function save(array|HomeCareVisit|null $visit): void
+    public function save(array|HomeCareVisit $visit): void
     {
         $this->entityWriter->write([$visit]);
     }
 
     /**
-     * @param array|HomeCareVisit|null $visit
+     * @param array|HomeCareVisit $visit
      * @throws Throwable
      */
     #[\Override]
-    public function delete(array|HomeCareVisit|null $visit): void
+    public function delete(array|HomeCareVisit $visit): void
     {
         $this->entityWriter->delete([$visit]);
     }

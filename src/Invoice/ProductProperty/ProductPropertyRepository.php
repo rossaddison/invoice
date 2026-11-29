@@ -68,22 +68,22 @@ final class ProductPropertyRepository extends Select\Repository
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|ProductProperty|null $productproperty
+     * @param array|ProductProperty $productproperty
      * @psalm-param TEntity $productproperty
      * @throws Throwable
      */
-    public function save(array|ProductProperty|null $productproperty): void
+    public function save(array|ProductProperty $productproperty): void
     {
         $this->entityWriter->write([$productproperty]);
     }
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|ProductProperty|null $productproperty
+     * @param array|ProductProperty $productproperty
 
      * @throws Throwable
      */
-    public function delete(array|ProductProperty|null $productproperty): void
+    public function delete(array|ProductProperty $productproperty): void
     {
         $this->entityWriter->delete([$productproperty]);
     }

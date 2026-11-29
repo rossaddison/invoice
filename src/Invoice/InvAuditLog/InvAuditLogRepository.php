@@ -39,11 +39,11 @@ final class InvAuditLogRepository extends Select\Repository
     }
 
     /**
-     * @param array|InvAuditLog|null $invAuditLog
+     * @param array|InvAuditLog $invAuditLog
      * @psalm-param TEntity $invAuditLog
      * @throws Throwable
      */
-    public function save(array|InvAuditLog|null $invAuditLog): void
+    public function save(array|InvAuditLog $invAuditLog): void
     {
         $this->entityWriter->write([$invAuditLog]);
     }

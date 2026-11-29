@@ -55,20 +55,20 @@ final class QuoteItemRepository extends Select\Repository
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|QuoteItem|null $quoteitem
+     * @param array|QuoteItem $quoteitem
      * @throws Throwable
      */
-    public function save(array|QuoteItem|null $quoteitem): void
+    public function save(array|QuoteItem $quoteitem): void
     {
         $this->entityWriter->write([$quoteitem]);
     }
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|QuoteItem|null $quoteitem
+     * @param array|QuoteItem $quoteitem
      * @throws Throwable
      */
-    public function delete(array|QuoteItem|null $quoteitem): void
+    public function delete(array|QuoteItem $quoteitem): void
     {
         $this->entityWriter->delete([$quoteitem]);
     }

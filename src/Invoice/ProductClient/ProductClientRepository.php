@@ -31,20 +31,20 @@ final class ProductClientRepository extends Select\Repository
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|ProductClient|null $productclient
+     * @param array|ProductClient $productclient
      * @throws Throwable
      */
-    public function save(array|ProductClient|null $productclient): void
+    public function save(array|ProductClient $productclient): void
     {
         $this->entityWriter->write([$productclient]);
     }
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|ProductClient|null $productclient
+     * @param array|ProductClient $productclient
      * @throws Throwable
      */
-    public function delete(array|ProductClient|null $productclient): void
+    public function delete(array|ProductClient $productclient): void
     {
         $this->entityWriter->delete([$productclient]);
     }

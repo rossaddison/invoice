@@ -25,21 +25,21 @@ final class InvWorkerAllocationRepository extends Select\Repository implements I
     }
 
     /**
-     * @param array|InvWorkerAllocation|null $allocation
+     * @param array|InvWorkerAllocation $allocation
      * @throws Throwable
      */
     #[\Override]
-    public function save(array|InvWorkerAllocation|null $allocation): void
+    public function save(array|InvWorkerAllocation $allocation): void
     {
         $this->entityWriter->write([$allocation]);
     }
 
     /**
-     * @param array|InvWorkerAllocation|null $allocation
+     * @param array|InvWorkerAllocation $allocation
      * @throws Throwable
      */
     #[\Override]
-    public function delete(array|InvWorkerAllocation|null $allocation): void
+    public function delete(array|InvWorkerAllocation $allocation): void
     {
         $this->entityWriter->delete([$allocation]);
     }

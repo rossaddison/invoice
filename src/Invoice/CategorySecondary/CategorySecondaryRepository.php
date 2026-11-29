@@ -56,22 +56,22 @@ final class CategorySecondaryRepository extends Select\Repository
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|CategorySecondary|null $categorysecondary
+     * @param array|CategorySecondary $categorysecondary
      * @psalm-param TEntity $categorysecondary
      * @throws Throwable
      */
-    public function save(array|CategorySecondary|null $categorysecondary): void
+    public function save(array|CategorySecondary $categorysecondary): void
     {
         $this->entityWriter->write([$categorysecondary]);
     }
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|CategorySecondary|null $categorysecondary
+     * @param array|CategorySecondary $categorysecondary
 
      * @throws Throwable
      */
-    public function delete(array|CategorySecondary|null $categorysecondary): void
+    public function delete(array|CategorySecondary $categorysecondary): void
     {
         $this->entityWriter->delete([$categorysecondary]);
     }

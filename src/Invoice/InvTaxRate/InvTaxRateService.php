@@ -113,9 +113,9 @@ final readonly class InvTaxRateService
     }
 
     /**
-     * @param array|InvTaxRate|null $model
+     * @param array|InvTaxRate $model
      */
-    public function deleteInvTaxRate(array|InvTaxRate|null $model): void
+    public function deleteInvTaxRate(array|InvTaxRate $model): void
     {
         $this->repository->delete($model);
     }

@@ -41,18 +41,18 @@ final class CategoryPrimaryRepository extends Select\Repository
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|CategoryPrimary|null $categoryPrimary
+     * @param array|CategoryPrimary $categoryPrimary
      * @throws Throwable
      */
-    public function save(array|CategoryPrimary|null $categoryPrimary): void
+    public function save(array|CategoryPrimary $categoryPrimary): void
     {
         $this->entityWriter->write([$categoryPrimary]);
     }
 
     /**
-     * @param array|CategoryPrimary|null $categoryPrimary
+     * @param array|CategoryPrimary $categoryPrimary
      */
-    public function delete(array|CategoryPrimary|null $categoryPrimary): void
+    public function delete(array|CategoryPrimary $categoryPrimary): void
     {
         $this->entityWriter->delete([$categoryPrimary]);
     }

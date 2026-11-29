@@ -50,21 +50,21 @@ final class PurchaseEntryRepository extends Select\Repository implements Purchas
     }
 
     /**
-     * @param array|PurchaseEntry|null $entry
+     * @param array|PurchaseEntry $entry
      * @throws Throwable
      */
     #[\Override]
-    public function save(array|PurchaseEntry|null $entry): void
+    public function save(array|PurchaseEntry $entry): void
     {
         $this->entityWriter->write([$entry]);
     }
 
     /**
-     * @param array|PurchaseEntry|null $entry
+     * @param array|PurchaseEntry $entry
      * @throws Throwable
      */
     #[\Override]
-    public function delete(array|PurchaseEntry|null $entry): void
+    public function delete(array|PurchaseEntry $entry): void
     {
         $this->entityWriter->delete([$entry]);
     }

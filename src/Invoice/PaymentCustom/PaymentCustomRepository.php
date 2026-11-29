@@ -54,20 +54,20 @@ final class PaymentCustomRepository extends Select\Repository
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|PaymentCustom|null $paymentcustom
+     * @param array|PaymentCustom $paymentcustom
      * @throws Throwable
      */
-    public function save(array|PaymentCustom|null $paymentcustom): void
+    public function save(array|PaymentCustom $paymentcustom): void
     {
         $this->entityWriter->write([$paymentcustom]);
     }
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|PaymentCustom|null $paymentcustom
+     * @param array|PaymentCustom $paymentcustom
      * @throws Throwable
      */
-    public function delete(array|PaymentCustom|null $paymentcustom): void
+    public function delete(array|PaymentCustom $paymentcustom): void
     {
         $this->entityWriter->delete([$paymentcustom]);
     }

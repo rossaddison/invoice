@@ -24,19 +24,19 @@ final class GatewayStatusRepository extends Select\Repository
     }
 
     /**
-     * @param array|GatewayStatus|null $status
+     * @param array|GatewayStatus $status
      * @throws Throwable
      */
-    public function save(array|GatewayStatus|null $status): void
+    public function save(array|GatewayStatus $status): void
     {
         $this->entityWriter->write([$status]);
     }
 
     /**
-     * @param array|GatewayStatus|null $status
+     * @param array|GatewayStatus $status
      * @throws Throwable
      */
-    public function delete(array|GatewayStatus|null $status): void
+    public function delete(array|GatewayStatus $status): void
     {
         $this->entityWriter->delete([$status]);
     }

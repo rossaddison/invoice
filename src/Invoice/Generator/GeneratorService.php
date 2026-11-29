@@ -36,9 +36,9 @@ final readonly class GeneratorService
     }
 
     /**
-     * @param array|Gentor|null $model
+     * @param array|Gentor $model
      */
-    public function deleteGenerator(array|Gentor|null $model): void
+    public function deleteGenerator(array|Gentor $model): void
     {
         $this->repository->delete($model);
     }

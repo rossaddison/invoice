@@ -37,20 +37,20 @@ final class DwellingRepository extends Select\Repository
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|Dwelling|null $dwelling
+     * @param array|Dwelling $dwelling
      * @throws Throwable
      */
-    public function save(array|Dwelling|null $dwelling): void
+    public function save(array|Dwelling $dwelling): void
     {
         $this->entityWriter->write([$dwelling]);
     }
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|Dwelling|null $dwelling
+     * @param array|Dwelling $dwelling
      * @throws Throwable
      */
-    public function delete(array|Dwelling|null $dwelling): void
+    public function delete(array|Dwelling $dwelling): void
     {
         $this->entityWriter->delete([$dwelling]);
     }

@@ -54,20 +54,20 @@ final class PaymentMethodRepository extends Select\Repository
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|PaymentMethod|null $paymentmethod
+     * @param array|PaymentMethod $paymentmethod
      * @throws Throwable
      */
-    public function save(array|PaymentMethod|null $paymentmethod): void
+    public function save(array|PaymentMethod $paymentmethod): void
     {
         $this->entityWriter->write([$paymentmethod]);
     }
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|PaymentMethod|null $paymentmethod
+     * @param array|PaymentMethod $paymentmethod
      * @throws Throwable
      */
-    public function delete(array|PaymentMethod|null $paymentmethod): void
+    public function delete(array|PaymentMethod $paymentmethod): void
     {
         $this->entityWriter->delete([$paymentmethod]);
     }

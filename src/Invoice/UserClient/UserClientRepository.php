@@ -59,10 +59,10 @@ final class UserClientRepository extends Select\Repository
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|UserClient|null $userclient
+     * @param array|UserClient $userclient
      * @throws Throwable
      */
-    public function save(array|UserClient|null $userclient): void
+    public function save(array|UserClient $userclient): void
     {
         $this->entityWriter->write([$userclient]);
     }

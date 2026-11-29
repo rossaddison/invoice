@@ -24,11 +24,11 @@ final class HomeCareAliasRepository extends Select\Repository implements HomeCar
     }
 
     /**
-     * @param array|HomeCareAlias|null $alias
+     * @param array|HomeCareAlias $alias
      * @throws Throwable
      */
     #[\Override]
-    public function save(array|HomeCareAlias|null $alias): void
+    public function save(array|HomeCareAlias $alias): void
     {
         $this->entityWriter->write([$alias]);
     }

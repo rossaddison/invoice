@@ -56,22 +56,22 @@ final class FromDropDownRepository extends Select\Repository
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|FromDropDown|null $from
+     * @param array|FromDropDown $from
      * @psalm-param TEntity $from
      * @throws Throwable
      */
-    public function save(array|FromDropDown|null $from): void
+    public function save(array|FromDropDown $from): void
     {
         $this->entityWriter->write([$from]);
     }
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|FromDropDown|null $from
+     * @param array|FromDropDown $from
 
      * @throws Throwable
      */
-    public function delete(array|FromDropDown|null $from): void
+    public function delete(array|FromDropDown $from): void
     {
         $this->entityWriter->delete([$from]);
     }

@@ -84,20 +84,20 @@ final class ProductImageRepository extends Select\Repository
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|ProductImage|null $productimage
+     * @param array|ProductImage $productimage
      * @throws Throwable
      */
-    public function save(array|ProductImage|null $productimage): void
+    public function save(array|ProductImage $productimage): void
     {
         $this->entityWriter->write([$productimage]);
     }
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|ProductImage|null $productimage
+     * @param array|ProductImage $productimage
      * @throws Throwable
      */
-    public function delete(array|ProductImage|null $productimage): void
+    public function delete(array|ProductImage $productimage): void
     {
         $this->entityWriter->delete([$productimage]);
     }

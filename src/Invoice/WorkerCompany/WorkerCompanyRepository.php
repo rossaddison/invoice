@@ -24,21 +24,21 @@ final class WorkerCompanyRepository extends Select\Repository implements WorkerC
     }
 
     /**
-     * @param array|WorkerCompany|null $workerCompany
+     * @param array|WorkerCompany $workerCompany
      * @throws Throwable
      */
     #[\Override]
-    public function save(array|WorkerCompany|null $workerCompany): void
+    public function save(array|WorkerCompany $workerCompany): void
     {
         $this->entityWriter->write([$workerCompany]);
     }
 
     /**
-     * @param array|WorkerCompany|null $workerCompany
+     * @param array|WorkerCompany $workerCompany
      * @throws Throwable
      */
     #[\Override]
-    public function delete(array|WorkerCompany|null $workerCompany): void
+    public function delete(array|WorkerCompany $workerCompany): void
     {
         $this->entityWriter->delete([$workerCompany]);
     }

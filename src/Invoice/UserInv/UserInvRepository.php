@@ -57,20 +57,20 @@ final class UserInvRepository extends Select\Repository
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|UserInv|null $userinv
+     * @param array|UserInv $userinv
      * @throws Throwable
      */
-    public function save(array|UserInv|null $userinv): void
+    public function save(array|UserInv $userinv): void
     {
         $this->entityWriter->write([$userinv]);
     }
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|UserInv|null $userinv
+     * @param array|UserInv $userinv
      * @throws Throwable
      */
-    public function delete(array|UserInv|null $userinv): void
+    public function delete(array|UserInv $userinv): void
     {
         $this->entityWriter->delete([$userinv]);
     }

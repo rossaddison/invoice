@@ -56,22 +56,22 @@ final class DeliveryRepository extends Select\Repository
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|Delivery|null $delivery
+     * @param array|Delivery $delivery
      * @psalm-param TEntity $delivery
      * @throws Throwable
      */
-    public function save(array|Delivery|null $delivery): void
+    public function save(array|Delivery $delivery): void
     {
         $this->entityWriter->write([$delivery]);
     }
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|Delivery|null $delivery
+     * @param array|Delivery $delivery
 
      * @throws Throwable
      */
-    public function delete(array|Delivery|null $delivery): void
+    public function delete(array|Delivery $delivery): void
     {
         $this->entityWriter->delete([$delivery]);
     }

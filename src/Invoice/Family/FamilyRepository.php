@@ -39,20 +39,20 @@ final class FamilyRepository extends Select\Repository
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|Family|null $family
+     * @param array|Family $family
      * @throws Throwable
      */
-    public function save(array|Family|null $family): void
+    public function save(array|Family $family): void
     {
         $this->entityWriter->write([$family]);
     }
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|Family|null $family
+     * @param array|Family $family
      * @throws Throwable
      */
-    public function delete(array|Family|null $family): void
+    public function delete(array|Family $family): void
     {
         $this->entityWriter->delete([$family]);
     }

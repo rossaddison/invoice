@@ -170,12 +170,12 @@ final class InvRepository extends Select\Repository implements InvRepositoryInte
     }
 
     #[\Override]
-    public function save(array|Inv|null $inv): void
+    public function save(array|Inv $inv): void
     {
         $this->entityWriter->write([$inv]);
     }
 
-    public function delete(array|Inv|null $inv): void
+    public function delete(array|Inv $inv): void
     {
         $this->entityWriter->delete([$inv]);
     }

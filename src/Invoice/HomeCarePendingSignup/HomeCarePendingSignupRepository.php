@@ -26,20 +26,20 @@ final class HomeCarePendingSignupRepository extends Select\Repository
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|HomeCarePendingSignup|null $pendingSignup
+     * @param array|HomeCarePendingSignup $pendingSignup
      * @throws Throwable
      */
-    public function save(array|HomeCarePendingSignup|null $pendingSignup): void
+    public function save(array|HomeCarePendingSignup $pendingSignup): void
     {
         $this->entityWriter->write([$pendingSignup]);
     }
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|HomeCarePendingSignup|null $pendingSignup
+     * @param array|HomeCarePendingSignup $pendingSignup
      * @throws Throwable
      */
-    public function delete(array|HomeCarePendingSignup|null $pendingSignup): void
+    public function delete(array|HomeCarePendingSignup $pendingSignup): void
     {
         $this->entityWriter->delete([$pendingSignup]);
     }

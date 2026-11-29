@@ -26,21 +26,21 @@ final class HomeCareRunSheetRepository extends Select\Repository implements Home
     }
 
     /**
-     * @param array|HomeCareRunSheet|null $runSheet
+     * @param array|HomeCareRunSheet $runSheet
      * @throws Throwable
      */
     #[\Override]
-    public function save(array|HomeCareRunSheet|null $runSheet): void
+    public function save(array|HomeCareRunSheet $runSheet): void
     {
         $this->entityWriter->write([$runSheet]);
     }
 
     /**
-     * @param array|HomeCareRunSheet|null $runSheet
+     * @param array|HomeCareRunSheet $runSheet
      * @throws Throwable
      */
     #[\Override]
-    public function delete(array|HomeCareRunSheet|null $runSheet): void
+    public function delete(array|HomeCareRunSheet $runSheet): void
     {
         $this->entityWriter->delete([$runSheet]);
     }

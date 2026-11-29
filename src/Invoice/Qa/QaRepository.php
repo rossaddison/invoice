@@ -30,20 +30,20 @@ final class QaRepository extends Select\Repository
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|Qa|null $qa
+     * @param array|Qa $qa
      * @throws Throwable
      */
-    public function save(array|Qa|null $qa): void
+    public function save(array|Qa $qa): void
     {
         $this->entityWriter->write([$qa]);
     }
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|Qa|null $qa
+     * @param array|Qa $qa
      * @throws Throwable
      */
-    public function delete(array|Qa|null $qa): void
+    public function delete(array|Qa $qa): void
     {
         $this->entityWriter->delete([$qa]);
     }

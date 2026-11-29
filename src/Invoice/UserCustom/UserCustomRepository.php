@@ -53,20 +53,20 @@ final class UserCustomRepository extends Select\Repository
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|UserCustom|null $usercustom
+     * @param array|UserCustom $usercustom
      * @throws Throwable
      */
-    public function save(array|UserCustom|null $usercustom): void
+    public function save(array|UserCustom $usercustom): void
     {
         $this->entityWriter->write([$usercustom]);
     }
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|UserCustom|null $usercustom
+     * @param array|UserCustom $usercustom
      * @throws Throwable
      */
-    public function delete(array|UserCustom|null $usercustom): void
+    public function delete(array|UserCustom $usercustom): void
     {
         $this->entityWriter->delete([$usercustom]);
     }

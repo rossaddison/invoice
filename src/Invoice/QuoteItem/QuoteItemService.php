@@ -582,9 +582,9 @@ final readonly class QuoteItemService
     }
 
     /**
-     * @param array|QuoteItem|null $model
+     * @param array|QuoteItem $model
      */
-    public function deleteQuoteItem(array|QuoteItem|null $model): void
+    public function deleteQuoteItem(array|QuoteItem $model): void
     {
         $this->repository->delete($model);
     }

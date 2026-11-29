@@ -54,20 +54,20 @@ final class TaxRateRepository extends Select\Repository
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|TaxRate|null $taxRate
+     * @param array|TaxRate $taxRate
      * @throws Throwable
      */
-    public function save(array|TaxRate|null $taxRate): void
+    public function save(array|TaxRate $taxRate): void
     {
         $this->entityWriter->write([$taxRate]);
     }
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|TaxRate|null $taxRate
+     * @param array|TaxRate $taxRate
      * @throws Throwable
      */
-    public function delete(array|TaxRate|null $taxRate): void
+    public function delete(array|TaxRate $taxRate): void
     {
         $this->entityWriter->delete([$taxRate]);
     }

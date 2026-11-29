@@ -53,20 +53,20 @@ final class QuoteItemAmountRepository extends Select\Repository
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|QuoteItemAmount|null $quoteitemamount
+     * @param array|QuoteItemAmount $quoteitemamount
      * @throws Throwable
      */
-    public function save(array|QuoteItemAmount|null $quoteitemamount): void
+    public function save(array|QuoteItemAmount $quoteitemamount): void
     {
         $this->entityWriter->write([$quoteitemamount]);
     }
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|QuoteItemAmount|null $quoteitemamount
+     * @param array|QuoteItemAmount $quoteitemamount
      * @throws Throwable
      */
-    public function delete(array|QuoteItemAmount|null $quoteitemamount): void
+    public function delete(array|QuoteItemAmount $quoteitemamount): void
     {
         $this->entityWriter->delete([$quoteitemamount]);
     }

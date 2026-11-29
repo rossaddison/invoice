@@ -53,12 +53,12 @@ final class InvRecurringRepository extends Select\Repository
         return Sort::only(['id'])->withOrder(['id' => 'asc']);
     }
 
-    public function save(array|InvRecurring|null $invrecurring): void
+    public function save(array|InvRecurring $invrecurring): void
     {
         $this->entityWriter->write([$invrecurring]);
     }
 
-    public function delete(array|InvRecurring|null $invrecurring): void
+    public function delete(array|InvRecurring $invrecurring): void
     {
         $this->entityWriter->delete([$invrecurring]);
     }

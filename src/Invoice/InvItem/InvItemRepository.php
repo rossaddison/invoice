@@ -54,18 +54,18 @@ final class InvItemRepository extends Select\Repository implements InvItemReposi
     }
 
     /**
-     * @param array|InvItem|null $invitem
+     * @param array|InvItem $invitem
      */
     #[\Override]
-    public function save(array|InvItem|null $invitem): void
+    public function save(array|InvItem $invitem): void
     {
         $this->entityWriter->write([$invitem]);
     }
 
     /**
-     * @param array|InvItem|null $invitem
+     * @param array|InvItem $invitem
      */
-    public function delete(array|InvItem|null $invitem): void
+    public function delete(array|InvItem $invitem): void
     {
         $this->entityWriter->delete([$invitem]);
     }

@@ -55,20 +55,20 @@ final class FamilyCustomRepository extends Select\Repository
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|FamilyCustom|null $familycustom
+     * @param array|FamilyCustom $familycustom
      * @throws Throwable
      */
-    public function save(array|FamilyCustom|null $familycustom): void
+    public function save(array|FamilyCustom $familycustom): void
     {
         $this->entityWriter->write([$familycustom]);
     }
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|FamilyCustom|null $familycustom
+     * @param array|FamilyCustom $familycustom
      * @throws Throwable
      */
-    public function delete(array|FamilyCustom|null $familycustom): void
+    public function delete(array|FamilyCustom $familycustom): void
     {
         $this->entityWriter->delete([$familycustom]);
     }

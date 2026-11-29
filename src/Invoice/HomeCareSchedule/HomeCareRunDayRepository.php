@@ -24,21 +24,21 @@ final class HomeCareRunDayRepository extends Select\Repository implements HomeCa
     }
 
     /**
-     * @param array|HomeCareRunDay|null $runDay
+     * @param array|HomeCareRunDay $runDay
      * @throws Throwable
      */
     #[\Override]
-    public function save(array|HomeCareRunDay|null $runDay): void
+    public function save(array|HomeCareRunDay $runDay): void
     {
         $this->entityWriter->write([$runDay]);
     }
 
     /**
-     * @param array|HomeCareRunDay|null $runDay
+     * @param array|HomeCareRunDay $runDay
      * @throws Throwable
      */
     #[\Override]
-    public function delete(array|HomeCareRunDay|null $runDay): void
+    public function delete(array|HomeCareRunDay $runDay): void
     {
         $this->entityWriter->delete([$runDay]);
     }

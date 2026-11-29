@@ -53,20 +53,20 @@ final class ProjectRepository extends Select\Repository
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|Project|null $project
+     * @param array|Project $project
      * @throws Throwable
      */
-    public function save(array|Project|null $project): void
+    public function save(array|Project $project): void
     {
         $this->entityWriter->write([$project]);
     }
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|Project|null $project
+     * @param array|Project $project
      * @throws Throwable
      */
-    public function delete(array|Project|null $project): void
+    public function delete(array|Project $project): void
     {
         $this->entityWriter->delete([$project]);
     }

@@ -27,9 +27,9 @@ final readonly class QaService
     }
 
     /**
-     * @param array|Qa|null $model
+     * @param array|Qa $model
      */
-    public function deleteQa(array|Qa|null $model): void
+    public function deleteQa(array|Qa $model): void
     {
         $this->repository->delete($model);
     }

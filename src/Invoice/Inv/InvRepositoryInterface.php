@@ -9,7 +9,7 @@ use DateTimeImmutable;
 
 interface InvRepositoryInterface
 {
-    public function save(array|Inv|null $inv): void;
+    public function save(array|Inv $inv): void;
 
     public function repoClientInvoiceCountquery(int $client_id): int;
 

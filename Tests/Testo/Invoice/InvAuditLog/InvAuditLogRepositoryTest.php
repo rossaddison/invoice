@@ -38,18 +38,4 @@ final class InvAuditLogRepositoryTest
         $repository = new InvAuditLogRepository($select, $entityWriter);
         $repository->save($log);
     }
-
-    public function saveAcceptsNullConsistentlyWithTheBaseRepositoryInterfaceItImplements(): void
-    {
-        /** @var EntityWriter&m\MockInterface $entityWriter */
-        $entityWriter = m::mock(EntityWriter::class);
-        $e = $entityWriter->shouldReceive('write');
-        $e->once()->with([null]);
-
-        /** @var Select<InvAuditLog>&m\MockInterface $select */
-        $select = m::mock(Select::class);
-
-        $repository = new InvAuditLogRepository($select, $entityWriter);
-        $repository->save(null);
-    }
 }

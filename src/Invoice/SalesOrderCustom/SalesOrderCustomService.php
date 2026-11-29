@@ -57,11 +57,10 @@ final readonly class SalesOrderCustomService
     }
 
     /**
-     * @param array|SalesOrderCustom|null $model
+     * @param array|SalesOrderCustom $model
      */
-    public function deleteSalesOrderCustom(
-        array|SalesOrderCustom|null $model
-    ): void {
+    public function deleteSalesOrderCustom(array|SalesOrderCustom $model): void
+    {
         $this->repository->delete($model);
     }
 }

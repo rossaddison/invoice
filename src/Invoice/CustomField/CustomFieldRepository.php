@@ -53,20 +53,20 @@ final class CustomFieldRepository extends Select\Repository
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|CustomField|null $customfield
+     * @param array|CustomField $customfield
      * @throws Throwable
      */
-    public function save(array|CustomField|null $customfield): void
+    public function save(array|CustomField $customfield): void
     {
         $this->entityWriter->write([$customfield]);
     }
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|CustomField|null $customfield
+     * @param array|CustomField $customfield
      * @throws Throwable
      */
-    public function delete(array|CustomField|null $customfield): void
+    public function delete(array|CustomField $customfield): void
     {
         $this->entityWriter->delete([$customfield]);
     }

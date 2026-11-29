@@ -69,20 +69,20 @@ final class TaskRepository extends Select\Repository
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|Task|null $task
+     * @param array|Task $task
      * @throws Throwable
      */
-    public function save(array|Task|null $task): void
+    public function save(array|Task $task): void
     {
         $this->entityWriter->write([$task]);
     }
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|Task|null $task
+     * @param array|Task $task
      * @throws Throwable
      */
-    public function delete(array|Task|null $task): void
+    public function delete(array|Task $task): void
     {
         $this->entityWriter->delete([$task]);
     }

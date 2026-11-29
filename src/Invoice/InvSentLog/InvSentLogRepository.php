@@ -146,19 +146,19 @@ final class InvSentLogRepository extends Select\Repository
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|InvSentLog|null $invsentlog
+     * @param array|InvSentLog $invsentlog
      * @psalm-param TEntity $invsentlog
      * @throws Throwable
      */
-    public function save(array|InvSentLog|null $invsentlog): void
+    public function save(array|InvSentLog $invsentlog): void
     {
         $this->entityWriter->write([$invsentlog]);
     }
 
     /**
-     * @param array|InvSentLog|null $invsentlog
+     * @param array|InvSentLog $invsentlog
      */
-    public function delete(array|InvSentLog|null $invsentlog): void
+    public function delete(array|InvSentLog $invsentlog): void
     {
         $this->entityWriter->delete([$invsentlog]);
     }

@@ -8,9 +8,9 @@ use App\Infrastructure\Persistence\HomeCareRunDay\HomeCareRunDay;
 
 interface HomeCareRunDayRepositoryInterface
 {
-    public function save(array|HomeCareRunDay|null $runDay): void;
+    public function save(array|HomeCareRunDay $runDay): void;
 
-    public function delete(array|HomeCareRunDay|null $runDay): void;
+    public function delete(array|HomeCareRunDay $runDay): void;
 
     /**
      * The run scheduled on a date (Y-m-d), if any.

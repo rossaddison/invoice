@@ -52,17 +52,17 @@ final class ItemLookupRepository extends Select\Repository
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|ItemLookup|null $itemlookup
+     * @param array|ItemLookup $itemlookup
      */
-    public function save(array|ItemLookup|null $itemlookup): void
+    public function save(array|ItemLookup $itemlookup): void
     {
         $this->entityWriter->write([$itemlookup]);
     }
 
     /**
-     * @param array|ItemLookup|null $itemlookup
+     * @param array|ItemLookup $itemlookup
      */
-    public function delete(array|ItemLookup|null $itemlookup): void
+    public function delete(array|ItemLookup $itemlookup): void
     {
         $this->entityWriter->delete([$itemlookup]);
     }

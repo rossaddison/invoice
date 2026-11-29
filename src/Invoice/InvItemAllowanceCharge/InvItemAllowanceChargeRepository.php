@@ -56,22 +56,22 @@ final class InvItemAllowanceChargeRepository extends Select\Repository
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|InvItemAllowanceCharge|null $acii
+     * @param array|InvItemAllowanceCharge $acii
      * @psalm-param TEntity $acii
      * @throws Throwable
      */
-    public function save(array|InvItemAllowanceCharge|null $acii): void
+    public function save(array|InvItemAllowanceCharge $acii): void
     {
         $this->entityWriter->write([$acii]);
     }
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|InvItemAllowanceCharge|null $acii
+     * @param array|InvItemAllowanceCharge $acii
 
      * @throws Throwable
      */
-    public function delete(array|InvItemAllowanceCharge|null $acii): void
+    public function delete(array|InvItemAllowanceCharge $acii): void
     {
         $this->entityWriter->delete([$acii]);
     }

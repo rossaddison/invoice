@@ -8,9 +8,9 @@ use App\Infrastructure\Persistence\WorkerCompany\WorkerCompany;
 
 interface WorkerCompanyRepositoryInterface
 {
-    public function save(array|WorkerCompany|null $workerCompany): void;
+    public function save(array|WorkerCompany $workerCompany): void;
 
-    public function delete(array|WorkerCompany|null $workerCompany): void;
+    public function delete(array|WorkerCompany $workerCompany): void;
 
     /**
      * The one link between a worker and a business, if it exists.

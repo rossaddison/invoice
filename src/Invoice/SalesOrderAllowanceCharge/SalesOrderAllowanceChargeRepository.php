@@ -61,24 +61,24 @@ final class SalesOrderAllowanceChargeRepository extends Select\Repository
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|SalesOrderAllowanceCharge|null $salesorderallowancecharge
+     * @param array|SalesOrderAllowanceCharge $salesorderallowancecharge
      * @psalm-param TEntity $salesorderallowancecharge
      * @throws Throwable
      */
     public function save(
-        array|SalesOrderAllowanceCharge|null $salesorderallowancecharge
+        array|SalesOrderAllowanceCharge $salesorderallowancecharge
     ): void {
         $this->entityWriter->write([$salesorderallowancecharge]);
     }
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|SalesOrderAllowanceCharge|null $salesorderallowancecharge
+     * @param array|SalesOrderAllowanceCharge $salesorderallowancecharge
 
      * @throws Throwable
      */
     public function delete(
-        array|SalesOrderAllowanceCharge|null $salesorderallowancecharge
+        array|SalesOrderAllowanceCharge $salesorderallowancecharge
     ): void {
         $this->entityWriter->delete([$salesorderallowancecharge]);
     }

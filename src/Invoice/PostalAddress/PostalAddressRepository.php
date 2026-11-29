@@ -56,22 +56,22 @@ final class PostalAddressRepository extends Select\Repository
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|PostalAddress|null $postaladdress
+     * @param array|PostalAddress $postaladdress
      * @psalm-param TEntity $postaladdress
      * @throws Throwable
      */
-    public function save(array|PostalAddress|null $postaladdress): void
+    public function save(array|PostalAddress $postaladdress): void
     {
         $this->entityWriter->write([$postaladdress]);
     }
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|PostalAddress|null $postaladdress
+     * @param array|PostalAddress $postaladdress
 
      * @throws Throwable
      */
-    public function delete(array|PostalAddress|null $postaladdress): void
+    public function delete(array|PostalAddress $postaladdress): void
     {
         $this->entityWriter->delete([$postaladdress]);
     }

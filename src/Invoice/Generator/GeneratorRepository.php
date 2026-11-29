@@ -39,20 +39,20 @@ final class GeneratorRepository extends Select\Repository
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|Gentor|null $generator
+     * @param array|Gentor $generator
      * @throws Throwable
      */
-    public function save(array|Gentor|null $generator): void
+    public function save(array|Gentor $generator): void
     {
         $this->entityWriter->write([$generator]);
     }
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|Gentor|null $generator
+     * @param array|Gentor $generator
      * @throws Throwable
      */
-    public function delete(array|Gentor|null $generator): void
+    public function delete(array|Gentor $generator): void
     {
         $this->entityWriter->delete([$generator]);
     }

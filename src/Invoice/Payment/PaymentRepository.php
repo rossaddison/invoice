@@ -76,20 +76,20 @@ final class PaymentRepository extends Select\Repository implements PaymentReposi
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|Payment|null $payment
+     * @param array|Payment $payment
      * @throws Throwable
      */
-    public function save(array|Payment|null $payment): void
+    public function save(array|Payment $payment): void
     {
         $this->entityWriter->write([$payment]);
     }
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|Payment|null $payment
+     * @param array|Payment $payment
      * @throws Throwable
      */
-    public function delete(array|Payment|null $payment): void
+    public function delete(array|Payment $payment): void
     {
         $this->entityWriter->delete([$payment]);
     }

@@ -103,10 +103,10 @@ final class SettingRepository extends Select\Repository implements SettingReposi
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param Setting|null $setting
+     * @param Setting $setting
      * @throws Throwable
      */
-    public function delete(?Setting $setting): void
+    public function delete(Setting $setting): void
     {
         $this->entityWriter->delete([$setting]);
     }

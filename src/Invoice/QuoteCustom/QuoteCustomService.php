@@ -64,11 +64,10 @@ final readonly class QuoteCustomService
     }
 
     /**
-     * @param array|QuoteCustom|null $model
+     * @param array|QuoteCustom $model
      */
-    public function deleteQuoteCustom(
-        array|QuoteCustom|null $model
-    ): void {
+    public function deleteQuoteCustom(array|QuoteCustom $model): void
+    {
         $this->repository->delete($model);
     }
 }

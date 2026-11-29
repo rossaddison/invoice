@@ -53,20 +53,20 @@ final class ClientNoteRepository extends Select\Repository
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|ClientNote|null $clientnote
+     * @param array|ClientNote $clientnote
      * @throws Throwable
      */
-    public function save(array|ClientNote|null $clientnote): void
+    public function save(array|ClientNote $clientnote): void
     {
         $this->entityWriter->write([$clientnote]);
     }
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|ClientNote|null $clientnote
+     * @param array|ClientNote $clientnote
      * @throws Throwable
      */
-    public function delete(array|ClientNote|null $clientnote): void
+    public function delete(array|ClientNote $clientnote): void
     {
         $this->entityWriter->delete([$clientnote]);
     }

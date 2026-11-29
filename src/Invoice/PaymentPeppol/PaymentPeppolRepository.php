@@ -56,22 +56,22 @@ final class PaymentPeppolRepository extends Select\Repository
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|PaymentPeppol|null $paymentpeppol
+     * @param array|PaymentPeppol $paymentpeppol
      * @psalm-param TEntity $paymentpeppol
      * @throws Throwable
      */
-    public function save(array|PaymentPeppol|null $paymentpeppol): void
+    public function save(array|PaymentPeppol $paymentpeppol): void
     {
         $this->entityWriter->write([$paymentpeppol]);
     }
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|PaymentPeppol|null $paymentpeppol
+     * @param array|PaymentPeppol $paymentpeppol
 
      * @throws Throwable
      */
-    public function delete(array|PaymentPeppol|null $paymentpeppol): void
+    public function delete(array|PaymentPeppol $paymentpeppol): void
     {
         $this->entityWriter->delete([$paymentpeppol]);
     }

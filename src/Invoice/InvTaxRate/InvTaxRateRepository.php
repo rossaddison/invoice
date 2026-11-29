@@ -57,20 +57,20 @@ final class InvTaxRateRepository extends Select\Repository
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|InvTaxRate|null $invtaxrate
+     * @param array|InvTaxRate $invtaxrate
      * @throwable
      */
-    public function save(array|InvTaxRate|null $invtaxrate): void
+    public function save(array|InvTaxRate $invtaxrate): void
     {
         $this->entityWriter->write([$invtaxrate]);
     }
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|InvTaxRate|null $invtaxrate
+     * @param array|InvTaxRate $invtaxrate
      * @throwable
      */
-    public function delete(array|InvTaxRate|null $invtaxrate): void
+    public function delete(array|InvTaxRate $invtaxrate): void
     {
         $this->entityWriter->delete([$invtaxrate]);
     }

@@ -58,22 +58,22 @@ final class AllowanceChargeRepository extends Select\Repository
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param AllowanceCharge|array|null $allowanceCharge
+     * @param AllowanceCharge|array $allowanceCharge
      * @psalm-param TEntity $allowanceCharge
      * @throws Throwable
      */
-    public function save(array|AllowanceCharge|null $allowanceCharge): void
+    public function save(array|AllowanceCharge $allowanceCharge): void
     {
         $this->entityWriter->write([$allowanceCharge]);
     }
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param AllowanceCharge|array|null $allowanceCharge
+     * @param AllowanceCharge|array $allowanceCharge
 
      * @throws Throwable
      */
-    public function delete(array|AllowanceCharge|null $allowanceCharge): void
+    public function delete(array|AllowanceCharge $allowanceCharge): void
     {
         $this->entityWriter->delete([$allowanceCharge]);
     }

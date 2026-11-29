@@ -56,20 +56,20 @@ final class MerchantRepository extends Select\Repository
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|Merchant|null $merchant
+     * @param array|Merchant $merchant
      * @throws Throwable
      */
-    public function save(array|Merchant|null $merchant): void
+    public function save(array|Merchant $merchant): void
     {
         $this->entityWriter->write([$merchant]);
     }
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|Merchant|null $merchant
+     * @param array|Merchant $merchant
      * @throws Throwable
      */
-    public function delete(array|Merchant|null $merchant): void
+    public function delete(array|Merchant $merchant): void
     {
         $this->entityWriter->delete([$merchant]);
     }

@@ -53,20 +53,20 @@ final class InvCustomRepository extends Select\Repository
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|InvCustom|null $invcustom
+     * @param array|InvCustom $invcustom
      * @throws Throwable
      */
-    public function save(array|InvCustom|null $invcustom): void
+    public function save(array|InvCustom $invcustom): void
     {
         $this->entityWriter->write([$invcustom]);
     }
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|InvCustom|null $invcustom
+     * @param array|InvCustom $invcustom
      * @throws Throwable
      */
-    public function delete(array|InvCustom|null $invcustom): void
+    public function delete(array|InvCustom $invcustom): void
     {
         $this->entityWriter->delete([$invcustom]);
     }

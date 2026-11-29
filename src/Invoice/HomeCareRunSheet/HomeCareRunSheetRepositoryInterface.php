@@ -9,9 +9,9 @@ use DateTimeImmutable;
 
 interface HomeCareRunSheetRepositoryInterface
 {
-    public function save(array|HomeCareRunSheet|null $runSheet): void;
+    public function save(array|HomeCareRunSheet $runSheet): void;
 
-    public function delete(array|HomeCareRunSheet|null $runSheet): void;
+    public function delete(array|HomeCareRunSheet $runSheet): void;
 
     public function repoLoadedquery(int $id): ?HomeCareRunSheet;
 

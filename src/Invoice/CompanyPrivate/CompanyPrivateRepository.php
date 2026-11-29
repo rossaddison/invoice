@@ -51,20 +51,20 @@ final class CompanyPrivateRepository extends Select\Repository
 
     /**
     * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-    * @param array|CompanyPrivate|null $companyprivate
+    * @param array|CompanyPrivate $companyprivate
     * @throws Throwable
     */
-    public function save(array|CompanyPrivate|null $companyprivate): void
+    public function save(array|CompanyPrivate $companyprivate): void
     {
         $this->entityWriter->write([$companyprivate]);
     }
 
     /**
     * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-    * @param array|CompanyPrivate|null $companyprivate
+    * @param array|CompanyPrivate $companyprivate
     * @throws Throwable
     */
-    public function delete(array|CompanyPrivate|null $companyprivate): void
+    public function delete(array|CompanyPrivate $companyprivate): void
     {
         $this->entityWriter->delete([$companyprivate]);
     }

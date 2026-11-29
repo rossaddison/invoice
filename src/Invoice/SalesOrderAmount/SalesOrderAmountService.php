@@ -183,11 +183,10 @@ final readonly class SalesOrderAmountService
     }
 
     /**
-     * @param SoAmount|null $model
+     * @param SoAmount $model
      */
-    public function deleteSalesOrderAmount(
-        ?SoAmount $model
-    ): void {
+    public function deleteSalesOrderAmount(SoAmount $model): void
+    {
         $this->repository->delete($model);
     }
 }

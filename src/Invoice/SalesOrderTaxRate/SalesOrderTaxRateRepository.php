@@ -55,20 +55,20 @@ final class SalesOrderTaxRateRepository extends Select\Repository
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|SalesOrderTaxRate|null $salesordertaxrate
+     * @param array|SalesOrderTaxRate $salesordertaxrate
      * @throws Throwable
      */
-    public function save(array|SalesOrderTaxRate|null $salesordertaxrate): void
+    public function save(array|SalesOrderTaxRate $salesordertaxrate): void
     {
         $this->entityWriter->write([$salesordertaxrate]);
     }
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|SalesOrderTaxRate|null $salesordertaxrate
+     * @param array|SalesOrderTaxRate $salesordertaxrate
      * @throws Throwable
      */
-    public function delete(array|SalesOrderTaxRate|null $salesordertaxrate): void
+    public function delete(array|SalesOrderTaxRate $salesordertaxrate): void
     {
         $this->entityWriter->delete([$salesordertaxrate]);
     }

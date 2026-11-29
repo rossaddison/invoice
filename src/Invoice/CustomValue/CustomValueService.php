@@ -46,9 +46,9 @@ final readonly class CustomValueService
     }
 
     /**
-     * @param array|CustomValue|null $model
+     * @param array|CustomValue $model
      */
-    public function deleteCustomValue(array|CustomValue|null $model): void
+    public function deleteCustomValue(array|CustomValue $model): void
     {
         $this->repository->delete($model);
     }

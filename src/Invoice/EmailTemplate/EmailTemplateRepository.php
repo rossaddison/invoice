@@ -40,20 +40,20 @@ final class EmailTemplateRepository extends Select\Repository
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|EmailTemplate|null $emailtemplate
+     * @param array|EmailTemplate $emailtemplate
      * @throws Throwable
      */
-    public function save(array|EmailTemplate|null $emailtemplate): void
+    public function save(array|EmailTemplate $emailtemplate): void
     {
         $this->entityWriter->write([$emailtemplate]);
     }
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|EmailTemplate|null $emailtemplate
+     * @param array|EmailTemplate $emailtemplate
      * @throws Throwable
      */
-    public function delete(array|EmailTemplate|null $emailtemplate): void
+    public function delete(array|EmailTemplate $emailtemplate): void
     {
         $this->entityWriter->delete([$emailtemplate]);
     }

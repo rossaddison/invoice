@@ -53,20 +53,20 @@ final class ProfileRepository extends Select\Repository
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|Profile|null $profile
+     * @param array|Profile $profile
      * @throws Throwable
      */
-    public function save(array|Profile|null $profile): void
+    public function save(array|Profile $profile): void
     {
         $this->entityWriter->write([$profile]);
     }
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|Profile|null $profile
+     * @param array|Profile $profile
      * @throws Throwable
      */
-    public function delete(array|Profile|null $profile): void
+    public function delete(array|Profile $profile): void
     {
         $this->entityWriter->delete([$profile]);
     }

@@ -56,21 +56,21 @@ final class ContractRepository extends Select\Repository
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|Contract|null $contract
+     * @param array|Contract $contract
      * @psalm-param TEntity $contract
      * @throws Throwable
      */
-    public function save(array|Contract|null $contract): void
+    public function save(array|Contract $contract): void
     {
         $this->entityWriter->write([$contract]);
     }
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|Contract|null $contract
+     * @param array|Contract $contract
      * @throws Throwable
      */
-    public function delete(array|Contract|null $contract): void
+    public function delete(array|Contract $contract): void
     {
         $this->entityWriter->delete([$contract]);
     }

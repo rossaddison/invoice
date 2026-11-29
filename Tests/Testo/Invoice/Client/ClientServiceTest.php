@@ -262,14 +262,4 @@ final class ClientServiceTest
         $service->deleteClient($client);
     }
 
-    public function deleteClientAcceptsNull(): void
-    {
-        /** @var ClientRepository&m\MockInterface $repo */
-        $repo = m::mock(ClientRepository::class);
-        $e = $repo->expects('delete');
-        $e->once()->with(null);
-
-        $service = new ClientService($repo);
-        $service->deleteClient(null);
-    }
 }

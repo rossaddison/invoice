@@ -57,22 +57,22 @@ final class QuoteAllowanceChargeRepository extends Select\Repository
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|QuoteAllowanceCharge|null $quoteallowancecharge
+     * @param array|QuoteAllowanceCharge $quoteallowancecharge
      * @psalm-param TEntity $quoteallowancecharge
      * @throws Throwable
      */
-    public function save(array|QuoteAllowanceCharge|null $quoteallowancecharge): void
+    public function save(array|QuoteAllowanceCharge $quoteallowancecharge): void
     {
         $this->entityWriter->write([$quoteallowancecharge]);
     }
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|QuoteAllowanceCharge|null $quoteallowancecharge
+     * @param array|QuoteAllowanceCharge $quoteallowancecharge
 
      * @throws Throwable
      */
-    public function delete(array|QuoteAllowanceCharge|null $quoteallowancecharge): void
+    public function delete(array|QuoteAllowanceCharge $quoteallowancecharge): void
     {
         $this->entityWriter->delete([$quoteallowancecharge]);
     }

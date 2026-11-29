@@ -56,22 +56,22 @@ final class UnitPeppolRepository extends Select\Repository
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|UnitPeppol|null $unitpeppol
+     * @param array|UnitPeppol $unitpeppol
      * @psalm-param TEntity $unitpeppol
      * @throws Throwable
      */
-    public function save(array|UnitPeppol|null $unitpeppol): void
+    public function save(array|UnitPeppol $unitpeppol): void
     {
         $this->entityWriter->write([$unitpeppol]);
     }
 
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
-     * @param array|UnitPeppol|null $unitpeppol
+     * @param array|UnitPeppol $unitpeppol
 
      * @throws Throwable
      */
-    public function delete(array|UnitPeppol|null $unitpeppol): void
+    public function delete(array|UnitPeppol $unitpeppol): void
     {
         $this->entityWriter->delete([$unitpeppol]);
     }
