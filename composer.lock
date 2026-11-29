@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "f63959ba16d0c66754622c04a3eabc3a",
+    "content-hash": "e5596198c343bd41217aca6c96450c72",
     "packages": [
         {
             "name": "adyen/php-api-library",
@@ -7690,16 +7690,16 @@
         },
         {
             "name": "phptg/bot-api",
-            "version": "0.23.1",
+            "version": "0.24.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/phptg/bot-api.git",
-                "reference": "12c5e0ecc3a1271b8cdf81dfb6d9198adf2643a1"
+                "reference": "473eb69b0c4225f27712df9fff924cdfbae4e088"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/phptg/bot-api/zipball/12c5e0ecc3a1271b8cdf81dfb6d9198adf2643a1",
-                "reference": "12c5e0ecc3a1271b8cdf81dfb6d9198adf2643a1",
+                "url": "https://api.github.com/repos/phptg/bot-api/zipball/473eb69b0c4225f27712df9fff924cdfbae4e088",
+                "reference": "473eb69b0c4225f27712df9fff924cdfbae4e088",
                 "shasum": ""
             },
             "require": {
@@ -7708,6 +7708,7 @@
             "require-dev": {
                 "bamarni/composer-bin-plugin": "^1.9.1",
                 "ext-curl": "*",
+                "llm/skills": "^1.23",
                 "php-http/curl-client": "^2.4.0",
                 "phpstan/phpstan": "^2.3.2",
                 "phpstan/phpstan-phpunit": "^2.1.1",
@@ -7765,7 +7766,7 @@
                     "type": "cloudtips"
                 }
             ],
-            "time": "2026-11-11T11:43:15+00:00"
+            "time": "2026-11-24T18:11:07+00:00"
         },
         {
             "name": "psalm/plugin-symfony",
