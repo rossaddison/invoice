@@ -544,7 +544,7 @@ final class TelegramController extends BaseController
             return;
         }
         $user = $this->telegramBotApi->getMe();
-        if (!($user instanceof \Phptg\BotApi\Type\User)
+        if (!($user instanceof \Phptg\BotApi\Type\BotFullInfo)
                 || $this->sR->getSetting('telegram_test_message_use') !== '1') {
             return;
         }

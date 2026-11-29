@@ -9,7 +9,7 @@ use App\Invoice\BaseController;
 use App\Invoice\Helpers\Telegram\TelegramHelper;
 use App\Invoice\Telegram\TelegramLinkService;
 use App\Invoice\UserInv\UserInvRepository as uiR;
-use Phptg\BotApi\Type\User as BotUser;
+use Phptg\BotApi\Type\BotFullInfo;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Psr\Log\LoggerInterface;
@@ -81,7 +81,7 @@ final class UserInvTelegramController extends BaseController
         $bot = $this->sR->getSetting('enable_telegram') === '1' && strlen($token) >= 2
             ? new TelegramHelper($token, $logger)->getBotApi()->getMe()
             : null;
-        if (!$bot instanceof BotUser || null === $bot->username) {
+        if (!$bot instanceof BotFullInfo || null === $bot->username) {
             $this->flashMessage('warning', $this->translator->translate('telegram.link.unavailable'));
             return null;
         }
