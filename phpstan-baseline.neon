@@ -61,18 +61,6 @@ parameters:
 			path: src/Invoice/PaymentInformation/TrueLayerPaymentController.php
 
 		-
-			message: '#^Cannot access property \$created_at on DateTimeImmutable\|string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: src/Invoice/ProductClient/ProductClientRepository.php
-
-		-
-			message: '#^Cannot access property \$updated_at on DateTimeImmutable\|string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: src/Invoice/ProductClient/ProductClientRepository.php
-
-		-
 			message: '#^Cannot access property \$settingsArray on string\.$#'
 			identifier: property.nonObject
 			count: 2

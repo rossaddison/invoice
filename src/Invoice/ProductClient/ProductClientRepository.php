@@ -10,7 +10,6 @@ use Yiisoft\Data\Reader\Sort;
 use Throwable;
 use Yiisoft\Data\Cycle\Reader\EntityReader;
 use Yiisoft\Data\Cycle\Writer\EntityWriter;
-use DateTimeImmutable;
 
 /**
  * @template TEntity of ProductClient
@@ -67,22 +66,6 @@ final class ProductClientRepository extends Select\Repository
         $query = $this->select()
                       ->load('product');
         return $this->prepareDataReader($query);
-    }
-
-    public function getCreatedAt(): string|DateTimeImmutable|null
-    {
-        /**
-         * @var DateTimeImmutable|string|null $this->created_at
-         */
-        return $this->created_at;
-    }
-
-    public function getUpdatedAt(): string|DateTimeImmutable|null
-    {
-        /**
-         * @var DateTimeImmutable|string|null $this->updated_at
-         */
-        return $this->updated_at;
     }
 
     public function repoProductClientQuery(int $id): ?ProductClient
