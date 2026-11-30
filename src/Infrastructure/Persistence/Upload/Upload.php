@@ -119,7 +119,7 @@ class Upload
 
     public function getUploadedDate(): DateTimeImmutable
     {
-        /** @var DateTimeImmutable $this->uploaded_date */
+        /** @var DateTimeImmutable */
         return $this->uploaded_date;
     }
 

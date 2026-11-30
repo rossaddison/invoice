@@ -67,7 +67,7 @@ final class TaskForm extends FormModel
     public function getFinishDate(): string|DateTimeImmutable|null
     {
         /**
-         * @var DateTimeImmutable|string|null $this->finish_date
+         * @var DateTimeImmutable|string|null
          */
         return $this->finish_date;
     }

@@ -43,7 +43,7 @@ final class InvRecurringForm extends FormModel
     public function getStart(): string|DateTimeImmutable|null
     {
         /**
-         * @var DateTimeImmutable|string|null $this->start
+         * @var DateTimeImmutable|string|null
          */
         return $this->start;
     }
@@ -51,7 +51,7 @@ final class InvRecurringForm extends FormModel
     public function getEnd(): string|DateTimeImmutable|null
     {
         /**
-         * @var DateTimeImmutable|string|null $this->end
+         * @var DateTimeImmutable|string|null
          */
         return $this->end;
     }
@@ -64,7 +64,7 @@ final class InvRecurringForm extends FormModel
     public function getNext(): string|DateTimeImmutable|null
     {
         /**
-         * @var DateTimeImmutable|string|null $this->next
+         * @var DateTimeImmutable|string|null
          */
         return $this->next;
     }

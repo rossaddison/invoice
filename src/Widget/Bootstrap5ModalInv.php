@@ -68,7 +68,7 @@ final class Bootstrap5ModalInv
     public function getFormParameters(): array
     {
         /**
-         * @var array $this->formParameters
+         * @var array
          */
         return $this->formParameters;
     }

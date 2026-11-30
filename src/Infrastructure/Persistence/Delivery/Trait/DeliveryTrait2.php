@@ -20,7 +20,7 @@ trait DeliveryTrait2
 
     public function getDateModified(): DateTimeImmutable
     {
-        /** @var DateTimeImmutable $this->date_modified */
+        /** @var DateTimeImmutable */
         return $this->date_modified;
     }
 

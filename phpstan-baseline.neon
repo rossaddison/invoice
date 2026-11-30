@@ -31,204 +31,6 @@ parameters:
 			path: src/Auth/Controller/AuthController.php
 
 		-
-			message: '#^Cannot access property \$client_birthdate on DateTimeImmutable\|string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: src/Infrastructure/Persistence/Client/Client.php
-
-		-
-			message: '#^Cannot access property \$date_note on DateTimeImmutable\|string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: src/Infrastructure/Persistence/ClientNote/ClientNote.php
-
-		-
-			message: '#^Access to an undefined property DateTimeImmutable\:\:\$end_date\.$#'
-			identifier: property.notFound
-			count: 1
-			path: src/Infrastructure/Persistence/CompanyPrivate/CompanyPrivate.php
-
-		-
-			message: '#^Access to an undefined property DateTimeImmutable\:\:\$start_date\.$#'
-			identifier: property.notFound
-			count: 1
-			path: src/Infrastructure/Persistence/CompanyPrivate/CompanyPrivate.php
-
-		-
-			message: '#^Access to an undefined property DateTimeImmutable\:\:\$actual_delivery_date\.$#'
-			identifier: property.notFound
-			count: 1
-			path: src/Infrastructure/Persistence/Delivery/Delivery.php
-
-		-
-			message: '#^Access to an undefined property DateTimeImmutable\:\:\$date_created\.$#'
-			identifier: property.notFound
-			count: 1
-			path: src/Infrastructure/Persistence/Delivery/Delivery.php
-
-		-
-			message: '#^Access to an undefined property DateTimeImmutable\:\:\$date_modified\.$#'
-			identifier: property.notFound
-			count: 1
-			path: src/Infrastructure/Persistence/Delivery/Delivery.php
-
-		-
-			message: '#^Access to an undefined property DateTimeImmutable\:\:\$end_date\.$#'
-			identifier: property.notFound
-			count: 1
-			path: src/Infrastructure/Persistence/Delivery/Delivery.php
-
-		-
-			message: '#^Access to an undefined property DateTimeImmutable\:\:\$start_date\.$#'
-			identifier: property.notFound
-			count: 1
-			path: src/Infrastructure/Persistence/Delivery/Delivery.php
-
-		-
-			message: '#^Access to an undefined property DateTimeImmutable\:\:\$date_created\.$#'
-			identifier: property.notFound
-			count: 1
-			path: src/Infrastructure/Persistence/Inv/Inv.php
-
-		-
-			message: '#^Access to an undefined property DateTimeImmutable\:\:\$time_created\.$#'
-			identifier: property.notFound
-			count: 1
-			path: src/Infrastructure/Persistence/Inv/Inv.php
-
-		-
-			message: '#^Access to an undefined property DateTimeImmutable\:\:\$date_added\.$#'
-			identifier: property.notFound
-			count: 1
-			path: src/Infrastructure/Persistence/InvItem/InvItem.php
-
-		-
-			message: '#^Cannot access property \$end on DateTimeImmutable\|string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: src/Infrastructure/Persistence/InvRecurring/InvRecurring.php
-
-		-
-			message: '#^Cannot access property \$next on DateTimeImmutable\|string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: src/Infrastructure/Persistence/InvRecurring/InvRecurring.php
-
-		-
-			message: '#^Cannot access property \$start on DateTimeImmutable\|string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: src/Infrastructure/Persistence/InvRecurring/InvRecurring.php
-
-		-
-			message: '#^Cannot access property \$date on DateTimeImmutable\|string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: src/Infrastructure/Persistence/Merchant/Merchant.php
-
-		-
-			message: '#^Cannot access property \$payment_date on DateTimeImmutable\|string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: src/Infrastructure/Persistence/Payment/Payment.php
-
-		-
-			message: '#^Access to an undefined property DateTimeImmutable\:\:\$uploaded_date\.$#'
-			identifier: property.notFound
-			count: 1
-			path: src/Infrastructure/Persistence/ProductImage/ProductImage.php
-
-		-
-			message: '#^Cannot access property \$date on DateTimeImmutable\|string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: src/Infrastructure/Persistence/PurchaseEntry/PurchaseEntry.php
-
-		-
-			message: '#^Access to an undefined property DateTimeImmutable\:\:\$date_added\.$#'
-			identifier: property.notFound
-			count: 1
-			path: src/Infrastructure/Persistence/QuoteItem/QuoteItem.php
-
-		-
-			message: '#^Access to an undefined property DateTimeImmutable\:\:\$date_added\.$#'
-			identifier: property.notFound
-			count: 1
-			path: src/Infrastructure/Persistence/SalesOrderItem/SalesOrderItem.php
-
-		-
-			message: '#^Cannot access property \$date on DateTimeImmutable\|string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: src/Infrastructure/Persistence/SquareMerchant/SquareMerchant.php
-
-		-
-			message: '#^Cannot access property \$finish_date on DateTimeImmutable\|string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: src/Infrastructure/Persistence/Task/Task.php
-
-		-
-			message: '#^Access to an undefined property DateTimeImmutable\:\:\$uploaded_date\.$#'
-			identifier: property.notFound
-			count: 1
-			path: src/Infrastructure/Persistence/Upload/Upload.php
-
-		-
-			message: '#^Cannot access property \$end_date on DateTimeImmutable\|string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: src/Invoice/CompanyPrivate/CompanyPrivateForm.php
-
-		-
-			message: '#^Cannot access property \$start_date on DateTimeImmutable\|string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: src/Invoice/CompanyPrivate/CompanyPrivateForm.php
-
-		-
-			message: '#^Cannot access property \$period_end on DateTimeImmutable\|string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: src/Invoice/Contract/ContractForm.php
-
-		-
-			message: '#^Cannot access property \$period_start on DateTimeImmutable\|string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: src/Invoice/Contract/ContractForm.php
-
-		-
-			message: '#^Cannot access property \$actual_delivery_date on DateTimeImmutable\|string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: src/Invoice/Delivery/DeliveryForm.php
-
-		-
-			message: '#^Cannot access property \$date_created on DateTimeImmutable\|string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: src/Invoice/Delivery/DeliveryForm.php
-
-		-
-			message: '#^Cannot access property \$date_modified on DateTimeImmutable\|string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: src/Invoice/Delivery/DeliveryForm.php
-
-		-
-			message: '#^Cannot access property \$end_date on DateTimeImmutable\|string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: src/Invoice/Delivery/DeliveryForm.php
-
-		-
-			message: '#^Cannot access property \$start_date on DateTimeImmutable\|string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: src/Invoice/Delivery/DeliveryForm.php
-
-		-
 			message: '#^Offset ''PayeeFinancialAccou…'' on string on left side of \?\? does not exist\.$#'
 			identifier: nullCoalesce.offset
 			count: 3
@@ -247,46 +49,10 @@ parameters:
 			path: src/Invoice/Helpers/StoreCove/StoreCoveHelper.php
 
 		-
-			message: '#^Cannot access property \$date_created on DateTimeImmutable\|string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: src/Invoice/Inv/InvForm.php
-
-		-
-			message: '#^Cannot access property \$end on DateTimeImmutable\|string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: src/Invoice/InvRecurring/InvRecurringForm.php
-
-		-
-			message: '#^Cannot access property \$next on DateTimeImmutable\|string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: src/Invoice/InvRecurring/InvRecurringForm.php
-
-		-
-			message: '#^Cannot access property \$start on DateTimeImmutable\|string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: src/Invoice/InvRecurring/InvRecurringForm.php
-
-		-
-			message: '#^Cannot access property \$date_sent on DateTimeImmutable\|string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: src/Invoice/InvSentLog/InvSentLogForm.php
-
-		-
 			message: '#^Cannot access property \$company on string\.$#'
 			identifier: property.nonObject
 			count: 6
 			path: src/Invoice/Libraries/ZugferdXml.php
-
-		-
-			message: '#^Cannot access property \$date on DateTimeImmutable\|string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: src/Invoice/Merchant/MerchantForm.php
 
 		-
 			message: '#^Variable \$urlKey on left side of \?\? always exists and is not nullable\.$#'
@@ -298,18 +64,6 @@ parameters:
 			message: '#^Cannot access property \$created_at on DateTimeImmutable\|string\.$#'
 			identifier: property.nonObject
 			count: 1
-			path: src/Invoice/ProductClient/ProductClientForm.php
-
-		-
-			message: '#^Cannot access property \$updated_at on DateTimeImmutable\|string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: src/Invoice/ProductClient/ProductClientForm.php
-
-		-
-			message: '#^Cannot access property \$created_at on DateTimeImmutable\|string\.$#'
-			identifier: property.nonObject
-			count: 1
 			path: src/Invoice/ProductClient/ProductClientRepository.php
 
 		-
@@ -317,36 +71,6 @@ parameters:
 			identifier: property.nonObject
 			count: 1
 			path: src/Invoice/ProductClient/ProductClientRepository.php
-
-		-
-			message: '#^Cannot access property \$uploaded_date on DateTimeImmutable\|string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: src/Invoice/ProductImage/ProductImageForm.php
-
-		-
-			message: '#^Cannot access property \$date_created on DateTimeImmutable\|string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: src/Invoice/Profile/ProfileForm.php
-
-		-
-			message: '#^Cannot access property \$date_modified on DateTimeImmutable\|string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: src/Invoice/Profile/ProfileForm.php
-
-		-
-			message: '#^Cannot access property \$date_created on DateTimeImmutable\|string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: src/Invoice/Quote/QuoteForm.php
-
-		-
-			message: '#^Cannot access property \$date_created on DateTimeImmutable\|string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: src/Invoice/SalesOrder/SalesOrderForm.php
 
 		-
 			message: '#^Cannot access property \$settingsArray on string\.$#'
@@ -355,31 +79,7 @@ parameters:
 			path: src/Invoice/Setting/SettingRepository.php
 
 		-
-			message: '#^Cannot access property \$finish_date on DateTimeImmutable\|string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: src/Invoice/Task/TaskForm.php
-
-		-
-			message: '#^Cannot access property \$uploaded_date on DateTimeImmutable\|string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: src/Invoice/Upload/UploadForm.php
-
-		-
 			message: '#^Cannot access property \$timers on string\.$#'
 			identifier: property.nonObject
 			count: 1
 			path: src/Timer.php
-
-		-
-			message: '#^Cannot access property \$formParameters on array\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: src/Widget/Bootstrap5ModalInv.php
-
-		-
-			message: '#^Cannot access property \$formParameters on array\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: src/Widget/Bootstrap5ModalQuote.php

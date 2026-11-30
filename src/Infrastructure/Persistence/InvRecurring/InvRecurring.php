@@ -74,7 +74,7 @@ class InvRecurring
 
     public function getStart(): string|DateTimeImmutable
     {
-        /** @var DateTimeImmutable|string $this->start */
+        /** @var DateTimeImmutable|string */
         return $this->start;
     }
 
@@ -100,7 +100,7 @@ class InvRecurring
 
     public function getEnd(): string|DateTimeImmutable|null
     {
-        /** @var DateTimeImmutable|string|null $this->end */
+        /** @var DateTimeImmutable|string|null */
         return $this->end;
     }
 
@@ -114,7 +114,7 @@ class InvRecurring
 
     public function getNext(): string|DateTimeImmutable|null
     {
-        /** @var DateTimeImmutable|string|null $this->next */
+        /** @var DateTimeImmutable|string|null */
         return $this->next;
     }
 

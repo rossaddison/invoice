@@ -50,7 +50,7 @@ final class ContractForm extends FormModel
     public function getPeriodStart(): DateTimeImmutable|string
     {
         /**
-         * @var DateTimeImmutable|string $this->period_start
+         * @var DateTimeImmutable|string
          */
         return $this->period_start;
     }
@@ -58,7 +58,7 @@ final class ContractForm extends FormModel
     public function getPeriodEnd(): DateTimeImmutable|string
     {
         /**
-         * @var DateTimeImmutable|string $this->period_end
+         * @var DateTimeImmutable|string
          */
         return $this->period_end;
     }

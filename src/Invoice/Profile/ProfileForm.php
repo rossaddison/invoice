@@ -63,7 +63,7 @@ final class ProfileForm extends FormModel
     public function getDateCreated(): string|DateTimeImmutable|null
     {
         /**
-         * @var DateTimeImmutable|string|null $this->date_created
+         * @var DateTimeImmutable|string|null
          */
         return $this->date_created;
     }
@@ -71,7 +71,7 @@ final class ProfileForm extends FormModel
     public function getDateModified(): string|DateTimeImmutable|null
     {
         /**
-         * @var DateTimeImmutable|string|null $this->date_modified
+         * @var DateTimeImmutable|string|null
          */
         return $this->date_modified;
     }

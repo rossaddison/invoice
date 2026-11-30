@@ -62,7 +62,7 @@ class PurchaseEntry
 
     public function getDate(): DateTimeImmutable|string|null
     {
-        /** @var DateTimeImmutable|string|null $this->date */
+        /** @var DateTimeImmutable|string|null */
         return $this->date;
     }
 

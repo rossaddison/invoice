@@ -58,7 +58,7 @@ final class ProductImageForm extends FormModel
     public function getUploadedDate(): string|DateTimeImmutable
     {
         /**
-         * @var DateTimeImmutable|string $this->uploaded_date
+         * @var DateTimeImmutable|string
          */
         return $this->uploaded_date;
     }

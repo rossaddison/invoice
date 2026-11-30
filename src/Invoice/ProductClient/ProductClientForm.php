@@ -48,7 +48,7 @@ final class ProductClientForm extends FormModel
     public function getCreatedAt(): string|DateTimeImmutable|null
     {
         /**
-         * @var DateTimeImmutable|string|null $this->created_at
+         * @var DateTimeImmutable|string|null
          */
         return $this->created_at;
     }
@@ -56,7 +56,7 @@ final class ProductClientForm extends FormModel
     public function getUpdatedAt(): string|DateTimeImmutable|null
     {
         /**
-         * @var DateTimeImmutable|string|null $this->updated_at
+         * @var DateTimeImmutable|string|null
          */
         return $this->updated_at;
     }

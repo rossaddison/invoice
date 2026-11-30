@@ -124,7 +124,7 @@ final class SalesOrderForm extends FormModel
     public function getDateCreated(): string|DateTimeImmutable|null
     {
         /**
-         * @var DateTimeImmutable|string|null $this->date_created
+         * @var DateTimeImmutable|string|null
          */
         return $this->date_created;
     }

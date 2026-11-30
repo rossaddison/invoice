@@ -23,7 +23,7 @@ trait InvItemTrait2
 
     public function getDateAdded(): DateTimeImmutable
     {
-        /** @var DateTimeImmutable $this->date_added */
+        /** @var DateTimeImmutable */
         return $this->date_added;
     }
 

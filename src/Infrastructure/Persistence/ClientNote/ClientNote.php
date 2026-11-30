@@ -74,7 +74,7 @@ class ClientNote
     public function getDateNote(): string|DateTimeImmutable|null
     {
         /**
-         * @var DateTimeImmutable|string|null $this->date_note
+         * @var DateTimeImmutable|string|null
          */
         return $this->date_note;
     }

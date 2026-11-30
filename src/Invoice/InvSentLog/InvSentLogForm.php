@@ -38,7 +38,7 @@ final class InvSentLogForm extends FormModel
     public function getDateSent(): string|DateTimeImmutable|null
     {
         /**
-         * @var DateTimeImmutable|string $this->date_sent
+         * @var DateTimeImmutable|string
          */
         return $this->date_sent;
     }

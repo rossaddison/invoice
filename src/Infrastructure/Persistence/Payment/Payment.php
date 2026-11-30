@@ -89,7 +89,7 @@ class Payment
 
     public function getPaymentDate(): string|DateTimeImmutable
     {
-        /** @var DateTimeImmutable|string $this->payment_date */
+        /** @var DateTimeImmutable|string */
         return $this->payment_date;
     }
 

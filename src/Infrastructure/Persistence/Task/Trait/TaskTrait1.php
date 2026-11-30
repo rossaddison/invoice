@@ -92,7 +92,7 @@ trait TaskTrait1
 
     public function getFinishDate(): string|DateTimeImmutable
     {
-        /** @var DateTimeImmutable|string $this->finish_date */
+        /** @var DateTimeImmutable|string */
         return $this->finish_date;
     }
 }

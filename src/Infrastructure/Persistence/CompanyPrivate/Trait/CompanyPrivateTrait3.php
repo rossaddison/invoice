@@ -17,7 +17,7 @@ trait CompanyPrivateTrait3
     //cycle
     public function getStartDate(): ?DateTimeImmutable
     {
-        /** @var DateTimeImmutable|null $this->start_date */
+        /** @var DateTimeImmutable|null */
         return $this->start_date;
     }
 
@@ -30,7 +30,7 @@ trait CompanyPrivateTrait3
     //cycle
     public function getEndDate(): ?DateTimeImmutable
     {
-        /** @var DateTimeImmutable|null $this->end_date */
+        /** @var DateTimeImmutable|null */
         return $this->end_date;
     }
 

@@ -118,7 +118,7 @@ trait InvTrait3
      */
     public function getDateCreated(): DateTimeImmutable
     {
-        /** @var DateTimeImmutable $this->date_created */
+        /** @var DateTimeImmutable */
         return $this->date_created;
     }
 
@@ -136,7 +136,7 @@ trait InvTrait3
 
     public function getTimeCreated(): DateTimeImmutable
     {
-        /** @var DateTimeImmutable $this->time_created */
+        /** @var DateTimeImmutable */
         return $this->time_created;
     }
 

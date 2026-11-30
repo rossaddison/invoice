@@ -38,7 +38,7 @@ final class DeliveryForm extends FormModel
     public function getDateCreated(): string|DateTimeImmutable
     {
         /**
-         * @var DateTimeImmutable|string $this->date_created
+         * @var DateTimeImmutable|string
          */
         return $this->date_created;
     }
@@ -46,7 +46,7 @@ final class DeliveryForm extends FormModel
     public function getDateModified(): string|DateTimeImmutable
     {
         /**
-         * @var DateTimeImmutable|string $this->date_modified
+         * @var DateTimeImmutable|string
          */
         return $this->date_modified;
     }
@@ -54,7 +54,7 @@ final class DeliveryForm extends FormModel
     public function getStartDate(): string|DateTimeImmutable
     {
         /**
-         * @var DateTimeImmutable|string $this->start_date
+         * @var DateTimeImmutable|string
          */
         return $this->start_date;
     }
@@ -62,7 +62,7 @@ final class DeliveryForm extends FormModel
     public function getActualDeliveryDate(): string|DateTimeImmutable
     {
         /**
-         * @var DateTimeImmutable|string $this->actual_delivery_date
+         * @var DateTimeImmutable|string
          */
         return $this->actual_delivery_date;
     }
@@ -70,7 +70,7 @@ final class DeliveryForm extends FormModel
     public function getEndDate(): string|DateTimeImmutable
     {
         /**
-         * @var DateTimeImmutable|string $this->end_date
+         * @var DateTimeImmutable|string
          */
         return $this->end_date;
     }

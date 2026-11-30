@@ -39,7 +39,7 @@ trait ClientTrait4
 
     public function getClientBirthdate(): DateTimeImmutable|string|null
     {
-        /** @var DateTimeImmutable|string|null $this->client_birthdate */
+        /** @var DateTimeImmutable|string|null */
         return $this->client_birthdate;
     }
 

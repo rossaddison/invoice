@@ -84,7 +84,7 @@ class Merchant
 
     public function getDate(): string|DateTimeImmutable
     {
-        /** @var DateTimeImmutable|string $this->date */
+        /** @var DateTimeImmutable|string */
         return $this->date;
     }
 

@@ -133,7 +133,7 @@ final class CompanyPrivateForm extends FormModel
     public function getStartDate(): string|DateTimeImmutable|null
     {
         /**
-         * @var DateTimeImmutable|string|null $this->start_date
+         * @var DateTimeImmutable|string|null
          */
         return $this->start_date;
     }
@@ -141,7 +141,7 @@ final class CompanyPrivateForm extends FormModel
     public function getEndDate(): string|DateTimeImmutable|null
     {
         /**
-         * @var DateTimeImmutable|string|null $this->end_date
+         * @var DateTimeImmutable|string|null
          */
         return $this->end_date;
     }
