@@ -112,8 +112,9 @@ final class UserInvController extends BaseController
             if ($formHydrator->populateFromPostAndValidate($form, $request)
                 && is_array($body)
                 && null !== $form->user_id) {
-                /** @var string $body['type'] */
-                $this->applyRolePolicyOnAdd((string) $form->user_id, $body['type'], $userinv, $body);
+                /** @var string $type */
+                $type = $body['type'];
+                $this->applyRolePolicyOnAdd((string) $form->user_id, $type, $userinv, $body);
                 return $this->webService->getRedirectResponse(self::REDIRECT_USERINV_INDEX);
             }
             $parameters['errors'] = $form->getValidationResult()->getErrorMessagesIndexedByProperty();
@@ -443,8 +444,9 @@ final class UserInvController extends BaseController
             if (is_array($body)
                 && $formHydrator->populateFromPostAndValidate($form, $request)
                 && null !== $form->user_id) {
-                /** @var string $body['type'] */
-                $this->applyRolePolicyOnEdit((string) $form->user_id, $body['type'], $userinv, $body);
+                /** @var string $type */
+                $type = $body['type'];
+                $this->applyRolePolicyOnEdit((string) $form->user_id, $type, $userinv, $body);
                 return $this->webService->getRedirectResponse(self::REDIRECT_USERINV_INDEX);
             }
             $parameters['errors'] = $form->getValidationResult()->getErrorMessagesIndexedByProperty();

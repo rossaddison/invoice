@@ -57,9 +57,7 @@ final readonly class TaskService
             ? $model->setStatus((int) $array['status'])
             : '';
         $datetime = new \DateTime();
-        /**
-         * @var string $array['finish_date']
-         */
+        /** @var string $finish_date */
         $finish_date = $array['finish_date'] ?? '';
         $model->setFinishDate(
             $datetime::createFromFormat('Y-m-d', $finish_date)

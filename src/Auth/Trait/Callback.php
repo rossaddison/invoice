@@ -135,9 +135,7 @@ trait Callback
              */
             $requestBody = ['serviceNames' => ['national-insurance']];
             $userArray = $developerSandboxHmrc->createTestUserIndividual($oAuthToken, $requestBody);
-            /**
-             * @var int $userArray['userId']
-             */
+            /** @var int $hmrcId */
             $hmrcId = $userArray['userId'] ?? 0;
             if ($hmrcId <= 0) {
                 $this->authService->logout();
@@ -220,14 +218,10 @@ trait Callback
             /** @psalm-var \Yiisoft\Yii\AuthClient\Client\Facebook $facebook */
             $oAuthTokenType = $facebook->fetchAccessToken($request, $code, []);
             $userArray = $facebook->getCurrentUserJsonArray($oAuthTokenType);
-            /**
-             * @var int $userArray['id']
-             */
+            /** @var int $facebookId */
             $facebookId = $userArray['id'] ?? 0;
-            /**
-             * @var string $userArray['name']
-             */
-            $facebookLogin = strtolower($userArray['name'] ?? '');
+            /** @var string $facebookLogin */
+            $facebookLogin = strtolower((string) ($userArray['name'] ?? ''));
             if ($facebookId <= 0 || strlen($facebookLogin) == 0) {
                 $this->authService->logout();
                 $response = $this->redirectToMain();
@@ -238,9 +232,7 @@ trait Callback
         }
         // the id will be removed in the logout button
         $login = 'facebook' . (string) $facebookId . $facebookLogin;
-        /**
-         * @var string $userArray['email']
-         */
+        /** @var string $email */
         $email = $userArray['email'] ?? 'noemail' . $login . '@facebook.com';
         $password = Random::string(32);
         // The password does not need to be validated here so use
@@ -325,9 +317,7 @@ trait Callback
          * authorizing-oauth-apps#3-use-the-access-token-to-access-the-api
          */
         $userArray = $github->getCurrentUserJsonArray($oAuthTokenType);
-        /**
-         * @var int $userArray['id']
-         */
+        /** @var int $githubId */
         $githubId = $userArray['id'] ?? 0;
         if ($githubId <= 0) {
             $this->authService->logout();
@@ -335,9 +325,7 @@ trait Callback
         // Append github in case user has used same login for other identity providers
         // the id will be removed in the logout button
         $login = 'github' . (string) $githubId . 'g';
-        /**
-         * @var string $userArray['email']
-         */
+        /** @var string $email */
         $email = $userArray['email'] ?? 'noemail' . $login . '@github.com';
         $password = Random::string(32);
         // The password does not need to be validated here so use
@@ -404,14 +392,14 @@ trait Callback
             'grant_type' => 'authorization_code',
         ]);
         $userArray = $google->getCurrentUserJsonArray($oAuthTokenType);
-        /** @var int $userArray['id'] */
+        /** @var int $googleId */
         $googleId = $userArray['id'] ?? 0;
         if ($googleId <= 0) {
             $this->authService->logout();
         }
         // the id will be removed in the logout button
         $login = 'google' . (string) $googleId;
-        /** @var string $userArray['email'] */
+        /** @var string $email */
         $email = $userArray['email'] ?? 'noemail' . $login . '@google.com';
         $password = Random::string(32);
         return $googleId <= 0
@@ -468,14 +456,14 @@ trait Callback
         /** @psalm-var \App\Auth\Client\GovUk $govUk */
         $oAuthTokenType = $govUk->fetchAccessToken($request, $code, []);
         $userArray = $govUk->getCurrentUserJsonArray($oAuthTokenType);
-        /** @var int $userArray['id'] */
+        /** @var int $govUkId */
         $govUkId = $userArray['id'] ?? 0;
         if ($govUkId <= 0) {
             $this->authService->logout();
         }
         // the id will be removed in the logout button
         $login = 'govuk' . (string) $govUkId;
-        /** @var string $userArray['email'] */
+        /** @var string $email */
         $email = $userArray['email'] ?? 'noemail' . $login . '@gov.uk';
         $password = Random::string(32);
         return $govUkId <= 0
@@ -546,10 +534,10 @@ trait Callback
         if (strlen($linkedInSub) == 0) {
             $this->authService->logout();
         }
-        /** @var string $userArray['name'] */
+        /** @var string $linkedInName */
         $linkedInName = $userArray['name'] ?? 'unknown';
         $login = 'linkedIn' . $linkedInName;
-        /** @var string $userArray['email'] */
+        /** @var string $email */
         $email = $userArray['email'] ?? 'noemail' . $login . '@linkedin.com';
         $password = Random::string(32);
         return strlen($linkedInSub) == 0
@@ -620,7 +608,7 @@ trait Callback
             $this->configWebDiAuthGuzzle,
             $this->requestFactory
         );
-        /** @var int $userArray['id'] */
+        /** @var int $microsoftOnlineId */
         $microsoftOnlineId = $userArray['id'] ?? 0;
         if ($microsoftOnlineId <= 0) {
             $this->authService->logout();
@@ -628,7 +616,7 @@ trait Callback
         // Append the last four digits of the Id
         $idStr = (string) $microsoftOnlineId;
         $login = 'ms' . substr($idStr, strlen($idStr) - 4, strlen($idStr));
-        /** @var string $userArray['email'] */
+        /** @var string $email */
         $email = $userArray['email'] ?? 'noemail' . $login . '@microsoftonline.com';
         $password = Random::string(32);
         return $microsoftOnlineId <= 0
@@ -799,13 +787,9 @@ trait Callback
                 $this->configWebDiAuthGuzzle,
                 $this->requestFactory
             );
-            /**
-             * @var array $userArray['data']
-             */
+            /** @var array $data */
             $data = $userArray['data'] ?? [];
-            /**
-             * @var int $data['id']
-             */
+            /** @var int $xId */
             $xId = $data['id'] ?? 0;
             $xLogin = (string) ($data['username'] ?? '');
             if ($xId <= 0 || strlen($xLogin) == 0) {
@@ -813,9 +797,7 @@ trait Callback
                 $response = $this->redirectToMain();
             } else {
                 $login = 'twitter' . (string) $xId . $xLogin;
-                /**
-                 * @var string $userArray['email']
-                 */
+                /** @var string $email */
                 $email = $userArray['email'] ?? 'noemail' . $login . '@x.com';
                 $password = Random::string(32);
             }
@@ -933,25 +915,17 @@ trait Callback
                 $this->requestFactory
             );
 
-        /**
-         * @var array $userArray['user']
-         */
+        /** @var array $user */
         $user = $userArray['user'] ?? [];
 
-        /**
-         * @var int $user['user_id']
-         */
+        /** @var int $id */
         $id = $user['user_id'] ?? 0;
         if ($id <= 0) {
             $this->authService->logout();
         }
-        /**
-         * @var string $user['first_name']
-         */
+        /** @var string $userFirstName */
         $userFirstName = $user['first_name'] ?? 'unknown';
-        /**
-         * @var string $user['last_name']
-         */
+        /** @var string $userLastName */
         $userLastName = $user['last_name'] ?? 'unknown';
         $userName = (strlen($userFirstName) > 0 && strlen($userLastName) > 0)
             ? $userFirstName . ' ' . $userLastName
@@ -963,9 +937,7 @@ trait Callback
                     strlen((string) $id) - 4,
                     strlen((string) $id)
                 );
-        /**
-         * @var string $userArray['email']
-         */
+        /** @var string $email */
         $email = $userArray['email'] ?? 'noemail' . $login . '@vk.ru';
         $password = Random::string(32);
         // The password does not need to be validated here so use
@@ -1026,7 +998,7 @@ trait Callback
             $this->configWebDiAuthGuzzle,
             $this->requestFactory
         );
-        /** @var int $userArray['id'] */
+        /** @var int $id */
         $id = $userArray['id'] ?? 0;
         if ($id <= 0) {
             $this->authService->logout();

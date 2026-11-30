@@ -48,10 +48,8 @@ trait SettingFileFolderTrait
         /**
          * @var array $params['yiisoft/aliases']
          */
+        /** @var array{aliases: array} $yiisoftAliases */
         $yiisoftAliases = $params['yiisoft/aliases'];
-        /**
-         * @var array $yiisoftAliases['aliases']
-         */
         $aliases = $yiisoftAliases['aliases'];
         /** @var array<string, string> $aliases */
         $allAliases = new Aliases($aliases);

@@ -60,8 +60,8 @@ final class ProductImageController extends BaseController
      */
     public function index(Request $request, ProductImageRepository $productimageRepository): \Psr\Http\Message\ResponseInterface
     {
+        /** @var array{sort: string} $query_params */
         $query_params = $request->getQueryParams();
-        /** @var string $query_params['sort'] */
         $sort = Sort::only(['id', 'product_id', 'file_name_original'])
                 // (Related logic: see vendor\yiisoft\data\src\Reader\Sort
                 // - => 'desc'  so -id => default descending on id

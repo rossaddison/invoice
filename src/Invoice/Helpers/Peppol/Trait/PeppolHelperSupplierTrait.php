@@ -17,16 +17,11 @@ trait PeppolHelperSupplierTrait
 {
     private function buildSupplierParty(): Party
     {
+        /** @var array{name: string} $config_company_details */
         $config_company_details = $this->s->getConfigCompanyDetails();
-        /**
-        * @var string $config_company_details['name']
-        */
         $supplier_name = $config_company_details['name'];
+        /** @var array{SupplierPartyIdentificationId: string, SupplierPartyIdentificationSchemeId: string} $config_peppol */
         $config_peppol = $this->s->getConfigPeppol();
-        /**
-        * @var string $config_peppol['SupplierPartyIdentificationId']
-        * @var string $config_peppol['SupplierPartyIdentificationSchemeId']
-        */
         $supplier_partyIdentificationId =
             $config_peppol['SupplierPartyIdentificationId'];
         $supplier_partyIdentificationSchemeId =
@@ -122,15 +117,10 @@ trait PeppolHelperSupplierTrait
      */
     public function supplierPartyTaxScheme(): PartyTaxScheme
     {
+        /** @var array{PartyTaxScheme: array} $config */
         $config = $this->s->getConfigPeppol();
-        /**
-         * @var array $config['PartyTaxScheme']
-         * @var array $config['PartyTaxScheme']['TaxScheme']
-         */
+        /** @var array{ID: string} $tax_scheme */
         $tax_scheme = $config['PartyTaxScheme']['TaxScheme'];
-        /**
-         * @var string $tax_scheme['ID']
-         */
         $id = $tax_scheme['ID'] ?? '';
 
         $taxScheme = new TaxScheme(

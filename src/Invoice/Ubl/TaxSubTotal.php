@@ -25,26 +25,12 @@ class TaxSubTotal
 
     public function loadValuesFromArray(): void
     {
+        /** @var array{TaxableAmounts: float, TaxAmount: float, TaxCategory: string, TaxCategoryPercent: float, DocumentCurrency: string} $array */
         $array = $this->taxSubtotal;
-        /**
-         * @var float $array['TaxableAmounts']
-         */
         $this->taxableAmounts = $array['TaxableAmounts'] ?: 0.00;
-        /**
-         * @var float $array['TaxAmount']
-         */
         $this->taxAmount = $array['TaxAmount'] ?: 0.00;
-        /**
-         * @var string $array['TaxCategory']
-         */
         $this->taxCategory = $array['TaxCategory'] ?: '';
-        /**
-         * @var float $array['TaxCategoryPercent']
-         */
         $this->taxCategoryPercent = $array['TaxCategoryPercent'] ?: 0.00;
-        /**
-         * @var string $array['DocumentCurrency']
-         */
         $this->documentCurrency = $array['DocumentCurrency'] ?: '';
     }
 

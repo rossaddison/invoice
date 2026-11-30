@@ -56,9 +56,6 @@ trait Add
                 // Only clients that were assigned to user accounts were
                 // made available in dropdown therefore use the 'user client'
                 // user id
-                /**
-                 * @var string $body['client_id']
-                 */
                 $client_id = (int) $body['client_id'];
                 $user_client = $d->ucR->repoUserquery($client_id);
                 if (null !== $user_client && null !==

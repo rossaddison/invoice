@@ -112,7 +112,7 @@ class CountryHelper
             }
         }
         // return the 2-letter country code
-        /** @var string $data['alpha2'] */
-        return !empty($data['alpha2']) ? $data['alpha2'] : '';
+        $alpha2 = $data['alpha2'];
+        return !empty($alpha2) ? $alpha2 : '';
     }
 }

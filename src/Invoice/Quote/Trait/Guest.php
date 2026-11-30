@@ -39,16 +39,10 @@ trait Guest
         int $status = 0,
     ): Response {
         $query_params = $request->getQueryParams();
-        /**
-         * @var string $query_params['page']
-         */
-        $pageMixed = $query_params['page'] ?? $page;
+        $pageMixed = (string) ($query_params['page'] ?? $page);
         /** @psalm-var positive-int $currentPageNeverZero */
         $currentPageNeverZero = (int) $pageMixed > 0 ? (int) $pageMixed : 1;
-        /**
-         * @var string|null $query_params['sort']
-         */
-        $sortString = $query_params['sort'] ?? '-id';
+        $sortString = (string) ($query_params['sort'] ?? '-id');
         $urlCreator = new UrlCreator($this->url_generator);
         $order = OrderHelper::stringToArray($sortString);
         $urlCreator->__invoke([], $order);
@@ -87,7 +81,7 @@ trait Guest
                 : $this->sR->positiveListLimit())
             ->withCurrentPage($currentPageNeverZero)
             ->withSort($sort)
-            ->withToken(PageToken::next((string) $pageMixed));
+            ->withToken(PageToken::next($pageMixed));
         $quote_statuses = $qR->getStatuses($this->translator);
         $parameters = [
             'alert' => $this->alert(),
@@ -108,7 +102,7 @@ trait Guest
                 : 1,
             'quoteStatuses' => $quote_statuses,
             'max' => (int) $this->sR->getSetting('default_list_limit'),
-            'page' => (string) $pageMixed,
+            'page' => $pageMixed,
             'paginator' => $paginator,
             'sortOrder' => $sortString,
             'status' => $status,

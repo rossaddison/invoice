@@ -64,14 +64,11 @@ final class ContractController extends BaseController
         iR $iR
     ): \Psr\Http\Message\ResponseInterface {
         $this->rbac();
+        /** @var array{page: string, sort: string} $query_params */
         $query_params = $request->getQueryParams();
-        /**
-         * @var string $query_params['page']
-         */
         $page = (int) ($query_params['page'] ??
                 $currentRoute->getArgument('page', '1'));
         $currentPageNeverZero = $page > 0 ? $page : 1;
-        /** @var string $query_params['sort'] */
         $sort = Sort::only(['id', 'client_id', 'name', 'reference'])
             // (Related logic: see vendor\yiisoft\data\src\Reader\Sort
             // - => 'desc'  so -id => default descending on id

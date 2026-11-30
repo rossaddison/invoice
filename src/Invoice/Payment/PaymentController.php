@@ -496,10 +496,7 @@ final class PaymentController extends BaseController
         UserInvRepository $uiR,
     ): \Psr\Http\Message\ResponseInterface {
         $query_params = $request->getQueryParams();
-        /**
-         * @var string $query_params['page']
-         */
-        $page = $query_params['page'] ?? $currentRoute->getArgument('page', '1');
+        $page = (string) ($query_params['page'] ?? $currentRoute->getArgument('page', '1'));
         /** @psalm-var positive-int $currentPageNeverZero */
         $currentPageNeverZero = (int) $page > 0 ? (int) $page : 1;
         // Clicking on the gridview's Inv_id column hyperlink generates
@@ -539,9 +536,6 @@ final class PaymentController extends BaseController
                 $client_id_array = [];
             }
             if (!empty($client_id_array)) {
-                /**
-                 * @psalm-var \Yiisoft\Data\Reader\ReadableDataInterface<array-key, array<array-key, mixed>|object>&\Yiisoft\Data\Reader\LimitableDataInterface&\Yiisoft\Data\Reader\OffsetableDataInterface&\Yiisoft\Data\Reader\CountableDataInterface $payments
-                 */
                 $payments = PaymentQueryHelper::paymentsWithSortGuest(
                     $payR,
                     $client_id_array,
@@ -550,7 +544,7 @@ final class PaymentController extends BaseController
                 $paginator = (new OffsetPaginator($payments))
                  ->withPageSize($userInvListLimit > 0 ? $userInvListLimit : 10)
                  ->withCurrentPage($currentPageNeverZero)
-                 ->withToken(PageToken::next((string) $page));
+                 ->withToken(PageToken::next($page));
                 $canEdit = $this->userService->hasPermission(
                     Permissions::EDIT_PAYMENT
                 );
@@ -613,9 +607,6 @@ final class PaymentController extends BaseController
                      : null);
             $client_id_array = (null !== $userinv ?
                                     $ucR->getAssignedToUser($user_id) : []);
-            /**
-             * @psalm-var RDI<array-key, array<array-key, mixed>|object>&LDI&ODI&CDI $merchants
-             */
 
             $merchants = PaymentQueryHelper::merchantWithSortGuest(
                 $merchR,
@@ -662,10 +653,7 @@ final class PaymentController extends BaseController
         // Clicking on the gridview's Inv_id column hyperlink generates
         // the query_param called 'sort' which is seen in the url
         // Clicking on the paginator does not generate the query_param 'sort'
-        /**
-         * @var string|null $query_params['sort']
-         */
-        $sort_string = $query_params['sort'] ?? '-inv_id';
+        $sort_string = (string) ($query_params['sort'] ?? '-inv_id');
         $order = OrderHelper::stringToArray($sort_string);
         $sort = Sort::only(['id','inv_id','payment_date', 'payment_date'])
                 // Sort the merchant responses in descending order
@@ -734,16 +722,13 @@ final class PaymentController extends BaseController
         $query_params = $request->getQueryParams();
         $page = (int) $currentRoute->getArgument('page', '1');
         $currentPageNeverZero = $page > 0 ? $page : 1;
-        /**
-         * @var string|null $query_params['sort']
-         */
-        $sort_string = $query_params['sort'] ?? '-inv_id';
+        $sort_string = (string) ($query_params['sort'] ?? '-inv_id');
         $order = OrderHelper::stringToArray($sort_string);
         $sort = Sort::only(['inv_id','date', 'successful', 'driver'])
                 // Sort the merchant responses in descending order
                 ->withOrder($order);
         /**
-         * @psalm-var \Yiisoft\Data\Reader\ReadableDataInterface<array-key, array<array-key, mixed>|object>&\Yiisoft\Data\Reader\LimitableDataInterface&\Yiisoft\Data\Reader\OffsetableDataInterface&\Yiisoft\Data\Reader\CountableDataInterface $merchants
+         * @psalm-var RDI<array-key, array<array-key, mixed>|object>&LDI&ODI&CDI $merchants
          */
         $merchants = PaymentQueryHelper::merchantWithSort($merchR, $sort);
         if (isset($query_params['filterInvNumber'])

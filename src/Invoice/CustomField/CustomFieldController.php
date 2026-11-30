@@ -50,14 +50,11 @@ final class CustomFieldController extends BaseController
      */
     public function index(CustomFieldRepository $customfieldRepository, Request $request): \Psr\Http\Message\ResponseInterface
     {
+        /** @var array{page: string, sort: string} $query_params */
         $query_params = $request->getQueryParams();
-        /**
-         * @var string $query_params['page']
-         */
         $page = $query_params['page'] ?? 1;
         /** @psalm-var positive-int $currentPageNeverZero */
         $currentPageNeverZero = $page > 0 ? $page : 1;
-        /** @var string $query_params['sort'] */
         $sort = Sort::only(['id'])
                 ->withOrderString($query_params['sort'] ?? '-id');
         $customFields = $this->customFieldsWithSort($customfieldRepository, $sort);

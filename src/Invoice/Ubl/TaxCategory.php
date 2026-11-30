@@ -21,17 +21,14 @@ class TaxCategory implements XmlSerializable
     private string $taxExemptionReasonCode = '';
     public const string UNCL5305 = 'UNCL5305';
 
+    /**
+     * @param array{TaxCategory: string, TaxCategoryPercent: float} $array
+     */
     public function __construct(
         array $array,
         private readonly TaxScheme $taxScheme
     ) {
-        /**
-         * @var string $array['TaxCategory']
-         */
         $this->id = $array['TaxCategory'];
-        /**
-         * @var float $array['TaxCategoryPercent']
-         */
         $this->percent = $array['TaxCategoryPercent'];
     }
 

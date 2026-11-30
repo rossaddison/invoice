@@ -319,8 +319,8 @@ final class EmailTemplateController extends BaseController
     public function getContent(Request $request, EmailTemplateRepository $etR): \Psr\Http\Message\ResponseInterface
     {
         //views/invoice/inv/mailer_invoice'
+        /** @var array{email_template_id: int} $get_content */
         $get_content = $request->getQueryParams();
-        /** @var int $get_content['email_template_id'] */
         $email_template_id = $get_content['email_template_id'];
         $email_template = $etR->repoEmailTemplateCount($email_template_id) > 0 ? $etR->repoEmailTemplatequery($email_template_id) : null;
         return $this->factory->createResponse(Json::htmlEncode($email_template

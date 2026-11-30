@@ -523,15 +523,11 @@ final class ClientController extends BaseController
             return $this->webService->getRedirectResponse(self::ROUTE_INDEX);
         }
         $query_params = $request->getQueryParams();
-        /**
-         * @var string $query_params['page']
-         */
-        $page = $query_params['page'] ?? $currentRoute->getArgument('page', '1');
+        $page = (string) ($query_params['page'] ?? $currentRoute->getArgument('page', '1'));
         /** @psalm-var positive-int $currentPageNeverZero */
         $currentPageNeverZero = (int) $page > 0 ? (int) $page : 1;
         $active = (int) $currentRoute->getArgument('active', '2');
-        /** @var string $query_params['sort'] */
-        $sortString = $query_params['sort'] ?? '-id';
+        $sortString = (string) ($query_params['sort'] ?? '-id');
         $urlCreator = new UrlCreator($urlGenerator);
         $order = OrderHelper::stringToArray($sortString);
         $urlCreator->__invoke([], $order);
@@ -540,7 +536,6 @@ final class ClientController extends BaseController
                     // - => 'desc'  so -id => default descending on id
                     // Show the latest products first => -id
                     ->withOrder($order);
-        /** @psalm-var RDI<array-key, array<array-key, mixed>|object>&LDI&ODI&CDI $clients */
         $clients = $d->cR->findAllWithActive($active)->withSort($sort);
         if (isset($query_params['filter_client_name'])
                 && !empty($query_params['filter_client_name'])) {
@@ -566,7 +561,7 @@ final class ClientController extends BaseController
         $paginator = (new DataOffsetPaginator($clients))
             ->withPageSize($this->sR->positiveListLimit())
             ->withCurrentPage($currentPageNeverZero)
-            ->withToken(PageToken::next((string) $page));
+            ->withToken(PageToken::next($page));
         $parameters = [
             'paginator' => $paginator,
             'alert' => $this->alert(),
@@ -598,15 +593,11 @@ final class ClientController extends BaseController
         ClientIndexDeps $d,
     ): Response {
         $query_params = $request->getQueryParams();
-        /**
-         * @var string $query_params['page']
-         */
-        $page = $query_params['page'] ?? $currentRoute->getArgument('page', '1');
+        $page = (string) ($query_params['page'] ?? $currentRoute->getArgument('page', '1'));
         /** @psalm-var positive-int $currentPageNeverZero */
         $currentPageNeverZero = (int) $page > 0 ? (int) $page : 1;
         $active = (int) $currentRoute->getArgument('active', '2');
-        /** @var string $query_params['sort'] */
-        $sortString = $query_params['sort'] ?? '-id';
+        $sortString = (string) ($query_params['sort'] ?? '-id');
         $urlCreator = new UrlCreator($urlGenerator);
         $order = OrderHelper::stringToArray($sortString);
         $urlCreator->__invoke([], $order);
@@ -630,7 +621,7 @@ final class ClientController extends BaseController
         $paginator = (new DataOffsetPaginator($clients))
             ->withPageSize($listLimit)
             ->withCurrentPage($currentPageNeverZero)
-            ->withToken(PageToken::next((string) $page));
+            ->withToken(PageToken::next($page));
         $parameters = [
             'paginator' => $paginator,
             'alert'     => $this->alert(),

@@ -481,10 +481,8 @@ class PeppolHelper
             $url_key = $inv_attachment->getUrlKey();
             $target_path_with_filename = $targetPath . '/' . $url_key . '_'
                                                         . $original_file_name;
+            /** @var array{extension: string} $path_info */
             $path_info = pathinfo($target_path_with_filename);
-            /**
-             * @var string $path_info['extension']
-             */
             $path_info_extension = $path_info['extension'];
             if ($path_info_extension === 'pdf') {
                 // https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/
@@ -593,10 +591,8 @@ class PeppolHelper
      */
     private function buildPeppolPaymentMeansArray(): array
     {
+        /** @var array{PaymentMeans: array} $config_peppol */
         $config_peppol = $this->s->getConfigPeppol();
-        /**
-         * @var array $config_peppol['PaymentMeans']
-         */
         /**
          * @var array{
          *     PayeeFinancialAccount?: array{
@@ -673,8 +669,8 @@ class PeppolHelper
      */
     public function documentCurrencyCode(): string
     {
+        /** @var array{DocumentCurrencyCode: string} $config */
         $config = $this->s->getConfigPeppol();
-        /** @var string $config['DocumentCurrencyCode'] */
         return $config['DocumentCurrencyCode'] ?? '';
     }
 

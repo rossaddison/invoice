@@ -272,10 +272,9 @@ class Invoice implements XmlSerializable
     private function writeTaxAndTotals(Writer $writer): void
     {
         $this->validate();
+        /** @var array{supp_tax_cc_tax_amount: float, supp_tax_cc: string} $tst */
         $tst = $this->taxAmounts;
-        /** @var float $tst['supp_tax_cc_tax_amount'] */
         $suppTaxAmount = $tst['supp_tax_cc_tax_amount'] ?: 0.00;
-        /** @var string $tst['supp_tax_cc'] */
         $suppCc = $tst['supp_tax_cc'] ?? '';
 
         // Peppol requires two separate <cac:TaxTotal> elements when the
@@ -305,9 +304,8 @@ class Invoice implements XmlSerializable
         }
 
         $docTaxAmount = 0.00;
-        /** @var array $subtotal */
+        /** @var array{TaxAmount: float} $subtotal */
         foreach ($this->taxSubTotal as $subtotal) {
-            /** @var float $subtotal['TaxAmount'] */
             $docTaxAmount += $subtotal['TaxAmount'] ?: 0.00;
         }
         $writer->write([

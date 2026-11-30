@@ -37,10 +37,8 @@ class PartyLegalEntity implements XmlSerializable
 
     public function getCompanyIdAttributeSchemeId(): string
     {
+        /** @var array{schemeID: string} $companyIdAttributes */
         $companyIdAttributes = $this->companyIdAttributes;
-        /**
-         * @var string $companyIdAttributes['schemeID']
-         */
         return $companyIdAttributes['schemeID'] ?? '';
     }
 

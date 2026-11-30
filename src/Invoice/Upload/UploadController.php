@@ -66,14 +66,11 @@ final class UploadController extends BaseController
      */
     public function index(Request $request, CurrentRoute $currentRoute, UploadRepository $uploadRepository): Response
     {
+        /** @var array{page: string, sort: string} $query_params */
         $query_params = $request->getQueryParams();
-        /**
-         * @var string $query_params['page']
-         */
         $page = $query_params['page'] ?? $currentRoute->getArgument('page', '1');
         /** @psalm-var positive-int $currentPageNeverZero */
         $currentPageNeverZero = (int) $page > 0 ? (int) $page : 1;
-        /** @var string $query_params['sort'] */
         $sort = Sort::only(['id', 'client_id', 'file_name_original'])
                 // (Related logic: see vendor\yiisoft\data\src\Reader\Sort
                 // - => 'desc'  so -id => default descending on id

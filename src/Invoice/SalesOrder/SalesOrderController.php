@@ -137,10 +137,7 @@ final class SalesOrderController extends BaseController
         UIR $uiR,
     ): \Psr\Http\Message\ResponseInterface {
         $query_params = $request->getQueryParams();
-        /**
-         * @var string $query_params['page']
-         */
-        $pageNum = $query_params['page'] ?? $currentRoute->getArgument('page', '1');
+        $pageNum = (string) ($query_params['page'] ?? $currentRoute->getArgument('page', '1'));
         /** @psalm-var positive-int $currentPageNeverZero */
         $currentPageNeverZero = (int) $pageNum > 0 ? (int) $pageNum : 1;
         //status 0 => 'all';
@@ -830,8 +827,7 @@ final class SalesOrderController extends BaseController
         if (!$formHydrator->populateAndValidate($form, $inv_body) || $so->reqInvId() !== 0) {
             return $this->buildSoToInvFailResponse($request, $so_id);
         }
-        /** @var string $inv_body['client_id'] */
-        $client_id = (int) $inv_body['client_id'];
+        $client_id = $inv_body['client_id'];
         $user_client = $d->ucR->repoUserquery($client_id);
         $user_client_count = $d->ucR->repoUserquerycount($client_id);
         $response = null;

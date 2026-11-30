@@ -97,8 +97,8 @@ final class InvItemAllowanceChargeController extends BaseController
      */
     public function index(Request $request, InvItemAllowanceChargeRepository $iiacR): Response
     {
+        /** @var array{inv_item_id: string} $params */
         $params = $request->getQueryParams();
-        /** @var string $params['inv_item_id'] */
         $inv_item_id = $params['inv_item_id'] ?? '';
         $this->flashMessage('info', $this->translator->translate('peppol.allowance.or.charge.inherit.inv'));
         // retrieve all the allowances or charges associated with the inv_item_id

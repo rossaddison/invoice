@@ -172,9 +172,7 @@ final readonly class SalesOrderService
 
         // Handle date_created like InvService does
         if (isset($array['date_created'])) {
-            /**
-             * @var string $array['date_created']
-             */
+            /** @var string $date_created */
             $date_created = $array['date_created'];
             $datetime = \DateTimeImmutable::createFromFormat(
                 'Y-m-d',

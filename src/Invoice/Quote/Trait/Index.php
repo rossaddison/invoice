@@ -60,16 +60,13 @@ trait Index
         $this->session->set('_language', $_language);
         $active_clients = $d->ucR->getClientsWithUserAccounts();
         if (!$active_clients == []) {
+            /** @var array{page: string, sort: string} $query_params */
             $query_params = $request->getQueryParams();
-            /**
-             * @var string $query_params['page']
-             */
             $page = $query_params['page'] ?? $page;
             /** @psalm-var positive-int $currentPageNeverZero */
             $currentPageNeverZero = (int) $page > 0 ? (int) $page : 1;
             //status 0 => 'all';
             $status = (int) $status;
-            /** @var string $query_params['sort'] */
             $sortString = $query_params['sort'] ?? '-id';
             $urlCreator = new UrlCreator($this->url_generator);
             $order = OrderHelper::stringToArray($sortString);

@@ -29,9 +29,7 @@ final readonly class MerchantService
         $model->setSuccessful((bool) $array['successful']);
 
         $datetime = new \DateTime();
-        /**
-         * @var string $array['date']
-         */
+        /** @var string $date */
         $date = $array['date'] ?? '';
         $model->setDate(
             $datetime::createFromFormat('Y-m-d', $date)
@@ -75,15 +73,16 @@ final readonly class MerchantService
         $model->setSuccessful(
             $array['merchant_response_successful']
         );
-        /** @var \DateTime $array['merchant_response_date'] */
-        $model->setDate($array['merchant_response_date']);
-        /**
-         * @var string $array['merchant_response_driver']
-         */
-        $model->setDriver($array['merchant_response_driver']);
+        /** @var \DateTime $merchantResponseDate */
+        $merchantResponseDate = $array['merchant_response_date'];
+        $model->setDate($merchantResponseDate);
+        /** @var string $merchantResponseDriver */
+        $merchantResponseDriver = $array['merchant_response_driver'];
+        $model->setDriver($merchantResponseDriver);
         // Payment success message
-        /** @var string $array['merchant_response'] */
-        $model->setResponse($array['merchant_response']);
+        /** @var string $merchantResponse */
+        $merchantResponse = $array['merchant_response'];
+        $model->setResponse($merchantResponse);
         /**
          * @var string $array['merchant_response_reference']
          */

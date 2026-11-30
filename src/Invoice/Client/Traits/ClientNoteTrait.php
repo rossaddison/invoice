@@ -50,15 +50,10 @@ trait ClientNoteTrait
         FormHydrator $formHydrator,
         cnS $cnS
     ): Response {
+        /** @var array{client_id: string, client_note: string} $body */
         $body = $request->getQueryParams();
-        /**
-         * @var string $body['client_id']
-         */
         $cId = $body['client_id'];
         $date = new \DateTimeImmutable('now');
-        /**
-         * @var string $body['client_note']
-         */
         $note = $body['client_note'];
         $data = [
             'client_id' => $cId,
@@ -91,8 +86,8 @@ trait ClientNoteTrait
     public function deleteClientNote(Request $request, cnR $cnR, cnS $cnS): Response
     {
         try {
+            /** @var array{note_id: string} $body */
             $body = $request->getQueryParams();
-            /** @var string $body['note_id'] */
             $note_id = $body['note_id'] ?? '';
 
             $clientNote = $cnR->repoClientNotequery((int) $note_id);

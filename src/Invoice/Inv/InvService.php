@@ -76,16 +76,12 @@ final readonly class InvService
          *  automatically
          */
 
-        /**
-         * @var string $array['date_created']
-         */
+        /** @var string $date_created */
         $date_created = $array['date_created'] ??
                 (new DateTimeImmutable('now'))->format('Y-m-d');
         $model->setDateCreated($date_created);
 
-        /**
-         * @var string $array['date_supplied']
-         */
+        /** @var string $date_supplied */
         $date_supplied = $array['date_supplied'] ??
                 (new DateTimeImmutable('now'))->format('Y-m-d');
         $dateSuppliedImmutable = DateTimeImmutable::createFromFormat('Y-m-d', $date_supplied)

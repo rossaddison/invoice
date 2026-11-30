@@ -32,9 +32,7 @@ final readonly class PaymentService
             ) : '';
 
         $datetime = new \DateTime();
-        /**
-         * @var string $array['payment_date']
-         */
+        /** @var string $payment_date */
         $payment_date = $array['payment_date'] ?? '';
         $parsed = $datetime::createFromFormat('Y-m-d', $payment_date);
         $model->setPaymentDate($parsed !== false ? $parsed : null);
@@ -82,12 +80,15 @@ final readonly class PaymentService
         $model->setPaymentMethodId(
             (int) $array['payment_method_id']
         );
-        /** @var \DateTime $array['payment_date'] */
-        $model->setPaymentDate($array['payment_date']);
-        /** @var float $array['amount'] */
-        $model->setAmount($array['amount']);
-        /** @var string $array['note'] */
-        $model->setNote($array['note']);
+        /** @var \DateTime $paymentDate */
+        $paymentDate = $array['payment_date'];
+        $model->setPaymentDate($paymentDate);
+        /** @var float $amount */
+        $amount = $array['amount'];
+        $model->setAmount($amount);
+        /** @var string $note */
+        $note = $array['note'];
+        $model->setNote($note);
         $model->setInvId((int) $array['inv_id']);
         $this->repository->save($model);
     }

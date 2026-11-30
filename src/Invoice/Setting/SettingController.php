@@ -90,10 +90,7 @@ final class SettingController extends BaseController
 
         $pageNum = (int) $currentRoute->getArgument('page', '1');
         $query_params = $request->getQueryParams();
-        /**
-         * @var string $query_params['page']
-         */
-        $currentPage = $query_params['page'] ?? $pageNum;
+        $currentPage = (string) ($query_params['page'] ?? $pageNum);
         /** @psalm-var positive-int $currentPageNeverZero */
         $currentPageNeverZero = (int) $currentPage > 0 ? (int) $currentPage : 1;
         $settings = $this->settings();
@@ -110,8 +107,7 @@ final class SettingController extends BaseController
             'optionsDataSettingsValueDropDownFilter' => $this->optionsDataSettingsValue($sR),
             'page' => $currentPageNeverZero,
             'settings' => $settings,
-            /** @var string $query_params['sort'] */
-            'sortString' => $query_params['sort'] ?? '-id, setting_key, setting_value',
+            'sortString' => (string) ($query_params['sort'] ?? '-id, setting_key, setting_value'),
             'urlFastRouteGenerator' => $urlFastRouteGenerator,
         ];
         return $this->webViewRenderer->render('debug_index', $parameters);

@@ -72,10 +72,7 @@ final class UnitPeppolController extends BaseController
 
         if ($request->getMethod() === Method::POST) {
             $body = $request->getParsedBody() ?? [];
-            /**
-             * @var string $body['code']
-             */
-            $key = (int) $body['code'];
+            $key = is_array($body) ? (int) ($body['code'] ?? 0) : 0;
             /**
              *  @var array $enece_array[$key]
              *  @var string $enece_array[$key]['Name']
@@ -269,10 +266,9 @@ final class UnitPeppolController extends BaseController
              */
             $description = (array_key_exists('Description', $eneces[$key]) ? $eneces[$key]['Description'] : '');
             $cell = ' ' . $eneces[$key]['Id'] . ' -------- ' . $eneces[$key]['Name'] . ' ------ ' . $description;
-            /**
-             * @var int $value['Id']
-             */
-            $optionsDataEneces[$value['Id']] = $cell;
+            /** @var int $id */
+            $id = $value['Id'];
+            $optionsDataEneces[$id] = $cell;
         }
         return $optionsDataEneces;
     }

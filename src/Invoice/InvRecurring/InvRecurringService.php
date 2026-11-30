@@ -84,11 +84,8 @@ final readonly class InvRecurringService
                 );
             }
 
-            /**
-             * @var string|null $array['end']
-             */
             $end = isset($array['end']) ?
-                new \DateTime($array['end']) : null;
+                new \DateTime((string) $array['end']) : null;
             $end ? $model->setEnd($end) : '';
 
             $this->repository->save($model);

@@ -134,8 +134,9 @@ trait SettingConfigTrait
          *  @var array $this->getConfigPeppol()
          */
         $peppol_details = $this->getConfigPeppol();
-        /** @var string $peppol_details['DocumentCurrencyCode'] */
-        return $peppol_details['DocumentCurrencyCode'];
+        /** @var string $documentCurrencyCode */
+        $documentCurrencyCode = $peppol_details['DocumentCurrencyCode'];
+        return $documentCurrencyCode;
     }
 
     /**
@@ -147,8 +148,9 @@ trait SettingConfigTrait
          *  @var array $this->getConfigCompanyDetails()
          */
         $company_details = $this->getConfigCompanyDetails();
-        /** @var string $company_details['tax_currency'] */
-        return $company_details['tax_currency'];
+        /** @var string $taxCurrency */
+        $taxCurrency = $company_details['tax_currency'];
+        return $taxCurrency;
     }
 
     /**
@@ -172,10 +174,9 @@ trait SettingConfigTrait
     public function getConfigSenderEmail(): string
     {
         $mailer_emails = $this->getConfigMailerEmails();
-        /**
-         * @var string $mailer_emails['senderEmail']
-         */
-        return $mailer_emails['senderEmail'];
+        /** @var string $senderEmail */
+        $senderEmail = $mailer_emails['senderEmail'];
+        return $senderEmail;
     }
 
     /**
@@ -198,10 +199,9 @@ trait SettingConfigTrait
     public function getConfigAdminEmail(): string
     {
         $mailer_emails = $this->getConfigMailerEmails();
-        /**
-         * @var string $mailer_emails['adminEmail']
-         */
-        return $mailer_emails['adminEmail'];
+        /** @var string $adminEmail */
+        $adminEmail = $mailer_emails['adminEmail'];
+        return $adminEmail;
     }
 
     /**

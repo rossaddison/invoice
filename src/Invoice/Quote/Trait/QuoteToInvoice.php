@@ -91,9 +91,6 @@ trait QuoteToInvoice
         $form = new InvForm();
         $result = null;
         if ($formHydrator->populateAndValidate($form, $ajax_body)) {
-            /**
-             * @var string $ajax_body['client_id']
-             */
             $client_id = (int) $ajax_body['client_id'];
             $user_client = $userDeps->ucR->repoUserquery($client_id);
             $user_client_count = $userDeps->ucR->repoUserquerycount($client_id);

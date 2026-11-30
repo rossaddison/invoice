@@ -234,9 +234,6 @@ trait QuoteToSo
         $form = new SoForm();
         $result = null;
         if ($formHydrator->populateAndValidate($form, $so_body)) {
-            /**
-             * @var string $so_body['client_id']
-             */
             $client_id = (int) $so_body['client_id'];
             $user_client = $userDeps->ucR->repoUserquery($client_id);
             $user_client_count = $userDeps->ucR->repoUserquerycount($client_id);

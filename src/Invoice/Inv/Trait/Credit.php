@@ -118,9 +118,6 @@ trait Credit
         FormHydrator $formHydrator,
         InvCreditDeps $d,
     ): Response {
-        /**
-         * @var string $body['client_id']
-         */
         $clientId = (int) $body['client_id'];
         $clientFullname = $this->resolveClientFullname($clientId, $d);
         $user = $this->activeUser($clientId, $d->uR, $d->ucR, $d->uiR);
@@ -207,7 +204,6 @@ trait Credit
         $new_inv = new Inv();
         $form    = new InvForm();
         if ($formHydrator->populateAndValidate($form, $ajax_body)) {
-            /** @var string $ajax_body['client_id'] */
             $client_id = (int) $ajax_body['client_id'];
             $user = $this->activeUser($client_id, $userDeps->uR, $userDeps->ucR, $userDeps->uiR);
             if (null !== $user) {

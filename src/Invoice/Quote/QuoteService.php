@@ -76,9 +76,7 @@ final readonly class QuoteService
 
         $this->numberADraft($model, $array, $gR);
         $datetime_created = new \DateTimeImmutable();
-        /**
-         * @var string $array['date_created']
-         */
+        /** @var string $date_created */
         $date_created = $array['date_created'] ?? '';
         $model->setDateCreated(
             $datetime_created::createFromFormat(

@@ -93,10 +93,8 @@ final class LoginForm extends FormModel implements RulesProviderInterface, Prope
      */
     private function loginRules(): array
     {
+        /** @var array{login: string} $propertyLabels */
         $propertyLabels = $this->getPropertyLabels();
-        /**
-         * @var string $propertyLabels['login']
-         */
         $login = $propertyLabels['login'];
         $required = new Required();
         $englishErrorMessageId = $required->getMessage();

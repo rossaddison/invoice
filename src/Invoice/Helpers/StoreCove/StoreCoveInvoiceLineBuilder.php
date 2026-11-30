@@ -208,30 +208,16 @@ final readonly class StoreCoveInvoiceLineBuilder
             /**
              * @var array $array[$id]
              */
+            /** @var array{TaxableAmounts: float, TaxAmount: float, TaxCategory: float, TaxCategoryPercent: float, DocumentCurrency: string} $sub_array */
             $sub_array = $array[$id] ?? [];
-            /**
-             *  @var float $sub_array['TaxableAmounts']
-             */
             $sub_array['TaxableAmounts'] = (float) $this->s->currencyConverter(
                 $taxable_amount_total
             );
-            /**
-             *  @var float $sub_array['TaxAmount']
-             */
             $sub_array['TaxAmount'] = (float) $this->s->currencyConverter(
                 $tax_amount_total
             );
-            /**
-             *  @var float $sub_array['TaxCategory']
-             */
             $sub_array['TaxCategory'] = $tax_category;
-            /**
-             *  @var float $sub_array['TaxCategoryPercent']
-             */
             $sub_array['TaxCategoryPercent'] = $tax_percent;
-            /**
-             *  @var string $sub_array['DocumentCurrency']
-             */
             $sub_array['DocumentCurrency'] = $this->s->getSetting('currency_code_to');
             $array[$id] = $sub_array;
         }

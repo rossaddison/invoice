@@ -27,9 +27,7 @@ final readonly class InvSentLogService
             $model->setInvId((int) $array['inv_id']) : '';
 
         $datetime_created = new DateTimeImmutable('now');
-        /**
-         * @var string $array['date_sent']
-         */
+        /** @var string $date_sent */
         $date_sent = $array['date_sent'] ?? '';
         $model->setDateSent(
             $datetime_created::createFromFormat(
