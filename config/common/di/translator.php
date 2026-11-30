@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Psr\Container\ContainerInterface;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Yiisoft\Aliases\Aliases;
 use Yiisoft\Definitions\Reference;
@@ -50,11 +51,14 @@ return [
                 }),
             ],
         ],
-        'reset' => function () use ($yiisoftTranslatorParams) {
-            /**
-             * @var Translator $this
-             */
-            $this->setLocale((string) $yiisoftTranslatorParams['locale']);
+        // The container calls this with itself as the first argument. It must stay a non-static closure:
+        // the container binds it to the service with bindTo(), which a static closure refuses.
+        'reset' => function (ContainerInterface $container) use ($yiisoftTranslatorParams): void {
+            /** @var TranslatorInterface $translator */
+            $translator = $container->get(TranslatorInterface::class);
+            if ($translator instanceof Translator) {
+                $translator->setLocale((string) $yiisoftTranslatorParams['locale']);
+            }
         },
     ],
 ];

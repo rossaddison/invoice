@@ -1,19 +1,2 @@
 parameters:
-	ignoreErrors:
-		-
-			message: '#^Undefined variable\: \$this$#'
-			identifier: variable.undefined
-			count: 1
-			path: config/common/di/translator.php
-
-		-
-			message: '#^Variable \$legal_entity_id in empty\(\) always exists and is always falsy\.$#'
-			identifier: empty.variable
-			count: 1
-			path: src/Invoice/Helpers/StoreCove/StoreCoveHelper.php
-
-		-
-			message: '#^Variable \$urlKey on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.variable
-			count: 1
-			path: src/Invoice/PaymentInformation/TrueLayerPaymentController.php
+	ignoreErrors: []

@@ -136,14 +136,17 @@ final class TrueLayerPaymentController
         $queryParams = $request->getQueryParams();
         $paymentId = (string) ($queryParams['payment_id'] ?? '');
         $urlKey = $paymentId !== '' ? $this->trueLayerPaymentService->resolveInvoiceUrlKey($paymentId) : null;
-        $invoice = $urlKey !== null ? $this->iR->repoUrlKeyGuestLoaded($urlKey) : null;
+        if (null === $urlKey) {
+            return $this->webService->getNotFoundResponse();
+        }
+        $invoice = $this->iR->repoUrlKeyGuestLoaded($urlKey);
         if (null === $invoice) {
             return $this->webService->getNotFoundResponse();
         }
 
         // See this class's own docblock — synchronous fallback for when
         // TrueLayer's webhook delivery is delayed or paused.
-        $this->trueLayerWebhookHandler->markInvoicePaidIfVerified($paymentId, $urlKey ?? '');
+        $this->trueLayerWebhookHandler->markInvoicePaidIfVerified($paymentId, $urlKey);
 
         /** @var InvAmount $invoiceAmountRecord */
         $invoiceAmountRecord = $this->iaR->repoInvquery($invoice->reqId());

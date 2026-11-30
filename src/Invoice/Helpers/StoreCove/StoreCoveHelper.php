@@ -598,24 +598,14 @@ final readonly class StoreCoveHelper
             $inv->soR
         );
         $config_peppol = $this->s->getConfigPeppol();
-        /**
-         * @var array $config_peppol['PartyLegalEntity']
-         */
-        $legal_entity = $config_peppol['PartyLegalEntity'] ?? '';
-        /**
-         * @var string $legal_entity['CompanyID']
-         */
+        /** @var array{CompanyID?: string} $legal_entity */
+        $legal_entity = $config_peppol['PartyLegalEntity'] ?? [];
         $legal_entity_id = $legal_entity[self::KEY_COMPANY_ID] ?? '';
         if (empty($legal_entity_id)) {
             throw new LegalEntityCompanyIdNotFoundException($this->t);
         }
-        /**
-         * @var array $config_peppol['PartyTaxScheme']
-         */
+        /** @var array{CompanyID?: string} $tax_scheme */
         $tax_scheme = $config_peppol['PartyTaxScheme'] ?? [];
-        /**
-         * @var string $tax_scheme['CompanyID']
-         */
         $tax_scheme_id = $tax_scheme[self::KEY_COMPANY_ID] ?? '';
         if (empty($tax_scheme_id)) {
             throw new TaxSchemeCompanyIdNotFoundException($this->t);
