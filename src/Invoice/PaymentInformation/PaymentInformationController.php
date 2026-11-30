@@ -887,7 +887,6 @@ final class PaymentInformationController
         if ($lastPayment->isPaid() && !$lastPayment->hasRefunds() && !$lastPayment->hasChargebacks()) {
             $payment_method = 4;
             $heading = sprintf($this->translator->translate('online.payment.payment.successful'), $invoiceNumber);
-            /** @var int $invoice->reqId() */
             $invoice_amount_record = $this->iaR->repoInvquery($invoice->reqId());
             /** @var InvAmount $invoice_amount_record */
             $balance = $invoice_amount_record->getBalance();

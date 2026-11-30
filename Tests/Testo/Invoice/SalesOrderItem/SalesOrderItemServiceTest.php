@@ -585,10 +585,7 @@ final class SalesOrderItemServiceTest
         $result = $service->savePeppolPoItemid($model, $array);
 
         Assert::same('ABC123', $model->getPeppolPoItemid());
-        // The repository's save() is declared void, so its return value is
-        // always null and this ternary always evaluates to false. See
-        // PR #998 "Possible issues found".
-        Assert::false($result);
+        Assert::true($result);
     }
 
     public function savePeppolPoItemidSkipsSetWhenNotProvided(): void
@@ -606,7 +603,7 @@ final class SalesOrderItemServiceTest
         $result = $service->savePeppolPoItemid($model, $array);
 
         Assert::same('', $model->getPeppolPoItemid());
-        Assert::false($result);
+        Assert::true($result);
     }
 
     public function savePeppolPoLineidSetsValueWhenProvided(): void
@@ -624,7 +621,7 @@ final class SalesOrderItemServiceTest
         $result = $service->savePeppolPoLineid($model, $array);
 
         Assert::same('XYZ789', $model->getPeppolPoLineid());
-        Assert::false($result);
+        Assert::true($result);
     }
 
     public function savePeppolPoLineidSkipsSetWhenNotProvided(): void
@@ -642,7 +639,7 @@ final class SalesOrderItemServiceTest
         $result = $service->savePeppolPoLineid($model, $array);
 
         Assert::same('', $model->getPeppolPoLineid());
-        Assert::false($result);
+        Assert::true($result);
     }
 
     public function taxratePercentageReturnsPercentWhenFound(): void

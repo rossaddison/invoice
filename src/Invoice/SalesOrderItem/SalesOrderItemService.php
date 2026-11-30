@@ -271,7 +271,8 @@ final readonly class SalesOrderItemService
                 (string) $array['peppol_po_itemid']
             )
             : '';
-        return $this->repository->save($model) ? true : false;
+        $this->repository->save($model);
+        return true;
     }
 
     /**
@@ -289,7 +290,8 @@ final readonly class SalesOrderItemService
                 (string) $array['peppol_po_lineid']
             )
             : '';
-        return $this->repository->save($model) ? true : false;
+        $this->repository->save($model);
+        return true;
     }
 
     /**

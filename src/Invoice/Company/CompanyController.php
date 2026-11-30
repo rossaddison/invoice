@@ -144,7 +144,8 @@ final class CompanyController extends BaseController
         CompanyRepository $companyRepository,
     ): Response {
         $company = $this->company($currentRoute, $companyRepository);
-        if ($company && $this->companyService->deleteCompany($company)) {
+        if ($company) {
+            $this->companyService->deleteCompany($company);
             $this->flashMessage('info', $this->translator->translate('company.deleted'));
         }
         return $this->webService->getRedirectResponse('company/index');

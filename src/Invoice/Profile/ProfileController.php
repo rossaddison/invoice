@@ -151,11 +151,8 @@ final class ProfileController extends BaseController
         try {
             $profile = $this->profile($currentRoute, $profileRepository);
             if ($profile) {
-                if ($this->profileService->deleteProfile($profile)) {
-                    $this->flashMessage('info', $this->translator->translate('profile.deleted'));
-                } else {
-                    $this->flashMessage('info', $this->translator->translate('profile.not.deleted'));
-                }
+                $this->profileService->deleteProfile($profile);
+                $this->flashMessage('info', $this->translator->translate('profile.deleted'));
             }
             return $this->webService->getRedirectResponse('profile/index');
         } catch (\Exception $e) {

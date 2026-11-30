@@ -77,7 +77,7 @@ class CurrencyHelper
      */
     public static function all(): array
     {
-        return array_merge(static::currenciesAToL(), static::currenciesMToZ());
+        return array_merge(self::currenciesAToL(), self::currenciesMToZ());
     }
 
     /**

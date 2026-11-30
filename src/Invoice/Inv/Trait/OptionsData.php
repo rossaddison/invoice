@@ -210,9 +210,6 @@ trait OptionsData
          */
         foreach ($allClients as $client) {
             if (!in_array($client->getClientGroup(), $clientGroup)) {
-                /**
-                 * @var string $client->getClientGroup()
-                 */
                 $group = $client->getClientGroup();
                 if (null !== $group) {
                     $clientGroup[$group] = $group;

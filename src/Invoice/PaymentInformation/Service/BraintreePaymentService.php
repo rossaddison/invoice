@@ -153,7 +153,7 @@ final class BraintreePaymentService implements PaymentGatewayInterface
             if ($braintreeResult->success) {
                 $result['success'] = true;
                 if ($braintreeResult instanceof Successful && isset($braintreeResult->transaction)) {
-                    /** @var Transaction $braintreeResult->transaction */
+                    /** @var Transaction $transaction */
                     $transaction = $braintreeResult->transaction;
                     /** @psalm-var object{id?: string|int} $transaction */
                     if (isset($transaction->id)) {
@@ -168,8 +168,7 @@ final class BraintreePaymentService implements PaymentGatewayInterface
                         'transaction_id' => $result['transaction_id'],
                     ]);
                 } else {
-                    /** @var string|null $braintreeResult->message */
-                    $result['message'] = $braintreeResult->message ?? 'Transaction failed';
+                    $result['message'] = (string) ($braintreeResult->message ?? 'Transaction failed');
 
                     $this->logger->warning('Braintree transaction failed', [
                         'amount' => $amount,
@@ -254,7 +253,7 @@ final class BraintreePaymentService implements PaymentGatewayInterface
             );
 
             if ($result instanceof Successful && isset($result->transaction)) {
-                /** @psalm-var object{id?: string|int, status?: string} $result->transaction */
+                /** @var object{id?: string|int, status?: string} $transaction */
                 $transaction = $result->transaction;
                 return new PaymentRefundResult(
                     refunded: true,
@@ -263,8 +262,9 @@ final class BraintreePaymentService implements PaymentGatewayInterface
                 );
             }
 
-            /** @var string|null $result->message */
-            $message = $result->message ?? 'Braintree refund failed';
+            $message = $result instanceof \Throwable
+                ? $result->getMessage()
+                : (string) ($result->message ?? 'Braintree refund failed');
             $this->logger->warning('Braintree refund failed', [
                 'transaction_id' => $providerReference,
                 'message' => $message,
