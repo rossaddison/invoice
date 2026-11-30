@@ -7,30 +7,6 @@ parameters:
 			path: config/common/di/translator.php
 
 		-
-			message: '#^Cannot access property \$sR on array\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: src/Auth/Controller/AuthController.php
-
-		-
-			message: '#^Cannot access property \$webViewRenderer on array\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: src/Auth/Controller/AuthController.php
-
-		-
-			message: '#^Cannot call method getAccessToken\(\) on array\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/Auth/Controller/AuthController.php
-
-		-
-			message: '#^Cannot call method proceedToMenuButtonWithMaskedRandomAndTimeTokenLink\(\) on array\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/Auth/Controller/AuthController.php
-
-		-
 			message: '#^Offset ''PayeeFinancialAccou…'' on string on left side of \?\? does not exist\.$#'
 			identifier: nullCoalesce.offset
 			count: 3

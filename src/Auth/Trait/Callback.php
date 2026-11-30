@@ -1224,13 +1224,8 @@ trait Callback
         if (!$this->assignRoleAndVerify($userId, $role, $d->urlR, $d->uiR)) {
             return $this->redirectToMain();
         }
-        /**
-         * @var array $this->sR->localeLanguageArray()
-         */
+        /** @var array<string, string> $languageArray */
         $languageArray = $this->sR->localeLanguageArray();
-        /**
-         * @var string $language
-         */
         $language = $languageArray[$_language];
         $randomAndTimeToken = $this->getAccessToken($oauthUser, $d->tR, $tokenConst);
         $proceedToMenuButton =
