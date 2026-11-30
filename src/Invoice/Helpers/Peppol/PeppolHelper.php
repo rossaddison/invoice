@@ -597,13 +597,16 @@ class PeppolHelper
         /**
          * @var array $config_peppol['PaymentMeans']
          */
-        $config = $config_peppol['PaymentMeans'] ?? [];
         /**
-         * @var array $config['PayeeFinancialAccount']
-         * @var array $config['PayeeFinancialAccount']['FinancialInstitutionBranch']
-         * @var string $config['PayeeFinancialAccount']['ID']
-         * @var string $config['PayeeFinancialAccount']['Name']
+         * @var array{
+         *     PayeeFinancialAccount?: array{
+         *         ID?: string,
+         *         Name?: string,
+         *         FinancialInstitutionBranch?: array{ID?: string},
+         *     },
+         * } $config
          */
+        $config = $config_peppol['PaymentMeans'] ?? [];
         return [
             'PayeeFinancialAccount' => [
                 // eg. IBAN number

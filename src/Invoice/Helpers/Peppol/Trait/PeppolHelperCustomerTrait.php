@@ -20,19 +20,18 @@ trait PeppolHelperCustomerTrait
     private function buildCustomerParty(Inv $invoice, paR $paR, cpR $cpR): Party
     {
         $customer_name = $invoice->getClient()?->getClientFullName();
+        /**
+         * @var array{
+         *     Party?: array{
+         *         PartyIdentification?: array{ID?: array{value?: string, schemeID?: string}},
+         *         EndPointID?: array{value?: string, schemeID?: string},
+         *     },
+         * } $party
+         */
         $party =
     $this->buildPeppolAccountingCustomerPartyArray($invoice, $paR, $cpR);
-        /**
-         * @var array $party['Party']
-         * @var array $party['Party']['PartyIdentification']
-         * @var array $party['Party']['PartyIdentification']['ID']
-         * @var string $party['Party']['PartyIdentification']['ID']['value']
-         */
         $customer_partyIdentificationId =
             $party['Party']['PartyIdentification']['ID']['value'] ?? null;
-        /**
-         * @var string $party['Party']['PartyIdentification']['ID']['schemeID']
-         */
         $customer_partyIdentificationSchemeId =
             $party['Party']['PartyIdentification']['ID']['schemeID'] ?? null;
         $customer_postalAddress =
@@ -43,15 +42,7 @@ trait PeppolHelperCustomerTrait
                             $this->buildCustomerPartyTaxScheme($party);
         $customer_partyLegalEntity =
                                 $this->buildCustomerLegalEntity($party);
-        /**
-         * @var array $party['Party]
-         * @var array $party['Party']['EndPointID']
-         * @var string $party['Party']['EndPointID']['value']
-         */
         $customer_endpointID = $party['Party']['EndPointID']['value'] ?? '';
-        /**
-         * @var string $party['Party']['EndPointID']['schemeID']
-         */
         $customer_endpointID_schemeID = $party
                                 ['Party']['EndPointID']['schemeID'] ?? '';
         return new Party(

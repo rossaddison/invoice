@@ -7,18 +7,6 @@ parameters:
 			path: config/common/di/translator.php
 
 		-
-			message: '#^Offset ''PayeeFinancialAccou…'' on string on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 3
-			path: src/Invoice/Helpers/Peppol/PeppolHelper.php
-
-		-
-			message: '#^Offset ''Party'' on string on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 4
-			path: src/Invoice/Helpers/Peppol/Trait/PeppolHelperCustomerTrait.php
-
-		-
 			message: '#^Variable \$legal_entity_id in empty\(\) always exists and is always falsy\.$#'
 			identifier: empty.variable
 			count: 1
