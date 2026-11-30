@@ -45,6 +45,7 @@ final class SettingRepository extends Select\Repository implements SettingReposi
     use SettingStaticPathsTrait;
     use SettingTooltipTrait;
 
+    /** @var array<string, string> */
     public array $settingsArray = [];
 
     private const string DECRYPT_KEY = 'base64:3iqxXZEG5aR0NPvmE4qubcE/'
@@ -225,7 +226,6 @@ final class SettingRepository extends Select\Repository implements SettingReposi
         $all_settings = $this->findAllPreloaded();
         /** @var Setting $setting */
         foreach ($all_settings as $setting) {
-            /** @var string $this->settingsArray[$setting->getSettingKey()] */
             $this->settingsArray[$setting->getSettingKey()] =
                     $setting->getSettingValue();
         }
@@ -239,7 +239,7 @@ final class SettingRepository extends Select\Repository implements SettingReposi
     public function getSetting(string $key): string
     {
         $this->loadSettings();
-        return (string) ($this->settingsArray[$key] ?? '');
+        return $this->settingsArray[$key] ?? '';
     }
 
     /**
@@ -305,7 +305,6 @@ final class SettingRepository extends Select\Repository implements SettingReposi
     public function setting(string $key): string
     {
         $this->loadSettings();
-        /** @var string $this->settingsArray[$key] */
         return $this->settingsArray[$key];
     }
 

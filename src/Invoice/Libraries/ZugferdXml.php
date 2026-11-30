@@ -126,23 +126,26 @@ final class ZugferdXml extends AbstractZugferdXml
     }
 
     /**
+     * One entry of the company details from the params config, as a string.
+     * A missing entry reads as an empty string.
+     */
+    private function companyField(string $key): string
+    {
+        return (string) ($this->company[$key] ?? '');
+    }
+
+    /**
      * @param DOMDocument $doc
      * @return DOMElement
      */
     protected function xmlSellerTradeParty(DOMDocument $doc): DOMElement
     {
-        /** @var string $this->company['name'] */
-        $name = $this->company['name'];
-        /** @var string $this->company['address_1'] */
-        $address_1 = $this->company['address_1'];
-        /** @var string $this->company['address_2'] */
-        $address_2 = $this->company['address_2'];
-        /** @var string $this->company['city'] */
-        $city = $this->company['city'];
-        /** @var string $this->company['country'] */
-        $country = $this->company['country'];
-        /** @var string $this->company['zip'] */
-        $zip = $this->company['zip'];
+        $name = $this->companyField('name');
+        $address_1 = $this->companyField('address_1');
+        $address_2 = $this->companyField('address_2');
+        $city = $this->companyField('city');
+        $country = $this->companyField('country');
+        $zip = $this->companyField('zip');
 
         $node = $doc->createElement('ram:SellerTradeParty');
         $node->appendChild($doc->createElement('ram:Name', Html::encode($name)));

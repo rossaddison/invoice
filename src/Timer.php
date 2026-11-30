@@ -8,6 +8,7 @@ use InvalidArgumentException;
 
 final class Timer
 {
+    /** @var array<string, float> */
     private array $timers = [];
 
     public function start(string $name): void
@@ -21,9 +22,6 @@ final class Timer
             throw new InvalidArgumentException("There is no \"$name\" timer started");
         }
 
-        /**
-         * @var string $this->timers[$name]
-         */
-        return microtime(true) - (float) $this->timers[$name];
+        return microtime(true) - $this->timers[$name];
     }
 }
