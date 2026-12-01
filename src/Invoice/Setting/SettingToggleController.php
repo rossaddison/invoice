@@ -88,8 +88,9 @@ final class SettingToggleController extends BaseController
         $body = $request->getParsedBody();
         $values = [];
         if (is_array($body)) {
-            /** @var array{settings?: array<string, string|list<string>>} $body */
-            foreach ((array) ($body['settings'][ServiceType::SETTING_KEY] ?? []) as $value) {
+            /** @var array<string, string|list<string>> $settings */
+            $settings = $body['settings'] ?? [];
+            foreach ((array) ($settings[ServiceType::SETTING_KEY] ?? []) as $value) {
                 $values[] = $value;
             }
         }

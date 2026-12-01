@@ -377,7 +377,6 @@ trait SettingMiscTrait
             $key = base64_decode($matches[1]);
         }
 
-        /** @var mixed $decrypted */
         return Cryptor::Decrypt($data, $key);
     }
 
@@ -392,7 +391,6 @@ trait SettingMiscTrait
             $key = base64_decode($matches[1]);
         }
 
-        /** @var mixed $encrypted */
         return Cryptor::Encrypt($data, $key);
     }
 }

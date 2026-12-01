@@ -15,10 +15,10 @@ use Yiisoft\Yii\Middleware\Subfolder;
  * @var array $params['locale']
  * @var array $params['locale']['locales']
  * @var array $params['locale']['ignoredRequests']
- * @var string|null $_ENV['BASE_URL']
  */
 
 $construct = '__construct()';
+$baseUrl = $_ENV['BASE_URL'] ?? '';
 
 return [
     Application::class => [
@@ -38,7 +38,7 @@ return [
     ],
     Subfolder::class => [
         $construct => [
-            'prefix' => !empty(trim($_ENV['BASE_URL'] ?? '', '/')) ? $_ENV['BASE_URL'] : null,
+            'prefix' => !empty(trim($baseUrl, '/')) ? $baseUrl : null,
         ],
     ],
 ];

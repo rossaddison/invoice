@@ -53,12 +53,10 @@ final class AssignRoleCommand extends Command
         $io = new SymfonyStyle($input, $output);
 
         /**
-         * @var mixed $input->getArgument('role')
          * @var string $roleName
          */
         $roleName = $input->getArgument('role');
         /**
-         * @var mixed $input->getArgument('userId')
          * @var int $userId
          */
         $userId = $input->getArgument('userId');

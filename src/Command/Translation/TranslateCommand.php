@@ -36,12 +36,10 @@ final class TranslateCommand extends Command
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         /**
-         * @var mixed $input->getArgument('message')
          * @var string $message
          */
         $message = $input->getArgument('message');
         /**
-         * @var mixed $input->getArgument('locale')
          * @var string $locale
          */
         $locale = $input->getArgument('locale');

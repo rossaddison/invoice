@@ -67,7 +67,7 @@ final class DeveloperSandboxHmrc extends OAuth2
     }
 
     /**
-     * @use AuthController function callbackDeveloperSandboxHmrc
+     * Related logic: see AuthController function callbackDeveloperSandboxHmrc
      */
     public function getEnvironment(): string
     {

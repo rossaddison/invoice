@@ -146,12 +146,10 @@ trait Callback
                  * Depending on the environment i.e. prod or dev, getApiBaseUrl1()
                  *  will vary between 'https://api.service.hmrc.gov.uk' or
                  *  'https://test-api.service.hmrc.gov.uk' respectively
-                 *
-                 * @var string $userArray['emailAddress']
                  */
-                $email = $userArray['emailAddress'] ?? 'noemail'
+                $email = (string) ($userArray['emailAddress'] ?? 'noemail'
                         . $login . '@'
-                        . str_replace('https://', '', $developerSandboxHmrc->getApiBaseUrl1());
+                        . str_replace('https://', '', $developerSandboxHmrc->getApiBaseUrl1()));
                 $password = Random::string(32);
             }
         }
@@ -220,7 +218,6 @@ trait Callback
             $userArray = $facebook->getCurrentUserJsonArray($oAuthTokenType);
             /** @var int $facebookId */
             $facebookId = $userArray['id'] ?? 0;
-            /** @var string $facebookLogin */
             $facebookLogin = strtolower((string) ($userArray['name'] ?? ''));
             if ($facebookId <= 0 || strlen($facebookLogin) == 0) {
                 $this->authService->logout();

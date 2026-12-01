@@ -258,16 +258,10 @@ final class CustomFieldController extends BaseController
     {
         // Retrieve raw positions from settings. The settings API may be untyped/mixed,
         // so validate and normalise into the expected array<string, list<string>> shape.
-        /** @psalm-var mixed $positionsRaw */
         $positionsRaw = $this->sR->viewPositionsArray();
 
         /** @psalm-var array<string, list<string>> $positions */
         $positions = [];
-
-        if (!is_array($positionsRaw)) {
-            // If settings do not provide an array, return an empty typed array.
-            return $positions;
-        }
 
         foreach ($positionsRaw as $rawKey => $rawList) {
             // Key should be a string; cast to string for safety.

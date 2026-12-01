@@ -178,11 +178,8 @@ final class TaskRepository extends Select\Repository
      */
     public function getSpecificStatusArrayLabel(string $key): string
     {
+        /** @var array<array-key, array{label: string}> $statuses_array */
         $statuses_array = $this->getTaskStatuses($this->translator);
-        /**
-         * @var array $statuses_array[$key]
-         * @var string $statuses_array[$key]['label']
-         */
         return $statuses_array[$key]['label'];
     }
 
@@ -192,11 +189,8 @@ final class TaskRepository extends Select\Repository
      */
     public function getSpecificStatusArrayClass(int $status): string
     {
+        /** @var array<array-key, array{class: string}> $statuses_array */
         $statuses_array = $this->getTaskStatuses($this->translator);
-        /**
-         * @var array $statuses_array[$status]
-         * @var string $statuses_array[$status]['class']
-         */
         return $statuses_array[$status]['class'];
     }
 }

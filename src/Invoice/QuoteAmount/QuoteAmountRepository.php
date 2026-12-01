@@ -139,15 +139,15 @@ final class QuoteAmountRepository extends Select\Repository
     public function repoStatusTotals(int $key, array $range, SR $sR): EntityReader
     {
         $datehelper = new DateHelper($sR);
-        /**
-         * @var \DateTimeImmutable $range['lower']
-         * @var \DateTimeImmutable $range['upper']
-         */
+        /** @var \DateTimeImmutable $lowerValue */
+        $lowerValue = $range['lower'];
+        /** @var \DateTimeImmutable $upperValue */
+        $upperValue = $range['upper'];
         $query = $this->select()
                       ->load('quote')
                       ->where(['quote.status_id' => $key])
-                      ->andWhere('quote.date_created', '>=', $datehelper->dateFromMysqlWithoutStyle($range['lower']))
-                      ->andWhere('quote.date_created', '<=', $datehelper->dateFromMysqlWithoutStyle($range['upper']));
+                      ->andWhere('quote.date_created', '>=', $datehelper->dateFromMysqlWithoutStyle($lowerValue))
+                      ->andWhere('quote.date_created', '<=', $datehelper->dateFromMysqlWithoutStyle($upperValue));
         return $this->prepareDataReader($query);
     }
 
@@ -160,15 +160,15 @@ final class QuoteAmountRepository extends Select\Repository
     public function repoStatusTotalsNumTotal(int $key, array $range, SR $sR): int
     {
         $datehelper = new DateHelper($sR);
-        /**
-         * @var \DateTimeImmutable $range['lower']
-         * @var \DateTimeImmutable $range['upper']
-         */
+        /** @var \DateTimeImmutable $lower */
+        $lower = $range['lower'];
+        /** @var \DateTimeImmutable $upper */
+        $upper = $range['upper'];
         return $this->select()
                       ->load('quote')
                       ->where(['quote.status_id' => $key])
-                      ->andWhere('quote.date_created', '>=', $datehelper->dateFromMysqlWithoutStyle($range['lower']))
-                      ->andWhere('quote.date_created', '<=', $datehelper->dateFromMysqlWithoutStyle($range['upper']))
+                      ->andWhere('quote.date_created', '>=', $datehelper->dateFromMysqlWithoutStyle($lower))
+                      ->andWhere('quote.date_created', '<=', $datehelper->dateFromMysqlWithoutStyle($upper))
                       ->count();
     }
 

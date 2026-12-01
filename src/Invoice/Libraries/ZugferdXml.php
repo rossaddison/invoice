@@ -216,11 +216,10 @@ final class ZugferdXml extends AbstractZugferdXml
         $node->appendChild($doc->createElement('ram:InvoiceCurrencyCode', $this->currencyCode));
 
         /**
-         *  @var float $percent
          *  @var float $subtotal
          */
         foreach ($this->itemsSubtotalGroupedByTaxPercent() as $percent => $subtotal) {
-            $node->appendChild($this->xmlApplicableTradeTax($doc, $percent, $subtotal));
+            $node->appendChild($this->xmlApplicableTradeTax($doc, (float) $percent, $subtotal));
         }
 
         // sums

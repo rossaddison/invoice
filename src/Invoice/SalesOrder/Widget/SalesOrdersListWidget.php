@@ -10,6 +10,7 @@ use App\Invoice\SalesOrder\SalesOrderRepository as SoR;
 use App\Invoice\SalesOrderAmount\SalesOrderAmountRepository as SoAR;
 use App\Invoice\Setting\SettingRepository as SR;
 use App\Widget\StickyGridHeaderTrait;
+use App\Widget\GridPagination;
 use Yiisoft\Data\Paginator\OffsetPaginator;
 use Yiisoft\Data\Reader\OrderHelper;
 use Yiisoft\Html\Html;
@@ -27,7 +28,6 @@ use Yiisoft\Widget\Widget;
 use Yiisoft\Yii\DataView\GridView\Column\DataColumn;
 use Yiisoft\Yii\DataView\GridView\GridView;
 use Yiisoft\Yii\DataView\Pagination\OffsetPagination;
-use Yiisoft\Yii\DataView\Pagination\PaginationWidgetInterface;
 use Yiisoft\Yii\DataView\YiiRouter\UrlCreator;
 use Yiisoft\Yii\DataView\YiiRouter\UrlParameterProvider;
 
@@ -181,7 +181,6 @@ final class SalesOrdersListWidget extends Widget
         ];
         $htmxBoostAttrs = ['hx-boost' => 'true', ...$htmxAttrs];
 
-        /** @var PaginationWidgetInterface<\Yiisoft\Data\Paginator\PaginatorInterface> */
         $pagination = OffsetPagination::widget()->addLinkAttributes($htmxBoostAttrs);
 
         $urlCreator = new UrlCreator($this->urlGenerator);
@@ -206,7 +205,7 @@ final class SalesOrdersListWidget extends Widget
             ->dataReader($this->paginator)
             ->urlCreator($urlCreator)
             ->urlParameterProvider(new UrlParameterProvider($this->currentRoute))
-            ->paginationWidget($pagination)
+            ->paginationWidget(GridPagination::forGrid($pagination))
             ->sortableLinkAttributes($htmxBoostAttrs)
             ->filterFormAttributes($htmxBoostAttrs)
             // yii-dataview 1.3's accessibility() opt-in (added scope="col"/

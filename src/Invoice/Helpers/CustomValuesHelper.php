@@ -574,7 +574,6 @@ class CustomValuesHelper
                 if ($this->isSerialized($fieldValue, true)) {
                     $array = (array) unserialize((string) $fieldValue);
                     /**
-                     * @var int $key
                      * @var string $value
                      */
                     foreach ($array as $value) {

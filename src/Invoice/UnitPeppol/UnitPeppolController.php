@@ -73,20 +73,18 @@ final class UnitPeppolController extends BaseController
         if ($request->getMethod() === Method::POST) {
             $body = $request->getParsedBody() ?? [];
             $key = is_array($body) ? (int) ($body['code'] ?? 0) : 0;
+            /** @var array{Name: string, Description?: string} $eneceItem */
+            $eneceItem = $enece_array[$key];
             /**
-             *  @var array $enece_array[$key]
-             *  @var string $enece_array[$key]['Name']
-             *  @psalm-suppress PossiblyInvalidArrayAssignment $body['name']
+             * @psalm-suppress PossiblyInvalidArrayAssignment $body['name']
              */
-            $body['name'] = $enece_array[$key]['Name'];
+            $body['name'] = $eneceItem['Name'];
 
             /**
-             * @var string $enece_array[$key]['Description']
-             * @var string $body['description']
              * @psalm-suppress PossiblyInvalidArrayAssignment $body['description']
              */
-            if (array_key_exists('Description', $enece_array[$key]) && !isset($body['description'])) {
-                $body['description'] = $enece_array[$key]['Description'];
+            if (array_key_exists('Description', $eneceItem) && !isset($body['description'])) {
+                $body['description'] = $eneceItem['Description'];
             }
             if ($formHydrator->populateFromPostAndValidate($form, $request) && is_array($body)) {
                 $this->unitpeppolService->saveUnitPeppol($unitPeppol, $body);
@@ -253,19 +251,11 @@ final class UnitPeppolController extends BaseController
     {
         $optionsDataEneces = [];
         /**
-         * @var string $key
-         * @var array $value
+         * @var array{Id: int|string, Name: string, Description?: string} $value
          */
-        foreach ($eneces as $key => $value) {
-            /**
-             * @var array $eneces[$key]
-             * @var string $eneces[$key]['Description']
-             * @var string $eneces[$key]['Id']
-             * @var string $eneces[$key]['Name']
-             * @var
-             */
-            $description = (array_key_exists('Description', $eneces[$key]) ? $eneces[$key]['Description'] : '');
-            $cell = ' ' . $eneces[$key]['Id'] . ' -------- ' . $eneces[$key]['Name'] . ' ------ ' . $description;
+        foreach ($eneces as $value) {
+            $description = (array_key_exists('Description', $value) ? $value['Description'] : '');
+            $cell = ' ' . $value['Id'] . ' -------- ' . $value['Name'] . ' ------ ' . $description;
             /** @var int $id */
             $id = $value['Id'];
             $optionsDataEneces[$id] = $cell;

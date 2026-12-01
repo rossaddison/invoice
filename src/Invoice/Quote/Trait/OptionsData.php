@@ -69,11 +69,11 @@ trait OptionsData
     public function optionsDataStatuses(QR $qR): array
     {
         $optionsDataStatus = [];
-        $statuses = $qR->getStatuses($this->translator);
-
         /**
          * @var array<int, array<string, string>> $statuses
          */
+        $statuses = $qR->getStatuses($this->translator);
+
         foreach (array_keys($statuses) as $statusId) {
             $label = $qR->getSpecificStatusArrayLabel((string) $statusId);
             $optionsDataStatus[$statusId] = $label;

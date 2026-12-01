@@ -138,8 +138,8 @@ final readonly class VirtualizeSensitiveTestDataCheck
     {
         $replaced = preg_replace_callback(
             self::PATTERNS[$rule],
+            /** @param array<array-key, string> $match */
             function (array $match) use ($rule, &$assigned): string {
-                /** @var array<int, string> $match */
                 if ($this->isVirtualValue($rule, $match)) {
                     return $match[0];
                 }
@@ -193,7 +193,7 @@ final readonly class VirtualizeSensitiveTestDataCheck
     }
 
     /**
-     * @param array<int, string> $match the regular-expression match, index 0 the whole value
+     * @param array<array-key, string> $match the regular-expression match, index 0 the whole value
      */
     private function isVirtualValue(string $rule, array $match): bool
     {
@@ -244,7 +244,7 @@ final readonly class VirtualizeSensitiveTestDataCheck
     }
 
     /**
-     * @param array<int, string> $match
+     * @param array<array-key, string> $match
      */
     private function virtualValue(string $rule, int $number, array $match): string
     {

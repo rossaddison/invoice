@@ -173,7 +173,7 @@ trait OptionsData
         $optionsDataClients = [];
         $userClients = $ucR->repoClientquery($userId);
         /**
-         * @var UserClient userClient
+         * @var UserClient $userClient
          */
         foreach ($userClients as $userClient) {
             $client = $userClient->getClient();
@@ -330,9 +330,9 @@ trait OptionsData
     public function optionsDataStatusFilter(IR $iR): array
     {
         $optionsDataStatus = [];
+        /** @var array<int, array<string, string>> $statuses */
         $statuses = $iR->getStatuses($this->translator);
 
-        /** @var array<int, array<string, string>> $statuses */
         foreach (array_keys($statuses) as $statusId) {
             $emoji = $iR->getSpecificStatusArrayEmoji($statusId);
             $label = $iR->getSpecificStatusArrayLabel((string) $statusId);

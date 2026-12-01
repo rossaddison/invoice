@@ -136,14 +136,14 @@ final class SalesOrderAmountRepository extends Select\Repository
     public function repoStatusTotals(int $key, array $range, SR $sR): EntityReader
     {
         $datehelper = new DateHelper($sR);
-        /**
-         * @var \DateTimeImmutable $range['lower']
-         * @var \DateTimeImmutable $range['upper']
-         */
+        /** @var \DateTimeImmutable $lowerValue */
+        $lowerValue = $range['lower'];
+        /** @var \DateTimeImmutable $upperValue */
+        $upperValue = $range['upper'];
         $query = $this->select()
                       ->where(['sales_order.status_id' => $key])
-                      ->andWhere('sales_order.date_created', '>=', $datehelper->dateFromMysqlWithoutStyle($range['lower']))
-                      ->andWhere('sales_order.date_created', '<=', $datehelper->dateFromMysqlWithoutStyle($range['upper']));
+                      ->andWhere('sales_order.date_created', '>=', $datehelper->dateFromMysqlWithoutStyle($lowerValue))
+                      ->andWhere('sales_order.date_created', '<=', $datehelper->dateFromMysqlWithoutStyle($upperValue));
         return $this->prepareDataReader($query);
     }
 
@@ -156,15 +156,15 @@ final class SalesOrderAmountRepository extends Select\Repository
     public function repoStatusTotalsNumTotal(int $key, array $range, SR $sR): int
     {
         $datehelper = new DateHelper($sR);
-        /**
-         * @var \DateTimeImmutable $range['lower']
-         * @var \DateTimeImmutable $range['upper']
-         */
+        /** @var \DateTimeImmutable $lower */
+        $lower = $range['lower'];
+        /** @var \DateTimeImmutable $upper */
+        $upper = $range['upper'];
         return $this->select()
                       ->load('sales_order')
                       ->where(['sales_order.status_id' => $key])
-                      ->andWhere('sales_order.date_created', '>=', $datehelper->dateFromMysqlWithoutStyle($range['lower']))
-                      ->andWhere('sales_order.date_created', '<=', $datehelper->dateFromMysqlWithoutStyle($range['upper']))
+                      ->andWhere('sales_order.date_created', '>=', $datehelper->dateFromMysqlWithoutStyle($lower))
+                      ->andWhere('sales_order.date_created', '<=', $datehelper->dateFromMysqlWithoutStyle($upper))
                       ->count();
     }
 

@@ -135,7 +135,6 @@ final readonly class ProductFormFields
         $cssClass = $required ? self::REQUIRED_FIELD_CLASS :
                 self::OPTIONAL_FIELD_CLASS;
 
-        /** @var string|float|int|bool|null $value */
         $value = match ($fieldName) {
             'product_name' => $form->product_name,
             'product_description' => $form->product_description,

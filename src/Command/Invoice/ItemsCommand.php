@@ -212,7 +212,7 @@ final class ItemsCommand extends Command
             );
 
             /**
-             * @var \App\Infrastructure\Persistence\Client\Client
+             * @var \App\Infrastructure\Persistence\Client\Client $client
              */
             foreach ($clients as $client) {
                 $userClient = new UserClient();

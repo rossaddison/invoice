@@ -6,6 +6,7 @@ namespace App\Invoice\Generator\Widget;
 
 use App\Infrastructure\Persistence\Gentor\Gentor;
 use App\Invoice\GeneratorRelation\GeneratorRelationRepository;
+use App\Widget\GridPagination;
 use Yiisoft\Data\Paginator\OffsetPaginator;
 use Yiisoft\Data\Reader\OrderHelper;
 use Yiisoft\Html\Html;
@@ -22,7 +23,6 @@ use Yiisoft\Yii\DataView\GridView\Column\ActionColumn;
 use Yiisoft\Yii\DataView\GridView\Column\DataColumn;
 use Yiisoft\Yii\DataView\GridView\GridView;
 use Yiisoft\Yii\DataView\Pagination\OffsetPagination;
-use Yiisoft\Yii\DataView\Pagination\PaginationWidgetInterface;
 use Yiisoft\Yii\DataView\YiiRouter\UrlCreator;
 
 final class GeneratorListWidget extends Widget
@@ -94,7 +94,6 @@ final class GeneratorListWidget extends Widget
             'hx-swap'        => 'outerHTML',
         ];
 
-        /** @var PaginationWidgetInterface<\Yiisoft\Data\Paginator\PaginatorInterface> */
         $pagination = OffsetPagination::widget()->addLinkAttributes([
             'hx-boost' => 'true',
             ...$htmxAttrs,
@@ -111,7 +110,7 @@ final class GeneratorListWidget extends Widget
             ->columns(...$this->buildColumns())
             ->dataReader($this->paginator)
             ->urlCreator($urlCreator)
-            ->paginationWidget($pagination)
+            ->paginationWidget(GridPagination::forGrid($pagination))
             ->sortableLinkAttributes(['hx-boost' => 'true', ...$htmxAttrs])
             ->headerRowAttributes(['class' => 'card-header bg-info text-black'])
             ->header($this->translator->translate('generator'))

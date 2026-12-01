@@ -27,6 +27,9 @@ use Yiisoft\Router\UrlGeneratorInterface;
 use Yiisoft\Translator\TranslatorInterface;
 use Yiisoft\Yii\View\Renderer\WebViewRenderer;
 
+/**
+ * @psalm-import-type GatewayStatusRow from GatewayStatusListWidget
+ */
 final class SiteController
 {
     public function __construct(private WebViewRenderer $webViewRenderer)
@@ -222,6 +225,7 @@ final class SiteController
 
         $gateways = GatewayStatusRows::filter($gateways, $filter);
 
+        /** @var list<GatewayStatusRow> $rows */
         $rows = array_map(
             static fn (GatewayStatus $gateway): array => [
                 'name' => $gateway->getName(),
@@ -260,23 +264,10 @@ final class SiteController
         ])
             ->withOrder(['region_priority' => 'asc', 'name' => 'asc']);
 
-        /**
-         * @var OffsetPaginator<array-key, array{
-         *     name: string,
-         *     regions: string,
-         *     sdk_version: string|null,
-         *     last_updated: string,
-         *     sandbox_status: string|null,
-         *     sandbox_tested_at: string|null,
-         *     live_tested_at: string|null,
-         *     region_priority: int,
-         *     needs_retest: bool,
-         *     fee_percent: float|null,
-         *     fee_summary: string|null,
-         * }> $paginator
-         */
-        $paginator = (new OffsetPaginator(new IterableDataReader($rows)))
-            ->withSort($sort);
+        // Sorting the reader before it is wrapped keeps the row type: Psalm drops the paginator's template
+        // arguments when OffsetPaginator::withSort() (declared as `static`) is called on it.
+        $reader = (new IterableDataReader($rows))->withSort($sort);
+        $paginator = new OffsetPaginator($reader);
 
         $widget = (new GatewayStatusListWidget(
             $currentRoute,

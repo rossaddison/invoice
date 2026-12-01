@@ -35,7 +35,7 @@ trait Credit
         $optionsGroupData = [];
         $groups = $d->gR->findAllPreloaded();
         /**
-         * @var Group
+         * @var Group $group
          */
         foreach ($groups as $group) {
             $optionsGroupData[$group->reqId()] = $group->getName();

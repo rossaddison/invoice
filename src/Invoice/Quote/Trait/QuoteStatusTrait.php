@@ -54,21 +54,15 @@ trait QuoteStatusTrait
 
     public function getSpecificStatusArrayLabel(string $key): string
     {
+        /** @var array<array-key, array{label: string}> $statuses_array */
         $statuses_array = $this->getStatuses($this->translator);
-        /**
-         * @var array $statuses_array[$key]
-         * @var string $statuses_array[$key]['label']
-         */
         return $statuses_array[$key]['label'];
     }
 
     public function getSpecificStatusArrayClass(string $key): string
     {
+        /** @var array<array-key, array{class: string}> $statuses_array */
         $statuses_array = $this->getStatuses($this->translator);
-        /**
-         * @var array $statuses_array[$key]
-         * @var string $statuses_array[$key]['class']
-         */
         return $statuses_array[$key]['class'];
     }
 }

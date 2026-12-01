@@ -37,7 +37,7 @@ final class Bootstrap5ModalQuote
         $optionsGroupData = [];
         $groups = $this->gR->findAllPreloaded();
         /**
-         * @var \App\Infrastructure\Persistence\Group\Group
+         * @var \App\Infrastructure\Persistence\Group\Group $group
          */
         foreach ($groups as $group) {
             $optionsGroupData[$group->reqId()] = $group->getName();

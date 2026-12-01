@@ -19,6 +19,7 @@ use App\Invoice\Setting\SettingRepository as SR;
 use App\Invoice\Worker\WorkerRepository as WR;
 use App\Invoice\Inv\Widget\Trait\InvsAllocationCellTrait;
 use App\Widget\GridComponents;
+use App\Widget\GridPagination;
 use Yiisoft\Data\Paginator\OffsetPaginator;
 use Yiisoft\Data\Reader\Iterable\IterableDataReader;
 use Yiisoft\Data\Reader\OrderHelper;
@@ -29,7 +30,6 @@ use Yiisoft\Widget\Widget;
 use Yiisoft\Yii\DataView\GridView\Column\ColumnInterface;
 use Yiisoft\Yii\DataView\GridView\GridView;
 use Yiisoft\Yii\DataView\Pagination\OffsetPagination;
-use Yiisoft\Yii\DataView\Pagination\PaginationWidgetInterface;
 use Yiisoft\Yii\DataView\YiiRouter\UrlCreator;
 use Yiisoft\Yii\DataView\YiiRouter\UrlParameterProvider;
 
@@ -249,7 +249,6 @@ final class InvsListWidget extends Widget
             'hx-swap'        => 'outerHTML',
         ];
 
-        /** @var PaginationWidgetInterface<\Yiisoft\Data\Paginator\PaginatorInterface> */
         $pagination = OffsetPagination::widget()->addLinkAttributes([
             'hx-boost' => 'true',
             ...$htmxAttrs,
@@ -328,7 +327,7 @@ final class InvsListWidget extends Widget
             ->dataReader($gridDataReader)
             ->urlCreator($urlCreator)
             ->urlParameterProvider(new UrlParameterProvider($this->currentRoute))
-            ->paginationWidget($pagination)
+            ->paginationWidget(GridPagination::forGrid($pagination))
             ->sortableLinkAttributes(['hx-boost' => 'true', ...$htmxAttrs])
             ->filterFormAttributes(['hx-boost' => 'true', ...$htmxAttrs])
             // yii-dataview 1.3's accessibility() opt-in (added scope="col"/

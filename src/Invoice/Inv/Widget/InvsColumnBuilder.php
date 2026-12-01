@@ -784,12 +784,16 @@ final class InvsColumnBuilder
                         $ro  = $inv->getIsReadOnly() ? 'true' : 'false';
                         $dRO = $sR->getSetting('disable_read_only');
                         $st  = (string) $inv->reqStatusId();
-                        /** @psalm-var array<string, array<string, array<string, string>>> $map */
-                        $map = [
+                        return self::lookupString(
+                            [
                             'false' => ['0' => ['1' => '✎'], '1' => ['1' => '❗✎']],
                             'true'  => ['0' => ['2' => '🚫'], '1' => ['2' => '❗']],
-                        ];
-                        return $map[$ro][$dRO][$st] ?? '🚫';
+                        ],
+                            $ro,
+                            $dRO,
+                            $st,
+                            '🚫',
+                        );
                     },
                     url: static function (Inv $inv) use ($sR, $ug): string {
                         $ro  = $inv->getIsReadOnly() ? 'true' : 'false';
@@ -797,19 +801,23 @@ final class InvsColumnBuilder
                         $st  = (string) $inv->reqStatusId();
                         $id  = $inv->reqId();
                         $url = $ug->generate(self::ROUTE_EDIT, ['id' => $id]);
-                        /** @psalm-var array<string, array<string, array<string, string>>> $map */
-                        $map = [
+                        return self::lookupString(
+                            [
                             'false' => ['0' => ['1' => $url], '1' => ['1' => $url]],
                             'true'  => ['0' => ['2' => ''], '1' => ['2' => $url]],
-                        ];
-                        return $map[$ro][$dRO][$st] ?? '';
+                        ],
+                            $ro,
+                            $dRO,
+                            $st,
+                            '',
+                        );
                     },
                     attributes: static function (Inv $inv) use ($sR, $t): array {
                         $ro  = $inv->getIsReadOnly() ? 'true' : 'false';
                         $dRO = $sR->getSetting('disable_read_only');
                         $st  = (string) $inv->reqStatusId();
-                        /** @psalm-var array<string, array<string, array<string, array<string, string>>>> $map */
-                        $map = [
+                        return self::lookupAttributes(
+                            [
                             'false' => [
                                 '0' => ['1' => ['data-bs-toggle' => 'tooltip',
                                     'title' => $t->translate('edit'),
@@ -833,12 +841,36 @@ final class InvsColumnBuilder
                                     ),
                                     'class' => 'btn btn-outline-danger btn-sm']],
                             ],
-                        ];
-                        return $map[$ro][$dRO][$st] ?? [];
+                        ],
+                            $ro,
+                            $dRO,
+                            $st,
+                            [],
+                        );
                     },
                 ),
             ],
         );
+    }
+
+    /**
+     * Reads $map[$ro][$dRO][$st], or the default when any key is missing.
+     *
+     * @param array<array-key, array<array-key, array<array-key, string>>> $map
+     */
+    private static function lookupString(array $map, string $ro, string $dRO, string $st, string $default): string
+    {
+        return $map[$ro][$dRO][$st] ?? $default;
+    }
+
+    /**
+     * @param array<array-key, array<array-key, array<array-key, array<string, string>>>> $map
+     * @param array<string, string> $default
+     * @return array<string, string>
+     */
+    private static function lookupAttributes(array $map, string $ro, string $dRO, string $st, array $default): array
+    {
+        return $map[$ro][$dRO][$st] ?? $default;
     }
 
     private function buildPdfEmailColumn(bool $visible = true): ActionColumn

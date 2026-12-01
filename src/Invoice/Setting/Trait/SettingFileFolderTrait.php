@@ -65,15 +65,8 @@ trait SettingFileFolderTrait
     public function configParams(): array
     {
         $config = $this->getConfigParams();
+        /** @var array{'yiisoft/mailer-symfony': array{useSendmail: string, esmtpTransport: array{enabled: bool, scheme: string, host: string, port: string}}} $params */
         $params = $config->get('params');
-        /**
-         * @var array $params['yiisoft/mailer-symfony']
-         * @var string $params['yiisoft/mailer-symfony']['useSendmail']
-         * @var bool $params['yiisoft/mailer-symfony']['esmtpTransport']['enabled']
-         * @var string $params['yiisoft/mailer-symfony']['esmtpTransport']['scheme']
-         * @var string $params['yiisoft/mailer-symfony']['esmtpTransport']['host']
-         * @var string $params['yiisoft/mailer-symfony']['esmtpTransport']['port']
-         */
         return [
             'esmtp_enabled' =>
                 $params['yiisoft/mailer-symfony']['esmtpTransport']['enabled'],

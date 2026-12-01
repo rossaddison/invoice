@@ -169,11 +169,8 @@ trait InvStatusTrait
      */
     public function getSpecificStatusArrayLabel(string $key): string
     {
+        /** @var array<array-key, array{label: string}> $statuses_array */
         $statuses_array = $this->getStatuses($this->translator);
-        /**
-         * @var array $statuses_array[$key]
-         * @var string $statuses_array[$key]['label']
-         */
         return $statuses_array[$key]['label'];
     }
 
@@ -183,11 +180,8 @@ trait InvStatusTrait
      */
     public function getSpecificStatusArrayClass(int $status): string
     {
+        /** @var array<array-key, array{class: string}> $statuses_array */
         $statuses_array = $this->getStatuses($this->translator);
-        /**
-         * @var array $statuses_array[$status]
-         * @var string $statuses_array[$status]['class']
-         */
         return $statuses_array[$status]['class'];
     }
 
@@ -197,11 +191,8 @@ trait InvStatusTrait
      */
     public function getSpecificStatusArrayEmoji(int $status): string
     {
+        /** @var array<array-key, array{emoji: string}> $statuses_array */
         $statuses_array = $this->getStatuses($this->translator);
-        /**
-         * @var array $statuses_array[$status]
-         * @var string $statuses_array[$status]['emoji']
-         */
         return $statuses_array[$status]['emoji'];
     }
 

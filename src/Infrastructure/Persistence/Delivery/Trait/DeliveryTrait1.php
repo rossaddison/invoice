@@ -61,7 +61,6 @@ trait DeliveryTrait1
 
     public function getStartDate(): ?DateTimeImmutable
     {
-        /** @var DateTimeImmutable|null */
         return $this->start_date;
     }
 
@@ -72,7 +71,6 @@ trait DeliveryTrait1
 
     public function getActualDeliveryDate(): ?DateTimeImmutable
     {
-        /** @var DateTimeImmutable|null */
         return $this->actual_delivery_date;
     }
 
@@ -83,7 +81,6 @@ trait DeliveryTrait1
 
     public function getEndDate(): ?DateTimeImmutable
     {
-        /** @var DateTimeImmutable|null */
         return $this->end_date;
     }
 

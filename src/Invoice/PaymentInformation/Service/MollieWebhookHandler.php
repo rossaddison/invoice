@@ -114,7 +114,7 @@ final class MollieWebhookHandler
 
     private function markInvoicePaidIfFound(MolliePayment $payment): void
     {
-        /** @var \stdClass $payment->metadata */
+        /** @var \stdClass $metadata */
         $metadata = $payment->metadata;
         $invoiceUrlKey = isset($metadata->invoice_url_key) ? (string) $metadata->invoice_url_key : '';
         $invoice = $invoiceUrlKey !== '' ? $this->iR->repoUrlKeyGuestLoaded($invoiceUrlKey) : null;

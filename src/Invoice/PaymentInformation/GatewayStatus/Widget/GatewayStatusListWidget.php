@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Invoice\PaymentInformation\GatewayStatus\Widget;
 
 use App\Widget\NoOpFilterFactory;
+use App\Widget\GridPagination;
 use Yiisoft\Data\Paginator\OffsetPaginator;
 use Yiisoft\Html\Html;
 use Yiisoft\Router\CurrentRoute;
@@ -51,7 +52,7 @@ final class GatewayStatusListWidget extends Widget
     private const string DOM_ID = 'GatewayStatusGridView';
 
     /**
-     * @var OffsetPaginator<array-key, GatewayStatusRow>|null
+     * @var OffsetPaginator<int<0, max>, GatewayStatusRow>|null
      */
     private ?OffsetPaginator $paginator = null;
 
@@ -66,7 +67,7 @@ final class GatewayStatusListWidget extends Widget
     }
 
     /**
-     * @param OffsetPaginator<array-key, GatewayStatusRow> $paginator
+     * @param OffsetPaginator<int<0, max>, GatewayStatusRow> $paginator
      */
     public function withPaginator(OffsetPaginator $paginator): static
     {
@@ -103,7 +104,6 @@ final class GatewayStatusListWidget extends Widget
             return '';
         }
 
-        /** @var \Yiisoft\Yii\DataView\Pagination\PaginationWidgetInterface<\Yiisoft\Data\Paginator\PaginatorInterface> $pagination */
         $pagination = OffsetPagination::widget();
 
         // GridView/BaseListView's own default summaryTemplate ('Page
@@ -140,7 +140,7 @@ final class GatewayStatusListWidget extends Widget
             ->dataReader($this->paginator)
             ->urlParameterProvider(new UrlParameterProvider($this->currentRoute))
             ->urlCreator(new UrlCreator($this->urlGenerator))
-            ->paginationWidget($pagination)
+            ->paginationWidget(GridPagination::forGrid($pagination))
             ->summaryTemplate($summary)
             ->sortableHeaderPrepend('<div class="float-end text-secondary text-opacity-50">⭥</div>')
             ->sortableHeaderAscPrepend('<div class="float-end fw-bold">⭡</div>')

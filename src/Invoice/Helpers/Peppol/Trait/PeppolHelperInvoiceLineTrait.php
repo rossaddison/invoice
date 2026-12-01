@@ -44,21 +44,22 @@ trait PeppolHelperInvoiceLineTrait
 
         // The lineExtensionAmount must reconcile with the taxExclusiveAmount
         // $lineExtensionAmount = sum of all line item line extension amounts
-        /**
-         * @var float $totals_of_line_items_array['subtotal']
-         * @var float $totals_of_line_items_array['discount']
-         * @var float $totals_of_line_items_array['total']
-         */
-        $lineExtensionAmount = $totals_of_line_items_array['subtotal']
-                                    - $totals_of_line_items_array['discount'];
+        /** @var float $subtotal */
+        $subtotal = $totals_of_line_items_array['subtotal'];
+        /** @var float $discountValue */
+        $discountValue = $totals_of_line_items_array['discount'];
+        /** @var float $total */
+        $total = $totals_of_line_items_array['total'];
+        $lineExtensionAmount = $subtotal
+                                    - $discountValue;
         $taxExclusiveAmount = $this->inv_amount->getItemSubtotal();
 
         $taxInclusiveAmount =
                 $taxExclusiveAmount + $this->inv_amount->getItemTaxTotal();
 
         // Early settlement discount is an allowance
-        $allowanceTotalAmount = $totals_of_line_items_array['discount'];
-        $payableAmount = $totals_of_line_items_array['total'];
+        $allowanceTotalAmount = $discountValue;
+        $payableAmount = $total;
 
         return new LegalMonetaryTotal(
             $lineExtensionAmount,

@@ -55,12 +55,9 @@ class CurrencyHelper
     public function find(string $currency_code): mixed
     {
         $code = strtoupper($currency_code);
+        /** @var array<array-key, array{numeric: string, decimals: string}> $currencies */
         $currencies = static::all();
         if (isset($currencies[$code])) {
-            /**
-             * @var string $currencies[$code]['numeric']
-             * @var string $currencies[$code]['decimals']
-             */
             return new self(
                 $code,
                 $currencies[$code]['numeric'],

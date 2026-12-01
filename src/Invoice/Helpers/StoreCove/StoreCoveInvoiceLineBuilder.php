@@ -329,7 +329,7 @@ final readonly class StoreCoveInvoiceLineBuilder
         $product_property_array = [];
         $i = 1;
         /**
-         * @var \\App\Infrastructure\Persistence\ProductProperty\ProductProperty $product_property
+         * @var \App\Infrastructure\Persistence\ProductProperty\ProductProperty $product_property
          */
         foreach ($product_propertys as $product_property) {
             $product_property_array[$i] = [

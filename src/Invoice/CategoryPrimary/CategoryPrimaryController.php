@@ -186,7 +186,7 @@ final class CategoryPrimaryController extends BaseController
 
     /**
      * @param CategoryPrimaryRepository $categoryPrimaryRepository
-     * @param int id
+     * @param int $id
      * @return \Psr\Http\Message\ResponseInterface
      */
     public function view(CategoryPrimaryRepository $categoryPrimaryRepository, #[RouteArgument('id')] int $id): \Psr\Http\Message\ResponseInterface

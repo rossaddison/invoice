@@ -7,6 +7,7 @@ namespace App\Invoice\Family\Widget;
 use App\Infrastructure\Persistence\Family\Family;
 use App\Invoice\CategoryPrimary\CategoryPrimaryRepository;
 use App\Invoice\CategorySecondary\CategorySecondaryRepository;
+use App\Widget\GridPagination;
 use Yiisoft\Data\Paginator\OffsetPaginator;
 use Yiisoft\Data\Reader\OrderHelper;
 use Yiisoft\Html\Html;
@@ -26,7 +27,6 @@ use Yiisoft\Yii\DataView\GridView\Column\CheckboxColumn;
 use Yiisoft\Yii\DataView\GridView\Column\DataColumn;
 use Yiisoft\Yii\DataView\GridView\GridView;
 use Yiisoft\Yii\DataView\Pagination\OffsetPagination;
-use Yiisoft\Yii\DataView\Pagination\PaginationWidgetInterface;
 use Yiisoft\Yii\DataView\YiiRouter\UrlCreator;
 
 final class FamilyListWidget extends Widget
@@ -116,7 +116,6 @@ final class FamilyListWidget extends Widget
             'hx-swap'        => 'outerHTML',
         ];
 
-        /** @var PaginationWidgetInterface<\Yiisoft\Data\Paginator\PaginatorInterface> */
         $pagination = OffsetPagination::widget()->addLinkAttributes([
             'hx-boost' => 'true',
             ...$htmxAttrs,
@@ -133,7 +132,7 @@ final class FamilyListWidget extends Widget
             ->columns(...$this->buildColumns())
             ->dataReader($this->paginator)
             ->urlCreator($urlCreator)
-            ->paginationWidget($pagination)
+            ->paginationWidget(GridPagination::forGrid($pagination))
             ->sortableLinkAttributes(['hx-boost' => 'true', ...$htmxAttrs])
             ->filterFormAttributes(['hx-boost' => 'true', ...$htmxAttrs])
             ->headerRowAttributes(['class' => 'card-header bg-info text-black'])

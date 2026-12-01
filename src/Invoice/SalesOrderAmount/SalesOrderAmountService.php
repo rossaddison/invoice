@@ -60,24 +60,25 @@ final readonly class SalesOrderAmountService
         SoAmount $model,
         array $array
     ): void {
-        /**
-         * @var int $array['sales_order_id']
-         * @var float $array['item_subtotal']
-         * @var float $array['item_taxtotal']
-         * @var float $array['tax_total']
-         * @var float $array['total']
-         */
+        /** @var float $itemSubtotal */
+        $itemSubtotal = $array['item_subtotal'];
+        /** @var float $itemTaxtotal */
+        $itemTaxtotal = $array['item_taxtotal'];
+        /** @var float $taxTotalValue */
+        $taxTotalValue = $array['tax_total'];
+        /** @var float $total */
+        $total = $array['total'];
         $this->persist($model, $array);
-        $model->setItemSubtotal($array['item_subtotal']);
-        $model->setItemTaxTotal($array['item_taxtotal']);
+        $model->setItemSubtotal($itemSubtotal);
+        $model->setItemTaxTotal($itemTaxtotal);
         $model->setPackhandleshipTotal(
             (float) $array['packhandleship_total']
         );
         $model->setPackhandleshipTax(
             (float) $array['packhandleship_tax']
         );
-        $model->setTaxTotal($array['tax_total']);
-        $model->setTotal($array['total']);
+        $model->setTaxTotal($taxTotalValue);
+        $model->setTotal($total);
         $this->repository->save($model);
     }
 

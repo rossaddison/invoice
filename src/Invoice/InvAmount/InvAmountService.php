@@ -169,7 +169,6 @@ final readonly class InvAmountService
             if (null !== $inv) {
                 /**
                  * Related logic: see Entity\Inv #[HasMany(target: InvItem::class)] private ArrayCollection $items;
-                 * @var
                  */
                 $items = $inv->getItems();
                 $subtotal = 0.00;

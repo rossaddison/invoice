@@ -249,9 +249,6 @@ final class SettingRepository extends Select\Repository implements SettingReposi
     {
         $defaultListLimit = (int) $this->getSetting('default_list_limit');
         if ($defaultListLimit > 0) {
-            /**
-             * @psalm-var positive-int $positiveInt
-             */
             return $defaultListLimit;
         }
         return  1;
@@ -268,9 +265,6 @@ final class SettingRepository extends Select\Repository implements SettingReposi
     {
         $minutes = (int) $this->getSetting('session_idle_minutes');
         if ($minutes > 0) {
-            /**
-             * @psalm-var positive-int $positiveInt
-             */
             return $minutes;
         }
         return 30;
@@ -290,9 +284,6 @@ final class SettingRepository extends Select\Repository implements SettingReposi
     {
         $days = (int) $this->getSetting('remember_me_days');
         if ($days > 0) {
-            /**
-             * @psalm-var positive-int $positiveInt
-             */
             return $days;
         }
         return 30;

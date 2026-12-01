@@ -92,24 +92,27 @@ final readonly class QuoteAmountService
     ): void {
         $this->persist($array, $model);
 
-        /**
-         * @var int $array['quote_id']
-         * @var float $array['item_subtotal']
-         * @var float $array['item_taxtotal']
-         * @var float $array['tax_total']
-         * @var float $array['total']
-         */
-        $model->setQuoteId($array['quote_id']);
-        $model->setItemSubtotal($array['item_subtotal']);
-        $model->setItemTaxTotal($array['item_taxtotal']);
+        /** @var int $quoteId */
+        $quoteId = $array['quote_id'];
+        /** @var float $itemSubtotal */
+        $itemSubtotal = $array['item_subtotal'];
+        /** @var float $itemTaxtotal */
+        $itemTaxtotal = $array['item_taxtotal'];
+        /** @var float $taxTotalValue */
+        $taxTotalValue = $array['tax_total'];
+        /** @var float $total */
+        $total = $array['total'];
+        $model->setQuoteId($quoteId);
+        $model->setItemSubtotal($itemSubtotal);
+        $model->setItemTaxTotal($itemTaxtotal);
         $model->setPackhandleshipTotal(
             (float) $array['packhandleship_total']
         );
         $model->setPackhandleshipTax(
             (float) $array['packhandleship_tax']
         );
-        $model->setTaxTotal($array['tax_total']);
-        $model->setTotal($array['total']);
+        $model->setTaxTotal($taxTotalValue);
+        $model->setTotal($total);
         $this->repository->save($model);
     }
 

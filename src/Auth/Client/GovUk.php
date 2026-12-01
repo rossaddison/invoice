@@ -37,13 +37,11 @@ class GovUk extends OAuth2 // NOSONAR
     {
         /**
          * e.g. '{all the params}' => ''
-         * @var array $params
          */
         $tokenParams = $token->getParams();
 
         /**
          * e.g. convert the above key, namely '{all the params}', into an array
-         * @var array $tokenArray
          */
         $tokenArray = array_keys($tokenParams);
 
@@ -243,16 +241,10 @@ class GovUk extends OAuth2 // NOSONAR
         $publicKey = null;
         $jwks = $this->fetchJWKS();
 
-        /**
-         * @var array $jwks['keys']
-         * @var array $key
-         */
-        foreach ($jwks['keys'] as $key) {
+        /** @var list<array{kid: string, n: string, e: string}> $jwksKeys */
+        $jwksKeys = $jwks['keys'];
+        foreach ($jwksKeys as $key) {
             if ($key['kid'] === $kid) {
-                /**
-                 * @var string $key['n']
-                 * @var string $key['e']
-                 */
                 $publicKey = $this->createPemFromModulusAndExponent($key['n'], $key['e']);
                 break;
             }

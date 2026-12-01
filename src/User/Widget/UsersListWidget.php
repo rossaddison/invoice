@@ -6,6 +6,7 @@ namespace App\User\Widget;
 
 use App\Infrastructure\Persistence\User\User;
 use App\Invoice\Setting\SettingRepository as SR;
+use App\Widget\GridPagination;
 use Yiisoft\Data\Paginator\OffsetPaginator;
 use Yiisoft\Html\Html;
 use Yiisoft\Html\Tag\A;
@@ -16,7 +17,6 @@ use Yiisoft\Widget\Widget;
 use Yiisoft\Yii\DataView\GridView\Column\DataColumn;
 use Yiisoft\Yii\DataView\GridView\GridView;
 use Yiisoft\Yii\DataView\Pagination\OffsetPagination;
-use Yiisoft\Yii\DataView\Pagination\PaginationWidgetInterface;
 use Yiisoft\Yii\DataView\YiiRouter\UrlCreator;
 use Yiisoft\Yii\DataView\YiiRouter\UrlParameterProvider;
 
@@ -62,7 +62,6 @@ final class UsersListWidget extends Widget
             'hx-swap'        => 'outerHTML',
         ];
 
-        /** @var PaginationWidgetInterface<\Yiisoft\Data\Paginator\PaginatorInterface> */
         $pagination = OffsetPagination::widget()->addLinkAttributes([
             'hx-boost' => 'true',
             ...$htmxAttrs,
@@ -76,7 +75,7 @@ final class UsersListWidget extends Widget
             ->urlCreator(new UrlCreator($this->urlGenerator))
             ->sortableLinkAttributes(['hx-boost' => 'true', ...$htmxAttrs])
             ->filterFormAttributes(['hx-boost' => 'true', ...$htmxAttrs])
-            ->paginationWidget($pagination)
+            ->paginationWidget(GridPagination::forGrid($pagination))
             ->columns(
                 new DataColumn(
                     'id',

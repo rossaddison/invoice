@@ -189,9 +189,6 @@ final class InvSentLogController extends BaseController
     private function invsentlog(ISLR $islR, int $id): ?InvSentLog
     {
         if ($id) {
-            /**
-             * @var InvSentLog $invsentlog
-             */
             return $islR->repoInvSentLogLoadedquery($id);
         }
         return null;

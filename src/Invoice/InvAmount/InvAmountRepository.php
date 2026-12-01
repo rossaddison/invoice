@@ -174,15 +174,15 @@ final class InvAmountRepository extends Select\Repository
     public function repoStatusTotals(int $key, array $range, SR $sR): EntityReader
     {
         $datehelper = new DateHelper($sR);
-        /**
-         * @var \DateTimeImmutable $range['lower']
-         * @var \DateTimeImmutable $range['upper']
-         */
+        /** @var \DateTimeImmutable $lowerValue */
+        $lowerValue = $range['lower'];
+        /** @var \DateTimeImmutable $upperValue */
+        $upperValue = $range['upper'];
         $query = $this->select()
                       ->load('inv')
                       ->where(['inv.status_id' => $key])
-                      ->andWhere('inv.date_created', '>=', $datehelper->dateFromMysqlWithoutStyle($range['lower']))
-                      ->andWhere('inv.date_created', '<=', $datehelper->dateFromMysqlWithoutStyle($range['upper']));
+                      ->andWhere('inv.date_created', '>=', $datehelper->dateFromMysqlWithoutStyle($lowerValue))
+                      ->andWhere('inv.date_created', '<=', $datehelper->dateFromMysqlWithoutStyle($upperValue));
         return $this->prepareDataReader($query);
     }
 
@@ -195,15 +195,15 @@ final class InvAmountRepository extends Select\Repository
     public function repoStatusTotalsNumTotal(int $key, array $range, SR $sR): int
     {
         $datehelper = new DateHelper($sR);
-        /**
-         * @var \DateTimeImmutable $range['lower']
-         * @var \DateTimeImmutable $range['upper']
-         */
+        /** @var \DateTimeImmutable $lower */
+        $lower = $range['lower'];
+        /** @var \DateTimeImmutable $upper */
+        $upper = $range['upper'];
         return $this->select()
                       ->load('inv')
                       ->where(['inv.status_id' => $key])
-                      ->andWhere('inv.date_created', '>=', $datehelper->dateFromMysqlWithoutStyle($range['lower']))
-                      ->andWhere('inv.date_created', '<=', $datehelper->dateFromMysqlWithoutStyle($range['upper']))
+                      ->andWhere('inv.date_created', '>=', $datehelper->dateFromMysqlWithoutStyle($lower))
+                      ->andWhere('inv.date_created', '<=', $datehelper->dateFromMysqlWithoutStyle($upper))
                       ->count();
     }
 
