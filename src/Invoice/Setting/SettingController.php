@@ -21,6 +21,7 @@ use RossAddison\OpenBankingClient\OpenBankingProviderRegistryInterface;
 use App\Invoice\Setting\Trait\SettingBackupTrait;
 use App\Invoice\Setting\Trait\SettingCheckboxArrayTrait;
 use App\Invoice\Setting\Trait\SettingOptionsDataTrait;
+use App\Invoice\Setting\Trait\SettingStripeKeyTrait;
 use App\Invoice\Setting\Trait\SettingsTabBootstrap5;
 use App\Service\WebControllerService;
 use App\User\UserService;
@@ -55,6 +56,7 @@ final class SettingController extends BaseController
     use SettingBackupTrait;
     use SettingCheckboxArrayTrait;
     use SettingOptionsDataTrait;
+    use SettingStripeKeyTrait;
     use SettingsTabBootstrap5;
 
     protected string $controllerName = 'invoice/setting';
@@ -631,6 +633,7 @@ final class SettingController extends BaseController
      */
     private function saveSubmittedSettings(array $settings, NumberHelper $numberhelper): ?Response
     {
+        $settings = $this->withoutRejectedStripeKeys($settings);
         foreach ($settings as $key => $value) {
             if ($key === 'tax_rate_decimal_places' && (int) $value !== 2) {
                 $this->tabIndexChangeDecimalColumn((int) $value);

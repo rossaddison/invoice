@@ -2979,6 +2979,17 @@ prior to importing and no existing documents e.g. Invoices.',
   'spreadsheet.import' => 'Spreadsheet Import',
   'street.address' => 'Street Address',
   'street.address.2' => 'Street Address (cont.)',
+  'stripe.key.live.saved' =>
+    'A LIVE Stripe key was saved: Stripe payments will now take real money. Use sk_test_ and pk_test_ keys while testing.',
+  'stripe.key.mode.live' => 'live mode',
+  'stripe.key.mode.test' => 'test mode',
+  'stripe.key.mode.unknown' => 'an unknown mode',
+  'stripe.key.publishable.invalid' =>
+    'The Stripe Publishable Key was not saved: it must start with pk_test_ or pk_live_.',
+  'stripe.key.secret.invalid' =>
+    'The Stripe Secret Key was not saved: it must start with sk_test_ or sk_live_ (or rk_test_ / rk_live_ for a restricted key).',
+  'stripe.keys.mode.mismatch' =>
+    'The Stripe keys were not saved: the Secret Key is for %s but the Publishable Key is for %s. Both must be test keys, or both live keys.',
   'subject' => 'Subject',
   'submenu' => 'Submenu',
   'submit' => 'Submit',
