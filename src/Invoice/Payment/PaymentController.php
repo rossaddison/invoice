@@ -41,6 +41,8 @@ use Yiisoft\DataResponse\ResponseFactory\DataResponseFactoryInterface;
 use Yiisoft\Http\Method;
 use Yiisoft\Json\Json;
 use Yiisoft\Router\CurrentRoute;
+use Yiisoft\Router\UrlGeneratorInterface;
+use Yiisoft\Yii\DataView\YiiRouter\UrlCreator;
 use Yiisoft\Session\Flash\Flash;
 use Yiisoft\Session\SessionInterface;
 use Yiisoft\Translator\TranslatorInterface;
@@ -494,6 +496,7 @@ final class PaymentController extends BaseController
         InvAmountRepository $iaR,
         UserClientRepository $ucR,
         UserInvRepository $uiR,
+        UrlGeneratorInterface $urlGenerator,
     ): \Psr\Http\Message\ResponseInterface {
         $query_params = $request->getQueryParams();
         $page = (string) ($query_params['page'] ?? $currentRoute->getArgument('page', '1'));
@@ -504,6 +507,8 @@ final class PaymentController extends BaseController
         // Clicking on the paginator does not generate the query_param 'sort'
         /** @psalm-suppress MixedAssignment $sort_string */
         $sort = $query_params['sort'] ?? '-inv_id';
+        $urlCreator = new UrlCreator($urlGenerator);
+        $urlCreator->__invoke([], OrderHelper::stringToArray((string) $sort));
         $sort_by = Sort::only(['id','inv_id','payment_date'])
                 // Sort the merchant responses in descending order
                 ->withOrderString((string) $sort);
@@ -557,6 +562,7 @@ final class PaymentController extends BaseController
                     'canView' => $canView,
                     'page' => $page,
                     'paginator' => $paginator,
+                    'urlCreator' => $urlCreator,
                     'sortOrder' => $query_params['sort'] ?? '',
                     'iaR' => $iaR,
                     'payments' => PaymentQueryHelper::payments($payR),
@@ -586,12 +592,15 @@ final class PaymentController extends BaseController
         MerchantRepository $merchR,
         UserClientRepository $ucR,
         UserInvRepository $uiR,
+        UrlGeneratorInterface $urlGenerator,
     ): \Psr\Http\Message\ResponseInterface {
         $query_params = $request->getQueryParams();
-        $page = (int) $currentRoute->getArgument('page', '1');
+        $page = (int) ($query_params['page'] ?? $currentRoute->getArgument('page', '1'));
         $currentPageNeverZero = $page > 0 ? $page : 1;
         /** @psalm-suppress MixedAssignment $sort */
         $sort = $query_params['sort'] ?? '-inv_id';
+        $urlCreator = new UrlCreator($urlGenerator);
+        $urlCreator->__invoke([], OrderHelper::stringToArray((string) $sort));
         $sort_by = Sort::only(['inv_id','date', 'successful', 'driver'])
                 // Sort the merchant responses in descending order
                 ->withOrderString((string) $sort);
@@ -625,6 +634,7 @@ final class PaymentController extends BaseController
                     'alert' => $this->alert(),
                     'page' => $page,
                     'paginator' => $paginator,
+                    'urlCreator' => $urlCreator,
                     'sortOrder' => $query_params['sort'] ?? '',
                     'merchants' => PaymentQueryHelper::merchants($merchR),
                     'max' => 10,
@@ -646,21 +656,21 @@ final class PaymentController extends BaseController
         CurrentRoute $currentRoute,
         PaymentRepository $payR,
         InvAmountRepository $iaR,
+        UrlGeneratorInterface $urlGenerator,
     ): \Psr\Http\Message\ResponseInterface {
         $query_params = $request->getQueryParams();
-        $page = (int) $currentRoute->getArgument('page', '1');
+        $page = (int) ($query_params['page'] ?? $currentRoute->getArgument('page', '1'));
         $currentPageNeverZero = $page > 0 ? $page : 1;
         // Clicking on the gridview's Inv_id column hyperlink generates
         // the query_param called 'sort' which is seen in the url
         // Clicking on the paginator does not generate the query_param 'sort'
         $sort_string = (string) ($query_params['sort'] ?? '-inv_id');
         $order = OrderHelper::stringToArray($sort_string);
+        $urlCreator = new UrlCreator($urlGenerator);
+        $urlCreator->__invoke([], $order);
         $sort = Sort::only(['id','inv_id','payment_date', 'payment_date'])
                 // Sort the merchant responses in descending order
                 ->withOrder($order);
-        /**
-         * @psalm-var RDI<array-key, array<array-key, mixed>|object>&LDI&ODI&CDI $payments
-         */
         $payments = PaymentQueryHelper::paymentsWithSort($payR, $sort);
         if (isset($query_params['paymentAmountFilter'])
                 && !empty($query_params['paymentAmountFilter'])) {
@@ -701,6 +711,7 @@ final class PaymentController extends BaseController
             'page' => $page,
             'paginator' => $paginator,
             'sortOrder' => $query_params['sort'] ?? '',
+            'urlCreator' => $urlCreator,
             'iaR' => $iaR,
             'payments' => PaymentQueryHelper::payments($payR),
             'max' => (int) $this->sR->getSetting('default_list_limit'),
@@ -718,18 +729,18 @@ final class PaymentController extends BaseController
         Request $request,
         CurrentRoute $currentRoute,
         MerchantRepository $merchR,
+        UrlGeneratorInterface $urlGenerator,
     ): \Psr\Http\Message\ResponseInterface {
         $query_params = $request->getQueryParams();
-        $page = (int) $currentRoute->getArgument('page', '1');
+        $page = (int) ($query_params['page'] ?? $currentRoute->getArgument('page', '1'));
         $currentPageNeverZero = $page > 0 ? $page : 1;
         $sort_string = (string) ($query_params['sort'] ?? '-inv_id');
         $order = OrderHelper::stringToArray($sort_string);
+        $urlCreator = new UrlCreator($urlGenerator);
+        $urlCreator->__invoke([], $order);
         $sort = Sort::only(['inv_id','date', 'successful', 'driver'])
                 // Sort the merchant responses in descending order
                 ->withOrder($order);
-        /**
-         * @psalm-var RDI<array-key, array<array-key, mixed>|object>&LDI&ODI&CDI $merchants
-         */
         $merchants = PaymentQueryHelper::merchantWithSort($merchR, $sort);
         if (isset($query_params['filterInvNumber'])
                 && !empty($query_params['filterInvNumber'])) {
@@ -763,6 +774,7 @@ final class PaymentController extends BaseController
             'alert' => $this->alert(),
             'page' => $page,
             'paginator' => $paginator,
+            'urlCreator' => $urlCreator,
             'defaultPageSizeOffsetPaginator' =>
                         $this->sR->getSetting('default_list_limit') ?
                         (int) $this->sR->getSetting('default_list_limit') : 1,

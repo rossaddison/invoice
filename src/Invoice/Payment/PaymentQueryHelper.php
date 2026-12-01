@@ -38,7 +38,7 @@ final class PaymentQueryHelper
     /**
      * @param PaymentRepository $payR
      * @param Sort $sort
-     * @return \Yiisoft\Data\Cycle\Reader\EntityReader
+     * @return \Yiisoft\Data\Cycle\Reader\EntityReader<array-key, array<array-key, mixed>|object>
      */
     public static function paymentsWithSort(
         PaymentRepository $payR,
@@ -51,7 +51,7 @@ final class PaymentQueryHelper
      * @param PaymentRepository $payR
      * @param array $client_id_array
      * @param Sort $sort
-     * @return \Yiisoft\Data\Cycle\Reader\EntityReader
+     * @return \Yiisoft\Data\Cycle\Reader\EntityReader<array-key, array<array-key, mixed>|object>
      */
     public static function paymentsWithSortGuest(
         PaymentRepository $payR,
@@ -75,7 +75,7 @@ final class PaymentQueryHelper
     /**
      * @param MerchantRepository $merchR
      * @param Sort $sort
-     * @return \Yiisoft\Data\Cycle\Reader\EntityReader
+     * @return \Yiisoft\Data\Cycle\Reader\EntityReader<array-key, array<array-key, mixed>|object>
      */
     public static function merchantWithSort(
         MerchantRepository $merchR,
@@ -88,7 +88,7 @@ final class PaymentQueryHelper
      * @param MerchantRepository $merchR
      * @param array $client_id_array
      * @param Sort $sort
-     * @return \Yiisoft\Data\Cycle\Reader\EntityReader
+     * @return \Yiisoft\Data\Cycle\Reader\EntityReader<array-key, array<array-key, mixed>|object>
      */
     public static function merchantWithSortGuest(
         MerchantRepository $merchR,

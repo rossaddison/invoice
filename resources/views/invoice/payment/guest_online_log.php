@@ -19,6 +19,7 @@ use Yiisoft\Yii\DataView\GridView\GridView;
  * @var Yiisoft\Data\Paginator\OffsetPaginator $paginator
  * @var Yiisoft\Translator\TranslatorInterface $translator
  * @var Yiisoft\Router\CurrentRoute $currentRoute
+ * @var Yiisoft\Yii\DataView\YiiRouter\UrlCreator $urlCreator
  * @var Yiisoft\Router\UrlGeneratorInterface $urlGenerator
  * @var string $alert
  * @var string $csrf
@@ -98,5 +99,6 @@ echo GridView::widget()
 ->header($translator->translate('payment.logs'))
 ->id('w78-grid')
 ->paginationWidget($gridComponents->offsetPaginationWidget($paginator))
+->urlCreator($urlCreator)
 ->summaryAttributes(['class' => 'mt-3 me-3 summary text-end'])
 ->toolbar($toolbarString);

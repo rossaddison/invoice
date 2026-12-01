@@ -103,7 +103,7 @@ final class PaymentRepository extends Select\Repository implements PaymentReposi
     }
 
     /**
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array<array-key, mixed>|object>
      */
     public function repoPaymentInvLoadedAll(int $list_limit)
     {
@@ -114,7 +114,7 @@ final class PaymentRepository extends Select\Repository implements PaymentReposi
     }
 
     /**
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array<array-key, mixed>|object>
      */
     public function repoPaymentAmountFilter(string $paymentAmount)
     {
@@ -124,7 +124,7 @@ final class PaymentRepository extends Select\Repository implements PaymentReposi
     }
 
     /**
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array<array-key, mixed>|object>
      */
     public function repoPaymentDateFilter(string $paymentDate)
     {
@@ -134,7 +134,7 @@ final class PaymentRepository extends Select\Repository implements PaymentReposi
     }
 
     /**
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array<array-key, mixed>|object>
      */
     public function repoPaymentAmountWithDateFilter(
         string $paymentAmount,
@@ -190,6 +190,18 @@ final class PaymentRepository extends Select\Repository implements PaymentReposi
         $query = $this->select()
                       ->where(['inv_id' => $inv_id]);
         return $this->prepareDataReader($query);
+    }
+
+    /**
+     * The most recently recorded payment for this invoice, if any.
+     */
+    public function repoLatestPaymentForInvquery(int $inv_id): ?Payment
+    {
+        $payment = $this->select()
+                      ->where(['inv_id' => $inv_id])
+                      ->orderBy('id', 'DESC')
+                      ->fetchOne();
+        return $payment instanceof Payment ? $payment : null;
     }
 
     /**

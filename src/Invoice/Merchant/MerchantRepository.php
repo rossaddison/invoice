@@ -98,7 +98,7 @@ final class MerchantRepository extends Select\Repository
      * Retrieve all the merchants that relate to this invoice id
      * @param string $invNumber
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array<array-key, mixed>|object>
      */
     public function repoMerchantInvNumberquery(string $invNumber): EntityReader
     {
@@ -111,7 +111,7 @@ final class MerchantRepository extends Select\Repository
      * Retrieve all the merchants that relate to this invoice id
      * @param string $paymentProvider
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array<array-key, mixed>|object>
      */
     public function repoMerchantPaymentProviderquery(string $paymentProvider): EntityReader
     {
@@ -129,6 +129,21 @@ final class MerchantRepository extends Select\Repository
     {
         $query = $this->select()
                       ->where(['inv_id' => $invId])
+                      ->andWhere(['driver' => $driver])
+                      ->andWhere(['successful' => true])
+                      ->orderBy('id', 'DESC');
+        return $query->fetchOne() ?: null;
+    }
+
+    /**
+     * The most recent successful online-payment audit record for this driver
+     * whose provider reference matches, e.g. a Stripe PaymentIntent id taken
+     * from a refund webhook.
+     */
+    public function repoMerchantLatestSuccessfulByProviderReference(string $providerReference, string $driver): ?Merchant
+    {
+        $query = $this->select()
+                      ->where(['provider_reference' => $providerReference])
                       ->andWhere(['driver' => $driver])
                       ->andWhere(['successful' => true])
                       ->orderBy('id', 'DESC');

@@ -12,6 +12,7 @@ use App\Invoice\InvAmount\InvAmountRepository;
 use App\Invoice\PaymentInformation\PaymentRecordContext;
 use App\Invoice\PaymentInformation\Service\OnlinePaymentRecorderService;
 use App\Invoice\PaymentInformation\Service\StripePaymentService;
+use App\Invoice\PaymentInformation\Service\StripeRefundNoteService;
 use App\Invoice\PaymentInformation\Service\StripeWebhookHandler;
 use App\Invoice\Setting\SettingRepository;
 use GuzzleHttp\Psr7\Response;
@@ -71,6 +72,7 @@ final class StripeWebhookHandlerTest extends TestCase
         OnlinePaymentRecorderService $recorder,
         InvRepository $iR,
         ?InvPaymentSettlementService $invPaymentSettlementService = null,
+        ?StripeRefundNoteService $refundNotes = null,
     ): StripeWebhookHandler {
         $stripePaymentService = $this->createStub(StripePaymentService::class);
         $stripePaymentService->method('verifyWebhookSignature')->willReturn($verifiedEvent);
@@ -93,6 +95,7 @@ final class StripeWebhookHandlerTest extends TestCase
             $sR,
             $invPaymentSettlementService,
             $recorder,
+            $refundNotes ?? $this->createStub(StripeRefundNoteService::class),
             $this->makeResponseFactory(),
             new NullLogger(),
         );
@@ -119,6 +122,32 @@ final class StripeWebhookHandlerTest extends TestCase
 
         self::assertSame(400, $response->getStatusCode());
         self::assertSame(['error' => 'invalid signature'], Json::decode((string) $response->getBody()));
+    }
+
+    public function testHandleRoutesARefundEventToTheNoteServiceAndNeverTouchesTheInvoice(): void
+    {
+        $event = Event::constructFrom([
+            'id' => 'evt_r',
+            'type' => 'refund.created',
+            'data' => ['object' => ['object' => 'refund', 'id' => 're_1', 'payment_intent' => 'pi_1', 'status' => 'succeeded']],
+        ]);
+
+        $refundNotes = $this->createMock(StripeRefundNoteService::class);
+        $refundNotes->method('handles')->willReturn(true);
+        $refundNotes->expects(self::once())->method('record')->with($event)->willReturn(1);
+
+        $recorder = $this->createMock(OnlinePaymentRecorderService::class);
+        $recorder->expects(self::never())->method('record');
+        $iR = $this->createMock(InvRepository::class);
+        $iR->expects(self::never())->method('repoUrlKeyGuestLoaded');
+        $iR->expects(self::never())->method('save');
+
+        $handler = $this->makeHandler($event, null, $recorder, $iR, null, $refundNotes);
+
+        $response = $handler->handle($this->makeRequest('{}'));
+
+        self::assertSame(200, $response->getStatusCode());
+        self::assertSame(['received' => true], Json::decode((string) $response->getBody()));
     }
 
     public function testHandleAcknowledgesIrrelevantEventType(): void

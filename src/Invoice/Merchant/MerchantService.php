@@ -69,9 +69,10 @@ final readonly class MerchantService
     ): void {
         $this->persist($model, $array);
         $model->setInvId((int) $array['inv_id']);
-        /** @var bool $array['merchant_response_successful'] */
+        /** @var bool $merchantResponseSuccessful */
+        $merchantResponseSuccessful = $array['merchant_response_successful'];
         $model->setSuccessful(
-            $array['merchant_response_successful']
+            $merchantResponseSuccessful
         );
         /** @var \DateTime $merchantResponseDate */
         $merchantResponseDate = $array['merchant_response_date'];
@@ -83,15 +84,15 @@ final readonly class MerchantService
         /** @var string $merchantResponse */
         $merchantResponse = $array['merchant_response'];
         $model->setResponse($merchantResponse);
-        /**
-         * @var string $array['merchant_response_reference']
-         */
+        /** @var string $merchantResponseReference */
+        $merchantResponseReference = $array['merchant_response_reference'];
         $model->setReference(
-            $array['merchant_response_reference']
+            $merchantResponseReference
         );
-        /** @var string|null $array['merchant_response_provider_reference'] */
+        /** @var string|null $merchantResponseProviderReference */
+        $merchantResponseProviderReference = $array['merchant_response_provider_reference'] ?? null;
         $model->setProviderReference(
-            $array['merchant_response_provider_reference'] ?? null
+            $merchantResponseProviderReference
         );
         $this->repository->save($model);
     }

@@ -19,6 +19,7 @@ use Yiisoft\Yii\DataView\GridView\GridView;
  * @var App\Widget\Button $button
  * @var Yiisoft\Data\Paginator\OffsetPaginator $paginator
  * @var Yiisoft\Router\CurrentRoute $currentRoute
+ * @var Yiisoft\Yii\DataView\YiiRouter\UrlCreator $urlCreator
  * @var Yiisoft\Translator\TranslatorInterface $translator
  * @var Yiisoft\Router\FastRoute\UrlGenerator $urlGenerator
  * @var int $defaultPageSizeOffsetPaginator
@@ -219,6 +220,7 @@ echo GridView::widget()
 ->header($translator->translate('payment'))
 ->id('w147-grid')
 ->paginationWidget($gridComponents->offsetPaginationWidget($paginator))
+->urlCreator($urlCreator)
 ->summaryAttributes(['class' => 'mt-3 me-3 summary text-end'])
 ->summaryTemplate($gridSummary)
 ->noResultsCellAttributes(['class' => 'card-header bg-warning text-black'])

@@ -17,7 +17,8 @@ use Yiisoft\DataResponse\ResponseFactory\DataResponseFactoryInterface;
 use Yiisoft\Json\Json;
 
 /**
- * Receives Stripe's signed payment_intent.* events. This is the sole writer
+ * Receives Stripe's signed payment_intent.* events (and refund.created / charge.refunded, which only add a
+ * note, see StripeRefundNoteService). This is the sole writer
  * for Stripe payment status — verifies the signature, then marks the invoice
  * paid/failed. Extracted out of PaymentInformationController to keep it
  * under SonarQube's per-class method count (php:S1448) and to give the
@@ -36,6 +37,7 @@ final class StripeWebhookHandler
         private readonly sR $sR,
         private readonly InvPaymentSettlementService $invPaymentSettlementService,
         private readonly OnlinePaymentRecorderService $recorder,
+        private readonly StripeRefundNoteService $refundNotes,
         private readonly DataResponseFactoryInterface $factory,
         private readonly Logger $logger,
     ) {
@@ -50,6 +52,13 @@ final class StripeWebhookHandler
         if (null === $event) {
             return $this->factory->createResponse(Json::encode(['error' => 'invalid signature']))
                 ->withStatus(400);
+        }
+
+        // A refund (for example from the Stripe dashboard) only leaves a note on the Payment; the invoice itself
+        // is never touched, a credit note books it.
+        if ($this->refundNotes->handles($event)) {
+            $this->refundNotes->record($event);
+            return $this->acknowledged();
         }
 
         $context = $this->resolveContext($event);
