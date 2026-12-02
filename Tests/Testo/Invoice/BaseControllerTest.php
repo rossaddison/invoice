@@ -207,7 +207,7 @@ final class BaseControllerTest
 
         $harness->translatorMock->shouldReceive('translate')
             ->with('record.successfully.created')->andReturn('Created!');
-        $harness->flashMock->shouldReceive('has')->with('Created!')->andReturn(false);
+        $harness->flashMock->shouldReceive('has')->with('info')->andReturn(false);
         $harness->flashMock->shouldReceive('add')->once()->with('info', 'Created!', true);
 
         Assert::same($harness->callM('CS'), $harness->flashMock);
@@ -223,7 +223,7 @@ final class BaseControllerTest
 
         $harness->translatorMock->shouldReceive('translate')
             ->with('record.successfully.created.not')->andReturn('Not created!');
-        $harness->flashMock->shouldReceive('has')->with('Not created!')->andReturn(false);
+        $harness->flashMock->shouldReceive('has')->with('warning')->andReturn(false);
         $harness->flashMock->shouldReceive('add')->once()->with('warning', 'Not created!', true);
 
         Assert::same($harness->callM('CN'), $harness->flashMock);
@@ -239,7 +239,7 @@ final class BaseControllerTest
 
         $harness->translatorMock->shouldReceive('translate')
             ->with('record.successfully.deleted')->andReturn('Deleted!');
-        $harness->flashMock->shouldReceive('has')->with('Deleted!')->andReturn(false);
+        $harness->flashMock->shouldReceive('has')->with('info')->andReturn(false);
         $harness->flashMock->shouldReceive('add')->once()->with('info', 'Deleted!', true);
 
         Assert::same($harness->callM('DS'), $harness->flashMock);
@@ -255,7 +255,7 @@ final class BaseControllerTest
 
         $harness->translatorMock->shouldReceive('translate')
             ->with('record.successfully.deleted.not')->andReturn('Not deleted!');
-        $harness->flashMock->shouldReceive('has')->with('Not deleted!')->andReturn(false);
+        $harness->flashMock->shouldReceive('has')->with('warning')->andReturn(false);
         $harness->flashMock->shouldReceive('add')->once()->with('warning', 'Not deleted!', true);
 
         Assert::same($harness->callM('DN'), $harness->flashMock);

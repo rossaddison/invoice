@@ -21,10 +21,22 @@ once. Paging through the five-card pages made it obvious, but the table did the 
 
 They are now queued on full page loads only.
 
-**Still open:** `Traits\FlashMessage::flashMessage()` tries to skip a message that is already queued with
-`$this->flash->has($message)`, but `has()` tests for a flash **key**, not the message text, so it never matches. Every
-page that uses it can queue the same message again. It was left alone because changing it alters flashes across the whole
-application; it wants its own change with tests.
+### The duplicate check itself
+
+`Traits\FlashMessage::flashMessage()` is meant to skip a message that is already queued, but it asked
+`$this->flash->has($message)`, and `has()` tests for a flash **key** (`info`, `warning`, ...), not the message text, so it
+never matched. Any of the 532 calls could queue the same message again.
+
+It now checks whether the message is already waiting under that level. `Flash` cannot look without reading, and reading
+(`get()`) marks the key to be deleted after the request, so when the message is already there the key is put back exactly
+as it was, still unread, and when it is not there `add()` queues it as before. Every message here is queued to be read
+once, so "unread" is the only state a key is in. The same text under a different level, or in the shop scope, is still
+its own message. A message that has been shown and has expired can be queued again.
+
+Eight tests use a real `Flash` over an in-memory session, with a second `Flash` over the same session standing for the
+next request; five of them fail against the old check. Four `BaseControllerTest` tests had asserted the old lookup
+(`has('Created!')`) and now expect `has('info')`. One case is not covered: queueing a message **after** the alert has
+already been rendered in the same request would put it back as unread; nothing in this application does that.
 
 ## The Mobile Preview button disappears on the card view
 
@@ -39,4 +51,5 @@ The browser loads the built bundle, so a change to the TypeScript only reaches a
 
 - The pager fix was checked with Psalm, PHPStan and the test suites, not in a browser: none of the four payment pages
   has been clicked through since the change.
-- `Trait\Index::index()` has no test of its own, so the flash change was checked by reading the code and with Psalm.
+- `Trait\Index::index()` has no test of its own, so the change to when its flashes are queued was checked by reading the code and
+  with Psalm; the shared duplicate check has its own tests (above).
