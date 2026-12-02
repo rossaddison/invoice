@@ -8,6 +8,42 @@ touched). So there is now a **PHPStan** run beside the Psalm one. This page reco
 good for, and the plan for raising PHPStan's level. It is an evaluation of this codebase on 2026-11-29, not a general
 review of the tools.
 
+## Update, 2 December 2026: level 2, and an empty baseline
+
+The page below records the evaluation as it stood on 29 November. Since then:
+
+- **The 75 level-1 errors were fixed, not suppressed**, and `phpstan-baseline.neon` is now empty (`ignoreErrors: []`).
+- **`phpstan.neon` is at `level: 2` and reports 0 errors.** Level 2 first reported 150: 118 `varTag.nativeType`, then
+  `varTag.differentVariable` 6, `varTag.variableNotFound` 6, `phpDoc.parseError` 5, `varTag.noVariable` 5, `method.void`
+  4, `staticClassAccess.privateMethod` 2, `method.nonObject` 2 and `property.nonObject` 2.
+- **Psalm is still clean at `errorLevel="1"`**, and both tools were run after every batch of changes.
+
+The main cause, at level 1 and again at level 2, was a docblock habit: `@var string $array['key']` or
+`@var Type $this->prop`. PHPStan reads that as "the variable `$array` (or `$this`) is now a string", so it retypes the
+variable and then reports every use. The tag moved onto the variable that receives the value (`/** @var DateTime $paymentDate */
+$paymentDate = $array['payment_date'];`), became an array shape, or became an explicit cast. Most of this changed no
+behaviour, but the checks found real faults:
+
+- the company and profile delete actions tested the result of a `void` method, so the "deleted" message never showed (the
+  profile one always said "not deleted");
+- `SalesOrderItemService::savePeppolPoItemid()` and `savePeppolPoLineid()` always returned `false`, because the repository's
+  `save()` is `void`, so the "updated" count on the sales order never moved;
+- `CurrencyHelper` called private methods through `static::`, which breaks in a subclass;
+- the translator's `reset` closure read `$this`, which PHPStan cannot see; it now fetches the translator from the container
+  it is given, with a test through Yii's own `StateResetter`.
+
+Psalm and PHPStan disagreed in a few places over vendor generics, and each needed a different answer, not a suppression:
+
+- **Pagination widgets**: Psalm needs `PaginationWidgetInterface<PaginatorInterface>` for `GridView`, but a variable tag
+  naming it is wider than `OffsetPagination`'s native type, which PHPStan rejects. `App\Widget\GridPagination::forGrid()`
+  takes the plain interface and returns the wider type.
+- **Readers**: the repository finders and `PaymentQueryHelper` now declare `EntityReader<array-key, array|object>`,
+  which is what Psalm infers, instead of a bare `EntityReader`; two Psalm-only tags in `PaymentController` went with that.
+- **`OffsetPaginator::withSort()`**: it is declared `static`, and Psalm drops the paginator's template arguments after the
+  call. `SiteController` sorts the reader before wrapping it, which is equivalent, and keeps the row type.
+
+Run PHPStan with `--memory-limit=2G` locally (the workflow sets its own). Level 3 reported 454 errors on 29 November; it
+has not been measured again.
 ## What is set up
 
 | | Psalm | PHPStan |
@@ -93,8 +129,8 @@ baselined, not ignored.
 
 ## The plan
 
-1. **Now:** level 1, 75 errors in `phpstan-baseline.neon`, workflow on every push, pull request and nightly. A new error
-   fails the build; the old ones do not.
+1. **Done:** level 1, 75 errors in `phpstan-baseline.neon`, workflow on every push, pull request and nightly. A new error
+   fails the build; the old ones do not. (The baseline has since been emptied; see the update at the top.)
 2. **Burn down the baseline**, one file or one kind at a time (the `DateTimeImmutable|string` properties first: one fix
    clears a group). Regenerate with `vendor/bin/phpstan analyse --generate-baseline` only after fixing, so the count goes down.
 3. **Raise to level 2, then 3, then 5**, each in its own commit with its own baseline. At level 3 there are 454 errors,
@@ -118,4 +154,4 @@ vendor/bin/phpstan analyse --level=5 --no-progress # try a higher level without 
 
 - The PHPStan workflow has not run on GitHub yet; only the command it runs was run locally.
 - Timings are single local runs on one Windows machine.
-- The 75 errors have not been sorted into real bugs and over-narrow annotations; that is step 2.
+- The 75 errors were sorted into real bugs and over-narrow annotations and fixed; see the update at the top.
