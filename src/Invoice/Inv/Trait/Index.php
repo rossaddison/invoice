@@ -13,6 +13,7 @@ use App\Invoice\{
     Inv\InvIndexListDeps,
     Inv\InvIndexNavDeps,
     Inv\InvIndexViewChoice,
+    Inv\PullPointMapDownload,
     Inv\InvForm,
     Inv\InvRepository as IR,
     Inv\Widget\InvAllocationCell,
@@ -90,13 +91,23 @@ trait Index
 
             // HomeCare only: the same filtered invoices as cards, one per house, in run order.
             $cardView  = $this->homeCareCardViewRequested($filter);
-            $paginator = $cardView
-                ? $this->indexCardPaginator($invs->read(), $nav->homeCareCards, $currentPage, $pageSize)
-                : (new OffsetPaginator($invs))
+            $pullPointMapDownload = null;
+            if ($cardView) {
+                [$paginator, $pullPointMapDownload] = $this->indexCards(
+                    $invs->read(),
+                    $nav->homeCareCards,
+                    $request,
+                    $effectiveStatus,
+                    $currentPage,
+                    $pageSize,
+                );
+            } else {
+                $paginator = (new OffsetPaginator($invs))
                     ->withPageSize($pageSize)
                     ->withCurrentPage($currentPage)
                     ->withSort($sort)
                     ->withToken(PageToken::next((string) $currentPage));
+            }
 
             $inv_statuses = $list->invRepo->getStatuses($this->translator);
             $label        = $list->invRepo->getSpecificStatusArrayLabel($status);
@@ -118,6 +129,7 @@ trait Index
                 visible: $visible !== '0',
                 visibleToggleInvSentLogColumn: $visibleToggleInvSentLogColumn !== '0',
                 cardView: $cardView,
+                pullPointMapDownload: $pullPointMapDownload,
             );
 
             if ($partial) {
@@ -131,6 +143,7 @@ trait Index
                     'gpsEnabled'       => $this->homeCareAdminControls(),
                     'homeCareCards'    => $nav->homeCareCards,
                     'queryParams'      => $request->getQueryParams(),
+                    'pullPointMapDownload' => $computed->pullPointMapDownload,
                 ];
             return $this->webViewRenderer->render('index', $parameters);
         }
@@ -151,22 +164,41 @@ trait Index
 
     /**
      * The filtered invoices in card order (street, house number, pull points grouped; invoices with no dwelling last),
-     * paged like the grid.
+     * paged like the grid, and, for a user who may edit, what the toolbar needs to offer the pull point map: the
+     * download address (carrying the current filter) and how many pull points have and have not got GPS.
      *
      * @param iterable<array-key, array<array-key, mixed>|object> $invs
      * @param positive-int $currentPage
      * @param positive-int $pageSize
+     * @return array{0: OffsetPaginator, 1: PullPointMapDownload|null}
      */
-    private function indexCardPaginator(
+    private function indexCards(
         iterable $invs,
         HomeCareCards $cards,
+        Request $request,
+        int $effectiveStatus,
         int $currentPage,
         int $pageSize,
-    ): OffsetPaginator {
-        return (new OffsetPaginator($cards->order($invs)))
+    ): array {
+        $ordered   = $cards->order($invs);
+        $paginator = (new OffsetPaginator($ordered))
             ->withPageSize($pageSize)
             ->withCurrentPage($currentPage)
             ->withToken(PageToken::next((string) $currentPage));
+        if (!$this->homeCareAdminControls()) {
+            return [$paginator, null];
+        }
+        $map   = $cards->pullPointMap($ordered->read());
+        $query = array_diff_key($request->getQueryParams(), ['page' => true, 'view' => true, 'sort' => true])
+            + ($effectiveStatus > 0 ? ['filterStatus' => (string) $effectiveStatus] : []);
+        return [
+            $paginator,
+            new PullPointMapDownload(
+                $this->url_generator->generate('inv/pullPointMap', [], $query),
+                $map->withGps(),
+                $map->withoutGps,
+            ),
+        ];
     }
 
     /**
@@ -214,6 +246,7 @@ trait Index
                     ->withCsrf((string) ($request->getParsedBody()['_csrf'] ?? ''))
                     ->withGridSummary($computed->gridSummary)
                     ->withGpsEnabled($this->homeCareAdminControls())
+                    ->withPullPointMapDownload($computed->pullPointMapDownload)
                     ->render()
             );
         }

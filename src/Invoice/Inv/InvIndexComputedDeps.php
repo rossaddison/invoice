@@ -31,6 +31,8 @@ final class InvIndexComputedDeps
         public readonly bool $visibleToggleInvSentLogColumn,
         /** HomeCare only: the index shows cards (one per house) instead of the grid. */
         public readonly bool $cardView = false,
+        /** HomeCare card view, for a user who may edit: the pull point map download and its counts. */
+        public readonly ?PullPointMapDownload $pullPointMapDownload = null,
     ) {
     }
 }

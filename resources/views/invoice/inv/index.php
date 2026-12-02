@@ -20,6 +20,7 @@ use Yiisoft\Html\Html as H;
  * @var bool $cardView
  * @var bool $homeCareEnabled
  * @var bool $gpsEnabled
+ * @var App\Invoice\Inv\PullPointMapDownload|null $pullPointMapDownload
  * @var App\Invoice\Inv\InvRepository $iR
  * @var App\Invoice\InvRecurring\InvRecurringRepository $irR
  * @var App\Invoice\InvSentLog\InvSentLogRepository $islR
@@ -204,6 +205,7 @@ if ($homeCareEnabled && $cardView) {
         ->withCsrf($csrf)
         ->withGridSummary($gridSummary)
         ->withGpsEnabled($gpsEnabled)
+        ->withPullPointMapDownload($pullPointMapDownload)
         ->render();
 } else {
     echo InvsListWidget::widget()

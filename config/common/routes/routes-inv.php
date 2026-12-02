@@ -145,6 +145,11 @@ return [
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([InvController::class, 'index'])
                 ->name('inv/index'),
+        // HomeCare card view: the pull points of the current filter as a KML file for Google My Maps
+        Route::get('/inv/pullpointmap')
+                ->middleware(RoutePermission::check(Permissions::EDIT_INV))
+                ->action([InvController::class, 'pullPointMap'])
+                ->name('inv/pullPointMap'),
         Route::get('/inv/calendar[/{year:\d+}/{month:\d+}]')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([InvController::class, 'calendar'])

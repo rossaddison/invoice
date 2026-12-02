@@ -7,6 +7,7 @@ namespace Tests\Testo\Invoice\Inv;
 use App\Infrastructure\Persistence\Inv\Inv;
 use App\Invoice\Inv\HomeCareCardData;
 use App\Invoice\Inv\HomeCareCards;
+use App\Invoice\Inv\PullPointMapDownload;
 use App\Invoice\Inv\Widget\InvsCardsWidget;
 use Mockery as m;
 use Testo\Assert;
@@ -195,5 +196,67 @@ final class InvsCardsWidgetTest
         ])));
 
         Assert::same(InvsCardsWidget::widget()->render(), '');
+    }
+
+    private function htmlWithDownload(?PullPointMapDownload $download): string
+    {
+        /** @var UrlGeneratorInterface&m\MockInterface $urls */
+        $urls = m::mock(UrlGeneratorInterface::class);
+        $urls->shouldReceive('generate')->andReturn('/x');
+        $urls->shouldReceive('generateFromCurrent')->andReturn('/inv/index');
+        /** @var TranslatorInterface&m\MockInterface $translator */
+        $translator = m::mock(TranslatorInterface::class);
+        $translator->shouldReceive('translate')->andReturnUsing(static fn (string $key): string => match ($key) {
+            'homecare.pullpointmap.counts' => '%d with GPS, %d without',
+            default => $key,
+        });
+        WidgetFactory::initialize(new Container(ContainerConfig::create()->withDefinitions([
+            UrlGeneratorInterface::class => $urls,
+            TranslatorInterface::class => $translator,
+            CurrentRoute::class => new CurrentRoute(),
+        ])));
+        /** @var HomeCareCards&m\MockInterface $homeCareCards */
+        $homeCareCards = m::mock(HomeCareCards::class);
+        $homeCareCards->shouldReceive('data')->andReturn($this->house(1, true));
+        $inv = new Inv();
+        $inv->setId(1);
+
+        return InvsCardsWidget::widget()
+            ->withPaginator((new OffsetPaginator(new IterableDataReader([$inv])))->withPageSize(10)->withCurrentPage(1))
+            ->withCards($homeCareCards)
+            ->withPullPointMapDownload($download)
+            ->render();
+    }
+
+    public function theToolbarOffersTheMapDownloadWithItsCounts(): void
+    {
+        $html = $this->htmlWithDownload(new PullPointMapDownload('/inv/pullpointmap?filterClient=7', 8, 2));
+
+        Assert::true(str_contains($html, 'href="/inv/pullpointmap?filterClient=7"'));
+        Assert::true(str_contains($html, 'homecare.pullpointmap.button'));
+        Assert::true(str_contains($html, '8 with GPS, 2 without'));
+        Assert::true(str_contains($html, 'hx-boost="false"'));
+    }
+
+    public function withNoGpsYetTheToolbarSaysSoAndOffersNoDownload(): void
+    {
+        $html = $this->htmlWithDownload(new PullPointMapDownload('/inv/pullpointmap', 0, 4));
+
+        Assert::true(str_contains($html, 'homecare.pullpointmap.none'));
+        Assert::false(str_contains($html, '/inv/pullpointmap'));
+    }
+
+    public function withNoPullPointsAtAllTheToolbarShowsNothing(): void
+    {
+        $html = $this->htmlWithDownload(new PullPointMapDownload('/inv/pullpointmap', 0, 0));
+
+        Assert::false(str_contains($html, 'homecare.pullpointmap'));
+    }
+
+    public function withoutADownloadTheToolbarShowsNothing(): void
+    {
+        $html = $this->htmlWithDownload(null);
+
+        Assert::false(str_contains($html, 'homecare.pullpointmap'));
     }
 }

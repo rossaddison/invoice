@@ -7,9 +7,11 @@ namespace App\Invoice\Inv\Widget;
 use App\Infrastructure\Persistence\Inv\Inv;
 use App\Invoice\Inv\HomeCareCardData;
 use App\Invoice\Inv\HomeCareCards;
+use App\Invoice\Inv\PullPointMapDownload;
 use App\Widget\GridPagination;
 use Stringable;
 use Yiisoft\Data\Paginator\OffsetPaginator;
+use Yiisoft\Html\Html;
 use Yiisoft\Router\CurrentRoute;
 use Yiisoft\Router\UrlGeneratorInterface;
 use Yiisoft\Translator\TranslatorInterface;
@@ -37,6 +39,7 @@ final class InvsCardsWidget extends Widget
     private string|Stringable $csrf = '';
     private string $gridSummary = '';
     private bool $gpsEnabled = false;
+    private ?PullPointMapDownload $pullPointMapDownload = null;
 
     public function __construct(
         private readonly CurrentRoute $currentRoute,
@@ -83,6 +86,17 @@ final class InvsCardsWidget extends Widget
     {
         $new = clone $this;
         $new->gpsEnabled = $gpsEnabled;
+        return $new;
+    }
+
+    /**
+     * The toolbar's pull point map: a download button and how many pull points have and have not got GPS. Null (or
+     * a list with no pull point at all) shows nothing.
+     */
+    public function withPullPointMapDownload(?PullPointMapDownload $download): static
+    {
+        $new = clone $this;
+        $new->pullPointMapDownload = $download;
         return $new;
     }
 
@@ -148,9 +162,34 @@ final class InvsCardsWidget extends Widget
                     $this->gpsEnabled,
                 ) : ''
             )
+            ->toolbar($this->pullPointMapToolbar())
             ->summaryAttributes(['class' => 'mt-3 me-3 summary d-flex justify-content-between align-items-center'])
             ->summaryTemplate('<div class="d-flex align-items-center">' . $this->gridSummary . '</div>')
             ->noResultsText($this->translator->translate('no.records'))
             ->render();
+    }
+
+    private function pullPointMapToolbar(): string
+    {
+        $download = $this->pullPointMapDownload;
+        if (null === $download || (0 === $download->withGps && 0 === $download->withoutGps)) {
+            return '';
+        }
+        $counts = 0 === $download->withGps
+            ? $this->translator->translate('homecare.pullpointmap.none')
+            : sprintf(
+                $this->translator->translate('homecare.pullpointmap.counts'),
+                $download->withGps,
+                $download->withoutGps,
+            );
+        $button = 0 === $download->withGps ? '' : Html::a(
+            '🗺 ' . Html::encode($this->translator->translate('homecare.pullpointmap.button')),
+            $download->url,
+            ['class' => 'btn btn-outline-primary btn-sm', 'hx-boost' => 'false']
+        )->encode(false)->render();
+        return Html::div(
+            $button . Html::span($counts, ['class' => 'small text-secondary'])->render(),
+            ['class' => 'd-flex flex-wrap align-items-center gap-2 mb-2']
+        )->encode(false)->render();
     }
 }

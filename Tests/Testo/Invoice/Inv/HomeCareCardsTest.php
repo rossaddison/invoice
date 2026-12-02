@@ -167,4 +167,96 @@ final class HomeCareCardsTest
 
         Assert::same($ordered, [1]);
     }
+
+    public function thePullPointMapHoldsEachPullPointOnceInRunOrderNumberedWithItsAddressLabel(): void
+    {
+        $cards = $this->cards([
+            5 => $this->dwelling(5, 14, true, 51.5, -0.12),
+            6 => $this->dwelling(6, 3, true, 51.6, -0.2),
+        ]);
+
+        // two invoices for the same house must not give two pins
+        $map = $cards->pullPointMap([
+            $this->inv(1, 'A', 5),
+            $this->inv(2, 'B', 5),
+            $this->inv(3, 'C', 6),
+        ]);
+
+        Assert::same($map->withGps(), 2);
+        Assert::same($map->withoutGps, 0);
+        Assert::same($map->pins[0]->number, 1);
+        Assert::same($map->pins[0]->label, '14A Elm Street, ZZ11AA');
+        Assert::same($map->pins[0]->latitude, 51.5);
+        Assert::same($map->pins[0]->longitude, -0.12);
+        Assert::same($map->pins[1]->number, 2);
+        Assert::same($map->pins[1]->label, '3A Elm Street, ZZ11AA');
+    }
+
+    public function housesThatAreNotPullPointsAndInvoicesWithNoDwellingAreNotOnTheMap(): void
+    {
+        $cards = $this->cards([
+            5 => $this->dwelling(5, 14, false, 51.5, -0.12),
+            6 => $this->dwelling(6, 3, true, 51.6, -0.2),
+        ]);
+
+        $map = $cards->pullPointMap([
+            $this->inv(1, 'A', 5),
+            $this->inv(2, 'B', null),
+            $this->inv(3, 'C', 99),
+            $this->inv(4, 'D', 6),
+        ]);
+
+        Assert::same($map->withGps(), 1);
+        Assert::same($map->withoutGps, 0);
+        Assert::same($map->pins[0]->number, 1);
+    }
+
+    public function aPullPointWithNoCoordinatesIsLeftOutAndCounted(): void
+    {
+        $cards = $this->cards([
+            5 => $this->dwelling(5, 14, true),
+            6 => $this->dwelling(6, 3, true, 51.6, -0.2),
+            7 => $this->dwelling(7, 9, true),
+        ]);
+
+        $map = $cards->pullPointMap([
+            $this->inv(1, 'A', 5),
+            $this->inv(2, 'B', 6),
+            $this->inv(3, 'C', 7),
+            $this->inv(4, 'D', 5),
+        ]);
+
+        Assert::same($map->withGps(), 1);
+        Assert::same($map->withoutGps, 2);
+        // numbered among the pins that are on the map, so the numbering has no gap
+        Assert::same($map->pins[0]->number, 1);
+    }
+
+    public function onlyOneCoordinateCountsAsNoGps(): void
+    {
+        $cards = $this->cards([5 => $this->dwelling(5, 14, true, 51.5, null)]);
+
+        $map = $cards->pullPointMap([$this->inv(1, 'A', 5)]);
+
+        Assert::same($map->withGps(), 0);
+        Assert::same($map->withoutGps, 1);
+    }
+
+    public function theMapLabelNamesNoClientOrInvoice(): void
+    {
+        $cards = $this->cards([5 => $this->dwelling(5, 14, true, 51.5, -0.12)]);
+
+        $map = $cards->pullPointMap([$this->inv(1, 'INV-SECRET-1', 5)]);
+
+        Assert::false(str_contains($map->pins[0]->label, 'INV-SECRET-1'));
+    }
+
+    public function nothingThatIsNotAnInvoiceIsMapped(): void
+    {
+        $cards = $this->cards([5 => $this->dwelling(5, 14, true, 51.5, -0.12)]);
+
+        $map = $cards->pullPointMap([['not' => 'an invoice'], new \stdClass(), $this->inv(1, 'A', 5)]);
+
+        Assert::same($map->withGps(), 1);
+    }
 }

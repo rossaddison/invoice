@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Invoice\Inv;
 
+use App\Infrastructure\Persistence\Dwelling\Dwelling;
+use App\Infrastructure\Persistence\Family\Family;
 use App\Infrastructure\Persistence\Inv\Inv;
 use App\Invoice\Dwelling\DwellingRepository;
 use App\Invoice\Family\FamilyRepository;
@@ -18,11 +20,19 @@ use Yiisoft\Data\Reader\Iterable\IterableDataReader;
  */
 final readonly class HomeCareCards
 {
+    /** @var \ArrayObject<int, Dwelling|null> the dwellings looked up so far, by id: a house is asked about once per request */
+    private \ArrayObject $dwellings;
+
+    /** @var \ArrayObject<int, Family|null> the same for the streets */
+    private \ArrayObject $families;
+
     public function __construct(
         private GuestPullPointOrder $pullPointOrder,
         private DwellingRepository $dwR,
         private FamilyRepository $fR,
     ) {
+        $this->dwellings = new \ArrayObject();
+        $this->families = new \ArrayObject();
     }
 
     /**
@@ -52,7 +62,7 @@ final readonly class HomeCareCards
     public function data(Inv $inv): HomeCareCardData
     {
         $dwellingId = $inv->getClientDwellingId();
-        $dwelling = null === $dwellingId ? null : $this->dwR->repoDwellingQuery($dwellingId);
+        $dwelling = null === $dwellingId ? null : $this->dwelling($dwellingId);
         $invId = $inv->hasIdentity() ? $inv->reqId() : 0;
         $invNumber = $inv->getNumber() ?? '';
         if (null === $dwelling) {
@@ -60,7 +70,7 @@ final readonly class HomeCareCards
         }
 
         $familyId = $dwelling->getFamilyId();
-        $family = null === $familyId ? null : $this->fR->repoFamilyquery($familyId);
+        $family = null === $familyId ? null : $this->family($familyId);
         $street = $family?->getFamilyName() ?? '';
         $houseNumber = $dwelling->getHouseNumberDisplay();
         $postcode = $dwelling->getPostcode();
@@ -79,12 +89,65 @@ final readonly class HomeCareCards
             pullPoint: $dwelling->isPullPoint(),
             hasGps: $hasGps,
             destination: $hasGps ? $latitude . ',' . $longitude : $address,
+            latitude: $latitude,
+            longitude: $longitude,
         );
+    }
+
+    /**
+     * The pull points among these invoices, which must already be in card order, for the downloadable map: each house
+     * once however many invoices it has, numbered in run order, with only the ones that have coordinates; the others are
+     * counted in `withoutGps`. Houses that are not pull points, and invoices with no dwelling, are not on the map.
+     *
+     * @param iterable<array-key, array<array-key, mixed>|object> $orderedInvs
+     */
+    public function pullPointMap(iterable $orderedInvs): PullPointMap
+    {
+        $pins = [];
+        $seen = [];
+        $withoutGps = 0;
+        foreach ($orderedInvs as $inv) {
+            if (!$inv instanceof Inv) {
+                continue;
+            }
+            $card = $this->data($inv);
+            if (!$card->pullPoint || null === $card->dwellingId || isset($seen[$card->dwellingId])) {
+                continue;
+            }
+            $seen[$card->dwellingId] = true;
+            if (null === $card->latitude || null === $card->longitude) {
+                ++$withoutGps;
+                continue;
+            }
+            $pins[] = new PullPointPin(
+                count($pins) + 1,
+                trim(trim($card->houseNumber . ' ' . $card->street) . ($card->postcode !== '' ? ', ' . $card->postcode : ''), ', '),
+                $card->latitude,
+                $card->longitude,
+            );
+        }
+        return new PullPointMap($pins, $withoutGps);
     }
 
     private function hasDwelling(Inv $inv): bool
     {
         $dwellingId = $inv->getClientDwellingId();
-        return null !== $dwellingId && null !== $this->dwR->repoDwellingQuery($dwellingId);
+        return null !== $dwellingId && null !== $this->dwelling($dwellingId);
+    }
+
+    private function dwelling(int $id): ?Dwelling
+    {
+        if (!$this->dwellings->offsetExists($id)) {
+            $this->dwellings->offsetSet($id, $this->dwR->repoDwellingQuery($id));
+        }
+        return $this->dwellings->offsetGet($id);
+    }
+
+    private function family(int $id): ?Family
+    {
+        if (!$this->families->offsetExists($id)) {
+            $this->families->offsetSet($id, $this->fR->repoFamilyquery($id));
+        }
+        return $this->families->offsetGet($id);
     }
 }

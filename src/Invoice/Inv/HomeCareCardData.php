@@ -23,6 +23,8 @@ final readonly class HomeCareCardData
         public bool $hasGps = false,
         /** Where the map link takes the driver: "lat,lng" when known, otherwise the address, otherwise ''. */
         public string $destination = '',
+        public ?float $latitude = null,
+        public ?float $longitude = null,
     ) {
     }
 
