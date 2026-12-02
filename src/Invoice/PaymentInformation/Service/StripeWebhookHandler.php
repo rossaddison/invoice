@@ -54,20 +54,26 @@ final class StripeWebhookHandler
                 ->withStatus(400);
         }
 
-        // A refund (for example from the Stripe dashboard) only leaves a note on the Payment; the invoice itself
-        // is never touched, a credit note books it.
+        $this->process($event);
+        return $this->acknowledged();
+    }
+
+    /**
+     * Acts on a verified event. A refund (for example from the Stripe dashboard) only leaves a note on the Payment;
+     * the invoice itself is never touched, a credit note books it. Any other event is applied to its invoice, unless
+     * it is one the webhook correctly ignores.
+     */
+    private function process(Event $event): void
+    {
         if ($this->refundNotes->handles($event)) {
             $this->refundNotes->record($event);
-            return $this->acknowledged();
+            return;
         }
 
         $context = $this->resolveContext($event);
-        if (null === $context) {
-            return $this->acknowledged();
+        if (null !== $context) {
+            $this->applyEvent($event, $context);
         }
-
-        $this->applyEvent($event, $context);
-        return $this->acknowledged();
     }
 
     private function acknowledged(): Response

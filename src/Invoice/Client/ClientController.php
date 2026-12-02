@@ -53,10 +53,6 @@ use Yiisoft\Data\Paginator\OffsetPaginator as DataOffsetPaginator;
 use Yiisoft\Data\Paginator\PageToken;
 use Yiisoft\Data\Reader\Sort;
 use Yiisoft\Data\Reader\OrderHelper;
-use Yiisoft\Data\Reader\CountableDataInterface as CDI;
-use Yiisoft\Data\Reader\LimitableDataInterface as LDI;
-use Yiisoft\Data\Reader\OffsetableDataInterface as ODI;
-use Yiisoft\Data\Reader\ReadableDataInterface as RDI;
 use Yiisoft\DataResponse\ResponseFactory\DataResponseFactoryInterface;
 use Yiisoft\Http\Method;
 use Yiisoft\Router\CurrentRoute;
@@ -307,20 +303,9 @@ final class ClientController extends BaseController
         FormHydrator $formHydrator,
         ClientEditDeps $d,
     ): array|Response {
-        if ($this->dwellingClaimed(self::postedDwellingId($body), $client->reqId(), $d->dwellingPicker)) {
-            $parameters['errors'] = $this->dwellingClaimedErrors();
-            return $parameters;
-        }
-        $nameErrors = $d->nameGuard->errorsForEdit($client, $body, $form->getFormName());
-        if ([] !== $nameErrors) {
-            // keep what was typed on the form, and show its own field errors next to the refusal
-            $formHydrator->populateAndValidate($form, $body);
-            $parameters['form']   = $form;
-            $parameters['errors'] = array_merge(
-                $form->getValidationResult()->getErrorMessagesIndexedByProperty(),
-                $nameErrors,
-            );
-            return $parameters;
+        $refusal = $this->editRefusal($body, $form, $client, $formHydrator, $d);
+        if (null !== $refusal) {
+            return array_merge($parameters, $refusal);
         }
         $returned_form = $this->saveFormFields($body, $form, $client, $formHydrator);
         $parameters['body'] = $body;
@@ -333,6 +318,36 @@ final class ClientController extends BaseController
         $this->flashMessage('info', $this->translator->translate('record.successfully.updated'));
 
         return $this->redirectAfterEdit($origin) ?? $parameters;
+    }
+
+    /**
+     * The view parameters that replace the form's own when the edit is refused before anything is saved, or null when
+     * it is not: the dwelling is already held by another client, or the name is taken. A name refusal keeps what was
+     * typed on the form and shows its own field errors next to the refusal.
+     *
+     * @param array<array-key, mixed> $body
+     *
+     * @return array<string, mixed>|null
+     */
+    private function editRefusal(
+        array $body,
+        ClientForm $form,
+        Client $client,
+        FormHydrator $formHydrator,
+        ClientEditDeps $d,
+    ): ?array {
+        if ($this->dwellingClaimed(self::postedDwellingId($body), $client->reqId(), $d->dwellingPicker)) {
+            return ['errors' => $this->dwellingClaimedErrors()];
+        }
+        $nameErrors = $d->nameGuard->errorsForEdit($client, $body, $form->getFormName());
+        if ([] === $nameErrors) {
+            return null;
+        }
+        $formHydrator->populateAndValidate($form, $body);
+        return [
+            'form'   => $form,
+            'errors' => array_merge($form->getValidationResult()->getErrorMessagesIndexedByProperty(), $nameErrors),
+        ];
     }
 
     /**

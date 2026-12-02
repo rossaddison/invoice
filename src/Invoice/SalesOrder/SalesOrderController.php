@@ -51,6 +51,7 @@ use App\Invoice\{
 use App\Invoice\SalesOrder\{SalesOrderPdfService, SoDeleteFinancialDeps, SoDeleteSubEntityDeps, SoUrlKeyDeps, Widget\SalesOrdersListWidget};
 use App\Invoice\SalesOrder\Trait\SalesOrderOptionsTrait;
 use App\Invoice\SalesOrder\Trait\SalesOrderOrderResponseTrait;
+use App\Invoice\SalesOrder\Trait\SalesOrderToInvoiceTrait;
 use App\Widget\SalesOrderToolbar;
 use Exception;
 use Psr\Http\Message\ResponseInterface as Response;
@@ -73,6 +74,7 @@ final class SalesOrderController extends BaseController
 {
     use SalesOrderOptionsTrait;
     use SalesOrderOrderResponseTrait;
+    use SalesOrderToInvoiceTrait;
 
     protected string $controllerName = 'invoice/salesorder';
 
@@ -840,50 +842,6 @@ final class SalesOrderController extends BaseController
             }
         }
         return $response ?? $this->webService->getNotFoundResponse();
-    }
-
-    private function buildSoToInvFailResponse(Request $request, int $soId): \Psr\Http\Message\ResponseInterface
-    {
-        if ($request->getHeaderLine('X-Requested-With') === 'XMLHttpRequest') {
-            return $this->factory->createResponse(Json::encode([
-                'success'       => 0,
-                'flash_message' => $this->translator->translate('salesorder.copied.to.invoice.not'),
-            ]));
-        }
-        $this->flashMessage('danger', $this->translator->translate('salesorder.copied.to.invoice.not'));
-        return $this->webService->getRedirectResponse('salesorder/view', ['id' => $soId]);
-    }
-
-    /** @param array<array-key, mixed> $inv_body */
-    private function performSoToInvSave(
-        User $user,
-        Inv $inv,
-        array $inv_body,
-        SalesOrder $so,
-        SoToInvoiceDependencies $d,
-        FormHydrator $formHydrator,
-        Request $request,
-    ): Response {
-        $this->invService->saveInv($user, $inv, $inv_body, $d->sR, $d->gR);
-        $inv_id = $inv->reqId();
-        $so_id = $so->reqId();
-        $this->soToInvConverter->soToInvoiceSoItems($so_id, $inv_id, $formHydrator, $d);
-        $this->soToInvConverter->soToInvoiceSoTaxRates($so_id, $inv_id, $d, $formHydrator);
-        $this->soToInvConverter->soToInvoiceSoCustom($so_id, $inv_id, $d, $formHydrator);
-        $this->soToInvConverter->soToInvoiceSoAmount($so, $inv, $d);
-        $this->soToInvConverter->soToInvoiceSoAllowanceCharges($so_id, $inv_id, $d, $formHydrator);
-        $so->setInvId($inv_id);
-        $so->setStatusId(8);
-        $this->flashMessage('info', $this->translator->translate('salesorder.invoice.generated'));
-        $d->soR->save($so);
-        $isAjax = $request->getHeaderLine('X-Requested-With') === 'XMLHttpRequest';
-        return $isAjax
-            ? $this->factory->createResponse(Json::encode([
-                'success' => 1,
-                'flash_message' => $this->translator->translate('salesorder.copied.to.invoice'),
-                'inv_id' => $inv_id,
-            ]))
-            : $this->webService->getRedirectResponse('inv/view', ['id' => $inv_id]);
     }
 
     public function urlKey(CurrentRoute $currentRoute, CurrentUser $currentUser, SoUrlKeyDeps $deps): Response

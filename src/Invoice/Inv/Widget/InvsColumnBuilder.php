@@ -17,6 +17,7 @@ use App\Invoice\Inv\Widget\Trait\InvsColumnVisibilityTrait;
 use App\Invoice\Inv\Widget\Trait\InvsDoNotSendColumnTrait;
 use App\Invoice\Inv\Widget\Trait\InvsDwellingHouseNumberColumnTrait;
 use App\Invoice\Inv\Widget\Trait\InvsDwellingPostcodeColumnTrait;
+use App\Invoice\Inv\Widget\Trait\InvsEditColumnLookupTrait;
 use App\Invoice\Inv\Widget\Trait\InvsWorkerColumnTrait;
 use App\Widget\NoOpFilterFactory;
 use App\Invoice\Setting\SettingRepository as SR;
@@ -53,6 +54,7 @@ final class InvsColumnBuilder
     use InvsDoNotSendColumnTrait;
     use InvsDwellingHouseNumberColumnTrait;
     use InvsDwellingPostcodeColumnTrait;
+    use InvsEditColumnLookupTrait;
     use InvsWorkerColumnTrait;
 
     private const string ROUTE_EDIT          = 'inv/edit';
@@ -851,26 +853,6 @@ final class InvsColumnBuilder
                 ),
             ],
         );
-    }
-
-    /**
-     * Reads $map[$ro][$dRO][$st], or the default when any key is missing.
-     *
-     * @param array<array-key, array<array-key, array<array-key, string>>> $map
-     */
-    private static function lookupString(array $map, string $ro, string $dRO, string $st, string $default): string
-    {
-        return $map[$ro][$dRO][$st] ?? $default;
-    }
-
-    /**
-     * @param array<array-key, array<array-key, array<array-key, array<string, string>>>> $map
-     * @param array<string, string> $default
-     * @return array<string, string>
-     */
-    private static function lookupAttributes(array $map, string $ro, string $dRO, string $st, array $default): array
-    {
-        return $map[$ro][$dRO][$st] ?? $default;
     }
 
     private function buildPdfEmailColumn(bool $visible = true): ActionColumn

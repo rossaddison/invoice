@@ -110,9 +110,7 @@ trait SettingConfigTrait
          *  @var array $this->getConfigPeppol()
          */
         $peppol_details = $this->getConfigPeppol();
-        /** @var string $documentCurrencyCode */
-        $documentCurrencyCode = $peppol_details['DocumentCurrencyCode'];
-        return $documentCurrencyCode;
+        return (string) $peppol_details['DocumentCurrencyCode'];
     }
 
     /**
@@ -124,9 +122,7 @@ trait SettingConfigTrait
          *  @var array $this->getConfigCompanyDetails()
          */
         $company_details = $this->getConfigCompanyDetails();
-        /** @var string $taxCurrency */
-        $taxCurrency = $company_details['tax_currency'];
-        return $taxCurrency;
+        return (string) $company_details['tax_currency'];
     }
 
     /**
@@ -150,9 +146,7 @@ trait SettingConfigTrait
     public function getConfigSenderEmail(): string
     {
         $mailer_emails = $this->getConfigMailerEmails();
-        /** @var string $senderEmail */
-        $senderEmail = $mailer_emails['senderEmail'];
-        return $senderEmail;
+        return (string) $mailer_emails['senderEmail'];
     }
 
     /**
@@ -175,9 +169,7 @@ trait SettingConfigTrait
     public function getConfigAdminEmail(): string
     {
         $mailer_emails = $this->getConfigMailerEmails();
-        /** @var string $adminEmail */
-        $adminEmail = $mailer_emails['adminEmail'];
-        return $adminEmail;
+        return (string) $mailer_emails['adminEmail'];
     }
 
     /**

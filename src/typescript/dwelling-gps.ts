@@ -69,7 +69,8 @@ function markAsSet(button: HTMLButtonElement, latitude: number, longitude: numbe
         .closest('.card')
         ?.querySelector<HTMLAnchorElement>('a[href^="' + DIRECTIONS_URL + '"]');
     if (mapLink) {
-        mapLink.href = `${DIRECTIONS_URL}${encodeURIComponent(`${latitude},${longitude}`)}&travelmode=driving`;
+        const destination = encodeURIComponent(String(latitude) + ',' + String(longitude));
+        mapLink.href = `${DIRECTIONS_URL}${destination}&travelmode=driving`;
     }
 }
 

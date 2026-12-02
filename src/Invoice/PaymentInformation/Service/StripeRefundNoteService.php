@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Invoice\PaymentInformation\Service;
 
+use App\Infrastructure\Persistence\Payment\Payment;
 use App\Invoice\Merchant\MerchantRepository;
 use App\Invoice\Payment\PaymentRepository;
 use Psr\Log\LoggerInterface as Logger;
@@ -94,25 +95,10 @@ final class StripeRefundNoteService
 
     private function appendNote(string $paymentIntentId, string $refundId): bool
     {
-        $merchant = $this->merchantRepository->repoMerchantLatestSuccessfulByProviderReference(
-            $paymentIntentId,
-            self::DRIVER,
-        );
-        if (null === $merchant) {
-            $this->logger->warning('Stripe refund webhook: no payment record for this payment intent.', [
-                'payment_intent' => $paymentIntentId,
-            ]);
-            return false;
-        }
-
-        $payment = $this->paymentRepository->repoLatestPaymentForInvquery($merchant->reqInvId());
+        $payment = $this->paymentFor($paymentIntentId);
         if (null === $payment) {
-            $this->logger->warning('Stripe refund webhook: invoice has no payment row to note.', [
-                'inv_id' => $merchant->reqInvId(),
-            ]);
             return false;
         }
-
         $existing = $payment->getNote();
         if (str_contains($existing, $refundId)) {
             return false;
@@ -123,6 +109,32 @@ final class StripeRefundNoteService
         );
         $this->paymentRepository->save($payment);
         return true;
+    }
+
+    /**
+     * The payment to note: the latest one of the invoice that the PaymentIntent paid, found through the successful
+     * Merchant record. Null, with a warning saying which link was missing, when there is none.
+     */
+    private function paymentFor(string $paymentIntentId): ?Payment
+    {
+        $merchant = $this->merchantRepository->repoMerchantLatestSuccessfulByProviderReference(
+            $paymentIntentId,
+            self::DRIVER,
+        );
+        if (null === $merchant) {
+            $this->logger->warning('Stripe refund webhook: no payment record for this payment intent.', [
+                'payment_intent' => $paymentIntentId,
+            ]);
+            return null;
+        }
+
+        $payment = $this->paymentRepository->repoLatestPaymentForInvquery($merchant->reqInvId());
+        if (null === $payment) {
+            $this->logger->warning('Stripe refund webhook: invoice has no payment row to note.', [
+                'inv_id' => $merchant->reqInvId(),
+            ]);
+        }
+        return $payment;
     }
 
     private function stringOrNull(mixed $value): ?string

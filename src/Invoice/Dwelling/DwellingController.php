@@ -317,23 +317,13 @@ final class DwellingController extends BaseController
      */
     public function setGps(Request $request, DwellingRepository $dwellingRepository): Response
     {
-        $body = $request->getParsedBody();
-        if (!is_array($body)) {
-            return $this->gpsRefused(DwellingGpsRefusal::Invalid);
-        }
+        $posted = $request->getParsedBody();
+        $body = is_array($posted) ? $posted : [];
         $dwelling = $this->dwelling($dwellingRepository, (int) ($body['id'] ?? 0));
-        if (null === $dwelling) {
-            return $this->gpsRefused(DwellingGpsRefusal::Invalid);
-        }
-        if (!$dwelling->isPullPoint()) {
-            return $this->factory->createResponse([
-                'success' => false,
-                'message' => $this->translator->translate('dwelling.gps.not.pull.point'),
-            ]);
-        }
         $fix = DwellingGpsFix::parse($body);
-        if ($fix instanceof DwellingGpsRefusal) {
-            return $this->gpsRefused($fix);
+        $refusal = $this->gpsRefusalMessage($dwelling, $fix);
+        if (null !== $refusal || null === $dwelling || $fix instanceof DwellingGpsRefusal) {
+            return $this->factory->createResponse(['success' => false, 'message' => $refusal ?? '']);
         }
         $this->dwellingService->saveGps($dwelling, $fix);
         return $this->factory->createResponse([
@@ -344,15 +334,27 @@ final class DwellingController extends BaseController
         ]);
     }
 
-    private function gpsRefused(DwellingGpsRefusal $refusal): Response
+    /**
+     * Why a reading is not saved, in the user's language, or null when it may be: no such dwelling, a house that is
+     * not a pull point, then the reading's own fault, in that order.
+     */
+    private function gpsRefusalMessage(?Dwelling $dwelling, DwellingGpsFix|DwellingGpsRefusal $fix): ?string
+    {
+        if (null === $dwelling) {
+            return $this->translator->translate(DwellingGpsRefusal::Invalid->value);
+        }
+        if (!$dwelling->isPullPoint()) {
+            return $this->translator->translate('dwelling.gps.not.pull.point');
+        }
+        return $fix instanceof DwellingGpsRefusal ? $this->gpsRefusalText($fix) : null;
+    }
+
+    private function gpsRefusalText(DwellingGpsRefusal $refusal): string
     {
         $message = $this->translator->translate($refusal->value);
-        return $this->factory->createResponse([
-            'success' => false,
-            'message' => $refusal === DwellingGpsRefusal::TooInaccurate
-                ? sprintf($message, DwellingGpsFix::MAX_ACCURACY_METRES)
-                : $message,
-        ]);
+        return $refusal === DwellingGpsRefusal::TooInaccurate
+            ? sprintf($message, DwellingGpsFix::MAX_ACCURACY_METRES)
+            : $message;
     }
 
     private function dwelling(DwellingRepository $dwellingRepository, int $id): ?Dwelling

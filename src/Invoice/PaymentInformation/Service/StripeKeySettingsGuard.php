@@ -40,9 +40,33 @@ final class StripeKeySettingsGuard
             return new StripeKeyCheck([], [], []);
         }
 
+        // the keys that would be in force after the save
         $secret = $newSecret !== '' ? $newSecret : $storedSecretKey;
         $publishable = $newPublishable !== '' ? $newPublishable : $storedPublishableKey;
 
+        [$rejected, $errors] = self::wrongKindErrors($secret, $publishable, $secretChanged, $publishableChanged);
+        if ($rejected === []) {
+            [$rejected, $errors] = self::modeMismatchErrors($secret, $publishable, $secretChanged, $publishableChanged);
+        }
+
+        return new StripeKeyCheck(
+            $rejected,
+            $errors,
+            self::liveWarnings($secret, $publishable, $secretChanged, $publishableChanged, $rejected),
+        );
+    }
+
+    /**
+     * A changed secret key that is not a secret key, or a changed publishable key that is not a publishable key.
+     *
+     * @return array{0: list<string>, 1: list<StripeKeyMessage>} the setting names to refuse, and why
+     */
+    private static function wrongKindErrors(
+        string $secret,
+        string $publishable,
+        bool $secretChanged,
+        bool $publishableChanged,
+    ): array {
         $rejected = [];
         $errors = [];
         if ($secretChanged && preg_match('/^(sk|rk)_(test|live)_/', $secret) !== 1) {
@@ -53,29 +77,52 @@ final class StripeKeySettingsGuard
             $rejected[] = self::PUBLISHABLE_KEY;
             $errors[] = new StripeKeyMessage('stripe.key.publishable.invalid');
         }
+        return [$rejected, $errors];
+    }
 
-        if ($rejected === [] && $secret !== '' && $publishable !== ''
-                && StripeKeyMode::fromKey($secret) !== StripeKeyMode::fromKey($publishable)) {
-            $rejected = array_values(array_filter([
-                $secretChanged ? self::SECRET_KEY : null,
-                $publishableChanged ? self::PUBLISHABLE_KEY : null,
-            ]));
-            $errors[] = new StripeKeyMessage('stripe.keys.mode.mismatch', [
-                self::modeKey(StripeKeyMode::fromKey($secret)),
-                self::modeKey(StripeKeyMode::fromKey($publishable)),
-            ]);
+    /**
+     * The secret and publishable keys that would be in force are for different modes: refuse whichever changed.
+     *
+     * @return array{0: list<string>, 1: list<StripeKeyMessage>}
+     */
+    private static function modeMismatchErrors(
+        string $secret,
+        string $publishable,
+        bool $secretChanged,
+        bool $publishableChanged,
+    ): array {
+        if ($secret === '' || $publishable === ''
+                || StripeKeyMode::fromKey($secret) === StripeKeyMode::fromKey($publishable)) {
+            return [[], []];
         }
+        $rejected = array_values(array_filter([
+            $secretChanged ? self::SECRET_KEY : null,
+            $publishableChanged ? self::PUBLISHABLE_KEY : null,
+        ]));
+        return [$rejected, [new StripeKeyMessage('stripe.keys.mode.mismatch', [
+            self::modeKey(StripeKeyMode::fromKey($secret)),
+            self::modeKey(StripeKeyMode::fromKey($publishable)),
+        ])]];
+    }
 
-        $warnings = [];
-        $liveChanged = ($secretChanged && !in_array(self::SECRET_KEY, $rejected, true)
-                && StripeKeyMode::fromKey($secret) === StripeKeyMode::Live)
-            || ($publishableChanged && !in_array(self::PUBLISHABLE_KEY, $rejected, true)
-                && StripeKeyMode::fromKey($publishable) === StripeKeyMode::Live);
-        if ($liveChanged) {
-            $warnings[] = new StripeKeyMessage('stripe.key.live.saved');
-        }
-
-        return new StripeKeyCheck($rejected, $errors, $warnings);
+    /**
+     * A live key that is being saved (and was not refused) is allowed, with a warning.
+     *
+     * @param list<string> $rejected
+     * @return list<StripeKeyMessage>
+     */
+    private static function liveWarnings(
+        string $secret,
+        string $publishable,
+        bool $secretChanged,
+        bool $publishableChanged,
+        array $rejected,
+    ): array {
+        $liveSecret = $secretChanged && !in_array(self::SECRET_KEY, $rejected, true)
+            && StripeKeyMode::fromKey($secret) === StripeKeyMode::Live;
+        $livePublishable = $publishableChanged && !in_array(self::PUBLISHABLE_KEY, $rejected, true)
+            && StripeKeyMode::fromKey($publishable) === StripeKeyMode::Live;
+        return $liveSecret || $livePublishable ? [new StripeKeyMessage('stripe.key.live.saved')] : [];
     }
 
     /** Translation key of the mode's name, used inside the mismatch message. */
