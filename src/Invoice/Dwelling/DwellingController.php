@@ -309,6 +309,52 @@ final class DwellingController extends BaseController
         return $this->webService->getRedirectResponse('dwelling/index');
     }
 
+    /**
+     * The invoice index card's GPS button: an admin standing at a pull point posts the phone's reading (`id`,
+     * `latitude`, `longitude`, `accuracy`) and it replaces the Dwelling's coordinates. Only a pull point
+     * accepts a reading, and a reading worse than DwellingGpsFix::MAX_ACCURACY_METRES is refused, because the
+     * map link and the run sheet PDF use these coordinates. Answers JSON {success, message[, latitude, longitude]}.
+     */
+    public function setGps(Request $request, DwellingRepository $dwellingRepository): Response
+    {
+        $body = $request->getParsedBody();
+        if (!is_array($body)) {
+            return $this->gpsRefused(DwellingGpsRefusal::Invalid);
+        }
+        $dwelling = $this->dwelling($dwellingRepository, (int) ($body['id'] ?? 0));
+        if (null === $dwelling) {
+            return $this->gpsRefused(DwellingGpsRefusal::Invalid);
+        }
+        if (!$dwelling->isPullPoint()) {
+            return $this->factory->createResponse([
+                'success' => false,
+                'message' => $this->translator->translate('dwelling.gps.not.pull.point'),
+            ]);
+        }
+        $fix = DwellingGpsFix::parse($body);
+        if ($fix instanceof DwellingGpsRefusal) {
+            return $this->gpsRefused($fix);
+        }
+        $this->dwellingService->saveGps($dwelling, $fix);
+        return $this->factory->createResponse([
+            'success' => true,
+            'message' => sprintf($this->translator->translate('dwelling.gps.saved'), round($fix->accuracy)),
+            'latitude' => $fix->latitude,
+            'longitude' => $fix->longitude,
+        ]);
+    }
+
+    private function gpsRefused(DwellingGpsRefusal $refusal): Response
+    {
+        $message = $this->translator->translate($refusal->value);
+        return $this->factory->createResponse([
+            'success' => false,
+            'message' => $refusal === DwellingGpsRefusal::TooInaccurate
+                ? sprintf($message, DwellingGpsFix::MAX_ACCURACY_METRES)
+                : $message,
+        ]);
+    }
+
     private function dwelling(DwellingRepository $dwellingRepository, int $id): ?Dwelling
     {
         if ($id) {

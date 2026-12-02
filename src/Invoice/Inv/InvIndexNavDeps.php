@@ -28,6 +28,7 @@ final class InvIndexNavDeps
         public readonly WR $wR,
         public readonly CSR $csR,
         public readonly DwR $dwR,
+        public readonly HomeCareCards $homeCareCards,
     ) {
     }
 }

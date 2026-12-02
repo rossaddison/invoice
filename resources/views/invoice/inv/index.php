@@ -3,8 +3,10 @@
 declare(strict_types=1);
 
 use App\Invoice\Asset\YiiDataViewNoInlineJsAsset;
+use App\Invoice\Inv\Widget\InvsCardsWidget;
 use App\Invoice\Inv\Widget\InvsFilterOptions;
 use App\Invoice\Inv\Widget\InvsListWidget;
+use App\Invoice\Inv\Widget\InvsViewSwitch;
 use Yiisoft\Bootstrap5\Breadcrumbs;
 use Yiisoft\Bootstrap5\BreadcrumbLink;
 use Yiisoft\Html\Html as H;
@@ -13,6 +15,11 @@ use Yiisoft\Html\Html as H;
  * @var App\Invoice\CategorySecondary\CategorySecondaryRepository $csR
  * @var App\Invoice\DeliveryLocation\DeliveryLocationRepository $dlR
  * @var App\Invoice\Dwelling\DwellingRepository $dwR
+ * @var App\Invoice\Inv\HomeCareCards $homeCareCards
+ * @var array<array-key, mixed> $queryParams
+ * @var bool $cardView
+ * @var bool $homeCareEnabled
+ * @var bool $gpsEnabled
  * @var App\Invoice\Inv\InvRepository $iR
  * @var App\Invoice\InvRecurring\InvRecurringRepository $irR
  * @var App\Invoice\InvSentLog\InvSentLogRepository $islR
@@ -185,7 +192,21 @@ echo Breadcrumbs::widget()
 // An admin's "today's crew" form (empty for anyone else, or with HomeCare off).
 echo $crewToolbar;
 
-echo InvsListWidget::widget()
+// HomeCare only: a switch between the grid and one card per house.
+if ($homeCareEnabled) {
+    echo InvsViewSwitch::html($cardView, $urlGenerator, $queryParams, $translator);
+}
+
+if ($homeCareEnabled && $cardView) {
+    echo InvsCardsWidget::widget()
+        ->withPaginator($paginator)
+        ->withCards($homeCareCards)
+        ->withCsrf($csrf)
+        ->withGridSummary($gridSummary)
+        ->withGpsEnabled($gpsEnabled)
+        ->render();
+} else {
+    echo InvsListWidget::widget()
     ->withPaginator($paginator)
     ->withIR($iR)
     ->withLogRepositories($irR, $islR)
@@ -214,6 +235,7 @@ echo InvsListWidget::widget()
         'categorySecondaryRun' => $optionsCategorySecondaryRunDropDownFilter,
     ]))
     ->render();
+}
 
 echo $modal_add_inv;
 echo $modal_create_recurring_multiple;

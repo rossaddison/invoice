@@ -29,4 +29,6 @@ final class InvIndexFilter implements RequestInputInterface
     public ?string $filterStatus = null;
     public ?string $filterCategorySecondaryRun = null;
     public ?string $groupBy = 'none';
+    // HomeCare only: 'cards' or 'table' (see Trait\Index::homeCareCardViewRequested()).
+    public ?string $view = null;
 }

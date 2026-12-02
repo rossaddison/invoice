@@ -29,6 +29,8 @@ final class InvIndexComputedDeps
         public readonly int $effectiveStatus,
         public readonly bool $visible,
         public readonly bool $visibleToggleInvSentLogColumn,
+        /** HomeCare only: the index shows cards (one per house) instead of the grid. */
+        public readonly bool $cardView = false,
     ) {
     }
 }

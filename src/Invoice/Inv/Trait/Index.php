@@ -6,14 +6,17 @@ namespace App\Invoice\Inv\Trait;
 
 use App\Invoice\{
     CategorySecondary\CategorySecondaryRepository as CSR,
+    Inv\HomeCareCards,
     Inv\HomeCareRunContext,
     Inv\InvIndexComputedDeps,
     Inv\InvIndexFilter,
     Inv\InvIndexListDeps,
     Inv\InvIndexNavDeps,
+    Inv\InvIndexViewChoice,
     Inv\InvForm,
     Inv\InvRepository as IR,
     Inv\Widget\InvAllocationCell,
+    Inv\Widget\InvsCardsWidget,
     Inv\Widget\InvsFilterOptions,
     Inv\Widget\InvsListWidget,
     InvRecurring\InvRecurringRepository as IRR,
@@ -62,7 +65,12 @@ trait Index
             $invForm,
         );
         $this->session->set('_language', $_language);
-        $this->disableReadOnlyStatusMessage();
+        // The informational flashes below only show on a full page. A partial (HTMX) request such as a pager click
+        // returns just the list, so anything queued then would wait in the session and all appear on the next full page.
+        $partial = $request->hasHeader('Hx-Request');
+        if (!$partial) {
+            $this->disableReadOnlyStatusMessage();
+        }
         $active_clients = $nav->ucR->getClientsWithUserAccounts();
         if ($active_clients) {
             $page           = $filter->page ?? $page;
@@ -80,18 +88,24 @@ trait Index
             $currentPage = max(1, (int) $page);
             $pageSize    = max(1, (int) ($this->sR->getSetting('default_list_limit') ?: 1));
 
-            $paginator = (new OffsetPaginator($invs))
-                ->withPageSize($pageSize)
-                ->withCurrentPage($currentPage)
-                ->withSort($sort)
-                ->withToken(PageToken::next((string) $currentPage));
+            // HomeCare only: the same filtered invoices as cards, one per house, in run order.
+            $cardView  = $this->homeCareCardViewRequested($filter);
+            $paginator = $cardView
+                ? $this->indexCardPaginator($invs->read(), $nav->homeCareCards, $currentPage, $pageSize)
+                : (new OffsetPaginator($invs))
+                    ->withPageSize($pageSize)
+                    ->withCurrentPage($currentPage)
+                    ->withSort($sort)
+                    ->withToken(PageToken::next((string) $currentPage));
 
             $inv_statuses = $list->invRepo->getStatuses($this->translator);
             $label        = $list->invRepo->getSpecificStatusArrayLabel($status);
 
-            $this->draftFlash($_language);
-            $this->markSentFlash($_language);
-            $this->homeCareRunFlash($nav->csR);
+            if (!$partial) {
+                $this->draftFlash($_language);
+                $this->markSentFlash($_language);
+                $this->homeCareRunFlash($nav->csR);
+            }
 
             $computed = new InvIndexComputedDeps(
                 paginator: $paginator,
@@ -103,13 +117,21 @@ trait Index
                 effectiveStatus: $effectiveStatus,
                 visible: $visible !== '0',
                 visibleToggleInvSentLogColumn: $visibleToggleInvSentLogColumn !== '0',
+                cardView: $cardView,
             );
 
-            if ($request->hasHeader('Hx-Request')) {
+            if ($partial) {
                 return $this->renderIndexHtmxResponse($request, $list, $nav, $filter, $computed);
             }
 
-            $parameters = $this->buildIndexParameters($list, $nav, $filter, $bootstrap5ModalInv, $computed);
+            $parameters = $this->buildIndexParameters($list, $nav, $filter, $bootstrap5ModalInv, $computed)
+                + [
+                    'cardView'         => $cardView,
+                    'homeCareEnabled'  => '1' === $this->sR->getSetting('homecare_auto_invoice_enabled'),
+                    'gpsEnabled'       => $this->homeCareAdminControls(),
+                    'homeCareCards'    => $nav->homeCareCards,
+                    'queryParams'      => $request->getQueryParams(),
+                ];
             return $this->webViewRenderer->render('index', $parameters);
         }
         $this->flashMessage(
@@ -117,6 +139,34 @@ trait Index
             $this->translator->translate('user.client.active.no')
         );
         return $this->webService->getRedirectResponse('client/index');
+    }
+
+    /**
+     * Whether the index shows HomeCare cards instead of the grid (see InvIndexViewChoice).
+     */
+    private function homeCareCardViewRequested(InvIndexFilter $filter): bool
+    {
+        return (new InvIndexViewChoice($this->session, $this->sR))->cardsRequested($filter->view);
+    }
+
+    /**
+     * The filtered invoices in card order (street, house number, pull points grouped; invoices with no dwelling last),
+     * paged like the grid.
+     *
+     * @param iterable<array-key, array<array-key, mixed>|object> $invs
+     * @param positive-int $currentPage
+     * @param positive-int $pageSize
+     */
+    private function indexCardPaginator(
+        iterable $invs,
+        HomeCareCards $cards,
+        int $currentPage,
+        int $pageSize,
+    ): OffsetPaginator {
+        return (new OffsetPaginator($cards->order($invs)))
+            ->withPageSize($pageSize)
+            ->withCurrentPage($currentPage)
+            ->withToken(PageToken::next((string) $currentPage));
     }
 
     /**
@@ -156,6 +206,17 @@ trait Index
         InvIndexFilter $filter,
         InvIndexComputedDeps $computed,
     ): Response {
+        if ($computed->cardView) {
+            return $this->htmlResponseFactory->createResponse(
+                InvsCardsWidget::widget()
+                    ->withPaginator($computed->paginator)
+                    ->withCards($nav->homeCareCards)
+                    ->withCsrf((string) ($request->getParsedBody()['_csrf'] ?? ''))
+                    ->withGridSummary($computed->gridSummary)
+                    ->withGpsEnabled($this->homeCareAdminControls())
+                    ->render()
+            );
+        }
         return $this->htmlResponseFactory->createResponse(
             InvsListWidget::widget()
                 ->withPaginator($computed->paginator)

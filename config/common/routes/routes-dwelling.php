@@ -31,6 +31,11 @@ return [
                 ->name('dwelling/linkClients')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([DwellingController::class, 'linkClients']),
+        // The invoice index card's GPS button (HomeCare): an admin at a pull point posts the phone's reading.
+        Route::post('/dwelling/set-gps')
+                ->name('dwelling/setGps')
+                ->middleware(RoutePermission::check(Permissions::EDIT_INV))
+                ->action([DwellingController::class, 'setGps']),
         Route::methods([Method::GET, Method::POST], '/dwelling/view/{id}')
                 ->name('dwelling/view')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))

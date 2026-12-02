@@ -61,6 +61,16 @@ final readonly class DwellingService
     }
 
     /**
+     * Replaces the Dwelling's coordinates with a checked reading taken at the pull point (see {@see DwellingGpsFix}).
+     */
+    public function saveGps(Dwelling $model, DwellingGpsFix $fix): void
+    {
+        $model->setLatitude($fix->latitude);
+        $model->setLongitude($fix->longitude);
+        $this->repository->save($model);
+    }
+
+    /**
      * Dwellings on a street with no Client currently occupying them — the worker canvassing dropdown's
      * "which houses can I sign up new interest at" list. Composes ClientRepository (the "already claimed"
      * side) with DwellingRepository (the anti-join), keeping each repository self-contained rather than
