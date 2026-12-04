@@ -162,7 +162,7 @@ final class PeppolArrays
      * cbc:DescriptionCode inside cac:InvoicePeriod (business rule BR-CL-23).
      * Canonical source and quarterly update guidance: resources/peppol/uncl2005.php
      * Upstream: https://docs.peppol.eu/poacc/billing/3.0/codelist/UNCL2005/
-     * @return array
+     * @return array<int, array{'@id': string, '@type': string, 'rdf:value': string, 'rdfs:comment': string}>
      */
     public function getUncl2005subset(): array
     {
@@ -197,18 +197,9 @@ final class PeppolArrays
     {
         $uncl2005_subset = $this->getUncl2005subset();
         $current_stand_in_code_value = '';
-        /**
-         * @var array $value
-         */
         foreach ($uncl2005_subset as $value) {
-            /**
-             * @var string $value['rdf:value']
-             */
             $rdf_value = $value['rdf:value'];
             if ($s->getSetting('stand_in_code') == $rdf_value) {
-                /**
-                 * @var string $value['rdfs:comment']
-                 */
                 $current_stand_in_code_value = $value['rdfs:comment'];
             }
         }

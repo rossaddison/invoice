@@ -18,9 +18,7 @@ use Yiisoft\Router\UrlGeneratorInterface;
 
 /**
  * @var Config $config
- * @var array $params
- * @var array $params['yiisoft/router-fastroute']
- * @var bool $params['yiisoft/router-fastroute']['encodeRaw']
+ * @var array{'yiisoft/router-fastroute': array{encodeRaw: bool}} $params
  * @psalm-suppress MixedArgument $routes
  */
 

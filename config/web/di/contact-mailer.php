@@ -5,10 +5,7 @@ declare(strict_types=1);
 use App\Contact\ContactMailer;
 
 /**
- * @var array $params
- * @var array $params['mailer']
- * @var string $params['mailer']['senderEmail']
- * @var string $params['mailer']['adminEmail']
+ * @var array{mailer: array{senderEmail: string, adminEmail: string}} $params
  */
 
 return [

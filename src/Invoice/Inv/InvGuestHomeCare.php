@@ -77,6 +77,8 @@ final readonly class InvGuestHomeCare
      *
      * @param iterable<\App\Infrastructure\Persistence\Inv\Inv> $invs
      * @return \Yiisoft\Data\Reader\Iterable\IterableDataReader<int<0, max>, \App\Infrastructure\Persistence\Inv\Inv>
+     * @phpstan-return \Yiisoft\Data\Reader\Iterable\IterableDataReader<int, \App\Infrastructure\Persistence\Inv\Inv>
+     * @psalm-return \Yiisoft\Data\Reader\Iterable\IterableDataReader<int<0, max>, \App\Infrastructure\Persistence\Inv\Inv>
      */
     public function byPullPoint(iterable $invs): \Yiisoft\Data\Reader\Iterable\IterableDataReader
     {

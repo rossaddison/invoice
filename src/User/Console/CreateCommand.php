@@ -89,21 +89,27 @@ final class CreateCommand extends Command
         $isAdmin = (bool) $input->getArgument('isAdmin');
 
         try {
-            $this->formHydrator->populate(model: $this->signupForm, data: [
+            // validated with the same rules as the public sign-up form: a login of the allowed length and pattern that
+            // is not taken, a valid email that is not taken, and a password of the allowed length
+            $valid = $this->formHydrator->populateAndValidate(model: $this->signupForm, data: [
                 'login' => $login,
                 'email' => $email,
                 'password' => $password,
                 'passwordVerify' => $password,
             ], scope: '');
-            $user = $this->signupForm->signup();
+            $user = $valid ? $this->signupForm->signup() : null;
         } catch (Throwable) {
             $io->error('User creation failed.');
             return ExitCode::UNSPECIFIED_ERROR;
         }
 
         if (!$user instanceof User) {
-            $errors = $this->signupForm->getValidationResult()->getErrorMessagesIndexedByProperty();
-            array_walk($errors, fn (string $error, string $attribute): mixed => $io->error("$attribute: $error"));
+            // each property has a list of messages, not one string
+            foreach ($this->signupForm->getValidationResult()->getErrorMessagesIndexedByProperty() as $attribute => $messages) {
+                foreach ($messages as $message) {
+                    $io->error("$attribute: $message");
+                }
+            }
             return ExitCode::DATAERR;
         }
 

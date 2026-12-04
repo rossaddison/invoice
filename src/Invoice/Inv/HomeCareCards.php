@@ -38,6 +38,8 @@ final readonly class HomeCareCards
     /**
      * @param iterable<array-key, array<array-key, mixed>|object> $invs the index's filtered invoices (anything else is skipped)
      * @return IterableDataReader<int<0, max>, Inv>
+     * @phpstan-return IterableDataReader<int, Inv>
+     * @psalm-return IterableDataReader<int<0, max>, Inv>
      */
     public function order(iterable $invs): IterableDataReader
     {

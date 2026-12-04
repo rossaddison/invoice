@@ -6,7 +6,6 @@ namespace App\Invoice\Helpers\Trait;
 
 use App\Infrastructure\Persistence\QuoteAmount\QuoteAmount;
 use App\Infrastructure\Persistence\QuoteItem\QuoteItem;
-use App\Infrastructure\Persistence\QuoteItemAmount\QuoteItemAmount;
 use App\Invoice\QuoteAmount\QuoteAmountRepository as QAR;
 use App\Invoice\QuoteItem\QuoteItemRepository as QIR;
 use App\Invoice\QuoteItemAmount\QuoteItemAmountRepository as QIAR;
@@ -105,25 +104,15 @@ trait QuoteCalcTrait
 
         /** @var QuoteItem $item */
         foreach ($get_all_items_in_quote as $item) {
-            /**
-             * @psalm-suppress RawObjectIteration $item
-             * @var string $key
-             * @var string $value
-             */
-            foreach ($item as $key => $value) {
-                if ($key === 'id') {
-                    /**
-                     * @var QuoteItemAmount $quote_item_amount
-                     * @psalm-suppress RedundantCastGivenDocblockType $value
-                     */
-                    $quote_item_amount = $qiaR->repoQuoteItemAmountquery((int) $value);
-                    $grand_sub_total  += $quote_item_amount->getSubTotal() ?? 0.00;
-                    $grand_taxtotal   += $quote_item_amount->getTaxTotal() ?? 0.00;
-                    $grand_charge     += $quote_item_amount->getCharge() ?? 0.00;
-                    $grand_allowance  += $quote_item_amount->getAllowance() ?? 0.00;
-                    $grand_discount   += $quote_item_amount->getDiscount() ?? 0.00;
-                    $grand_total      += $quote_item_amount->getTotal() ?? 0.00;
-                }
+            // the item's own amounts, found by its id (not by walking every public property for the one named 'id')
+            $quote_item_amount = $qiaR->repoQuoteItemAmountquery((int) $item->id);
+            if (null !== $quote_item_amount) {
+                $grand_sub_total  += $quote_item_amount->getSubTotal() ?? 0.00;
+                $grand_taxtotal   += $quote_item_amount->getTaxTotal() ?? 0.00;
+                $grand_charge     += $quote_item_amount->getCharge() ?? 0.00;
+                $grand_allowance  += $quote_item_amount->getAllowance() ?? 0.00;
+                $grand_discount   += $quote_item_amount->getDiscount() ?? 0.00;
+                $grand_total      += $quote_item_amount->getTotal() ?? 0.00;
             }
             $totals = [
                 'subtotal'  => $grand_sub_total,

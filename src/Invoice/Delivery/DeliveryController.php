@@ -131,7 +131,7 @@ final class DeliveryController extends BaseController
      *
      * @return DataReaderInterface&SortableDataInterface
      *
-     * @psalm-return SortableDataInterface&DataReaderInterface<int, Delivery>
+     * @psalm-return SortableDataInterface&DataReaderInterface<array-key, array<array-key, mixed>|object>
      */
     public function deliveriesWithSort(DeliveryRepository $dR, Sort $sort): SortableDataInterface
     {

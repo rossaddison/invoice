@@ -1000,9 +1000,9 @@ trait Callback
         if ($id <= 0) {
             $this->authService->logout();
         }
-        /** @var string $userArray['login'] e.g. john.doe.com */
         $idStr = (string) $id;
-        $login = 'yx' . $userArray['login'] . substr($idStr, strlen($idStr) - 4, strlen($idStr));
+        // e.g. john.doe.com
+        $login = 'yx' . (string) ($userArray['login'] ?? '') . substr($idStr, strlen($idStr) - 4, strlen($idStr));
         $email = 'noemail' . $login . '@yandex.com';
         $password = Random::string(32);
         return $id <= 0

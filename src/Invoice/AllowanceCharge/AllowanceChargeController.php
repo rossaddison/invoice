@@ -67,27 +67,18 @@ final class AllowanceChargeController extends BaseController
             'taxRates' => $tR->findAllPreloaded(),
         ];
 
-        /**
-         * @var array $body
-         */
-        $body = $request->getParsedBody();
+        $parsed = $request->getParsedBody();
+        /** @var array<string, mixed> $body */
+        $body = is_array($parsed) ? $parsed : [];
         // true => allowance; false => charge
-        /**
-         * @var bool $body['identifier']
-         */
         $body['identifier'] = false;
-        /**
-         * @var string $body['reason']
-         */
+        /** @var string $reason */
         $reason = $body['reason'] ?? '';
         /**
          * @var string $value
          */
         foreach ($allowances as $key => $value) {
             if ($value === $reason) {
-                /**
-                 * @var string $body['reason_code']
-                 */
                 $body['reason_code'] = $key;
             }
         }
@@ -133,18 +124,12 @@ final class AllowanceChargeController extends BaseController
             'charges' => $charges,
             'taxRates' => $tR->findAllPreloaded(),
         ];
-        /**
-         * @var array $body
-         */
-        $body = $request->getParsedBody();
+        $parsed = $request->getParsedBody();
+        /** @var array<string, mixed> $body */
+        $body = is_array($parsed) ? $parsed : [];
         // true => allowance; false => charge
-        /**
-         * @var bool $body['identifier']
-         */
         $body['identifier'] = true;
-        /**
-         * @var string $body['reason']
-         */
+        /** @var string $reason */
         $reason = $body['reason'] ?? '';
         /**
          * @var array $value
@@ -152,9 +137,6 @@ final class AllowanceChargeController extends BaseController
          */
         foreach ($charges as $key => $value) {
             if ($value[0] === $reason) {
-                /**
-                 * @var string $body['reason_code']
-                 */
                 $body['reason_code'] = $key;
             }
         }

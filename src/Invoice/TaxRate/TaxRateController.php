@@ -217,15 +217,10 @@ final class TaxRateController extends BaseController
     {
         $optionsDataPeppolTaxRateCode = [];
         /**
-         * @var array $value
+         * @var array{Id: string, Name: string, Description: string} $value
          * @psalm-suppress UnusedVariable $value
          */
         foreach ($peppolTaxRateCodeArray as $value) {
-            /**
-             * @var string $value['Id']
-             * @var string $value['Name']
-             * @var string $value['Description']
-             */
             $optionsDataPeppolTaxRateCode[$value['Id']] = $value['Id'] . str_repeat('-', 10) . $value['Name'] . str_repeat('-', 10) . $value['Description'];
         }
         return $optionsDataPeppolTaxRateCode;

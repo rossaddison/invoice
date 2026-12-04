@@ -506,7 +506,7 @@ trait Guest
      *
      * @return DRI&SDI
      *
-     * @psalm-return SDI&DRI<int, \App\Infrastructure\Persistence\Inv\Inv>
+     * @psalm-return SDI&DRI<array-key, array<array-key, mixed>|object>
      */
     private function guestScopedInvs(IR $iR, InvGuestAccess $access, int $status, ?InvGuestFilter $filter = null): SDI
     {
@@ -521,7 +521,7 @@ trait Guest
      * @param array $user_clients
      * @return DRI&SDI
      *
-     * @psalm-return SDI&DRI<int, \App\Infrastructure\Persistence\Inv\Inv>
+     * @psalm-return SDI&DRI<array-key, array<array-key, mixed>|object>
      */
     private function invsStatusGuest(
         IR $iR,

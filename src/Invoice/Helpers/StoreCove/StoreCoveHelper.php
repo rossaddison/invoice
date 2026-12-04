@@ -444,13 +444,8 @@ final readonly class StoreCoveHelper
         $contact = $this->supplierContact();
         $this->validateSupplierContact($contact);
         $payment_means_array = $this->buildPeppolPaymentMeansArray();
-        /**
-         * @var array $payment_means_array['PayeeFinancialAccount']
-         */
+        /** @var array{ID: string} $payeeFinancialAccount */
         $payeeFinancialAccount = $payment_means_array[self::KEY_PAYEE_FINANCIAL_ACCOUNT];
-        /**
-         * @var string $payeeFinancialAccount['ID']
-         */
         $pm_id = $payeeFinancialAccount['ID'];
         $payment_id = $this->buildPeppolPaymentForReference(
             'storecove',
@@ -619,28 +614,18 @@ final readonly class StoreCoveHelper
             'storecove_sender_identifier_basis'
         );
         $routing_scheme_identifier = '';
-        /**
-         * @var int $key
-         * @var string $value
-         */
         foreach ($store_cove_sender_array as $key => $value) {
             if ($key == $identifier) {
                 if ($identifier_basis === $this->t->translate(
                     'storecove.tax'
                 )) {
-                    /**
-                     * @var string $value[$identifier_basis]
-                     */
-                    $routing_scheme_identifier = $value[$identifier_basis];
+                    $routing_scheme_identifier = $value[$identifier_basis] ?? '';
                     continue;
                 }
                 if ($identifier_basis === $this->t->translate(
                     'storecove.legal'
                 )) {
-                    /**
-                     * @var string $value[$identifier_basis]
-                     */
-                    $routing_scheme_identifier = $value[$identifier_basis];
+                    $routing_scheme_identifier = $value[$identifier_basis] ?? '';
                 }
             }
         }

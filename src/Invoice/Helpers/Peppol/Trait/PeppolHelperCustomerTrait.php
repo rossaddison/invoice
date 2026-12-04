@@ -307,23 +307,11 @@ $country_helper->getCountryIdentificationCodeWithLeague(
      */
     public function buildCustomerPartyTaxScheme(array $party): PartyTaxScheme
     {
-        /**
-         * @var array $party['Party']
-         * @var array $party['Party']['PartyTaxScheme']
-         */
-        $party_tax_scheme = $party['Party']['PartyTaxScheme'] ?? [];
-        /**
-         * @var array $party_tax_scheme['TaxScheme']
-         */
-        $party_tax_scheme_scheme = $party_tax_scheme['TaxScheme'] ?? [];
-        /**
-         * @var string $party_tax_scheme_scheme['ID']
-         */
-        $party_tax_scheme_ID = $party_tax_scheme_scheme['ID'] ?? '';
-        /**
-         * @var string $party_tax_scheme['CompanyID']
-         */
-        $party_tax_scheme_companyID = $party_tax_scheme['CompanyID'];
+        /** @var array{PartyTaxScheme?: array{TaxScheme?: array{ID?: string}, CompanyID?: string}} $party_node */
+        $party_node = $party['Party'] ?? [];
+        $party_tax_scheme = $party_node['PartyTaxScheme'] ?? [];
+        $party_tax_scheme_ID = $party_tax_scheme['TaxScheme']['ID'] ?? '';
+        $party_tax_scheme_companyID = $party_tax_scheme['CompanyID'] ?? '';
 
         return new PartyTaxScheme(
             $party_tax_scheme_companyID,

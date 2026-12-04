@@ -369,7 +369,7 @@ final class ProductClientController extends BaseController
     /**
      * Build client options array for dropdown
      * @param \Yiisoft\Data\Cycle\Reader\EntityReader $clients
-     * @return array<string, string>
+     * @return array<int, string> client id => label (PHP keeps a numeric string key as an int)
      */
     private function buildClientOptionsArray(
         \Yiisoft\Data\Cycle\Reader\EntityReader $clients
@@ -389,7 +389,7 @@ final class ProductClientController extends BaseController
             $status = $client->getClientActive() ?
                 $this->translator->translate('active') :
                 $this->translator->translate('inactive');
-            $options[(string) $client->reqId()] = $labels[$client->reqId()] . ' ' . $status;
+            $options[$client->reqId()] = $labels[$client->reqId()] . ' ' . $status;
         }
         // alphabetical, so a client can be found in a long list; the keys (client ids) are kept
         uasort($options, static fn (string $a, string $b): int => strnatcasecmp($a, $b));

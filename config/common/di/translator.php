@@ -15,11 +15,8 @@ use Yiisoft\Definitions\DynamicReference;
 
 /**
  * Related logic: see https://github.com/yiisoft/translator/blob/master/config/di.php
- * @var array $params
- * @var array $params['yiisoft/translator']
- * @var string $params['yiisoft/translator']['defaultCategory']
  * Related logic: see yiisoft/validator/messages e.g. '{Property} cannot be blank.' => '{Property} darf nicht leer sein.',
- * @var string $params['yiisoft/translator']['validatorCategory']
+ * @var array{'yiisoft/translator': array{locale: string, fallbackLocale: string, defaultCategory: string, validatorCategory: string}} $params
  */
 
 $yiisoftTranslatorParams = $params['yiisoft/translator'];
@@ -37,14 +34,14 @@ return [
             'categories' => [
                 DynamicReference::to(static function (Aliases $aliases) use ($yiisoftTranslatorParams) {
                     return new CategorySource(
-                        (string) $yiisoftTranslatorParams['defaultCategory'],
+                        $yiisoftTranslatorParams['defaultCategory'],
                         new MessageSource($aliases->get('@messages')),
                         new IntlMessageFormatter(),
                     );
                 }),
                 DynamicReference::to(static function (Aliases $aliases) use ($yiisoftTranslatorParams) {
                     return new CategorySource(
-                        (string) $yiisoftTranslatorParams['validatorCategory'],
+                        $yiisoftTranslatorParams['validatorCategory'],
                         new MessageSource($aliases->get('@validatorMessages')),
                         new IntlMessageFormatter(),
                     );
@@ -57,7 +54,7 @@ return [
             /** @var TranslatorInterface $translator */
             $translator = $container->get(TranslatorInterface::class);
             if ($translator instanceof Translator) {
-                $translator->setLocale((string) $yiisoftTranslatorParams['locale']);
+                $translator->setLocale($yiisoftTranslatorParams['locale']);
             }
         },
     ],

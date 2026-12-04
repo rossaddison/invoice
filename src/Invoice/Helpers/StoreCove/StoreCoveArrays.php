@@ -9,7 +9,7 @@ final class StoreCoveArrays
     /**
      * Related logic: see https://codebeautify.org/html-to-json-converter
      *
-     * @return array
+     * @return array<int, array{Region: string, Country: string, Legal: string, Tax: string}>
      */
     public static function storeCoveSenderIdentifierArray(): array
     {
@@ -20,6 +20,7 @@ final class StoreCoveArrays
         );
     }
 
+    /** @return array<int, array{Region: string, Country: string, Legal: string, Tax: string}> */
     private static function storeCoveSenderIdentifierArrayA(): array
     {
         return [
@@ -152,6 +153,7 @@ final class StoreCoveArrays
         ];
     }
 
+    /** @return array<int, array{Region: string, Country: string, Legal: string, Tax: string}> */
     private static function storeCoveSenderIdentifierArrayB(): array
     {
         return [
@@ -272,6 +274,7 @@ final class StoreCoveArrays
         ];
     }
 
+    /** @return array<int, array{Region: string, Country: string, Legal: string, Tax: string}> */
     private static function storeCoveSenderIdentifierArrayC(): array
     {
         return [

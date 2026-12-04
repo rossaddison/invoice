@@ -488,16 +488,7 @@ final class GeneratorGoogleTranslateController extends BaseController
             // googleTranslateAllLocalesDiff sweep's own real output.
             $request->setMimeType('text/plain');
             $response = $translationClient->translateText($request);
-            /**
-             * @var \Google\Cloud\Translate\V3\TranslateTextResponse $response_get_translations
-             * @psalm-suppress DeprecatedClass
-             */
-            $response_get_translations = $response->getTranslations();
-            /**
-             * @psalm-suppress RawObjectIteration $response_get_translations
-             * @var \Google\Cloud\Translate\V3\Translation $translation
-             */
-            foreach ($response_get_translations as $translation) {
+            foreach ($response->getTranslations() as $translation) {
                 $translatedUnique[] = $translation->getTranslatedText();
             }
         }
@@ -514,14 +505,8 @@ final class GeneratorGoogleTranslateController extends BaseController
         TranslateTextRequest $request
     ): array {
         $response = $translationClient->translateText($request);
-        /** @var \Google\Cloud\Translate\V3\TranslateTextResponse $response_get_translations */
-        $response_get_translations = $response->getTranslations();
         $translated = [];
-        /**
-         * @psalm-suppress RawObjectIteration $response_get_translations
-         * @var \Google\Cloud\Translate\V3\Translation $translation
-         */
-        foreach ($response_get_translations as $translation) {
+        foreach ($response->getTranslations() as $translation) {
             $translated[] = $translation->getTranslatedText();
         }
         return $translated;

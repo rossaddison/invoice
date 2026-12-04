@@ -90,15 +90,15 @@ final class ProductSelectData
         return $options;
     }
 
-    /** @return array<string, string> */
+    /** @return array<int, string> family id => family name (PHP keeps a numeric string key as an int) */
     public static function optionsDataFamilies(fR $fR): array
     {
         $options = [];
         /** @var Family $family */
         foreach ($fR->findAllPreloaded() as $family) {
             $familyId = $family->reqId();
-            if ($familyId > 0 && !in_array($familyId, $options)) {
-                $options[(string) $familyId] = (string) $family->getFamilyName();
+            if ($familyId > 0 && !isset($options[$familyId])) {
+                $options[$familyId] = (string) $family->getFamilyName();
             }
         }
         return $options;

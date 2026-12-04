@@ -43,23 +43,13 @@ final class SubMenu
     ): string {
         $finalString = '';
         /**
-         * @var array $levelItem
+         * @var array{items: array<string, array{0: string, 1: array<string, \Stringable|null|scalar>}>} $levelItem
          */
         foreach ($items as $levelItem) {
             $builtItems = '';
-            /**
-             * @var array $levelItem['items']
-             */
             $levelItemsArray = $levelItem['items'];
-            /**
-             * @var string $key
-             * @var array $value
-             */
             foreach ($levelItemsArray as $key => $value) {
-                $actionName = (string) $value[0];
-                /**
-                 * @psalm-var array<string, \Stringable|null|scalar> $value[1]
-                 */
+                $actionName = $value[0];
                 $actionArguments = $value[1];
                 $builtItems .= '<li><a class="dropdown-item" href="'
                     . Html::encode($urlGenerator->generate($actionName, $actionArguments))

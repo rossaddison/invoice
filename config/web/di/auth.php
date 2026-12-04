@@ -19,9 +19,7 @@ use Yiisoft\User\CurrentUser;
 use Yiisoft\User\Login\Cookie\CookieLogin;
 
 /**
- * @var array $params
- * @var array $params['yiisoft/cookies']
- * @var string $params['yiisoft/cookies']['secretKey']
+ * @var array{'yiisoft/cookies': array{secretKey: string}} $params
  */
 $secretKey = $params['yiisoft/cookies']['secretKey'];
 return [

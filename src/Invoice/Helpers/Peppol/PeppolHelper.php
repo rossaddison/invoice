@@ -535,28 +535,11 @@ class PeppolHelper
      */
     public function buildFinancialAccount(array $payment_means_array): PayeeFinancialAccount
     {
-        /**
-         * @var array $payment_means_array['PayeeFinancialAccount']
-         */
-        $payee_financial_account_array =
-                                $payment_means_array['PayeeFinancialAccount'];
-        /**
-         * @var string $payee_financial_account_array['ID']
-         */
+        /** @var array{ID?: string, Name?: string, FinancialInstitutionBranch: array{ID: string}} $payee_financial_account_array */
+        $payee_financial_account_array = $payment_means_array['PayeeFinancialAccount'];
         $payee_ID = $payee_financial_account_array['ID'] ?? '';
-        /**
-         * @var string $payee_financial_account_array['Name']
-         */
         $payee_name = $payee_financial_account_array['Name'] ?? '';
-        /**
-         * @var array $payee_financial_account_array['FinancialInstitutionBranch']
-         */
-        $financial_institution_branch =
-                    $payee_financial_account_array['FinancialInstitutionBranch'];
-        /**
-         * @var string $financial_institution_branch['ID']
-         */
-        $branch_ID = $financial_institution_branch['ID'];
+        $branch_ID = $payee_financial_account_array['FinancialInstitutionBranch']['ID'];
         return new PayeeFinancialAccount(
             new FinancialInstitutionBranch($branch_ID),
             // $id eg. IBAN123456789

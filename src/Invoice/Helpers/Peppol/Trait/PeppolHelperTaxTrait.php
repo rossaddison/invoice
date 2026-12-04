@@ -150,32 +150,14 @@ trait PeppolHelperTaxTrait
                     $this->sumItemsForTaxRate($invoice, $id, $iiaR, $taxable_amount_total, $tax_amount_total);
                 }
 
-                /**
-                 * @var array $array[$id]
-                 */
-                $sub_array = $array[$id] ?? [];
-                /**
-                 *  @var float $sub_array['TaxableAmounts']
-                 */
-                $sub_array['TaxableAmounts'] = $taxable_amount_total;
-                /**
-                 *  @var float $sub_array['TaxAmount']
-                 */
-                $sub_array['TaxAmount'] = $tax_amount_total;
-                /**
-                 *  @var float $sub_array['TaxCategory']
-                 */
-                $sub_array['TaxCategory'] = $tax_category;
-                /**
-                 *  @var float $sub_array['TaxCategoryPercent']
-                 */
-                $sub_array['TaxCategoryPercent'] = $tax_percent;
-                /**
-                 *  @var string $sub_array['DocumentCurrency']
-                 */
-                $sub_array['DocumentCurrency'] =
-                            $this->documentCurrency;
-                $array[$id] = $sub_array;
+                // each tax rate id is listed once (see $item_tax_rates above), so there is nothing to merge into
+                $array[$id] = [
+                    'TaxableAmounts' => $taxable_amount_total,
+                    'TaxAmount' => $tax_amount_total,
+                    'TaxCategory' => $tax_category,
+                    'TaxCategoryPercent' => $tax_percent,
+                    'DocumentCurrency' => $this->documentCurrency,
+                ];
             }
         }
         return $array;
