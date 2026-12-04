@@ -34,6 +34,7 @@
         "ext-pdo_sqlite": "*",
         "ext-simplexml": "*",
         "ext-sodium": "*",
+        "ext-xmlwriter": "*",
         "ext-zend-opcache": "*",
         "ext-zlib": "*",
         "adyen/php-api-library": "^30.1.0",

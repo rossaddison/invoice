@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "d18793160acd69d74f7887d07faf3cc1",
+    "content-hash": "e0f962b705f6cd2af267362874b4e5d6",
     "packages": [
         {
             "name": "adyen/php-api-library",
@@ -28860,6 +28860,7 @@
         "ext-pdo_sqlite": "*",
         "ext-simplexml": "*",
         "ext-sodium": "*",
+        "ext-xmlwriter": "*",
         "ext-zend-opcache": "*",
         "ext-zlib": "*"
     },
