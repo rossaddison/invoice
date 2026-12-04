@@ -12,12 +12,12 @@
     "govuk-frontend": "^6.6.0",
     "hono": ">=4.13.23",
     "htmx.org": "^2.0.11",
-    "libphonenumber-js": "^1.13.17"
+    "libphonenumber-js": "^1.13.18"
   },
   "devDependencies": {
     "@babel/core": "8.1.5",
     "@eslint/js": "^10.0.1",
-    "@playwright/test": "^1.65.1",
+    "@playwright/test": "^1.65.2",
     "@types/node": "^26.6.11",
     "@typescript-eslint/eslint-plugin": "^8.74.0",
     "@typescript-eslint/parser": "^8.74.0",
@@ -25,15 +25,15 @@
     "@vitest/coverage-v8": "^5.1.2",
     "esbuild": "^0.28.2",
     "eslint": "^10.16.0",
-    "globals": "^17.14.0",
+    "globals": "^17.15.0",
     "js-yaml": "5.5.0",    
     "jsdom": "^31.0.1",
-    "minimatch": ">=11.0.9",
+    "minimatch": ">=11.0.10",
     "npm-check-updates": "^23.1.1",
     "otplib": "^13.6.0",
     "picomatch": "^4.0.7",
     "prettier": "^4.0.0-alpha.13",
-    "rollup": ">=4.69.0",
+    "rollup": ">=4.70.0",
     "sass": "^1.108.2",
     "typedoc": "^0.28.20",
     "typescript": "^7.0.2",
@@ -93,7 +93,7 @@
     "body-parser": ">=2.3.0",
     "fast-uri": ">=4.1.2",
     "postcss": ">=8.5.18",
-    "minimatch": ">=11.0.9",
+    "minimatch": ">=11.0.10",
     "@modelcontextprotocol/sdk": {
       "@hono/node-server": ">=2.0.11"
     }
