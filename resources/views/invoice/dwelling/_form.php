@@ -38,6 +38,7 @@ use Yiisoft\Html\Tag\Form;
                         ->csrf($csrf)
                         ->id('DwellingForm')
                         ->open(); ?>
+                        <?= Field::errorSummary($form)->errors($errors)->header($translator->translate('error.summary')); ?>
                         <?= $button::backSave(); ?>
                         <?= Html::openTag('div', ['class' => 'container']); ?>
                             <?= Html::openTag('div', ['class' => 'row']); ?>

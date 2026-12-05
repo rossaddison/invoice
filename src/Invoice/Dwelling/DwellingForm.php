@@ -24,7 +24,9 @@ final class DwellingForm extends FormModel
     #[Length(max: 255, skipOnEmpty: true)]
     private ?string $note = '';
 
-    #[Required]
+    // Not required: a generated dwelling starts with no postcode (the street may have none either), and a dwelling
+    // like that must still save from the form. The column holds at most 10 characters.
+    #[Length(max: 10, skipOnEmpty: true)]
     private ?string $postcode = '';
 
     private ?float $latitude = null;
