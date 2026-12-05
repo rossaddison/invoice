@@ -62,6 +62,11 @@ $columns = [
         content: static fn (Dwelling $model) => Html::encode($model->getFlatUnit() ?? ''),
     ),
     new DataColumn(
+        'note',
+        header: $translator->translate('note'),
+        content: static fn (Dwelling $model) => Html::encode($model->getNote() ?? ''),
+    ),
+    new DataColumn(
         'postcode',
         header: $translator->translate('dwelling.postcode'),
         content: static fn (Dwelling $model) => Html::encode($model->getPostcode()),
