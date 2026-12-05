@@ -99,6 +99,12 @@ class Dwelling
          */
         #[Column(type: 'datetime', nullable: true)]
         private ?\DateTimeImmutable $pull_point_sort_order = null,
+        /**
+         * A short free-text note about the house, for the office: shown on the dwelling form and view only. It is
+         * deliberately not part of the run data that is shared with the workers offline.
+         */
+        #[Column(type: 'string(255)', nullable: true)]
+        private ?string $note = null,
     ) {
         $this->date_created = new \DateTimeImmutable();
         $this->date_modified = new \DateTimeImmutable();
@@ -186,6 +192,16 @@ class Dwelling
     public function setFlatUnit(?string $flat_unit): void
     {
         $this->flat_unit = $flat_unit;
+    }
+
+    public function getNote(): ?string
+    {
+        return $this->note;
+    }
+
+    public function setNote(?string $note): void
+    {
+        $this->note = $note;
     }
 
     public function getPostcode(): string

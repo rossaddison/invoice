@@ -6,6 +6,7 @@ namespace App\Invoice\Dwelling;
 
 use App\Infrastructure\Persistence\Dwelling\Dwelling;
 use Yiisoft\FormModel\FormModel;
+use Yiisoft\Validator\Rule\Length;
 use Yiisoft\Validator\Rule\Required;
 
 final class DwellingForm extends FormModel
@@ -19,6 +20,9 @@ final class DwellingForm extends FormModel
     private ?string $house_number_suffix = '';
 
     private ?string $flat_unit = '';
+
+    #[Length(max: 255, skipOnEmpty: true)]
+    private ?string $note = '';
 
     #[Required]
     private ?string $postcode = '';
@@ -40,6 +44,7 @@ final class DwellingForm extends FormModel
         $form->house_number_numeric = $dwelling->getHouseNumberNumeric();
         $form->house_number_suffix = $dwelling->getHouseNumberSuffix();
         $form->flat_unit = $dwelling->getFlatUnit();
+        $form->note = $dwelling->getNote();
         $form->postcode = $dwelling->getPostcode();
         $form->latitude = $dwelling->getLatitude();
         $form->longitude = $dwelling->getLongitude();
@@ -77,6 +82,11 @@ final class DwellingForm extends FormModel
     public function getFlatUnit(): ?string
     {
         return $this->flat_unit;
+    }
+
+    public function getNote(): ?string
+    {
+        return $this->note;
     }
 
     public function getPostcode(): ?string

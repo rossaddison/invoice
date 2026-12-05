@@ -33,6 +33,8 @@ final readonly class DwellingService
         isset($array['house_number_numeric']) ? $model->setHouseNumberNumeric((int) $array['house_number_numeric']) : '';
         isset($array['house_number_suffix']) ? $model->setHouseNumberSuffix(self::nullableString($array['house_number_suffix'])) : '';
         isset($array['flat_unit']) ? $model->setFlatUnit(self::nullableString($array['flat_unit'])) : '';
+        // a missing key (a partial save, such as the pull point toggle) leaves the note alone; an empty box clears it
+        isset($array['note']) ? $model->setNote(self::nullableString($array['note'])) : '';
     }
 
     private function applyDwellingLocationFields(Dwelling $model, array $array): void

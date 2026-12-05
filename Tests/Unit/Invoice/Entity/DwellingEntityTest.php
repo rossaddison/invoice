@@ -61,6 +61,7 @@ class DwellingEntityTest extends TestCase
         $this->assertSame(0, $d->getHouseNumberNumeric());
         $this->assertNull($d->getHouseNumberSuffix());
         $this->assertNull($d->getFlatUnit());
+        $this->assertNull($d->getNote());
         $this->assertSame('', $d->getPostcode());
         $this->assertNull($d->getLatitude());
         $this->assertNull($d->getLongitude());
@@ -125,6 +126,15 @@ class DwellingEntityTest extends TestCase
         $d = new Dwelling();
         $d->setFlatUnit('Flat 2');
         $this->assertSame('Flat 2', $d->getFlatUnit());
+    }
+
+    public function testSetAndGetNote(): void
+    {
+        $d = new Dwelling();
+        $d->setNote('Side gate sticks');
+        $this->assertSame('Side gate sticks', $d->getNote());
+        $d->setNote(null);
+        $this->assertNull($d->getNote());
     }
 
     public function testSetPostcodeNormalizesToUppercaseNoSpace(): void

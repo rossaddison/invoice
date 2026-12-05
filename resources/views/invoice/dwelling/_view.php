@@ -47,6 +47,7 @@ $selectLabel = static function (array $optionsData, int|string|null $value): str
         ReadOnlyField::render($translator->translate('dwelling.house.number'), (string) $form->getHouseNumberNumeric());
         ReadOnlyField::render($translator->translate('dwelling.house.number.suffix'), $form->getHouseNumberSuffix() ?? '');
         ReadOnlyField::render($translator->translate('dwelling.flat.unit'), $form->getFlatUnit() ?? '');
+        ReadOnlyField::render($translator->translate('note'), $form->getNote() ?? '');
         ReadOnlyField::render($translator->translate('dwelling.postcode'), $form->getPostcode() ?? '');
         ReadOnlyField::render($translator->translate('dwelling.latitude'), $form->getLatitude() !== null ? (string) $form->getLatitude() : '');
         ReadOnlyField::render($translator->translate('dwelling.longitude'), $form->getLongitude() !== null ? (string) $form->getLongitude() : '');

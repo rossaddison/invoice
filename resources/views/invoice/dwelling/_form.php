@@ -75,6 +75,13 @@ use Yiisoft\Html\Tag\Form;
                                                 ->placeholder($translator->translate('dwelling.flat.unit')); ?>
                                        <?= Html::closeTag('div'); ?>
                                        <?= Html::openTag('div'); ?>
+                                            <?= Field::text($form, 'note')
+                                                ->label($translator->translate('note'))
+                                                ->addInputAttributes(['class' => 'form-control form-control-lg', 'maxlength' => 255])
+                                                ->value($form->getNote() ?? '')
+                                                ->placeholder($translator->translate('note')); ?>
+                                       <?= Html::closeTag('div'); ?>
+                                       <?= Html::openTag('div'); ?>
                                             <?= Field::text($form, 'postcode')
                                                 ->label($translator->translate('dwelling.postcode'))
                                                 ->addInputAttributes(['class' => 'form-control form-control-lg', 'maxlength' => 10])
