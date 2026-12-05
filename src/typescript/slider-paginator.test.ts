@@ -229,6 +229,94 @@ describe('slider-paginator', () => {
         });
     });
 
+    describe('the page number on the thumb', () => {
+        const label = (): HTMLElement | null => document.querySelector('.invs-pager-thumb');
+
+        it('puts a label before the slider, holding the current page, out of the way of assistive technology', async () => {
+            const { syncThumb } = await load();
+            const slider = paginationSlider('3');
+
+            syncThumb(slider);
+
+            expect(label()?.textContent).toBe('3');
+            expect(label()?.getAttribute('aria-hidden')).toBe('true');
+            expect(slider.previousElementSibling).toBe(label());
+            // the slider's next sibling must still be its read-out
+            expect(slider.nextElementSibling?.tagName).toBe('OUTPUT');
+        });
+
+        it('says how far along the track the thumb is, from 0 at the first page to 1 at the last', async () => {
+            const { syncThumb } = await load();
+            const slider = paginationSlider('1');
+            const bar = slider.parentElement as HTMLElement;
+
+            syncThumb(slider);
+            expect(bar.style.getPropertyValue('--thumb-position')).toBe('0');
+            slider.value = '6';
+            syncThumb(slider);
+            expect(bar.style.getPropertyValue('--thumb-position')).toBe('1');
+            slider.value = '3';
+            syncThumb(slider);
+            expect(bar.style.getPropertyValue('--thumb-position')).toBe('0.4');
+        });
+
+        it('makes one label however many times it is synced, and records the number of digits', async () => {
+            const { syncThumb } = await load();
+            const slider = paginationSlider('12', { max: '250' });
+
+            syncThumb(slider);
+            syncThumb(slider);
+
+            expect(document.querySelectorAll('.invs-pager-thumb')).toHaveLength(1);
+            expect(label()?.dataset.length).toBe('2');
+        });
+
+        it('sits at the start when there is only one page', async () => {
+            const { syncThumb } = await load();
+            const slider = paginationSlider('1', { max: '1' });
+
+            syncThumb(slider);
+
+            expect((slider.parentElement as HTMLElement).style.getPropertyValue('--thumb-position')).toBe('0');
+        });
+
+        it('follows the thumb while it is dragged', async () => {
+            const { initSliderPaginator } = await load();
+            const slider = paginationSlider('1');
+            initSliderPaginator();
+
+            slider.value = '5';
+            fire(slider, 'input');
+
+            expect(label()?.textContent).toBe('5');
+            expect((slider.parentElement as HTMLElement).style.getPropertyValue('--thumb-position')).toBe('0.8');
+        });
+
+        it('is on the list as first drawn, and on the list htmx swaps in', async () => {
+            const { initSliderPaginator } = await load();
+            paginationSlider('2');
+            initSliderPaginator();
+            expect(label()?.textContent).toBe('2');
+
+            // htmx replaces the list: the new slider has no label until the script has been through it again
+            paginationSlider('4');
+            expect(label()).toBeNull();
+            document.dispatchEvent(new Event('htmx:afterSwap'));
+
+            expect(label()?.textContent).toBe('4');
+        });
+
+        it('is not put on the page size slider', async () => {
+            const { initSliderPaginator } = await load();
+            const slider = pageSizeSlider('3');
+            initSliderPaginator();
+
+            fire(slider, 'input');
+
+            expect(label()).toBeNull();
+        });
+    });
+
     describe('a plain range input with a read-out', () => {
         it('shows its value beside it while it moves, and goes nowhere', async () => {
             const { initSliderPaginator, navigation } = await load();

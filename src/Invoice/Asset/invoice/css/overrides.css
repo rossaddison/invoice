@@ -150,20 +150,72 @@
     border-top: 1px solid var(--bs-border-color);
 }
 
+/* previous | slider | read-out | next. The page number on the thumb (made by slider-paginator.ts) shares the slider's cell,
+   so it can ride on top of it. */
 .invs-pager {
-    display: flex;
+    display: grid;
+    grid-template-columns: auto minmax(6rem, 1fr) auto auto;
     flex: 1 1 14rem;
     align-items: center;
-    gap: 0.5rem;
+    column-gap: 0.5rem;
     min-width: 0;
 }
 
+.invs-pager > :first-child {
+    grid-column: 1;
+    grid-row: 1;
+}
+
+.invs-pager > :last-child {
+    grid-column: 4;
+    grid-row: 1;
+}
+
 .invs-pager-slider {
-    flex: 1 1 auto;
+    grid-column: 2;
+    grid-row: 1;
     min-width: 6rem;
+    margin: 0;
     /* a bigger target than the default thumb: this is touched, not clicked */
     height: 2rem;
     accent-color: var(--bs-primary);
+}
+
+.invs-pager-output {
+    grid-column: 3;
+    grid-row: 1;
+}
+
+/* The current page, on the thumb, as the current page is the highlighted button in an ordinary pager. It does not take
+   touches: they go through to the slider underneath. */
+.invs-pager > .invs-pager-thumb {
+    --thumb-size: var(--slider-thickness, 32px);
+    grid-column: 2;
+    grid-row: 1;
+    z-index: 1;
+    position: relative;
+    justify-self: start;
+    left: calc(var(--thumb-position, 0) * (100% - var(--thumb-size)));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--thumb-size);
+    height: var(--thumb-size);
+    color: #fff;
+    font-size: calc(var(--thumb-size) * 0.42);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    pointer-events: none;
+}
+
+/* three and four digit page numbers on the same thumb */
+.invs-pager > .invs-pager-thumb[data-length="3"] {
+    font-size: calc(var(--thumb-size) * 0.32);
+}
+
+.invs-pager > .invs-pager-thumb[data-length="4"] {
+    font-size: calc(var(--thumb-size) * 0.26);
 }
 
 .invs-pager-output,
@@ -246,15 +298,32 @@
         box-shadow: 0 0.25rem 1rem rgba(0, 0, 0, 0.2);
     }
 
+    /* one column, top to bottom: previous, the slider, the read-out, next */
     .invs-pager {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto minmax(5rem, 1fr) auto auto;
+        justify-items: center;
+        row-gap: 0.25rem;
+        column-gap: 0;
         flex: 1 1 auto;
-        flex-direction: column;
         width: 100%;
         min-height: 0;
     }
 
+    .invs-pager > :first-child {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .invs-pager > :last-child {
+        grid-column: 1;
+        grid-row: 4;
+    }
+
     .invs-pager-slider {
-        flex: 1 1 auto;
+        grid-column: 1;
+        grid-row: 2;
+        align-self: stretch;
         width: 2rem;
         height: auto;
         min-height: 5rem;
@@ -263,9 +332,21 @@
     }
 
     .invs-pager-output {
+        grid-column: 1;
+        grid-row: 3;
         min-width: 0;
         font-size: 0.75rem;
         line-height: 1.1;
+    }
+
+    /* the page number rides down the strip, so it is placed by `top`, not `left` */
+    .invs-pager > .invs-pager-thumb {
+        grid-column: 1;
+        grid-row: 2;
+        justify-self: center;
+        align-self: start;
+        left: auto;
+        top: calc(var(--thumb-position, 0) * (100% - var(--thumb-size)));
     }
 
     /* the panel opens to the left of the strip, over the list, not off the right edge of the screen */
@@ -297,14 +378,15 @@
 
 .invs-pager-slider::-webkit-slider-runnable-track,
 .invs-page-size-slider::-webkit-slider-runnable-track {
-    height: calc(var(--slider-size) / 3);
+    /* block-size, not height: on the vertical strip the slider is turned sideways and the track's thickness is its width */
+    block-size: calc(var(--slider-size) / 3);
     border-radius: var(--slider-size);
     background: var(--bs-secondary-bg);
 }
 
 .invs-pager-slider::-moz-range-track,
 .invs-page-size-slider::-moz-range-track {
-    height: calc(var(--slider-size) / 3);
+    block-size: calc(var(--slider-size) / 3);
     border-radius: var(--slider-size);
     background: var(--bs-secondary-bg);
 }
@@ -314,7 +396,7 @@
     appearance: none;
     width: var(--slider-size);
     height: var(--slider-size);
-    margin-top: calc((var(--slider-size) / 3 - var(--slider-size)) / 2);
+    margin-block-start: calc((var(--slider-size) / 3 - var(--slider-size)) / 2);
     border: 0;
     border-radius: 50%;
     background: var(--bs-primary);

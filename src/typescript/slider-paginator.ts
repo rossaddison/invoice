@@ -78,6 +78,40 @@ function goToPage(slider: HTMLInputElement, url: string): void {
     navigation.go(url);
 }
 
+/** The class of the page number drawn on the thumb of the pagination slider; the stylesheet puts it there. */
+export const THUMB_LABEL_CLASS = 'invs-pager-thumb';
+
+/**
+ * Puts the current page number on the thumb, as the current page is the highlighted button in an ordinary pager. A range
+ * input's thumb cannot hold text, so a label is laid over it: the script gives the label its text, and the share of the
+ * way along the track (0 to 1) as `--thumb-position` for the stylesheet to place it by. The label goes before the slider,
+ * so the slider's next sibling is still its read-out.
+ */
+export function syncThumb(slider: HTMLInputElement): void {
+    const bar = slider.parentElement;
+    if (!bar) {
+        return;
+    }
+    let label = bar.querySelector(`:scope > .${THUMB_LABEL_CLASS}`);
+    if (!label) {
+        label = document.createElement('span');
+        label.className = THUMB_LABEL_CLASS;
+        label.setAttribute('aria-hidden', 'true');
+        slider.before(label);
+    }
+    label.textContent = slider.value;
+    (label as HTMLElement).dataset.length = String(slider.value.length);
+    const min = Number(slider.min || 0);
+    const max = Number(slider.max || 100);
+    const position = max > min ? (Number(slider.value) - min) / (max - min) : 0;
+    bar.style.setProperty('--thumb-position', String(Math.min(1, Math.max(0, position))));
+}
+
+/** Labels every pagination slider on the page, or under `root`, such as the list htmx has just swapped in. */
+export function syncAllThumbs(root: ParentNode = document): void {
+    root.querySelectorAll<HTMLInputElement>(PAGINATION_SLIDER).forEach(syncThumb);
+}
+
 function onInput(event: Event): void {
     const slider = event.target;
     if (!(slider instanceof HTMLInputElement)) {
@@ -85,6 +119,7 @@ function onInput(event: Event): void {
     }
     if (slider.matches(PAGINATION_SLIDER)) {
         updateReadout(slider, `${slider.value} / ${slider.max}`);
+        syncThumb(slider);
     } else if (slider.matches(PAGE_SIZE_SLIDER)) {
         updateReadout(slider, chosenPageSize(slider));
     } else if (slider.matches(RANGE_WITH_OUTPUT)) {
@@ -117,4 +152,8 @@ export function initSliderPaginator(): void {
     started = true;
     document.addEventListener('input', onInput);
     document.addEventListener('change', onChange);
+    // the thumb label is made by the script, so the list as first drawn and as swapped in by htmx each need one
+    syncAllThumbs();
+    document.addEventListener('DOMContentLoaded', () => syncAllThumbs());
+    document.addEventListener('htmx:afterSwap', () => syncAllThumbs());
 }
