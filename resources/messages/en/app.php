@@ -950,7 +950,7 @@ return [
   'family.add' => 'Family Add',
   'family.already.exists' => 'Family already exists!',
   'family.history' => 'Family History exists. Cannot delete',
-  'family.comma.list' => 'Product Number List e.g. 1, 2, 5, 7 for Product Generator',
+  'family.comma.list' => 'Product/Dwelling Number List e.g. 1, 2, 5, 7 for the Product and Dwelling Generators',
   'family.product.prefix' => 'Product Number List Prefix e.g. House',
   'family.product.prefix.required.when.commalist.filled' =>
     'Product prefix is required when a comma list is provided.',
