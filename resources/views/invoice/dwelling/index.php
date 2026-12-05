@@ -25,6 +25,7 @@ use Yiisoft\Yii\DataView\GridView\GridView;
  * @var string $alert
  * @var string $csrf
  * @psalm-var array<int, string> $families
+ * @var int $filterFamilyId 0 = every street
  */
 
 echo $s->getSetting('disable_flash_messages') == '0' ? $alert : '';
@@ -105,6 +106,26 @@ $columns = [
     ]),
 ];
 
+// A plain GET form: choosing a street reloads the list with ?family_id=N; the blank choice shows every street.
+$familyOptions = Html::tag('option', $translator->translate('all'), ['value' => ''])->render();
+foreach ($families as $familyId => $familyName) {
+    $familyOptions .= Html::tag('option', Html::encode($familyName), [
+        'value' => (string) $familyId,
+        'selected' => $familyId === $filterFamilyId,
+    ])->encode(false)->render();
+}
+$familyFilter = new Form()
+    ->get($urlGenerator->generate('dwelling/index'))
+    ->addClass('d-inline-block ms-2')
+    ->open()
+    . Html::tag('select', $familyOptions, [
+        'name' => 'family_id',
+        'class' => 'form-select d-inline-block w-auto',
+        'aria-label' => $translator->translate('dwelling.family'),
+    ])->encode(false)->render()
+    . Html::submitButton('🔍', ['class' => 'btn btn-primary ms-1'])
+    . new Form()->close();
+
 $toolbarString =  new Form()->post($urlGenerator->generate('dwelling/index'))->csrf($csrf)->open()
     .  new A()
         ->href($urlGenerator->generate('dwelling/add'))
@@ -112,7 +133,8 @@ $toolbarString =  new Form()->post($urlGenerator->generate('dwelling/index'))->c
         ->content('➕')
         ->render()
     .  new Div()->addClass('float-end m-3')->content($toolbarReset)->encode(false)->render()
-    .  new Form()->close();
+    .  new Form()->close()
+    . $familyFilter;
 
 $gridSummary = $s->gridSummary($paginator, $translator, (int) $s->getSetting('default_list_limit'), $translator->translate('dwelling.plural'), '');
 

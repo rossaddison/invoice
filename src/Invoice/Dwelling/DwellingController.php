@@ -80,10 +80,16 @@ final class DwellingController extends BaseController
         DwellingRepository $dwellingRepository,
         FamilyRepository $familyRepository,
         sR $settingRepository,
+        Request $request,
         #[RouteArgument('page')]
         int $page = 1,
     ): Response {
-        $dwellings = $dwellingRepository->findAllPreloaded();
+        /** @var mixed $familyQuery */
+        $familyQuery = $request->getQueryParams()['family_id'] ?? '';
+        $filterFamilyId = is_string($familyQuery) && ctype_digit($familyQuery) ? (int) $familyQuery : 0;
+        $dwellings = $filterFamilyId > 0
+            ? $dwellingRepository->repoByFamilyIdQuery($filterFamilyId)
+            : $dwellingRepository->findAllPreloaded();
         $currentPageNeverZero = $page > 0 ? $page : 1;
         $paginator = (new OffsetPaginator($dwellings))
             ->withPageSize($settingRepository->positiveListLimit())
@@ -93,6 +99,7 @@ final class DwellingController extends BaseController
             'dwellings' => $dwellings,
             'paginator' => $paginator,
             'families' => $familyRepository->optionsDataAllFamilyNames(),
+            'filterFamilyId' => $filterFamilyId,
             'alert' => $this->alert(),
             'defaultPageSizeOffsetPaginator' => $settingRepository->getSetting('default_list_limit')
                 ? (int) $settingRepository->getSetting('default_list_limit') : 1,
