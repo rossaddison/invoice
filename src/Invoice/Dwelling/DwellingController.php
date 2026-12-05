@@ -84,17 +84,22 @@ final class DwellingController extends BaseController
         #[RouteArgument('page')]
         int $page = 1,
     ): Response {
+        $queryParams = $request->getQueryParams();
         /** @var mixed $familyQuery */
-        $familyQuery = $request->getQueryParams()['family_id'] ?? '';
+        $familyQuery = $queryParams['family_id'] ?? '';
         $filterFamilyId = is_string($familyQuery) && ctype_digit($familyQuery) ? (int) $familyQuery : 0;
         $dwellings = $filterFamilyId > 0
             ? $dwellingRepository->repoByFamilyIdQuery($filterFamilyId)
             : $dwellingRepository->findAllPreloaded();
-        $currentPageNeverZero = $page > 0 ? $page : 1;
+        // the grid's page links carry ?page=N, as every other list here; the /page/N route argument is the fallback
+        /** @var mixed $pageQuery */
+        $pageQuery = $queryParams['page'] ?? '';
+        $requestedPage = is_string($pageQuery) && ctype_digit($pageQuery) ? (int) $pageQuery : $page;
+        $currentPageNeverZero = $requestedPage > 0 ? $requestedPage : 1;
         $paginator = (new OffsetPaginator($dwellings))
             ->withPageSize($settingRepository->positiveListLimit())
             ->withCurrentPage($currentPageNeverZero)
-            ->withToken(PageToken::next((string) $page));
+            ->withToken(PageToken::next((string) $currentPageNeverZero));
         $parameters = [
             'dwellings' => $dwellings,
             'paginator' => $paginator,

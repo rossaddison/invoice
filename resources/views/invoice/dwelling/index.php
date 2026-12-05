@@ -12,6 +12,7 @@ use Yiisoft\Yii\DataView\GridView\Column\ActionButton;
 use Yiisoft\Yii\DataView\GridView\Column\ActionColumn;
 use Yiisoft\Yii\DataView\GridView\Column\DataColumn;
 use Yiisoft\Yii\DataView\GridView\GridView;
+use Yiisoft\Yii\DataView\YiiRouter\UrlCreator;
 
 /**
  * @var App\Infrastructure\Persistence\Dwelling\Dwelling $dwelling
@@ -140,7 +141,13 @@ $toolbarString =  new Form()->post($urlGenerator->generate('dwelling/index'))->c
 
 $gridSummary = $s->gridSummary($paginator, $translator, (int) $s->getSetting('default_list_limit'), $translator->translate('dwelling.plural'), '');
 
+// Without a URL creator the grid makes every page link "#page=N", which goes nowhere. The chosen street rides along in
+// each page link (urlQueryParameters) so page 2 of a street is still that street.
+$urlCreator = new UrlCreator($urlGenerator);
+
 echo GridView::widget()
+  ->urlCreator($urlCreator)
+  ->urlQueryParameters($filterFamilyId > 0 ? ['family_id' => (string) $filterFamilyId] : [])
   ->accessibility(true)
   ->bodyRowAttributes(['class' => 'align-middle'])
   ->tableAttributes(['class' => 'table table-striped text-center', 'id' => 'table-dwelling'])
