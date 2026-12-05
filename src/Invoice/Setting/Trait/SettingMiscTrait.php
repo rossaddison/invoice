@@ -327,7 +327,7 @@ trait SettingMiscTrait
     ): string {
         $pageSize = $paginator->getCurrentPageSize();
         if ($pageSize > 0) {
-            return (string) Html::tag(
+            $counts = Html::tag(
                 'b',
                 sprintf(
                     $translator->translate('showing.of')
@@ -339,14 +339,17 @@ trait SettingMiscTrait
                       . (string) $paginator->getTotalItems(),
                     $pageSize,
                     $paginator->getTotalItems()
-                ) . ' ',
-                ['class' => 'card-header bg-warning text-black'],
-            ) . (!empty($status_string)
-            ? (string) Html::tag(
-                'b',
-                $status_string,
-                ['class' => 'card-header bg-info text-black']
-            ) : '');
+                ),
+                ['class' => 'bg-warning text-black rounded px-2 py-1'],
+            );
+            // The status filter in force ("All" when there is none), beside the counts with a gap, not run on to them.
+            $status = !empty($status_string)
+                ? Html::tag('b', $status_string, ['class' => 'bg-info text-black rounded px-2 py-1'])
+                : '';
+
+            return (string) Html::tag('span', (string) $counts . (string) $status, [
+                'class' => 'd-inline-flex flex-wrap align-items-center gap-2',
+            ])->encode(false);
         }
         return '';
     }

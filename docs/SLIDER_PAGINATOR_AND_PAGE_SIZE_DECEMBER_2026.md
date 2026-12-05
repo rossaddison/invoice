@@ -106,7 +106,7 @@ yii3i.online after the steps above, and all four worked.
 
 - The look has been tried in a desktop browser, a mobile preview and the live site, not yet on a real phone in portrait
   and landscape. Vertical range inputs, the popover and CSS anchor positioning (Firefox in particular) are unconfirmed.
-- The `inv/index` summary line ends "Total Invoices: 87All", with an "All" run on to it; its source has not been found.
+- (Done) The `inv/index` summary line ended "Total Invoices: 87All". The "All" is the status filter's label, drawn as a blue box that touched the orange counts box; `gridSummary()` now puts both in a flex wrapper with a gap, for every list that uses it. Not yet looked at in a browser.
 - The upstream pull request to `yiisoft/yii-dataview` has not been started: an issue first, then PHP 8.1 compatibility,
   Infection, a changelog entry, and attention to CodeRabbit's review.
 - The new setting label is in the English messages only.
