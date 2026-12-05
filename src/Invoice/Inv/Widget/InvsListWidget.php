@@ -19,7 +19,6 @@ use App\Invoice\Setting\SettingRepository as SR;
 use App\Invoice\Worker\WorkerRepository as WR;
 use App\Invoice\Inv\Widget\Trait\InvsAllocationCellTrait;
 use App\Widget\GridComponents;
-use App\Widget\GridPagination;
 use Yiisoft\Data\Paginator\OffsetPaginator;
 use Yiisoft\Data\Reader\Iterable\IterableDataReader;
 use Yiisoft\Data\Reader\OrderHelper;
@@ -29,7 +28,6 @@ use Yiisoft\Translator\TranslatorInterface;
 use Yiisoft\Widget\Widget;
 use Yiisoft\Yii\DataView\GridView\Column\ColumnInterface;
 use Yiisoft\Yii\DataView\GridView\GridView;
-use Yiisoft\Yii\DataView\Pagination\OffsetPagination;
 use Yiisoft\Yii\DataView\YiiRouter\UrlCreator;
 use Yiisoft\Yii\DataView\YiiRouter\UrlParameterProvider;
 
@@ -249,10 +247,12 @@ final class InvsListWidget extends Widget
             'hx-swap'        => 'outerHTML',
         ];
 
-        $pagination = OffsetPagination::widget()->addLinkAttributes([
-            'hx-boost' => 'true',
-            ...$htmxAttrs,
-        ]);
+        // The slider moves through the pages by dragging, the links by one page, and both swap the grid in place
+        // like the rest of this widget's links do (see InvsSliderPaging and src/typescript/slider-paginator.ts).
+        $pagination = InvsSliderPaging::pagination(
+            ['hx-boost' => 'true', ...$htmxAttrs],
+            ['data-hx-target' => '#' . self::DOM_ID, 'data-hx-swap' => 'outerHTML'],
+        );
 
         $urlCreator = new UrlCreator($this->urlGenerator);
         $urlCreator->__invoke([], OrderHelper::stringToArray($this->sortString));
@@ -327,7 +327,13 @@ final class InvsListWidget extends Widget
             ->dataReader($gridDataReader)
             ->urlCreator($urlCreator)
             ->urlParameterProvider(new UrlParameterProvider($this->currentRoute))
-            ->paginationWidget(GridPagination::forGrid($pagination))
+            ->paginationWidget($pagination)
+            ->pageSizeConstraint(InvsSliderPaging::sizes($this->paginator->getPageSize()))
+            ->pageSizeWidget(InvsSliderPaging::pageSize(
+                InvsSliderPaging::staffListLimitUrl($this->sR, $this->urlGenerator, $this->currentRoute),
+            ))
+            ->pageSizeTemplate(InvsSliderPaging::PAGE_SIZE_TEMPLATE)
+            ->layout(InvsSliderPaging::layout())
             ->sortableLinkAttributes(['hx-boost' => 'true', ...$htmxAttrs])
             ->filterFormAttributes(['hx-boost' => 'true', ...$htmxAttrs])
             // yii-dataview 1.3's accessibility() opt-in (added scope="col"/

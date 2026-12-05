@@ -30,7 +30,7 @@ use Yiisoft\Yii\View\Renderer\WebViewRenderer;
 #[Test]
 final class SettingToggleListLimitTest
 {
-    /** @return array{0: SettingToggleController, 1: SettingRepository&m\MockInterface} */
+    /** @return array{0: SettingToggleController, 1: SettingRepository&m\MockInterface, 2: WebControllerService&m\MockInterface} */
     private function makeController(): array
     {
         $sR = TypedMock::of(SettingRepository::class);
@@ -60,7 +60,7 @@ final class SettingToggleListLimitTest
             TypedMock::of(Flash::class),
         );
 
-        return [$controller, $sR];
+        return [$controller, $sR, $webService];
     }
 
     private function route(string $limit): CurrentRoute
@@ -131,6 +131,46 @@ final class SettingToggleListLimitTest
 
             $controller->listlimit($this->route($limit));
         }
+        Assert::true(true);
+    }
+
+    public function aSameSiteRedirectIsFollowedAfterTheSizeIsSaved(): void
+    {
+        [$controller, $sR, $webService] = $this->makeController();
+        $setting = $this->settingWithKey('default_list_limit');
+        $setting->shouldReceive('setSettingValue')->once()->with('50');
+        $sR->shouldReceive('repoSettingquery')->with(7)->andReturn($setting);
+        $sR->shouldReceive('save')->once()->with($setting);
+        $response = TypedMock::of(Response::class);
+        $webService->shouldReceive('getRedirectToSameOriginPathResponse')
+            ->once()->with('/inv/index?sort=-id')->andReturn($response);
+
+        Assert::same($controller->listlimit($this->route('50'), '/inv/index?sort=-id'), $response);
+    }
+
+    public function withoutARedirectTheIndexOfTheOriginIsUsed(): void
+    {
+        [$controller, $sR, $webService] = $this->makeController();
+        $sR->shouldReceive('repoSettingquery')->with(7)->andReturn(null);
+        $webService->shouldReceive('getRedirectToSameOriginPathResponse')->never();
+
+        foreach ([null, ''] as $redirect) {
+            $controller->listlimit($this->route('50'), $redirect);
+        }
+        Assert::true(true);
+    }
+
+    public function theRedirectIsFollowedEvenWhenTheSizeIsNotAccepted(): void
+    {
+        [$controller, $sR, $webService] = $this->makeController();
+        $setting = $this->settingWithKey('default_list_limit');
+        $setting->shouldReceive('setSettingValue')->never();
+        $sR->shouldReceive('repoSettingquery')->with(7)->andReturn($setting);
+        $sR->shouldReceive('save')->never();
+        $webService->shouldReceive('getRedirectToSameOriginPathResponse')
+            ->once()->with('/inv/index')->andReturn(TypedMock::of(Response::class));
+
+        $controller->listlimit($this->route('1001'), '/inv/index');
         Assert::true(true);
     }
 }

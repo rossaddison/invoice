@@ -9,6 +9,7 @@ use App\Invoice\Enum\DoNotSendReason;
 use App\Invoice\Inv\Widget\HomeCareInstallBanner;
 use App\Invoice\Inv\Widget\InvAllocationCell;
 use App\Invoice\Inv\Widget\InvCrewToolbar;
+use App\Invoice\Inv\Widget\InvsSliderPaging;
 use App\Invoice\Inv\Widget\RowActionsDropdown;
 use App\Invoice\Helpers\GoogleMapsLink;
 use App\Widget\Button;
@@ -756,8 +757,16 @@ echo GridView::widget()
     // matches every other "attention" color already used in this grid.
     ->emptyCellAttributes(['class' => 'text-danger'])
     ->id('w9-grid')
-    ->paginationWidget($gridComponents->offsetPaginationWidget(
-                                                    $sortedAndPagedPaginator))
+    // Drag the slider to move through the pages and the other one to change how many rows a page has, or use the
+    // previous and next links. Both slider's handlers are delegated (src/typescript/slider-paginator.ts), the size is
+    // saved on this user's own row (userinv/guestlimit), and the grid's layout puts the two together in one box.
+    ->paginationWidget(InvsSliderPaging::pagination())
+    ->pageSizeConstraint(InvsSliderPaging::sizes($sortedAndPagedPaginator->getPageSize()))
+    ->pageSizeWidget(InvsSliderPaging::pageSize(
+        InvsSliderPaging::guestListLimitUrl($urlGenerator, $userInv->reqId()),
+    ))
+    ->pageSizeTemplate(InvsSliderPaging::PAGE_SIZE_TEMPLATE)
+    ->layout(InvsSliderPaging::layout())
     ->summaryAttributes(['class' => 'mt-3 me-3 summary text-end'])
     ->summaryTemplate($gridSummary)
     ->noResultsCellAttributes(['class' => 'card-header bg-warning text-black'])

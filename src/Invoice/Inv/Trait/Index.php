@@ -100,6 +100,7 @@ trait Index
                     $effectiveStatus,
                     $currentPage,
                     $pageSize,
+                    $_language,
                 );
             } else {
                 $paginator = (new OffsetPaginator($invs))
@@ -115,7 +116,7 @@ trait Index
             if (!$partial) {
                 $this->draftFlash($_language);
                 $this->markSentFlash($_language);
-                $this->homeCareRunFlash($nav->csR);
+                $this->homeCareRunFlash($nav->csR, $_language);
             }
 
             $computed = new InvIndexComputedDeps(
@@ -170,6 +171,8 @@ trait Index
      * @param iterable<array-key, array<array-key, mixed>|object> $invs
      * @param positive-int $currentPage
      * @param positive-int $pageSize
+     * @param string $language the route's `_language` argument: every route is under it, and a URL made without it
+     * fails ("expects at least argument values for [_language]")
      * @return array{0: OffsetPaginator, 1: PullPointMapDownload|null}
      */
     private function indexCards(
@@ -179,6 +182,7 @@ trait Index
         int $effectiveStatus,
         int $currentPage,
         int $pageSize,
+        string $language,
     ): array {
         $ordered   = $cards->order($invs);
         $paginator = (new OffsetPaginator($ordered))
@@ -193,11 +197,7 @@ trait Index
             + ($effectiveStatus > 0 ? ['filterStatus' => (string) $effectiveStatus] : []);
         return [
             $paginator,
-            new PullPointMapDownload(
-                $this->url_generator->generate('inv/pullPointMap', [], $query),
-                $map->withGps(),
-                $map->withoutGps,
-            ),
+            PullPointMapDownload::forMap($this->url_generator, $language, $query, $map),
         ];
     }
 
@@ -242,6 +242,7 @@ trait Index
             return $this->htmlResponseFactory->createResponse(
                 InvsCardsWidget::widget()
                     ->withPaginator($computed->paginator)
+                    ->withSR($this->sR)
                     ->withCards($nav->homeCareCards)
                     ->withCsrf((string) ($request->getParsedBody()['_csrf'] ?? ''))
                     ->withGridSummary($computed->gridSummary)
@@ -518,7 +519,7 @@ trait Index
      * discoverable even after a manager has cleared or changed the grid's
      * Current Run dropdown filter.
      */
-    private function homeCareRunFlash(CSR $csR): void
+    private function homeCareRunFlash(CSR $csR, string $_language): void
     {
         $categorySecondaryId = (int) $this->sR->getSetting(
             'homecare_current_run_category_secondary_id'
@@ -536,7 +537,7 @@ trait Index
                 . ' ' . $lastRunDate : '');
         $link = Html::a(
             $linkText,
-            $this->url_generator->generate('inv/index', [], [
+            $this->url_generator->generate('inv/index', ['_language' => $_language], [
                 'filterCategorySecondaryRun' => (string) $categorySecondaryId,
             ]),
             ['class' => 'btn btn-primary'],

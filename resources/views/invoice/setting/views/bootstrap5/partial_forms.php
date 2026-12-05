@@ -48,5 +48,23 @@ echo H::openTag('div', ['class' => 'border border-line-1 border-secondary']); //
     'step'  => '1',
    ]);
   echo H::closeTag('div'); //3
+  echo H::openTag('div', ['class' => 'col-12 col-md-4']); //3
+   echo H::openTag('label', ['for' => 'settings[bootstrap5_slider_thickness]', 'class' => 'form-label']);
+    echo $translator->translate('bootstrap5.slider.thickness');
+   echo H::closeTag('label');
+   echo H::openTag('div', ['class' => 'd-flex align-items-center gap-2']);
+    // a slider itself, so the thickness is chosen by feel; the script in slider-paginator.ts shows the value beside it
+    echo H::input('range', 'settings[bootstrap5_slider_thickness]', (string)$body['settings[bootstrap5_slider_thickness]'], [
+     'id'                => 'settings[bootstrap5_slider_thickness]',
+     'class'             => 'form-range slider-thickness-setting',
+     'min'               => '20',
+     'max'               => '48',
+     'step'              => '2',
+     'data-range-output' => 'true',
+    ]);
+    echo H::tag('output', (string)$body['settings[bootstrap5_slider_thickness]'], ['class' => 'text-nowrap']);
+    echo H::tag('span', 'px', ['class' => 'text-secondary']);
+   echo H::closeTag('div');
+  echo H::closeTag('div'); //3
  echo H::closeTag('div'); //2
 echo H::closeTag('div'); //1

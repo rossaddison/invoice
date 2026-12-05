@@ -201,6 +201,7 @@ if ($homeCareEnabled) {
 if ($homeCareEnabled && $cardView) {
     echo InvsCardsWidget::widget()
         ->withPaginator($paginator)
+        ->withSR($s)
         ->withCards($homeCareCards)
         ->withCsrf($csrf)
         ->withGridSummary($gridSummary)

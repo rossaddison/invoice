@@ -193,6 +193,8 @@ return [
     'Layout Main Navbar Font Size',
   'bootstrap5.form.font.size' =>
     'Form Font Size (px)',
+  'bootstrap5.slider.thickness' =>
+    'Slider Thickness (px)',
   'bootstrap5.form.input.height' =>
     'Form Input Height (px)',
   'bootstrap5.sidebar.background' =>

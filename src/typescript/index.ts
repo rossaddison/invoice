@@ -32,6 +32,7 @@ import { initJavascriptAnalysisFaq, initCodeceptionChecklistFaq } from './faq-pa
 import { initInvIndex } from './inv-index.js';
 import { initDwellingGps } from './dwelling-gps.js';
 import { initInvCards } from './inv-cards.js';
+import { initSliderPaginator } from './slider-paginator.js';
 import { initQuoteIndex } from './quote-index.js';
 import { initSalesOrderIndex } from './salesorder-index.js';
 import { initE164PhoneFields } from './phone-e164.js';
@@ -108,6 +109,7 @@ class InvoiceApp {
         initNavFlyoutSubmenu();
         initDwellingGps(); // delegated click: no-ops unless a pull point card's GPS button is on the page
         initInvCards(); // the HomeCare card view has no grid, so it starts the mobile preview button itself
+        initSliderPaginator(); // delegated input/change: no-ops unless a page or page size slider is on the page
         globalThis.NProgress?.start();
         globalThis.NProgress?.done();
         if (document.getElementById('table-invoice')) {

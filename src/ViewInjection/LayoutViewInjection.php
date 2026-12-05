@@ -125,6 +125,7 @@ final readonly class LayoutViewInjection implements LayoutParametersInjectionInt
             'bootstrap5CdnNotNodeModule' => $bs['bootstrap5CdnNotNodeModule'],
             'bootstrap5FormFontSize' => $bs['bootstrap5FormFontSize'],
             'bootstrap5FormInputHeight' => $bs['bootstrap5FormInputHeight'],
+            'bootstrap5SliderThickness' => $bs['bootstrap5SliderThickness'],
             'appCdnNotNodeModule' => $bs['appCdnNotNodeModule'],
             'invCdnNotNodeModule' => $bs['invCdnNotNodeModule'],
             'title' => 'Home',
@@ -274,6 +275,7 @@ final readonly class LayoutViewInjection implements LayoutParametersInjectionInt
      *     bootstrap5CdnNotNodeModule: bool,
      *     bootstrap5FormFontSize: int,
      *     bootstrap5FormInputHeight: int,
+     *     bootstrap5SliderThickness: int,
      *     stopSigningUp: bool,
      *     stopLoggingIn: bool,
      *     stopHomecareSigningUp: bool,
@@ -325,6 +327,8 @@ final readonly class LayoutViewInjection implements LayoutParametersInjectionInt
                 (int) ($s->getSetting('bootstrap5_form_font_size') ?: 16),
             'bootstrap5FormInputHeight' =>
                 (int) ($s->getSetting('bootstrap5_form_input_height') ?: 60),
+            'bootstrap5SliderThickness' =>
+                max(20, min(48, (int) ($s->getSetting('bootstrap5_slider_thickness') ?: 32))),
             'stopSigningUp' =>
                 $s->getSetting('stop_signing_up') == '1',
             'stopLoggingIn' =>

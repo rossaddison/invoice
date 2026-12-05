@@ -46,6 +46,15 @@ return [
                         new IntlMessageFormatter(),
                     );
                 }),
+                // yii-dataview's own messages ("Results per page {widget}", ...). Without this category the translator
+                // returns the message as it is, and the {widget} placeholder is shown on the page instead of replaced.
+                DynamicReference::to(static function (Aliases $aliases) {
+                    return new CategorySource(
+                        'yii-dataview',
+                        new MessageSource($aliases->get('@dataviewMessages')),
+                        new IntlMessageFormatter(),
+                    );
+                }),
             ],
         ],
         // The container calls this with itself as the first argument. It must stay a non-static closure:

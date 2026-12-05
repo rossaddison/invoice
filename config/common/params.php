@@ -310,6 +310,7 @@ return [
             '@runtime' => '@root/runtime',
             '@src' => '@root/src',
             '@validatorMessages' => '@vendor/yiisoft/validator/messages',
+            '@dataviewMessages' => '@vendor/yiisoft/yii-dataview/messages',
             '@vendor' => '@root/vendor',
             '@layout' => '@views/layout',
         ],

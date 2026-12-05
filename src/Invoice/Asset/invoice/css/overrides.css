@@ -130,3 +130,208 @@
     white-space: nowrap;
     color: var(--bs-primary);
 }
+
+/* ── Page slider and page size slider: inv/index and inv/guest ───────────────────────────────────────────────────────
+   .invs-paging holds both (see App\Invoice\Inv\Widget\InvsSliderPaging, App\Widget\DataView\*, and
+   src/typescript/slider-paginator.ts). Held upright, a phone gets a vertical strip on the right edge, where the thumb
+   is; everywhere else (a phone on its side, a tablet, a desktop) it is a horizontal bar along the bottom. The
+   orientation comes from the media query and the viewport, not from window.orientation. */
+.invs-paging {
+    position: sticky;
+    bottom: 0;
+    z-index: 1020;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 0.625rem 0.75rem calc(0.625rem + env(safe-area-inset-bottom, 0px));
+    background: var(--bs-body-bg);
+    border-top: 1px solid var(--bs-border-color);
+}
+
+.invs-pager {
+    display: flex;
+    flex: 1 1 14rem;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+}
+
+.invs-pager-slider {
+    flex: 1 1 auto;
+    min-width: 6rem;
+    /* a bigger target than the default thumb: this is touched, not clicked */
+    height: 2rem;
+    accent-color: var(--bs-primary);
+}
+
+.invs-pager-output,
+.invs-page-size-output {
+    min-width: 4.5ch;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+.invs-page-size {
+    position: relative;
+}
+
+.invs-page-size-toggle {
+    min-width: 3rem;
+    min-height: 2.5rem;
+    font-variant-numeric: tabular-nums;
+}
+
+/* The panel is the browser's own popover: it closes on a tap outside it or on Escape. Where CSS anchor positioning is
+   not supported it stays where the browser puts a popover, in the middle of the screen, which is still usable. */
+.invs-page-size-popout {
+    display: none;
+    align-items: center;
+    gap: 0.5rem;
+    width: min(20rem, calc(100vw - 1.5rem));
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 0.5rem;
+    background: var(--bs-body-bg);
+    color: var(--bs-body-color);
+    box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.25);
+}
+
+.invs-page-size-popout:popover-open {
+    display: flex;
+}
+
+.invs-page-size-slider {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 2rem;
+    /* the panel is always horizontal, even when the strip it opens from is vertical */
+    writing-mode: horizontal-tb;
+    accent-color: var(--bs-primary);
+}
+
+@supports (position-area: top) {
+    .invs-page-size-toggle {
+        anchor-name: --invs-page-size;
+    }
+
+    .invs-page-size-popout {
+        position-anchor: --invs-page-size;
+        /* above the button along the bottom bar; flipped to the other side when there is no room */
+        position-area: top span-right;
+        position-try-fallbacks: flip-block, flip-inline;
+        margin: 0 0 0.5rem;
+        inset: auto;
+    }
+}
+
+/* Phone held upright: a vertical strip on the right edge. */
+@media (orientation: portrait) and (max-width: 767.98px) {
+    .invs-paging {
+        position: fixed;
+        top: 50%;
+        right: 0;
+        bottom: auto;
+        flex-direction: column;
+        flex-wrap: nowrap;
+        width: 4.5rem;
+        height: min(70vh, 28rem);
+        padding: 0.5rem 0.25rem;
+        padding-right: calc(0.25rem + env(safe-area-inset-right, 0px));
+        transform: translateY(-50%);
+        border: 1px solid var(--bs-border-color);
+        border-right: 0;
+        border-radius: 0.75rem 0 0 0.75rem;
+        box-shadow: 0 0.25rem 1rem rgba(0, 0, 0, 0.2);
+    }
+
+    .invs-pager {
+        flex: 1 1 auto;
+        flex-direction: column;
+        width: 100%;
+        min-height: 0;
+    }
+
+    .invs-pager-slider {
+        flex: 1 1 auto;
+        width: 2rem;
+        height: auto;
+        min-height: 5rem;
+        /* page 1 at the top, the last page at the bottom, as a page of text reads */
+        writing-mode: vertical-lr;
+    }
+
+    .invs-pager-output {
+        min-width: 0;
+        font-size: 0.75rem;
+        line-height: 1.1;
+    }
+
+    /* the panel opens to the left of the strip, over the list, not off the right edge of the screen */
+    @supports (position-area: left) {
+        .invs-page-size-popout {
+            position-area: left span-bottom;
+            margin: 0 0.5rem 0 0;
+        }
+    }
+
+    /* keep the last column of the list out from under the strip */
+    #InvsGridView,
+    #InvsCardsView,
+    #w9-grid {
+        padding-right: 4.75rem;
+    }
+}
+
+/* The page slider and the page size slider are touched, not clicked: their track and thumb take the thickness chosen under
+   Settings > Bootstrap5 (--slider-thickness, 20 to 48 px, set in the layout). */
+.invs-pager-slider,
+.invs-page-size-slider {
+    --slider-size: var(--slider-thickness, 32px);
+    appearance: none;
+    background: transparent;
+    height: var(--slider-size);
+    touch-action: pan-y;
+}
+
+.invs-pager-slider::-webkit-slider-runnable-track,
+.invs-page-size-slider::-webkit-slider-runnable-track {
+    height: calc(var(--slider-size) / 3);
+    border-radius: var(--slider-size);
+    background: var(--bs-secondary-bg);
+}
+
+.invs-pager-slider::-moz-range-track,
+.invs-page-size-slider::-moz-range-track {
+    height: calc(var(--slider-size) / 3);
+    border-radius: var(--slider-size);
+    background: var(--bs-secondary-bg);
+}
+
+.invs-pager-slider::-webkit-slider-thumb,
+.invs-page-size-slider::-webkit-slider-thumb {
+    appearance: none;
+    width: var(--slider-size);
+    height: var(--slider-size);
+    margin-top: calc((var(--slider-size) / 3 - var(--slider-size)) / 2);
+    border: 0;
+    border-radius: 50%;
+    background: var(--bs-primary);
+}
+
+.invs-pager-slider::-moz-range-thumb,
+.invs-page-size-slider::-moz-range-thumb {
+    width: var(--slider-size);
+    height: var(--slider-size);
+    border: 0;
+    border-radius: 50%;
+    background: var(--bs-primary);
+}
+
+@media (orientation: portrait) and (max-width: 767.98px) {
+    .invs-pager-slider {
+        width: var(--slider-size);
+        height: auto;
+    }
+}

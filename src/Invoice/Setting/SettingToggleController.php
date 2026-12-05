@@ -13,6 +13,7 @@ use App\Service\WebControllerService;
 use App\User\UserService;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
+use Yiisoft\Input\Http\Attribute\Parameter\Query;
 use Yiisoft\Router\CurrentRoute;
 use Yiisoft\Router\HydratorAttribute\RouteArgument;
 use Yiisoft\Session\Flash\Flash;
@@ -228,7 +229,11 @@ final class SettingToggleController extends BaseController
         return $this->webService->getRedirectResponse('inv/index');
     }
 
-    public function listlimit(CurrentRoute $currentRoute): Response
+    /**
+     * @param string|null $redirect a path on this site to return to, e.g. the list as it was with its sort. Without one the
+     * visitor goes to the index of the page they came from.
+     */
+    public function listlimit(CurrentRoute $currentRoute, #[Query('redirect')] ?string $redirect = null): Response
     {
         $setting = $this->sR->repoSettingquery((int) $currentRoute->getArgument('setting_id'));
         $origin = $currentRoute->getArgument('origin') ?? 'inv';
@@ -239,6 +244,9 @@ final class SettingToggleController extends BaseController
             && preg_match('/^(?:[1-9]\d{0,2}|1000)$/', $limit) === 1) {
             $setting->setSettingValue($limit);
             $this->sR->save($setting);
+        }
+        if (null !== $redirect && $redirect !== '') {
+            return $this->webService->getRedirectToSameOriginPathResponse($redirect);
         }
         return $this->webService->getRedirectResponse($origin !== 'setting' ? $origin . self::INDEX_SUFFIX : 'setting/debugIndex');
     }

@@ -63,6 +63,8 @@ trait SettingsTabBootstrap5
                 => $this->sR->getSetting('bootstrap5_form_font_size'),
             'settings[bootstrap5_form_input_height]'
                 => $this->sR->getSetting('bootstrap5_form_input_height'),
+            'settings[bootstrap5_slider_thickness]'
+                => $this->sR->getSetting('bootstrap5_slider_thickness') ?: '32',
             'settings[bootstrap5_calendar_accent_color]'
                 => $this->sR->getSetting('bootstrap5_calendar_accent_color'),
         ];

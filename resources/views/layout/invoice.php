@@ -61,6 +61,7 @@ use Yiisoft\Html\Tag\Meta;
  * @var string $bootstrap5LayoutInvoiceNavbarFontSize
  * @var bool $bootstrap5LayoutInvoiceNavbarSticky
  * @var int $bootstrap5FormInputHeight
+ * @var int $bootstrap5SliderThickness
  * @var int $bootstrap5FormFontSize
  * @var string $brandLabel
  * @var string $csrf
@@ -152,6 +153,7 @@ echo Html::openTag('html',
     . ' --inv-nav-fs: ' . $bootstrap5LayoutInvoiceNavbarFontSize . 'px;'
     . ' --inv-nav-ff: ' . $bootstrap5LayoutInvoiceNavbarFont . ';'
     . ' --inv-input-height: ' . $bootstrap5FormInputHeight . 'px;'
+    . ' --slider-thickness: ' . $bootstrap5SliderThickness . 'px;'
     . ' --inv-form-fs: ' . $bootstrap5FormFontSize . 'px;'
     // Read by any sticky-positioned content below the navbar (e.g.
     // inv/index's sticky grid header, overrides.css) so it sticks just
