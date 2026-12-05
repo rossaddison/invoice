@@ -6,6 +6,9 @@ namespace App\Invoice\Client;
 
 use App\Infrastructure\Persistence\Client\Client;
 use Yiisoft\FormModel\FormModel;
+use Yiisoft\Validator\PropertyTranslator\ArrayPropertyTranslator;
+use Yiisoft\Validator\PropertyTranslatorInterface;
+use Yiisoft\Validator\PropertyTranslatorProviderInterface;
 use Yiisoft\Validator\Rule\Email;
 use Yiisoft\Validator\Rule\Integer;
 use Yiisoft\Validator\Rule\Length;
@@ -13,8 +16,24 @@ use Yiisoft\Validator\Rule\Regex;
 use Yiisoft\Validator\Rule\Required;
 use DateTimeImmutable;
 
-final class ClientForm extends FormModel
+final class ClientForm extends FormModel implements PropertyTranslatorProviderInterface
 {
+    /**
+     * What a validation message calls each field that has a rule, so the summary reads "Age must be no less than 16."
+     * and not "Client_age must be no less than 16." These are not the labels on the form's own fields.
+     *
+     * @var array<string, string>
+     */
+    private const array MESSAGE_LABELS = [
+        'client_title' => 'Title',
+        'client_name' => 'Name',
+        'client_surname' => 'Surname',
+        'client_group' => 'Group',
+        'client_mobile' => 'Mobile',
+        'client_email' => 'Email',
+        'client_age' => 'Age',
+    ];
+
     #[Length(min: 0, max: 10, skipOnEmpty: true)]
     public ?string $client_title = '';
     #[Required]
@@ -113,6 +132,12 @@ final class ClientForm extends FormModel
     public function getAttributeLabels(): array
     {
         return [];
+    }
+
+    #[\Override]
+    public function getPropertyTranslator(): ?PropertyTranslatorInterface
+    {
+        return new ArrayPropertyTranslator(self::MESSAGE_LABELS);
     }
 
     /**
