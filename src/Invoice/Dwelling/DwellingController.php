@@ -78,6 +78,7 @@ final class DwellingController extends BaseController
 
     public function index(
         DwellingRepository $dwellingRepository,
+        FamilyRepository $familyRepository,
         sR $settingRepository,
         #[RouteArgument('page')]
         int $page = 1,
@@ -91,6 +92,7 @@ final class DwellingController extends BaseController
         $parameters = [
             'dwellings' => $dwellings,
             'paginator' => $paginator,
+            'families' => $familyRepository->optionsDataAllFamilyNames(),
             'alert' => $this->alert(),
             'defaultPageSizeOffsetPaginator' => $settingRepository->getSetting('default_list_limit')
                 ? (int) $settingRepository->getSetting('default_list_limit') : 1,

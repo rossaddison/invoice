@@ -24,6 +24,7 @@ use Yiisoft\Yii\DataView\GridView\GridView;
  * @var int $defaultPageSizeOffsetPaginator
  * @var string $alert
  * @var string $csrf
+ * @psalm-var array<int, string> $families
  */
 
 echo $s->getSetting('disable_flash_messages') == '0' ? $alert : '';
@@ -41,6 +42,11 @@ $columns = [
         'id',
         header: $translator->translate('id'),
         content: static fn (Dwelling $model) => Html::encode($model->reqId()),
+    ),
+    new DataColumn(
+        'family_id',
+        header: $translator->translate('dwelling.family'),
+        content: static fn (Dwelling $model) => Html::encode($families[$model->getFamilyId() ?? 0] ?? ''),
     ),
     new DataColumn(
         'house_number_numeric',
