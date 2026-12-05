@@ -88,9 +88,9 @@ final class DwellingController extends BaseController
         /** @var mixed $familyQuery */
         $familyQuery = $queryParams['family_id'] ?? '';
         $filterFamilyId = is_string($familyQuery) && ctype_digit($familyQuery) ? (int) $familyQuery : 0;
-        $dwellings = $filterFamilyId > 0
-            ? $dwellingRepository->repoByFamilyIdQuery($filterFamilyId)
-            : $dwellingRepository->findAllPreloaded();
+        // active unless the list is asked for the inactive ones (?active=0)
+        $showActive = ($queryParams['active'] ?? '1') !== '0';
+        $dwellings = $dwellingRepository->repoListQuery($showActive, $filterFamilyId);
         // the grid's page links carry ?page=N, as every other list here; the /page/N route argument is the fallback
         /** @var mixed $pageQuery */
         $pageQuery = $queryParams['page'] ?? '';
@@ -105,6 +105,7 @@ final class DwellingController extends BaseController
             'paginator' => $paginator,
             'families' => $familyRepository->optionsDataAllFamilyNames(),
             'filterFamilyId' => $filterFamilyId,
+            'showActive' => $showActive,
             'alert' => $this->alert(),
             'defaultPageSizeOffsetPaginator' => $settingRepository->getSetting('default_list_limit')
                 ? (int) $settingRepository->getSetting('default_list_limit') : 1,

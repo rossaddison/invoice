@@ -81,6 +81,21 @@ final class DwellingRepository extends Select\Repository
     }
 
     /**
+     * The dwelling list: the active ones or the inactive ones, optionally on one street (a $family_id of 0 is every
+     * street), in house-number order. The list page shows the active ones until it is told otherwise.
+     */
+    public function repoListQuery(bool $active, int $family_id = 0): EntityReader
+    {
+        $query = $this->select()->where(['active' => $active]);
+        if ($family_id > 0) {
+            $query = $query->andWhere(['family_id' => $family_id]);
+        }
+        return new EntityReader(
+            $query->orderBy(['family_id' => 'asc', 'house_number_numeric' => 'asc', 'house_number_suffix' => 'asc']),
+        );
+    }
+
+    /**
      * All Dwellings on a given street (Family), ordered for round-walking: street position established by
      * Family.street_sort_order elsewhere, house order here by house_number_numeric then house_number_suffix
      * so "12" sorts before "12A" before "13" — a single string column couldn't do that.

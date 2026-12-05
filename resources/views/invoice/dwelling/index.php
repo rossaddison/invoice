@@ -27,6 +27,7 @@ use Yiisoft\Yii\DataView\YiiRouter\UrlCreator;
  * @var string $csrf
  * @psalm-var array<int, string> $families
  * @var int $filterFamilyId 0 = every street
+ * @var bool $showActive true = the active dwellings (the default), false = the inactive ones
  */
 
 echo $s->getSetting('disable_flash_messages') == '0' ? $alert : '';
@@ -64,6 +65,11 @@ $columns = [
         'postcode',
         header: $translator->translate('dwelling.postcode'),
         content: static fn (Dwelling $model) => Html::encode($model->getPostcode()),
+    ),
+    new DataColumn(
+        'active',
+        header: $translator->translate('active'),
+        content: static fn (Dwelling $model) => $model->isActive() ? '✔' : '',
     ),
     new DataColumn(
         'pull_point',
@@ -109,7 +115,8 @@ $columns = [
     ]),
 ];
 
-// A plain GET form: choosing a street reloads the list with ?family_id=N; the blank choice shows every street.
+// A plain GET form: choosing a street reloads the list with ?family_id=N (the blank choice shows every street), and the
+// Active/Inactive choice with ?active=1 or ?active=0. Active is the default.
 $familyOptions = Html::tag('option', $translator->translate('all'), ['value' => ''])->render();
 foreach ($families as $familyId => $familyName) {
     $familyOptions .= Html::tag('option', Html::encode($familyName), [
@@ -117,6 +124,8 @@ foreach ($families as $familyId => $familyName) {
         'selected' => $familyId === $filterFamilyId,
     ])->encode(false)->render();
 }
+$activeOptions = Html::tag('option', $translator->translate('active'), ['value' => '1', 'selected' => $showActive])->render()
+    . Html::tag('option', $translator->translate('inactive'), ['value' => '0', 'selected' => !$showActive])->render();
 $familyFilter = new Form()
     ->get($urlGenerator->generate('dwelling/index'))
     ->addClass('d-inline-block ms-2')
@@ -125,6 +134,11 @@ $familyFilter = new Form()
         'name' => 'family_id',
         'class' => 'form-select d-inline-block w-auto',
         'aria-label' => $translator->translate('dwelling.family'),
+    ])->encode(false)->render()
+    . Html::tag('select', $activeOptions, [
+        'name' => 'active',
+        'class' => 'form-select d-inline-block w-auto ms-1',
+        'aria-label' => $translator->translate('active'),
     ])->encode(false)->render()
     . Html::submitButton('🔍', ['class' => 'btn btn-primary ms-1'])
     . new Form()->close();
@@ -142,12 +156,15 @@ $toolbarString =  new Form()->post($urlGenerator->generate('dwelling/index'))->c
 $gridSummary = $s->gridSummary($paginator, $translator, (int) $s->getSetting('default_list_limit'), $translator->translate('dwelling.plural'), '');
 
 // Without a URL creator the grid makes every page link "#page=N", which goes nowhere. The chosen street rides along in
-// each page link (urlQueryParameters) so page 2 of a street is still that street.
+// each page link (urlQueryParameters) so page 2 of a street is still that street, and likewise the inactive choice.
 $urlCreator = new UrlCreator($urlGenerator);
 
 echo GridView::widget()
   ->urlCreator($urlCreator)
-  ->urlQueryParameters($filterFamilyId > 0 ? ['family_id' => (string) $filterFamilyId] : [])
+  ->urlQueryParameters(
+      ($filterFamilyId > 0 ? ['family_id' => (string) $filterFamilyId] : [])
+      + ($showActive ? [] : ['active' => '0']),
+  )
   ->accessibility(true)
   ->bodyRowAttributes(['class' => 'align-middle'])
   ->tableAttributes(['class' => 'table table-striped text-center', 'id' => 'table-dwelling'])
