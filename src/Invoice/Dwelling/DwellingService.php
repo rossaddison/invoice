@@ -44,6 +44,7 @@ final readonly class DwellingService
         isset($array['longitude']) ? $model->setLongitude(self::nullableFloat($array['longitude'])) : '';
         isset($array['source']) ? $model->setSource(self::nullableString($array['source'])) : '';
         // a checkbox posts its hidden "0" when unticked, so a missing key (a partial save) leaves it alone
+        isset($array['active']) ? $model->setActive(in_array($array['active'], ['1', 1, true], true)) : '';
         isset($array['pull_point']) ? $model->setPullPoint(in_array($array['pull_point'], ['1', 1, true], true)) : '';
     }
 

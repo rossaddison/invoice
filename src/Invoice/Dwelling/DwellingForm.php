@@ -37,6 +37,8 @@ final class DwellingForm extends FormModel
 
     public bool $pull_point = false;
 
+    public bool $active = true;
+
     private ?\DateTimeImmutable $pull_point_sort_order = null;
 
     public static function show(Dwelling $dwelling): self
@@ -51,6 +53,7 @@ final class DwellingForm extends FormModel
         $form->latitude = $dwelling->getLatitude();
         $form->longitude = $dwelling->getLongitude();
         $form->source = $dwelling->getSource();
+        $form->active = $dwelling->isActive();
         $form->pull_point = $dwelling->isPullPoint();
         $form->pull_point_sort_order = $dwelling->getPullPointSortOrder();
         return $form;
@@ -59,6 +62,11 @@ final class DwellingForm extends FormModel
     public function getPullPointSortOrder(): ?\DateTimeImmutable
     {
         return $this->pull_point_sort_order;
+    }
+
+    public function isActive(): bool
+    {
+        return $this->active;
     }
 
     public function isPullPoint(): bool

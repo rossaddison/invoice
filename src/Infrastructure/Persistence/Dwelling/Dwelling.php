@@ -41,6 +41,17 @@ class Dwelling
     #[Column(type: 'primary')]
     private ?int $id = null;
 
+    /**
+     * Whether the house is in use (a street's house that is demolished, empty or no longer served is made inactive
+     * rather than deleted, so its history stays). Every dwelling is active until it is made inactive.
+     *
+     * Declared here, not as a constructor argument: Cycle builds an entity without running its constructor, so a
+     * promoted property would be uninitialized whenever the schema Cycle is using does not have the column yet (a cached
+     * schema just after the column was added). A default on the property itself still applies.
+     */
+    #[Column(type: 'boolean', default: true)]
+    private bool $active = true;
+
     #[Column(type: 'datetime')]
     private \DateTimeImmutable $date_created;
 
@@ -242,6 +253,16 @@ class Dwelling
     public function setSource(?string $source): void
     {
         $this->source = $source;
+    }
+
+    public function isActive(): bool
+    {
+        return $this->active;
+    }
+
+    public function setActive(bool $active): void
+    {
+        $this->active = $active;
     }
 
     public function isPullPoint(): bool
