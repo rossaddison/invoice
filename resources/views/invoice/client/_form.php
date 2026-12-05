@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Invoice\Client\ClientFormPane;
 use Yiisoft\FormModel\Field;
 use Yiisoft\Html\Html;
 use Yiisoft\Html\Tag\Form;
@@ -80,16 +81,20 @@ use Yiisoft\Json\Json;
 <?= Field::errorSummary($form)
     ->errors($errors)
     ->header($translator->translate('client.error.summary'))
-    ->onlyCommonErrors()
 ?>
 
+<?php
+  // The tab holding a field that failed validation opens, so its message is on show under the field instead of behind
+  // a tab nobody is looking at (the age sits on Details, and the form comes back on Personal).
+  $activePane = ClientFormPane::forErrors($errors);
+?>
 <!-- Tab navigation -->
 <?= Html::openTag('ul', ['class' => 'nav nav-tabs nav-fill', 'role' => 'tablist']); ?>
 
  <?= Html::openTag('li', ['class' => 'nav-item', 'role' => 'presentation']); ?>
   <?= Html::tag('button', '<i class="bi bi-person-fill me-1"></i>'
           . $translator->translate('personal.information'),
-    ['class' => 'nav-link active bg-primary text-white', 'id' => 'tab-personal',
+    ['class' => 'nav-link' . ($activePane === 'personal' ? ' active' : '') . ' bg-primary text-white', 'id' => 'tab-personal',
      'data-bs-toggle' => 'tab', 'data-bs-target' => '#pane-personal',
      'type' => 'button', 'role' => 'tab'])->encode(false); ?>
  <?= Html::closeTag('li'); ?>
@@ -97,7 +102,7 @@ use Yiisoft\Json\Json;
  <?= Html::openTag('li', ['class' => 'nav-item', 'role' => 'presentation']); ?>
   <?= Html::tag('button', '<i class="bi bi-house-fill me-1"></i>'
           . $translator->translate('client.addresses'),
-    ['class' => 'nav-link bg-success text-white', 'id' => 'tab-address',
+    ['class' => 'nav-link' . ($activePane === 'address' ? ' active' : '') . ' bg-success text-white', 'id' => 'tab-address',
      'data-bs-toggle' => 'tab', 'data-bs-target' => '#pane-address',
      'type' => 'button', 'role' => 'tab'])->encode(false); ?>
  <?= Html::closeTag('li'); ?>
@@ -105,7 +110,7 @@ use Yiisoft\Json\Json;
  <?= Html::openTag('li', ['class' => 'nav-item', 'role' => 'presentation']); ?>
   <?= Html::tag('button', '<i class="bi bi-telephone-fill me-1"></i>'
           . $translator->translate('client.details'),
-    ['class' => 'nav-link bg-info text-white', 'id' => 'tab-details',
+    ['class' => 'nav-link' . ($activePane === 'details' ? ' active' : '') . ' bg-info text-white', 'id' => 'tab-details',
      'data-bs-toggle' => 'tab', 'data-bs-target' => '#pane-details',
      'type' => 'button', 'role' => 'tab'])->encode(false); ?>
  <?= Html::closeTag('li'); ?>
@@ -126,7 +131,7 @@ use Yiisoft\Json\Json;
 <?= Html::openTag('div', ['class' => 'tab-content border border-top-0 rounded-bottom p-3']); ?>
 
  <!-- Personal Information -->
- <?= Html::openTag('div', ['class' => 'tab-pane active', 'id' => 'pane-personal', 'role' => 'tabpanel']); ?>
+ <?= Html::openTag('div', ['class' => 'tab-pane' . ($activePane === 'personal' ? ' active' : ''), 'id' => 'pane-personal', 'role' => 'tabpanel']); ?>
   <?= Html::openTag('div', ['class' => 'd-flex justify-content-end mb-2']); ?>
    <?= Field::checkbox($form, 'client_active')
     ->inputLabelAttributes([
@@ -179,7 +184,7 @@ use Yiisoft\Json\Json;
  <?= Html::closeTag('div'); ?>
 
  <!-- Addresses: billing, delivery and (HomeCare) service address -->
- <?= Html::openTag('div', ['class' => 'tab-pane', 'id' => 'pane-address', 'role' => 'tabpanel']); ?>
+ <?= Html::openTag('div', ['class' => 'tab-pane' . ($activePane === 'address' ? ' active' : ''), 'id' => 'pane-address', 'role' => 'tabpanel']); ?>
 
   <!-- Billing / registered address -->
   <?= Html::openTag('div', ['class' => 'card mb-3']); ?>
@@ -361,7 +366,7 @@ use Yiisoft\Json\Json;
  <?= Html::closeTag('div'); ?>
 
  <!-- Contact, demographics and tax -->
- <?= Html::openTag('div', ['class' => 'tab-pane', 'id' => 'pane-details', 'role' => 'tabpanel']); ?>
+ <?= Html::openTag('div', ['class' => 'tab-pane' . ($activePane === 'details' ? ' active' : ''), 'id' => 'pane-details', 'role' => 'tabpanel']); ?>
 
   <?= Html::tag('h5', $translator->translate('contact.information'), ['class' => 'mb-3']); ?>
   <?= $formFields->clientTelephoneField($form, 'client_phone', 'phone', [
