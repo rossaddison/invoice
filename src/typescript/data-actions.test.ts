@@ -193,6 +193,48 @@ describe('initDataActions', () => {
         expect(event.defaultPrevented).toBe(false);
     });
 
+    describe('an inline onclick confirm the CSP will not run', () => {
+        const click = (html: string, confirmAnswer: boolean): { event: MouseEvent; asked: ReturnType<typeof vi.spyOn> } => {
+            document.body.innerHTML = html;
+            const asked = vi.spyOn(globalThis, 'confirm').mockReturnValue(confirmAnswer);
+            const event = new MouseEvent('click', { bubbles: true, cancelable: true });
+            document.querySelector('a')!.dispatchEvent(event);
+            return { event, asked };
+        };
+
+        it('asks the question from a single quoted message and stops the link when cancelled', () => {
+            const { event, asked } = click('<a href="/delete" onclick="return confirm(\'Delete this record?\');">x</a>', false);
+            expect(asked).toHaveBeenCalledWith('Delete this record?');
+            expect(event.defaultPrevented).toBe(true);
+        });
+
+        it('lets the link go when the question is accepted', () => {
+            const { event } = click('<a href="/delete" onclick="return confirm(\'Delete this record?\');">x</a>', true);
+            expect(event.defaultPrevented).toBe(false);
+        });
+
+        it('reads a double quoted JSON message', () => {
+            const { asked } = click('<a href="/d" onclick=\'return confirm("Delete \\"this\\" invoice?");\'>x</a>', true);
+            expect(asked).toHaveBeenCalledWith('Delete "this" invoice?');
+        });
+
+        it('unescapes a backslash in a single quoted message', () => {
+            const { asked } = click('<a href="/d" onclick="return confirm(\'It\\\'s gone\')">x</a>', true);
+            expect(asked).toHaveBeenCalledWith("It's gone");
+        });
+
+        it('asks once when the element also has data-confirm', () => {
+            const { asked } = click('<a href="/d" data-confirm="Sure?" onclick="return confirm(\'Other\');">x</a>', true);
+            expect(asked).toHaveBeenCalledTimes(1);
+            expect(asked).toHaveBeenCalledWith('Sure?');
+        });
+
+        it('ignores an onclick that is not a confirm', () => {
+            const { asked } = click('<a href="/d" onclick="window.print()">x</a>', false);
+            expect(asked).not.toHaveBeenCalled();
+        });
+    });
+
     it('submits the form when a select.native-reset filter changes', () => {
         document.body.innerHTML = `
             <form id="filter-form">

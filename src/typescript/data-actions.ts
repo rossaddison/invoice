@@ -125,6 +125,34 @@ function handleDataAction(actionEl: HTMLElement): void {
 // against a second, stale invocation of itself.
 let initialized = false;
 
+/**
+ * The message of an inline onclick="return confirm('...')" attribute, or null when the element has none.
+ *
+ * About sixty delete and warning links in the views still carry that attribute. The CSP (script-src 'self') refuses to
+ * run it, so those links used to act at once with no question asked. The browser keeps the attribute text even though it
+ * will not run it, so the message is read from there and the question is asked here instead. An element that has a
+ * data-confirm is asked once, by that attribute.
+ */
+export function legacyConfirmMessage(el: HTMLElement | null): string | null {
+    if (el === null || el.dataset['confirm'] !== undefined) {
+        return null;
+    }
+    const match = /^\s*return\s+confirm\(\s*(["'])([\s\S]*)\1\s*\)\s*;?\s*$/.exec(el.getAttribute('onclick') ?? '');
+    if (match === null) {
+        return null;
+    }
+    const quote = match[1];
+    const body = match[2] ?? '';
+    if (quote === '"') {
+        try {
+            return JSON.parse('"' + body + '"') as string;
+        } catch {
+            return body;
+        }
+    }
+    return body.replaceAll(/\\(.)/g, '$1');
+}
+
 export function initDataActions(): void {
     if (initialized) {
         return;
@@ -142,6 +170,12 @@ export function initDataActions(): void {
 
         const confirmEl = target.closest<HTMLElement>('[data-confirm]');
         if (confirmEl && !globalThis.confirm(confirmEl.dataset['confirm'] ?? '')) {
+            e.preventDefault();
+            return;
+        }
+
+        const legacyMessage = legacyConfirmMessage(target.closest<HTMLElement>('[onclick]'));
+        if (legacyMessage !== null && !globalThis.confirm(legacyMessage)) {
             e.preventDefault();
         }
     });
