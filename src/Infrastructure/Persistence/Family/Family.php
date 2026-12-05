@@ -19,6 +19,18 @@ class Family
     #[Column(type: 'primary')]
     private ?int $id = null;
 
+    /**
+     * The street's postcode, normalized as a Dwelling's is (uppercase, no space). The Dwelling Generator copies it onto
+     * the dwellings it makes. A street whose postcode changes along the road leaves it empty.
+     *
+     * Declared here, not as a constructor argument: Cycle builds an entity without running its constructor, so a
+     * promoted property would be uninitialized (and its getter would throw) whenever the schema Cycle is using does not
+     * have the column yet, for example a cached schema read just after this column was added. A default on the property
+     * itself still applies.
+     */
+    #[Column(type: 'string(10)', nullable: true)]
+    private ?string $postcode = null;
+
     public function __construct(
         #[Column(type: 'text', nullable: true)]
         private ?string $family_name = '',
@@ -32,12 +44,6 @@ class Family
         private ?int $category_secondary_id = null,
         #[Column(type: 'integer(11)', nullable: true)]
         private ?int $street_sort_order = null,
-        /**
-         * The street's postcode, normalized as a Dwelling's is (uppercase, no space). The Dwelling Generator copies it
-         * onto the dwellings it makes. A street whose postcode changes along the road leaves it empty.
-         */
-        #[Column(type: 'string(10)', nullable: true)]
-        private ?string $postcode = null,
     ) {
     }
 

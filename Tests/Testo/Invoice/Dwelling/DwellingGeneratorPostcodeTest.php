@@ -101,8 +101,20 @@ final class DwellingGeneratorPostcodeTest
 
     public function anEmptyStreetPostcodeIsStoredAsNothing(): void
     {
-        $family = new Family(postcode: 'ZZ11AA');
+        $family = new Family();
+        $family->setPostcode('ZZ11AA');
         $family->setPostcode('  ');
+
+        Assert::null($family->getPostcode());
+    }
+
+    /**
+     * Cycle builds an entity without running its constructor. When the schema it is using has no postcode column yet
+     * (a cached schema just after the column was added) nothing sets the property, and reading it must not throw.
+     */
+    public function aStreetBuiltWithoutItsConstructorReadsAnEmptyPostcode(): void
+    {
+        $family = new \ReflectionClass(Family::class)->newInstanceWithoutConstructor();
 
         Assert::null($family->getPostcode());
     }
@@ -122,7 +134,8 @@ final class DwellingGeneratorPostcodeTest
     {
         $repository = TypedMock::of(\App\Invoice\Family\FamilyRepository::class);
         $repository->shouldReceive('save');
-        $family = new Family(postcode: 'ZZ11AA');
+        $family = new Family();
+        $family->setPostcode('ZZ11AA');
 
         new FamilyService($repository)->saveFamily($family, ['family_name' => 'Virtual Close']);
 
