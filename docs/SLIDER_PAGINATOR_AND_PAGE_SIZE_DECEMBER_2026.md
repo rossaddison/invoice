@@ -74,10 +74,38 @@ looked at first like "the slider does not move the data" while the previous and 
 `IndexCardsLanguageTest.php` (2), three new tests in `SettingToggleListLimitTest.php` for the redirect, and 19 in
 `slider-paginator.test.ts`. Psalm and PHPStan (level 3) are clean, without suppressions.
 
+## Putting it on the live server (yii3i.online)
+
+Nothing in this work changed `composer.json`, `composer.lock`, `package.json` or the database, so a deploy is:
+
+1. `git pull`.
+2. `composer install --no-dev --optimize-autoloader`. Use `install`, never `update`: `install` puts exactly the versions in
+   `composer.lock` on the server, the ones the tests ran against.
+3. Restart the web server so PHP drops its cached config and translator files (on the live server, Alpine's
+   `rc-service apache2 restart`).
+4. Hard-refresh the browser (Ctrl+F5) so it loads the new script bundle and stylesheet.
+5. Open **Settings → Bootstrap5** and save once, so `bootstrap5_slider_thickness` is stored; until then 32 px is used.
+
+Two things came up on the first live install:
+
+- **"Could not fetch https://api.github.com/repos/.../zipball/..., please review your configured GitHub OAuth token."**
+  This is GitHub's limit on anonymous API calls, hit by the server's IP, not a private-repository problem. Make a classic
+  personal access token with **no scopes ticked** (it can then read public information only), give it to Composer at the
+  prompt, and it is stored in `~/.composer/auth.json` (plain text, so give it a short expiry). Never use a `repo` token for
+  this, and never paste a token into a chat or a commit. `composer diagnose` shows whether GitHub, packagist, `git` and
+  `unzip` are reachable and when the token expires.
+- **Composer itself was out of date** (2.8.8), and `composer diagnose` listed eight advisories against it, five high, fixed
+  in 2.10.3. `composer self-update` moved it to 2.11.3 (`composer self-update --rollback` returns to the old one).
+
+## Verified live
+
+On 5 December 2026 the page slider, the page size slider, the card view and the thickness setting were all tried on
+yii3i.online after the steps above, and all four worked.
+
 ## Not done yet
 
-- The look has been tried in a desktop browser and a mobile preview, not on a real phone in portrait and landscape.
-  Vertical range inputs, the popover and CSS anchor positioning (Firefox in particular) are unconfirmed.
+- The look has been tried in a desktop browser, a mobile preview and the live site, not yet on a real phone in portrait
+  and landscape. Vertical range inputs, the popover and CSS anchor positioning (Firefox in particular) are unconfirmed.
 - The `inv/index` summary line ends "Total Invoices: 87All", with an "All" run on to it; its source has not been found.
 - The upstream pull request to `yiisoft/yii-dataview` has not been started: an issue first, then PHP 8.1 compatibility,
   Infection, a changelog entry, and attention to CodeRabbit's review.
