@@ -100,7 +100,9 @@ $columns = [
             },
             attributes: [
                 'title' => $translator->translate('delete'),
-                'onclick' => "return confirm(" . "'" . $translator->translate('delete.record.warning') . "');",
+                // not an inline onclick: the CSP (script-src 'self') ignores it; data-actions.ts asks before following
+                'data-confirm' => $translator->translate('delete.record.warning'),
+                'hx-boost' => 'false',
             ],
         ),
     ]),
