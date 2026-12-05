@@ -100,13 +100,15 @@ Two things came up on the first live install:
 ## Verified live
 
 On 5 December 2026 the page slider, the page size slider, the card view and the thickness setting were all tried on
-yii3i.online after the steps above, and all four worked.
+yii3i.online after the steps above, and all four worked. The sliders were then tried on a real phone, a Samsung Galaxy running
+Android, in Google Chrome, in portrait and in landscape, and worked there too.
 
 ## Not done yet
 
-- The look has been tried in a desktop browser, a mobile preview and the live site, not yet on a real phone in portrait
-  and landscape. Vertical range inputs, the popover and CSS anchor positioning (Firefox in particular) are unconfirmed.
+- The phone was a Samsung Galaxy running Android, in Google Chrome, and only that one phone and browser were tried.
+  The model and the versions are not recorded. CSS anchor positioning of the popover in Firefox in particular is
+  unconfirmed.
 - (Done) The `inv/index` summary line ended "Total Invoices: 87All". The "All" is the status filter's label, drawn as a blue box that touched the orange counts box; `gridSummary()` now puts both in a flex wrapper with a gap, for every list that uses it. Not yet looked at in a browser.
-- The upstream pull request to `yiisoft/yii-dataview` has not been started: an issue first, then PHP 8.1 compatibility,
-  Infection, a changelog entry, and attention to CodeRabbit's review.
+- (Done) The upstream proposal and pull requests are open; see
+  [the upstream page](YII_DATAVIEW_UPSTREAM_PULL_REQUESTS_DECEMBER_2026.md). CodeRabbit skipped them.
 - The new setting label is in the English messages only.
