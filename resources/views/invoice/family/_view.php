@@ -56,6 +56,10 @@ $selectLabel = static function (array $optionsData, int|string|null $value): str
                         $form->getFamilyName(),
                     );
                     ReadOnlyField::render(
+                        $translator->translate('dwelling.postcode'),
+                        $form->getPostcode() ?? '',
+                    );
+                    ReadOnlyField::render(
                         $translator->translate('category.primary'),
                         $selectLabel($categoryPrimaries, $form->getCategoryPrimaryId()),
                     );

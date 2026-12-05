@@ -109,7 +109,7 @@ final readonly class GenerateDwellingsAction
                 );
                 continue;
             }
-            $result = $this->generator->generate($family->reqId(), $commalist);
+            $result = $this->generator->generate($family->reqId(), $commalist, $family->getPostcode());
             $created += count($result->createdIds);
             $existing += count($result->existingIds);
             $dwellingIds = [...$dwellingIds, ...$result->allIds()];

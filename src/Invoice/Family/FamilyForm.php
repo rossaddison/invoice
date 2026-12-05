@@ -6,6 +6,7 @@ namespace App\Invoice\Family;
 
 use App\Infrastructure\Persistence\Family\Family;
 use Yiisoft\FormModel\FormModel;
+use Yiisoft\Validator\Rule\Length;
 use Yiisoft\Validator\Rule\Required;
 
 final class FamilyForm extends FormModel
@@ -21,9 +22,13 @@ final class FamilyForm extends FormModel
 
     public ?int $category_secondary_id = null;
 
+    #[Length(max: 10, skipOnEmpty: true)]
+    private ?string $postcode = '';
+
     public static function show(Family $family): self
     {
         $form = new self();
+        $form->postcode = $family->getPostcode();
         $form->family_name = $family->getFamilyName();
         $form->family_commalist = $family->getFamilyCommalist();
         $form->family_productprefix = $family->getFamilyProductprefix();
@@ -35,6 +40,11 @@ final class FamilyForm extends FormModel
     public function getFamilyName(): ?string
     {
         return $this->family_name;
+    }
+
+    public function getPostcode(): ?string
+    {
+        return $this->postcode;
     }
 
     public function getCategoryPrimaryId(): ?int

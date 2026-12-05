@@ -32,7 +32,25 @@ class Family
         private ?int $category_secondary_id = null,
         #[Column(type: 'integer(11)', nullable: true)]
         private ?int $street_sort_order = null,
+        /**
+         * The street's postcode, normalized as a Dwelling's is (uppercase, no space). The Dwelling Generator copies it
+         * onto the dwellings it makes. A street whose postcode changes along the road leaves it empty.
+         */
+        #[Column(type: 'string(10)', nullable: true)]
+        private ?string $postcode = null,
     ) {
+    }
+
+    public function getPostcode(): ?string
+    {
+        return $this->postcode;
+    }
+
+    public function setPostcode(?string $postcode): void
+    {
+        $this->postcode = null === $postcode || '' === trim($postcode)
+            ? null
+            : strtoupper(str_replace(' ', '', $postcode));
     }
 
     public function reqId(): int

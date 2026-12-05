@@ -26,7 +26,11 @@ final readonly class DwellingGenerator
     ) {
     }
 
-    public function generate(int $familyId, string $commalist): DwellingGeneration
+    /**
+     * @param ?string $postcode the street's postcode: given to each dwelling made, and to an existing dwelling that has
+     *                          none (a postcode already on a dwelling is never overwritten)
+     */
+    public function generate(int $familyId, string $commalist, ?string $postcode = null): DwellingGeneration
     {
         $created = [];
         $existing = [];
@@ -49,10 +53,11 @@ final readonly class DwellingGenerator
             $seen[$key] = true;
             $dwelling = $this->repository->repoDwellingByFamilyIdAndHouseNumberQuery($familyId, $numeric, $suffix);
             if (null !== $dwelling) {
+                $this->fillMissingPostcode($dwelling, $postcode);
                 $existing[] = $dwelling->reqId();
                 continue;
             }
-            $created[] = $this->create($familyId, $numeric, $suffix)->reqId();
+            $created[] = $this->create($familyId, $numeric, $suffix, $postcode)->reqId();
         }
 
         return new DwellingGeneration($created, $existing, $invalid);
@@ -64,13 +69,23 @@ final readonly class DwellingGenerator
         return $numeric > 0 && 1 === preg_match('/^\d+\s*[A-Za-z]{0,5}$/', $entry);
     }
 
-    private function create(int $familyId, int $numeric, ?string $suffix): Dwelling
+    private function fillMissingPostcode(Dwelling $dwelling, ?string $postcode): void
+    {
+        if (null === $postcode || '' === $postcode || '' !== $dwelling->getPostcode()) {
+            return;
+        }
+        $dwelling->setPostcode($postcode);
+        $this->repository->save($dwelling);
+    }
+
+    private function create(int $familyId, int $numeric, ?string $suffix, ?string $postcode): Dwelling
     {
         $dwelling = new Dwelling();
         $this->service->saveDwelling($dwelling, [
             'family_id' => $familyId,
             'house_number_numeric' => $numeric,
             'house_number_suffix' => $suffix ?? '',
+            'postcode' => $postcode ?? '',
             'source' => self::SOURCE,
         ]);
 

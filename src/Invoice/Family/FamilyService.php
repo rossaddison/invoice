@@ -23,6 +23,8 @@ final readonly class FamilyService
         isset($array['category_secondary_id']) ? $model->setCategorySecondaryId((int) $array['category_secondary_id']) : '';
         isset($array['family_commalist']) ? $model->setFamilyCommalist((string) $array['family_commalist']) : '';
         isset($array['family_productprefix']) ? $model->setFamilyProductprefix((string) $array['family_productprefix']) : '';
+        // a missing key leaves the postcode alone; an empty box clears it
+        isset($array['postcode']) ? $model->setPostcode((string) $array['postcode']) : '';
         $this->repository->save($model);
     }
 

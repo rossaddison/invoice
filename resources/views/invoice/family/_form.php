@@ -102,6 +102,18 @@ echo Html::cssFile('/assets/css/family-commalist-picker.css');
                   <?= Html::closeTag('div'); ?>
                 <?= Html::closeTag('div'); ?>
                 <?= Html::openTag('div', ['class' => 'mb-3']); ?>
+                  <?= Field::text($form, 'postcode')
+                    ->label($translator->translate('dwelling.postcode'))
+                    ->addInputAttributes([
+                        'class' => 'form-control form-control-lg',
+                        'maxlength' => 10,
+                    ])
+                    ->value($form->getPostcode() ?? '')
+                    ->placeholder($translator->translate('dwelling.postcode'))
+                    ->hint($translator->translate('hint.this.field.is.not.required'));
+                  ?>
+                <?= Html::closeTag('div'); ?>
+                <?= Html::openTag('div', ['class' => 'mb-3']); ?>
                   <?= Field::select($form, 'category_primary_id')
     ->label($translator->translate('category.primary'))
     ->addInputAttributes([
