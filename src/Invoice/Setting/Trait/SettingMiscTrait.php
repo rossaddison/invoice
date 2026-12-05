@@ -340,11 +340,11 @@ trait SettingMiscTrait
                     $pageSize,
                     $paginator->getTotalItems()
                 ),
-                ['class' => 'bg-warning text-black rounded px-2 py-1'],
+                ['class' => 'd-inline-block bg-warning text-black rounded-2 px-2 py-1'],
             );
             // The status filter in force ("All" when there is none), beside the counts with a gap, not run on to them.
             $status = !empty($status_string)
-                ? Html::tag('b', $status_string, ['class' => 'bg-info text-black rounded px-2 py-1'])
+                ? Html::tag('b', $status_string, ['class' => 'd-inline-block bg-info text-black rounded-2 px-2 py-1'])
                 : '';
 
             return (string) Html::tag('span', (string) $counts . (string) $status, [

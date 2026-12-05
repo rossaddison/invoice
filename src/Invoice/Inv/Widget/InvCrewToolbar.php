@@ -55,7 +55,7 @@ final readonly class InvCrewToolbar
             ->post($action)
             ->csrf($this->csrf)
             ->addAttributes([
-                'class' => 'd-flex flex-wrap align-items-center gap-2 border rounded p-2 mb-2',
+                'class' => 'd-flex flex-wrap align-items-center gap-2 p-2 mb-2',
                 // Saved in the background; the server answers 204 and htmx-hooks.ts then refreshes the
                 // grid (every row's chips change), so saving the crew does not reload the page.
                 'hx-post' => $action,
