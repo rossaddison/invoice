@@ -19,6 +19,7 @@ use Yiisoft\Html\Html as H;
  * @var int $secondaryId 0 = every street, otherwise only the streets of that secondary category
  * @psalm-var array<array-key, string> $categories category (primary, a run) id => name
  * @var int $categoryId 0 = every category, otherwise only the streets of that category (run)
+ * @psalm-var list<array{url: string, first: int, last: int}> $routeLegs Google Maps routes of the chosen category, empty until one is chosen
  */
 
 echo $s->getSetting('disable_flash_messages') == '0' ? $alert : '';
@@ -67,6 +68,24 @@ echo H::openTag('div', ['class' => 'row']);
     ])->encode(false)->render();
     echo H::tag('button', '🔍', ['type' => 'submit', 'class' => 'btn btn-primary ms-1'])->render();
     echo H::closeTag('form');
+
+    // The chosen category (run) as Google Maps routes for the phone: its streets and postcodes in street order, in legs
+    // of 9 stops, each leg opening in the Maps app.
+    if ($categoryId <= 0) {
+        echo H::tag('p', H::encode($translator->translate('street.order.route.choose.category')), ['class' => 'text-muted'])->encode(false)->render();
+    } elseif ([] !== $routeLegs) {
+        echo H::openTag('div', ['class' => 'mb-3']);
+        echo H::tag('div', H::encode($translator->translate('street.order.route.legs')), ['class' => 'fw-bold mb-1'])->encode(false)->render();
+        foreach ($routeLegs as $legNumber => $leg) {
+            echo H::a(
+                '🧭 ' . $translator->translate('street.order.route.leg') . ' ' . ($legNumber + 1) . '/' . count($routeLegs)
+                    . ' (' . $leg['first'] . '–' . $leg['last'] . ')',
+                $leg['url'],
+                ['target' => '_blank', 'rel' => 'noopener noreferrer', 'class' => 'btn btn-outline-primary btn-sm me-1 mb-1'],
+            )->render();
+        }
+        echo H::closeTag('div');
+    }
 
     // CSRF token read by family-street-order.ts
     echo H::input('hidden', '_csrf', $csrf, ['id' => 'street-order-csrf']);

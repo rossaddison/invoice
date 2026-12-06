@@ -24,6 +24,26 @@ final class GoogleMapsLink
     }
 
     /**
+     * Directions by car through the waypoints, in order, to the destination. Without an origin Maps starts from where the
+     * phone is. Each place is a postcode, an address, or "lat,long".
+     *
+     * @param list<string> $waypoints
+     */
+    public static function directionsVia(?string $origin, array $waypoints, string $destination): string
+    {
+        $url = 'https://www.google.com/maps/dir/?api=1';
+        if (null !== $origin && '' !== $origin) {
+            $url .= '&origin=' . rawurlencode($origin);
+        }
+        $url .= '&destination=' . rawurlencode($destination);
+        if ([] !== $waypoints) {
+            // the places are separated by a pipe, which is %7C once encoded
+            $url .= '&waypoints=' . implode('%7C', array_map(rawurlencode(...), $waypoints));
+        }
+        return $url . '&travelmode=driving';
+    }
+
+    /**
      * A Maps search for the place (a postcode, an address).
      */
     public static function search(string $query): string

@@ -111,7 +111,13 @@ final class FamilyStreetOrderFilterTest
                 /** @var list<int> $areas */
                 $this->askedAreas[] = $areas;
 
-                return TypedMock::of(EntityReader::class);
+                $reader = TypedMock::of(EntityReader::class);
+                // the page also reads the category's streets for its route, so the reader must be iterable
+                $reader->shouldReceive('getIterator')->andReturnUsing(static function (): \Generator {
+                    yield from [];
+                });
+
+                return $reader;
             },
         );
         /** @var CategorySecondaryRepository&m\MockInterface $secondaries */
@@ -157,7 +163,8 @@ final class FamilyStreetOrderFilterTest
     {
         $this->visit(['category_primary_id' => '1']);
 
-        Assert::same($this->asked, [[0, 1]]);
+        // the route of the whole category is read first, then the streets the page lists
+        Assert::same($this->asked, [[0, 1], [0, 1]]);
         Assert::same($this->rendered['categoryId'], 1);
     }
 
@@ -165,7 +172,8 @@ final class FamilyStreetOrderFilterTest
     {
         $this->visit(['category_secondary_id' => '4', 'category_primary_id' => '1']);
 
-        Assert::same($this->asked, [[4, 1]]);
+        // the route is of the whole category whatever area is chosen; the list is of that area
+        Assert::same($this->asked, [[0, 1], [4, 1]]);
     }
 
     public function thePageGetsTheCategoriesAndSecondaryCategoriesForItsDropdowns(): void
@@ -187,7 +195,7 @@ final class FamilyStreetOrderFilterTest
     {
         $this->visit(['category_primary_id' => '1']);
 
-        Assert::same($this->askedAreas, [[3]]);
+        Assert::same($this->askedAreas, [[3], [3]]);
     }
 
     public function noCategoryHandsNoAreasToTheQuery(): void

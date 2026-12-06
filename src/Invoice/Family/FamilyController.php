@@ -10,6 +10,7 @@ use App\Infrastructure\Persistence\FamilyCustom\FamilyCustom;
 use App\Infrastructure\Persistence\Product\Product;
 use App\Invoice\Enum\ProductType;
 use App\Invoice\Family\Widget\FamilyListWidget;
+use App\Invoice\Helpers\RunRouteLegs;
 use App\Invoice\Setting\SettingRepository as sR;
 use App\Invoice\CategoryPrimary\CategoryPrimaryRepository as cpR;
 use App\Invoice\CategorySecondary\CategorySecondaryRepository as csR;
@@ -498,7 +499,18 @@ final class FamilyController extends BaseController
         $secondaries = $categoryId > 0
             ? $categorySecondaryRepository->optionsDataCategorySecondariesWithCategoryPrimaryId($categoryId)
             : $categorySecondaryRepository->optionsDataCategorySecondaries();
+        // the route is of the whole category (a run), in street order, whatever area is chosen to reorder
+        $routeLegs = [];
+        if ($categoryId > 0) {
+            $stops = [];
+            /** @var Family $street */
+            foreach ($familyRepository->findAllByStreetOrder(0, $categoryId, array_map('intval', array_keys($secondaries))) as $street) {
+                $stops[] = RunRouteLegs::stop($street->getFamilyName(), $street->getPostcode());
+            }
+            $routeLegs = RunRouteLegs::legs($stops);
+        }
         return $this->webViewRenderer->render('street_order', [
+            'routeLegs'   => $routeLegs,
             'alert'       => $this->alert(),
             'streets'     => $familyRepository->findAllByStreetOrder(
                 $secondaryId,
