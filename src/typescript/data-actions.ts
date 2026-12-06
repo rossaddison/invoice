@@ -137,12 +137,21 @@ export function legacyConfirmMessage(el: HTMLElement | null): string | null {
     if (el === null || el.dataset['confirm'] !== undefined) {
         return null;
     }
-    const match = /^\s*return\s+confirm\(\s*(["'])([\s\S]*)\1\s*\)\s*;?\s*$/.exec(el.getAttribute('onclick') ?? '');
-    if (match === null) {
+    // plain string steps, not one regular expression with a run of optional whitespace: that backtracks badly
+    let attribute = (el.getAttribute('onclick') ?? '').trim();
+    if (attribute.endsWith(';')) {
+        attribute = attribute.slice(0, -1).trimEnd();
+    }
+    const call = /^return\s+confirm\(/.exec(attribute);
+    if (call === null || !attribute.endsWith(')')) {
         return null;
     }
-    const quote = match[1];
-    const body = match[2] ?? '';
+    const argument = attribute.slice(call[0].length, -1).trim();
+    const quote = argument.charAt(0);
+    if ((quote !== '"' && quote !== "'") || argument.length < 2 || !argument.endsWith(quote)) {
+        return null;
+    }
+    const body = argument.slice(1, -1);
     if (quote === '"') {
         try {
             return JSON.parse('"' + body + '"') as string;

@@ -10,11 +10,9 @@ use App\Invoice\CategorySecondary\CategorySecondaryRepository;
 use App\Infrastructure\Persistence\Dwelling\Dwelling;
 use App\Infrastructure\Persistence\Family\Family;
 use App\Invoice\Dwelling\DwellingRepository;
-use App\Invoice\Family\FamilyController;
-use App\Invoice\Family\FamilyCustomFieldProcessor;
+use App\Invoice\Family\FamilyStreetOrderController;
 use App\Invoice\Family\FamilyRepository;
 use App\Invoice\Family\FamilyService;
-use App\Invoice\FamilyCustom\FamilyCustomService;
 use App\Invoice\Setting\SettingRepository;
 use App\Service\WebControllerService;
 use App\User\UserService;
@@ -125,10 +123,8 @@ final class FamilyStreetOrderFilterTest
         $flash->shouldReceive('has')->andReturn(false);
         $flash->shouldReceive('get')->andReturn([]);
 
-        $controller = new FamilyController(
+        $controller = new FamilyStreetOrderController(
             TypedMock::of(FamilyService::class),
-            TypedMock::of(FamilyCustomService::class),
-            TypedMock::of(FamilyCustomFieldProcessor::class),
             TypedMock::of(DataResponseFactoryInterface::class),
             $urlGenerator,
             $session,

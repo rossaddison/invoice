@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Auth\Permissions;
 use App\Invoice\Family\FamilyController;
+use App\Invoice\Family\FamilyStreetOrderController;
 use App\Invoice\Family\GenerateDwellingsAction;
 use App\Middleware\RoutePermission;
 use Yiisoft\DataResponse\Middleware\JsonDataResponseMiddleware;
@@ -83,19 +84,19 @@ return [
         Route::get('/family/street-order')
             ->name('family/streetOrder')
             ->middleware(RoutePermission::check(Permissions::EDIT_INV))
-            ->action([FamilyController::class, 'streetOrder']),
+            ->action([FamilyStreetOrderController::class, 'streetOrder']),
 
         // Cleaning run: the street order as a run sheet PDF, with the same category filters as the page
         Route::get('/family/street-order/pdf')
             ->name('family/streetOrderPdf')
             ->middleware(RoutePermission::check(Permissions::EDIT_INV))
-            ->action([FamilyController::class, 'streetOrderPdf']),
+            ->action([FamilyStreetOrderController::class, 'streetOrderPdf']),
 
         // Cleaning run: persist new street order (called by TypeScript drag-and-drop)
         Route::post('/family/reorder')
             ->name('family/reorder')
             ->middleware(RoutePermission::check(Permissions::EDIT_INV))
             ->middleware(JsonDataResponseMiddleware::class)
-            ->action([FamilyController::class, 'reorder']),
+            ->action([FamilyStreetOrderController::class, 'reorder']),
     ), // invoice
 ];

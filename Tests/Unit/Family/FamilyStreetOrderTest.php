@@ -13,7 +13,7 @@ use PHPUnit\Framework\TestCase;
  * Covers the pure logic in:
  *  - Family::getStreetSortOrder / setStreetSortOrder
  *  - FamilyService::saveStreetOrders() position assignment
- *  - FamilyController::reorder() body validation and ID normalisation
+ *  - FamilyStreetOrderController::reorder() body validation and ID normalisation
  *  - TypeScript midpoint insertion (family-street-order.ts), mirrored in PHP
  *  - collectIds() filtering, position badge numbering, URL body construction
  *  - ReorderResponse success/failure branching
@@ -186,7 +186,7 @@ final class FamilyStreetOrderTest extends TestCase
     }
 
     // -----------------------------------------------------------------------
-    // FamilyController::reorder() — body validation logic
+    // FamilyStreetOrderController::reorder() — body validation logic
     //
     // Mirrors:
     //   !is_array($body) || !isset($body['order']) || !is_array($body['order'])
@@ -253,7 +253,7 @@ final class FamilyStreetOrderTest extends TestCase
     }
 
     // -----------------------------------------------------------------------
-    // FamilyController::reorder() — ID normalisation
+    // FamilyStreetOrderController::reorder() — ID normalisation
     //
     // Mirrors: array_values(array_map('intval', $body['order']))
     // -----------------------------------------------------------------------

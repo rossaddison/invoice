@@ -49,7 +49,7 @@ src/Invoice/Asset/rebuild/js/invoice-typescript-iife.js
 resources/views/invoice/family/street_order.php   ← renders <ul> + CSRF input
 
 src/Invoice/Family/
-    FamilyController.php   ← streetOrder() GET + reorder() POST
+    FamilyStreetOrderController.php   ← streetOrder() GET + reorder() POST
     FamilyService.php      ← saveStreetOrders(int[] $ids)
     FamilyRepository.php   ← findAllByStreetOrder(): EntityReader
 
@@ -57,8 +57,8 @@ src/Infrastructure/Persistence/Family/Family.php
     street_sort_order (?int, indexed)
 
 config/common/routes/routes.php
-    GET  /family/street-order  → FamilyController::streetOrder()
-    POST /family/reorder       → FamilyController::reorder()
+    GET  /family/street-order  → FamilyStreetOrderController::streetOrder()
+    POST /family/reorder       → FamilyStreetOrderController::reorder()
 ```
 
 ## Data Flow
@@ -96,7 +96,7 @@ config/common/routes/routes.php
 |------|------|
 | [src/typescript/family-street-order.ts](../typescript/family-street-order.ts) | TypeScript drag-and-drop logic and fetch POST |
 | [resources/views/invoice/family/street_order.php](../../resources/views/invoice/family/street_order.php) | Server-rendered view: list, CSRF input, status div |
-| [src/Invoice/Family/FamilyController.php](../Invoice/Family/FamilyController.php) | `streetOrder()` and `reorder()` actions |
+| [src/Invoice/Family/FamilyStreetOrderController.php](../Invoice/Family/FamilyStreetOrderController.php) | `streetOrder()` and `reorder()` actions |
 | [src/Invoice/Family/FamilyService.php](../Invoice/Family/FamilyService.php) | `saveStreetOrders(int[] $ids)` persistence loop |
 | [src/Invoice/Family/FamilyRepository.php](../Invoice/Family/FamilyRepository.php) | `findAllByStreetOrder(): EntityReader` |
 | [src/Infrastructure/Persistence/Family/Family.php](../Infrastructure/Persistence/Family/Family.php) | `street_sort_order` column, getter, setter |

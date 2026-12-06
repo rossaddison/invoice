@@ -108,12 +108,10 @@ final class DwellingRepository extends Select\Repository
         if ([] === $familyIds) {
             return [];
         }
-        /** @var list<Dwelling> $dwellings */
-        $dwellings = $this->select()
+        return $this->select()
             ->where(['active' => true, 'family_id' => ['in' => new Parameter($familyIds)]])
             ->orderBy(['family_id' => 'asc', 'house_number_numeric' => 'asc', 'house_number_suffix' => 'asc'])
             ->fetchAll();
-        return $dwellings;
     }
 
     /**
