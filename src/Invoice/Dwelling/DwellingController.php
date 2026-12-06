@@ -101,6 +101,13 @@ final class DwellingController extends BaseController
             ->withPageSize($settingRepository->positiveListLimit())
             ->withCurrentPage($currentPageNeverZero)
             ->withToken(PageToken::next((string) $currentPageNeverZero));
+        // deleting the last dwelling on the last page returns to a page that is no longer there: show the last page
+        $totalPages = $paginator->getTotalPages();
+        if ($totalPages >= 1 && $currentPageNeverZero > $totalPages) {
+            $paginator = $paginator
+                ->withCurrentPage($totalPages)
+                ->withToken(PageToken::next((string) $totalPages));
+        }
         $parameters = [
             'dwellings' => $dwellings,
             'paginator' => $paginator,
@@ -253,18 +260,20 @@ final class DwellingController extends BaseController
         DwellingRepository $dwellingRepository,
         #[RouteArgument('id')]
         int $id,
+        Request $request,
     ): Response {
+        // back to the street, Active/Inactive choice and page the delete link was clicked on
+        $listReturn = DwellingListReturn::fromQueryParams($request->getQueryParams());
         try {
             $dwelling = $this->dwelling($dwellingRepository, $id);
             if ($dwelling) {
                 $this->dwellingService->deleteDwelling($dwelling);
                 $this->flashMessage('info', $this->translator->translate('record.successfully.deleted'));
-                return $this->webService->getRedirectResponse('dwelling/index');
             }
-            return $this->webService->getRedirectResponse('dwelling/index');
+            return $this->webService->getRedirectResponse('dwelling/index', [], $listReturn);
         } catch (Exception $e) {
             $this->flashMessage('danger', $e->getMessage());
-            return $this->webService->getRedirectResponse('dwelling/index');
+            return $this->webService->getRedirectResponse('dwelling/index', [], $listReturn);
         }
     }
 

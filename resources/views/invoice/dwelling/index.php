@@ -116,9 +116,9 @@ $columns = [
         ),
         new ActionButton(
             content: '❌',
-            url: function (Dwelling $model) use ($urlGenerator): string {
+            url: function (Dwelling $model) use ($urlGenerator, $listReturn): string {
                 /** @psalm-suppress InvalidArgument */
-                return $urlGenerator->generate('dwelling/delete', ['id' => $model->reqId()]);
+                return $urlGenerator->generate('dwelling/delete', ['id' => $model->reqId()], $listReturn);
             },
             attributes: [
                 'title' => $translator->translate('delete'),
