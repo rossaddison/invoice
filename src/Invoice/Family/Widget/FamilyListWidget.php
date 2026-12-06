@@ -205,11 +205,20 @@ final class FamilyListWidget extends Widget
             ->content('➕')
             ->render();
 
+        // opens the street order page on the run and area chosen in the filters
+        $streetOrder = (new A())
+            ->href($ug->generate('family/streetOrder', [], $this->filterQueryParameters()))
+            ->addClass('btn btn-outline-primary ms-1')
+            ->addAttributes(['hx-boost' => 'false', 'title' => $t->translate('street.order')])
+            ->content('🚦 ' . $t->translate('street.order'))
+            ->render();
+
         return (new Form())
                 ->post($ug->generate(self::ROUTE_INDEX))
                 ->csrf($this->csrf)
                 ->open()
             . $addFamily
+            . $streetOrder
             . $this->generateControls($generateProductsButton)
             . (new Div())->addClass(self::DIV_FLOAT)->content($toolbarFilter)->encode(false)->render()
             . (new Div())->addClass(self::DIV_FLOAT)->content($toolbarReset)->encode(false)->render()

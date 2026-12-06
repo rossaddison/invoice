@@ -129,4 +129,12 @@ final class FamilyListWidgetDwellingButtonTest
         Assert::true(str_contains($html, '<option value="8" selected>'));
         Assert::false(str_contains($html, '<option value="4" selected>'));
     }
+
+    public function theStreetOrderPageHasItsOwnLinkButton(): void
+    {
+        $html = $this->toolbar(false, 3, 8);
+
+        Assert::true(str_contains($html, 'href="/invoice/family/streetOrder"'));
+        Assert::true(str_contains($html, 'street.order'));
+    }
 }
