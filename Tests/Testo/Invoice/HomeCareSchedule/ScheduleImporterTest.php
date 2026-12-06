@@ -22,7 +22,7 @@ use Testo\Test;
 #[Test]
 final class ScheduleImporterTest
 {
-    private const string TEXT = "NOVEMBER\n2 - Bellshill 1 (Andy & Dan)\n3 - Dunf 2 (\" & \")\n4\n";
+    private const string TEXT = "NOVEMBER\n2 - Virtualton 1 (Dave & Bill)\n3 - Samp 2 (\" & \")\n4\n";
 
     /**
      * @param list<HomeCareRunDay> $saved filled with every day saved
@@ -53,14 +53,14 @@ final class ScheduleImporterTest
 
         $suggested = $this->importer($saved, $aliases)->suggest(
             $schedule,
-            [5 => 'Bellshill 1', 6 => 'Dunfermline 2'],
-            [11 => 'Andrew', 12 => 'Daniel']
+            [5 => 'Virtualton 1', 6 => 'Sampleton 2'],
+            [11 => 'David', 12 => 'William']
         );
 
-        Assert::same($suggested['runs']['Bellshill 1'], 5);
-        Assert::same($suggested['runs']['Dunf 2'], 6);
-        Assert::same($suggested['workers']['Andy'], 11);
-        Assert::same($suggested['workers']['Dan'], 12);
+        Assert::same($suggested['runs']['Virtualton 1'], 5);
+        Assert::same($suggested['runs']['Samp 2'], 6);
+        Assert::same($suggested['workers']['Dave'], 11);
+        Assert::same($suggested['workers']['Bill'], 12);
     }
 
     public function saveWritesResolvedDaysAndRemembersTheNames(): void
@@ -71,8 +71,8 @@ final class ScheduleImporterTest
 
         $result = $this->importer($saved, $aliases)->save(
             $schedule,
-            ['Bellshill 1' => 5, 'Dunf 2' => 6],
-            ['Andy' => 11, 'Dan' => 12]
+            ['Virtualton 1' => 5, 'Samp 2' => 6],
+            ['Dave' => 11, 'Bill' => 12]
         );
 
         Assert::same($result->created, 2);
@@ -92,11 +92,11 @@ final class ScheduleImporterTest
         $aliases = [];
         $schedule = (new RunScheduleParser())->parse(self::TEXT, 2026, 11);
 
-        $result = $this->importer($saved, $aliases)->save($schedule, ['Bellshill 1' => 5], ['Andy' => 11]);
+        $result = $this->importer($saved, $aliases)->save($schedule, ['Virtualton 1' => 5], ['Dave' => 11]);
 
         Assert::same($result->created, 1);
         Assert::same($result->skippedDates, ['2026-11-03']);
-        Assert::same($result->droppedCrewNames, ['Dan']);
+        Assert::same($result->droppedCrewNames, ['Bill']);
         Assert::same($saved[0]->getCrewWorkerIds(), [11]);
     }
 }

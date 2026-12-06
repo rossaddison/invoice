@@ -67,8 +67,8 @@ final class CategorySecondaryServiceTest
         $e->twice()->with($model);
 
         $service = $this->makeService($repository);
-        $service->saveCategorySecondary($model, ['name' => 'Bellshill 1', 'start_postcode' => ' ml1 2fd ']);
-        Assert::same('ML1 2FD', $model->getStartPostcode());
+        $service->saveCategorySecondary($model, ['name' => 'Virtual Town 1', 'start_postcode' => ' zz1 2ab ']);
+        Assert::same('ZZ1 2AB', $model->getStartPostcode());
 
         $service->saveCategorySecondary($model, ['start_postcode' => '']);
         Assert::null($model->getStartPostcode());

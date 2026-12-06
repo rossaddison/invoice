@@ -16,35 +16,35 @@ use Testo\Test;
 final class RunHouseListParserTest
 {
     private const string SAMPLE = <<<'TEXT'
-LOCHNAGAR (Monthlies) 15th October 26
-BERRYHILL 3 MAN RUN CDR
+VIRTUAL AREA (Monthlies) 15th October 26
+VIRTUAL 3 MAN RUN CDR
 People are complaining on the Facebook page
 
-BERRYHILL CRESCENT   ML2 0NE
+VIRTUAL CRESCENT   ZZ2 1AA
 3  Bi Monthly Leave in October
-GEORGE VIEW ( on your right just behind you.)   FPS CARD PUT THROUGH DOOR EACH TIME
+SPECIMEN VIEW ( on your right just behind you.)   FPS CARD PUT THROUGH DOOR EACH TIME
 3 MUST BE CLEANED !!!!!!!!!!!card through Door
 14
 18  fronts only
 41 CANCELLED
 ......................................
-SOUTH LINE VIEW  ML2 0NH (4)
+SAMPLE LINE VIEW  ZZ3 1AA (4)
 3
 13
 17
 21 BLADE WINDOWS BACK AND FRONT PAYING EXTRA FOR THIS
-BERRYHILL CONTINUES
+VIRTUAL CONTINUES
 DO NOT CLEAN 83
 81
 114 new
 132 KNOCK DOOR TO OPEN GATE SHE WORKS FROM HOME!!!!
 Wind in drive out of the estate - turn right.
-MONTGOMERY CRESCENT ML2 0DH    (1)
+EXAMPLE CRESCENT ZZ4 1AA    (1)
 10 NEW START IN October FIRST CLEAN
-SHIELD RD ML1 2LP
+TEST RD ZZ5 1AA
 462
-LAMH RECYCLNG
-TOUL GARDENS   ML1 2FE (8)
+SAMPLE RECYCLING
+DEMO GARDENS   ZZ6 1AA (8)
 2
 6
 TEXT;
@@ -53,18 +53,18 @@ TEXT;
     {
         $run = (new RunHouseListParser())->parse(self::SAMPLE);
 
-        Assert::same($run->title, 'LOCHNAGAR (Monthlies) 15th October 26');
-        Assert::same($run->headerNotes, ['BERRYHILL 3 MAN RUN CDR', 'People are complaining on the Facebook page']);
+        Assert::same($run->title, 'VIRTUAL AREA (Monthlies) 15th October 26');
+        Assert::same($run->headerNotes, ['VIRTUAL 3 MAN RUN CDR', 'People are complaining on the Facebook page']);
     }
 
     public function streetsAreReadInDrivingOrderWithTheirPostcodes(): void
     {
         $run = (new RunHouseListParser())->parse(self::SAMPLE);
 
-        Assert::same($run->streets(), ['Berryhill Crescent', 'George View', 'South Line View', 'Montgomery Crescent', 'Shield Rd', 'Toul Gardens']);
+        Assert::same($run->streets(), ['Virtual Crescent', 'Specimen View', 'Sample Line View', 'Example Crescent', 'Test Rd', 'Demo Gardens']);
         $segments = $run->segments;
-        Assert::same($segments[0]->postcode, 'ML2 0NE');
-        Assert::same($segments[2]->postcode, 'ML2 0NH');
+        Assert::same($segments[0]->postcode, 'ZZ2 1AA');
+        Assert::same($segments[2]->postcode, 'ZZ3 1AA');
         Assert::same($segments[2]->declaredCount, 4);
     }
 
@@ -73,20 +73,20 @@ TEXT;
         $run = (new RunHouseListParser())->parse(self::SAMPLE);
 
         $later = $run->segments[3];
-        Assert::same($later->street, 'Berryhill Crescent');
+        Assert::same($later->street, 'Virtual Crescent');
         Assert::true($later->continues);
-        Assert::same($later->postcode, 'ML2 0NE');
+        Assert::same($later->postcode, 'ZZ2 1AA');
         Assert::same(array_map(static fn (RunHouse $h): string => $h->number, $later->houses), ['83', '81', '114', '132']);
     }
 
     public function whatIsWrittenBesideAHouseBecomesFlagsAndKeepsTheNote(): void
     {
         $run = (new RunHouseListParser())->parse(self::SAMPLE);
-        $berryhill = $run->segments[0]->houses;
+        $virtualHouses = $run->segments[0]->houses;
         $george = $run->segments[1]->houses;
 
-        Assert::same($berryhill[0]->number, '3');
-        Assert::true($berryhill[0]->has(RunHouse::FLAG_BI_MONTHLY));
+        Assert::same($virtualHouses[0]->number, '3');
+        Assert::true($virtualHouses[0]->has(RunHouse::FLAG_BI_MONTHLY));
         Assert::true($george[0]->has(RunHouse::FLAG_CARD));
         Assert::same($george[1]->note, '');
         Assert::same($george[2]->flags, [RunHouse::FLAG_FRONTS_ONLY]);
@@ -102,7 +102,7 @@ TEXT;
         $run = (new RunHouseListParser())->parse(self::SAMPLE);
 
         Assert::true(in_array('Wind in drive out of the estate - turn right.', $run->segments[3]->notes, true));
-        Assert::true(in_array('LAMH RECYCLNG', $run->segments[5]->notes, true));
+        Assert::true(in_array('SAMPLE RECYCLING', $run->segments[5]->notes, true));
     }
 
     public function aDeclaredCountThatDisagreesWithTheHousesFoundIsAWarning(): void
@@ -110,27 +110,27 @@ TEXT;
         $run = (new RunHouseListParser())->parse(self::SAMPLE);
 
         Assert::same(count($run->warnings), 1);
-        Assert::true(str_contains($run->warnings[0], 'Toul Gardens says (8) but 2 houses were found'));
+        Assert::true(str_contains($run->warnings[0], 'Demo Gardens says (8) but 2 houses were found'));
     }
 
     public function theCanonicalFormNumbersEveryHouseInDrivingOrder(): void
     {
         $canonical = (new RunHouseListParser())->parse(self::SAMPLE)->toCanonical();
 
-        Assert::same($canonical['title'], 'LOCHNAGAR (Monthlies) 15th October 26');
+        Assert::same($canonical['title'], 'VIRTUAL AREA (Monthlies) 15th October 26');
         Assert::same($canonical['houses'][0]['sequence'], 1);
-        Assert::same($canonical['houses'][0]['street'], 'Berryhill Crescent');
-        Assert::same($canonical['houses'][0]['postcode'], 'ML2 0NE');
+        Assert::same($canonical['houses'][0]['street'], 'Virtual Crescent');
+        Assert::same($canonical['houses'][0]['postcode'], 'ZZ2 1AA');
         Assert::same(array_column($canonical['houses'], 'sequence'), range(1, count($canonical['houses'])));
     }
     public function aMixedCaseStreetWithAPostcodeIsAStreetAndAHouseBeforeAnyStreetIsAHeaderNote(): void
     {
-        $run = (new RunHouseListParser())->parse("\u{FEFF}GLENEAGLES RUN\n\n6 SKYE REQUEST BY CUSTOMER\n\nSkye G74 2BU\n\n2\n\n4\n");
+        $run = (new RunHouseListParser())->parse("\u{FEFF}SAMPLE RUN\n\n6 DEMO REQUEST BY CUSTOMER\n\nDemo ZZ7 1AA\n\n2\n\n4\n");
 
-        Assert::same($run->title, 'GLENEAGLES RUN');
-        Assert::same($run->headerNotes, ['6 SKYE REQUEST BY CUSTOMER']);
-        Assert::same($run->segments[0]->street, 'Skye');
-        Assert::same($run->segments[0]->postcode, 'G74 2BU');
+        Assert::same($run->title, 'SAMPLE RUN');
+        Assert::same($run->headerNotes, ['6 DEMO REQUEST BY CUSTOMER']);
+        Assert::same($run->segments[0]->street, 'Demo');
+        Assert::same($run->segments[0]->postcode, 'ZZ7 1AA');
         Assert::same(count($run->segments[0]->houses), 2);
         Assert::same($run->warnings, []);
     }

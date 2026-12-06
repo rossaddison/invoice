@@ -111,7 +111,7 @@ final readonly class ScheduleNameMatcher
 
     /**
      * True when each word of the query is the start of the candidate's word in the same place
-     * ("e kilbride" of "east kilbride"). For a person's first name only a known short form counts
+     * ("e town" of "east town"). For a person's first name only a known short form counts
      * ("Andy" for "Andrew"): a bare prefix is too loose, since "Sam" starts "Samantha" and "Dan"
      * starts "Danielle", who are different people.
      */

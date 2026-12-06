@@ -14,17 +14,17 @@ use Testo\Test;
 final class RunSheetCsvTest
 {
     private const string SHEET = "street,postcode,number,client_name,phone,price,note,flags\r\n"
-        . "Berryhill Crescent,ML2 0NE,14,Mrs Smith,07700 900123,12.5,gate sticks,fronts_only new\r\n"
-        . "Berryhill Crescent,,16,,,,,\r\n"
-        . "Shield Rd,ml12lp,462,\"O'Neil, J\",,abc,,bogus\r\n"
-        . ",ML1 2LP,5,,,,,\r\n";
+        . "Virtual Crescent,ZZ2 1AA,14,Mrs Virtual,07700 900123,12.5,gate sticks,fronts_only new\r\n"
+        . "Virtual Crescent,,16,,,,,\r\n"
+        . "Test Rd,zz31aa,462,\"O'Virtual, J\",,abc,,bogus\r\n"
+        . ",ZZ3 1AA,5,,,,,\r\n";
 
     public function aSheetIsRecognisedByItsHeader(): void
     {
         $csv = new RunSheetCsv();
         Assert::true($csv->isSheet(self::SHEET));
         Assert::true($csv->isSheet("\xEF\xBB\xBFStreet;postcode;number\n"));
-        Assert::false($csv->isSheet("RUN ONE\nBERRYHILL CRESCENT ML2 0NE\n14\n"));
+        Assert::false($csv->isSheet("RUN ONE\nVIRTUAL CRESCENT ZZ2 1AA\n14\n"));
     }
 
     public function rowsBecomeSegmentsWithClientDetails(): void
@@ -32,17 +32,17 @@ final class RunSheetCsvTest
         $run = (new RunSheetCsv())->parse(self::SHEET);
 
         Assert::same(count($run->segments), 2);
-        Assert::same($run->segments[0]->street, 'Berryhill Crescent');
-        Assert::same($run->segments[0]->postcode, 'ML2 0NE');
+        Assert::same($run->segments[0]->street, 'Virtual Crescent');
+        Assert::same($run->segments[0]->postcode, 'ZZ2 1AA');
         Assert::same(count($run->segments[0]->houses), 2);
         $house = $run->segments[0]->houses[0];
-        Assert::same($house->clientName, 'Mrs Smith');
+        Assert::same($house->clientName, 'Mrs Virtual');
         Assert::same($house->phone, '07700 900123');
         Assert::same($house->price, 12.5);
         Assert::true($house->has(RunHouse::FLAG_FRONTS_ONLY));
         Assert::true($house->has(RunHouse::FLAG_NEW));
-        Assert::same($run->segments[1]->postcode, 'ML1 2LP');
-        Assert::same($run->segments[1]->houses[0]->clientName, "O'Neil, J");
+        Assert::same($run->segments[1]->postcode, 'ZZ3 1AA');
+        Assert::same($run->segments[1]->houses[0]->clientName, "O'Virtual, J");
     }
 
     public function problemsAreWarnedAbout(): void
@@ -58,7 +58,7 @@ final class RunSheetCsvTest
 
     public function theTemplateForARunReadsBackTheSame(): void
     {
-        $parsed = (new RunHouseListParser())->parse("RUN ONE\nBERRYHILL CRESCENT ML2 0NE (2)\n14\n16 fronts only\n");
+        $parsed = (new RunHouseListParser())->parse("RUN ONE\nVIRTUAL CRESCENT ZZ2 1AA (2)\n14\n16 fronts only\n");
         $csv = new RunSheetCsv();
         $sheet = $csv->template($parsed);
         $back = $csv->parse($sheet);
@@ -67,7 +67,7 @@ final class RunSheetCsvTest
         Assert::same($back->houseCount(), 2);
         Assert::same($back->segments[0]->houses[1]->number, '16');
         Assert::true($back->segments[0]->houses[1]->has(RunHouse::FLAG_FRONTS_ONLY));
-        Assert::same($back->segments[0]->postcode, 'ML2 0NE');
+        Assert::same($back->segments[0]->postcode, 'ZZ2 1AA');
     }
 
     public function theBlankTemplateHasTheHeaderAndAnExample(): void
