@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Infrastructure\Persistence\Dwelling\Dwelling;
 use App\Infrastructure\Persistence\Family\Family;
 use App\Invoice\Asset\ReportAsset;
 use Yiisoft\Html\Html as H;
@@ -13,7 +14,8 @@ use Yiisoft\Html\Html as H;
  * @var Yiisoft\Translator\TranslatorInterface $translator
  * @var Yiisoft\View\WebView $this
  * @var string $title
- * @var Yiisoft\Data\Cycle\Reader\EntityReader $streets
+ * @psalm-var list<Family> $streets
+ * @psalm-var array<int, list<Dwelling>> $dwellingsByStreet the active dwellings of each street id, in house-number order
  * @psalm-var array<array-key, string> $categories category (primary, a run) id => name
  * @var int $categoryId 0 = every category
  * @psalm-var array<array-key, string> $secondaries the area choices of the page
@@ -58,7 +60,6 @@ $this->beginPage();
     </tr>
     <?php
     $position = 1;
-    /** @var Family $street */
     foreach ($streets as $street) { ?>
     <tr>
         <td><?= $position; ?></td>
@@ -68,6 +69,24 @@ $this->beginPage();
         <td><?= H::encode($allAreas[$street->getCategorySecondaryId() ?? 0] ?? ''); ?></td>
     </tr>
     <?php
+        // the street's active dwellings, in house-number order, each with its flat, water point, pull point and note
+        $houses = [];
+        foreach ($dwellingsByStreet[$street->reqId()] ?? [] as $dwelling) {
+            $flat = $dwelling->getFlatUnit() ?? '';
+            $note = $dwelling->getNote() ?? '';
+            $houses[] = '<span style="white-space:nowrap;"><strong>' . H::encode($dwelling->getHouseNumberDisplay()) . '</strong>'
+                . ('' !== $flat ? ' (' . H::encode($flat) . ')' : '')
+                . ($dwelling->hasWaterPoint() ? ' 💧' : '')
+                . ($dwelling->isPullPoint() ? ' 📍' : '')
+                . ('' !== $note ? ' – ' . H::encode($note) : '')
+                . '</span>';
+        }
+        if ([] !== $houses) { ?>
+    <tr>
+        <td></td>
+        <td colspan="4"><?= implode('; ', $houses); ?></td>
+    </tr>
+    <?php }
         $position++;
     } ?>
 </table>

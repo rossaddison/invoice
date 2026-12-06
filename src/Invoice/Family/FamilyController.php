@@ -8,6 +8,7 @@ use App\Invoice\BaseController;
 use App\Infrastructure\Persistence\Family\Family;
 use App\Infrastructure\Persistence\FamilyCustom\FamilyCustom;
 use App\Infrastructure\Persistence\Product\Product;
+use App\Invoice\Dwelling\DwellingRepository as DwR;
 use App\Invoice\Enum\ProductType;
 use App\Invoice\Family\Widget\FamilyListWidget;
 use App\Invoice\Helpers\MpdfHelper;
@@ -518,9 +519,16 @@ final class FamilyController extends BaseController
         fR $familyRepository,
         csR $categorySecondaryRepository,
         cpR $categoryPrimaryRepository,
+        DwR $dwellingRepository,
     ): Response|string {
         $title = $this->translator->translate('street.order.run.sheet');
-        $html = $this->streetOrderPdfHtml($request, $familyRepository, $categorySecondaryRepository, $categoryPrimaryRepository);
+        $html = $this->streetOrderPdfHtml(
+            $request,
+            $familyRepository,
+            $categorySecondaryRepository,
+            $categoryPrimaryRepository,
+            $dwellingRepository,
+        );
         $mpdfHelper = new MpdfHelper($this->translator);
         $mpdfHelper->orientation = MpdfHelper::ORIENT_LANDSCAPE;
         /** @psalm-suppress MixedReturnStatement */
@@ -539,6 +547,7 @@ final class FamilyController extends BaseController
         fR $familyRepository,
         csR $categorySecondaryRepository,
         cpR $categoryPrimaryRepository,
+        DwR $dwellingRepository,
     ): string {
         $filtered = $this->streetOrderFiltered(
             $request->getQueryParams(),
@@ -546,10 +555,21 @@ final class FamilyController extends BaseController
             $categorySecondaryRepository,
             $categoryPrimaryRepository,
         );
-        return $this->webViewRenderer->renderPartialAsString('//invoice/family/street_order_pdf', $filtered + [
+        // the streets are read once, so their active dwellings can be fetched in one query and listed under each street
+        /** @var list<Family> $streets */
+        $streets = iterator_to_array($filtered['streets'], false);
+        $dwellingsByStreet = [];
+        foreach ($dwellingRepository->repoActiveByFamilyIdsQuery(
+            array_map(static fn (Family $street): int => $street->reqId(), $streets),
+        ) as $dwelling) {
+            $dwellingsByStreet[$dwelling->getFamilyId() ?? 0][] = $dwelling;
+        }
+        return $this->webViewRenderer->renderPartialAsString('//invoice/family/street_order_pdf', [
+            'streets'           => $streets,
+            'dwellingsByStreet' => $dwellingsByStreet,
             'title'    => $this->translator->translate('street.order.run.sheet'),
             'allAreas' => $categorySecondaryRepository->optionsDataCategorySecondaries(),
-        ]);
+        ] + $filtered);
     }
 
     /**

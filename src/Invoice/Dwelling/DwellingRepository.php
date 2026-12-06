@@ -96,6 +96,27 @@ final class DwellingRepository extends Select\Repository
     }
 
     /**
+     * The active dwellings of several streets at once, street by street and in house-number order (12, 12A, 13): what a
+     * street order run sheet lists under each street, in one query instead of one per street.
+     *
+     * @param list<int> $familyIds
+     *
+     * @return list<Dwelling>
+     */
+    public function repoActiveByFamilyIdsQuery(array $familyIds): array
+    {
+        if ([] === $familyIds) {
+            return [];
+        }
+        /** @var list<Dwelling> $dwellings */
+        $dwellings = $this->select()
+            ->where(['active' => true, 'family_id' => ['in' => new Parameter($familyIds)]])
+            ->orderBy(['family_id' => 'asc', 'house_number_numeric' => 'asc', 'house_number_suffix' => 'asc'])
+            ->fetchAll();
+        return $dwellings;
+    }
+
+    /**
      * All Dwellings on a given street (Family), ordered for round-walking: street position established by
      * Family.street_sort_order elsewhere, house order here by house_number_numeric then house_number_suffix
      * so "12" sorts before "12A" before "13" — a single string column couldn't do that.

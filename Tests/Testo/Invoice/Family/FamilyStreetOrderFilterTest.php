@@ -7,6 +7,9 @@ namespace Tests\Testo\Invoice\Family;
 use App\Auth\Permissions;
 use App\Invoice\CategoryPrimary\CategoryPrimaryRepository;
 use App\Invoice\CategorySecondary\CategorySecondaryRepository;
+use App\Infrastructure\Persistence\Dwelling\Dwelling;
+use App\Infrastructure\Persistence\Family\Family;
+use App\Invoice\Dwelling\DwellingRepository;
 use App\Invoice\Family\FamilyController;
 use App\Invoice\Family\FamilyCustomFieldProcessor;
 use App\Invoice\Family\FamilyRepository;
@@ -45,11 +48,32 @@ final class FamilyStreetOrderFilterTest
     /** @var array<string, mixed> the last partial (the PDF's HTML) and what it was given */
     private array $partial = [];
 
+    /** @var list<int> the street ids the PDF asked the dwelling repository about */
+    private array $askedForDwellings = [];
+
     /** @var list<array{int, int}> */
     private array $asked = [];
 
     /** @var list<list<int>> the areas of the chosen category handed to the query, one list per visit */
     private array $askedAreas = [];
+
+    /** A dwelling repository that hands back one note-bearing dwelling for street 7, and keeps the street ids it was asked about. */
+    private function dwellings(): DwellingRepository
+    {
+        /** @var DwellingRepository&m\MockInterface $dwellings */
+        $dwellings = m::mock(DwellingRepository::class);
+        $dwellings->shouldReceive('repoActiveByFamilyIdsQuery')->andReturnUsing(
+            function (array $familyIds): array {
+                /** @var list<int> $familyIds */
+                $this->askedForDwellings = $familyIds;
+                $dwelling = new Dwelling(family_id: 7, house_number_numeric: 12, note: 'Virtual note');
+
+                return [$dwelling];
+            },
+        );
+
+        return $dwellings;
+    }
 
     /**
      * @param array<string, string> $query
@@ -57,6 +81,7 @@ final class FamilyStreetOrderFilterTest
     private function visit(array $query, bool $pdf = false): void
     {
         $this->partial = [];
+        $this->askedForDwellings = [];
         $this->rendered = [];
         $this->asked = [];
         $this->askedAreas = [];
@@ -126,7 +151,9 @@ final class FamilyStreetOrderFilterTest
                 $reader = TypedMock::of(EntityReader::class);
                 // the page also reads the category's streets for its route, so the reader must be iterable
                 $reader->shouldReceive('getIterator')->andReturnUsing(static function (): \Generator {
-                    yield from [];
+                    $street = new Family(family_name: 'Virtual Lane');
+                    $street->setId(7);
+                    yield $street;
                 });
 
                 return $reader;
@@ -144,7 +171,7 @@ final class FamilyStreetOrderFilterTest
         $request->shouldReceive('getQueryParams')->andReturn($query);
 
         if ($pdf) {
-            $controller->streetOrderPdfHtml($request, $families, $secondaries, $categories);
+            $controller->streetOrderPdfHtml($request, $families, $secondaries, $categories, $this->dwellings());
 
             return;
         }
@@ -241,5 +268,23 @@ final class FamilyStreetOrderFilterTest
         Assert::same($this->partial['allAreas'], [3 => 'Virtual Area A', 4 => 'Virtual Area B']);
         Assert::same($this->partial['title'], 'street.order.run.sheet');
         Assert::same($this->partial['routeLegs'], []);
+    }
+
+    public function theRunSheetPdfListsEachStreetsActiveDwellingsWithTheirNotes(): void
+    {
+        $this->visit([], true);
+
+        // the dwellings of all the listed streets are fetched in one query, and handed over grouped by street
+        Assert::same($this->askedForDwellings, [7]);
+        $this->assertGroupedBy7($this->partial['dwellingsByStreet']);
+    }
+
+    private function assertGroupedBy7(mixed $grouped): void
+    {
+        Assert::true(is_array($grouped));
+        Assert::same(array_keys($grouped), [7]);
+        /** @var array<int, list<Dwelling>> $grouped */
+        Assert::same($grouped[7][0]->getNote(), 'Virtual note');
+        Assert::same($grouped[7][0]->getHouseNumberDisplay(), '12');
     }
 }
