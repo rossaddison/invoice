@@ -12,6 +12,7 @@ use App\Infrastructure\Persistence\Inv\Inv;
 use App\Infrastructure\Persistence\InvItem\InvItem;
 use App\Infrastructure\Persistence\Product\Product;
 use App\Infrastructure\Persistence\User\User;
+use App\Invoice\CategorySecondary\CategorySecondaryRepository;
 use App\Invoice\CategorySecondary\CategorySecondaryService;
 use App\Invoice\Client\ClientDwellingRepository;
 use App\Invoice\Client\ClientRepository;
@@ -47,7 +48,7 @@ use Testo\Test;
 #[Test]
 final class RunImportServiceTest
 {
-    private const string TEXT = "RUN ONE\nBERRYHILL CRESCENT ML2 0NE (3)\n3\n14\n41 CANCELLED\nSHIELD RD ML1 2LP\n462\n";
+    private const string TEXT = "RUN ONE\nVIRTUAL CRESCENT ZZ1 1AA (3)\n3\n14\n41 CANCELLED\nTEST RD ZZ1 2AA\n462\n";
 
     /** @var array<string, m\MockInterface> */
     private array $mocks = [];
@@ -82,7 +83,24 @@ final class RunImportServiceTest
         $existing->shouldReceive('getIterator')->andReturnUsing(static function () use ($existingFamilies): \Generator {
             yield from $existingFamilies;
         });
-        $fR->shouldReceive('repoCategorySecondaryIdQuery')->andReturn($existing);
+        $fR->shouldReceive('repoStreetsOfCategoryPrimaryQuery')->andReturnUsing(
+            /** @param list<int> $areaIds */
+            static function (int $primaryId, array $areaIds) use ($existing, &$log): EntityReader {
+                $log[] = 'streets-of-category:' . $primaryId . ':areas:' . implode(',', $areaIds);
+
+                return $existing;
+            }
+        );
+        // the existing area 9 is filed under category 3, which also has area 8; the form may send any category
+        $csR = $this->mock(CategorySecondaryRepository::class);
+        $csR->shouldReceive('repoCategorySecondaryQuery')->with(9)->andReturnUsing(static function (): CategorySecondary {
+            $area = new CategorySecondary();
+            $area->setCategoryPrimaryId(3);
+            return $area;
+        });
+        $csR->shouldReceive('optionsDataCategorySecondariesWithCategoryPrimaryId')->andReturnUsing(
+            static fn (int $primaryId): array => 3 === $primaryId ? [8 => 'Virtual Area A', 9 => 'Virtual Area B'] : [],
+        );
         $families = $this->mock(FamilyService::class);
         $families->shouldReceive('findOrCreateByStreetName')->andReturnUsing(
             static function (string $street) use (&$nextId, &$log): Family {
@@ -173,6 +191,7 @@ final class RunImportServiceTest
             $type = $parameter->getType();
             $class = $type instanceof \ReflectionNamedType ? $type->getName() : '';
             $args[$parameter->getName()] = match ($class) {
+                CategorySecondaryRepository::class => $csR,
                 CategorySecondaryService::class => $csService,
                 FamilyRepository::class => $fR,
                 FamilyService::class => $families,
@@ -227,14 +246,14 @@ final class RunImportServiceTest
         Assert::same($result->runId, 7);
         Assert::same($result->streetsCreated, 2);
         Assert::same($result->housesCreated, 3);
-        Assert::same($result->leftOut, ['41 Berryhill Crescent']);
+        Assert::same($result->leftOut, ['41 Virtual Crescent']);
         Assert::same($result->alreadyThere, []);
         Assert::true(in_array('run:Run One', $log, true));
-        Assert::true(in_array('street:Berryhill Crescent', $log, true));
-        Assert::true(in_array('street:Shield Rd', $log, true));
+        Assert::true(in_array('street:Virtual Crescent', $log, true));
+        Assert::true(in_array('street:Test Rd', $log, true));
         // the client is linked to the dwelling that was created for the house
-        Assert::true(in_array('client:3 Berryhill Crescent@3', $log, true));
-        Assert::true(in_array('client:462 Shield Rd@462', $log, true));
+        Assert::true(in_array('client:3 Virtual Crescent@3', $log, true));
+        Assert::true(in_array('client:462 Test Rd@462', $log, true));
         // a draft (status 1) invoice with the standard product at the given price
         Assert::true(in_array('item:product5:price12.5', $log, true));
         Assert::same(count(array_filter($log, static fn (string $l): bool => str_ends_with($l, ':status1'))), 3);
@@ -258,8 +277,8 @@ final class RunImportServiceTest
         Assert::false($result->runCreated);
         Assert::same($result->runId, 9);
         Assert::same($result->housesCreated, 2);
-        Assert::same($result->alreadyThere, ['14 Berryhill Crescent']);
-        Assert::false(in_array('client:14 Berryhill Crescent@14', $log, true));
+        Assert::same($result->alreadyThere, ['14 Virtual Crescent']);
+        Assert::false(in_array('client:14 Virtual Crescent@14', $log, true));
         Assert::false(in_array('run:', $log, true));
     }
 
@@ -270,7 +289,7 @@ final class RunImportServiceTest
         try {
             $this->service([], $log, [], true)->save(
                 (new RunHouseListParser())->parse("RUN ONE
-EXAMPLE CRESCENT AB1 2CD
+EXAMPLE CRESCENT ZZ1 3AA
 3
 "),
                 9,
@@ -312,6 +331,66 @@ EXAMPLE CRESCENT AB1 2CD
         Assert::same(count($orders), 1);
         // 41 (order 1) then 40 (order 2) stay first, the two streets met for the first time follow
         Assert::true(str_starts_with($orders[0], 'order:41,40,'));
+        Assert::same(count(explode(',', substr($orders[0], 6))), 4);
+    }
+
+    public function anExistingAreaIsNumberedWithTheStreetsOfItsOwnCategory(): void
+    {
+        $log = [];
+        // the form sends category 99; area 9 is filed under category 3, which has areas 8 and 9
+        $this->service([], $log)->save(
+            (new RunHouseListParser())->parse(self::TEXT),
+            9,
+            '',
+            99,
+            $this->product(),
+            null,
+            $this->user(),
+        );
+
+        Assert::true(in_array('streets-of-category:3:areas:8,9', $log, true));
+        Assert::false(in_array('streets-of-category:99:areas:', $log, true));
+    }
+
+    public function aNewAreaIsNumberedWithTheStreetsOfTheCategoryItIsFiledUnder(): void
+    {
+        $log = [];
+        $this->service([], $log)->save(
+            (new RunHouseListParser())->parse(self::TEXT),
+            null,
+            'Virtual Area C',
+            3,
+            $this->product(),
+            null,
+            $this->user(),
+        );
+
+        Assert::true(in_array('streets-of-category:3:areas:8,9', $log, true));
+    }
+
+    public function streetsOfTheCategorysOtherAreasKeepTheirPlaceAndTheNewAreaFollows(): void
+    {
+        $ordered = static function (int $id, int $order): Family {
+            $family = new Family();
+            $family->setId($id);
+            $family->setStreetSortOrder($order);
+            return $family;
+        };
+        $log = [];
+        // category 3 already has streets 50 (order 1, area 8) and 51 (order 2, area 9); a new area's two streets follow
+        $this->service([], $log, [$ordered(51, 2), $ordered(50, 1)])->save(
+            (new RunHouseListParser())->parse(self::TEXT),
+            null,
+            'Virtual Area C',
+            3,
+            $this->product(),
+            null,
+            $this->user(),
+        );
+
+        $orders = array_values(array_filter($log, static fn (string $l): bool => str_starts_with($l, 'order:')));
+        Assert::same(count($orders), 1);
+        Assert::true(str_starts_with($orders[0], 'order:50,51,'));
         Assert::same(count(explode(',', substr($orders[0], 6))), 4);
     }
 }

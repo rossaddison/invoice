@@ -19,6 +19,9 @@ use App\Invoice\InvItem\IiAddProductDeps;
  * house a dwelling on that street with a client created for it (the client's dwelling_id pointing
  * at the dwelling), and each client gets a draft invoice with the one standard product.
  *
+ * The streets are numbered (street_sort_order) per category, not per area: all the streets of the category the run is
+ * filed under are numbered together, the ones already ordered first and the streets met for the first time after them.
+ *
  * Safe to run again on the same run: a house whose dwelling already has a client is left alone, so
  * a re-import adds only the new houses. Cancelled and do-not-clean houses are not created.
  */
@@ -52,6 +55,10 @@ final readonly class RunImportService
         $productId = $product->reqId();
         $userId = $user->reqId();
         $runCreated = null === $runId;
+        // an existing run (area) is filed under its own category, whatever category the form sent
+        $categoryPrimaryId = $runCreated
+            ? $categoryPrimaryId
+            : ($this->d->csR->repoCategorySecondaryQuery($runId)?->reqCategoryPrimaryId() ?? $categoryPrimaryId);
         $runId ??= $this->createRun($runName, $categoryPrimaryId);
 
         $streetsCreated = 0;
@@ -77,10 +84,10 @@ final readonly class RunImportService
                 }
             }
         }
-        // streets already ordered keep their place; the streets met for the first time follow them in
-        // the order they were met (a new run has no earlier order, so it is just the order met)
+        // the category's streets already ordered keep their place (whichever area they are in); the streets met for the
+        // first time follow them in the order they were met
         $this->d->familyService->saveStreetOrders(
-            $this->mergedStreetOrder($runCreated ? [] : $this->existingStreetOrder($runId), array_values($familyIds))
+            $this->mergedStreetOrder($this->existingStreetOrder($categoryPrimaryId), array_values($familyIds))
         );
 
         return new RunImportResult($runId, $runCreated, $streetsCreated, $housesCreated, $alreadyThere, $leftOut);
@@ -137,15 +144,19 @@ final readonly class RunImportService
     }
 
     /**
-     * The run's streets in their saved order (streets never ordered come last, by id).
+     * The category's streets, in every area of it, in their saved order (streets never ordered come last, by id).
      *
      * @return list<int>
      */
-    private function existingStreetOrder(int $runId): array
+    private function existingStreetOrder(int $categoryPrimaryId): array
     {
         $rows = [];
+        $areaIds = array_map(
+            'intval',
+            array_keys($this->d->csR->optionsDataCategorySecondariesWithCategoryPrimaryId($categoryPrimaryId)),
+        );
         /** @var iterable<Family> $families */
-        $families = $this->d->fR->repoCategorySecondaryIdQuery($runId);
+        $families = $this->d->fR->repoStreetsOfCategoryPrimaryQuery($categoryPrimaryId, $areaIds);
         foreach ($families as $family) {
             $order = $family->getStreetSortOrder();
             $rows[] = [null === $order || $order < 1 ? PHP_INT_MAX : $order, $family->reqId()];
