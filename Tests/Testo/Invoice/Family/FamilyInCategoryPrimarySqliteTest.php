@@ -26,7 +26,7 @@ final class FamilyInCategoryPrimarySqliteTest
      *
      * @return list<int> the family ids found
      */
-    private function found(int $categoryPrimaryId, array $secondaryIds): array
+    private function found(int $categoryPrimaryId, array $secondaryIds, int $areaId = 0): array
     {
         $databases = new DatabaseManager(new DatabaseConfig([
             'default' => 'default',
@@ -43,6 +43,10 @@ final class FamilyInCategoryPrimarySqliteTest
         $query = $database->select('id')->from('family')
             ->where(FamilyRepository::inCategoryPrimary($categoryPrimaryId, $secondaryIds))
             ->orderBy('id');
+        // the family list filter adds the chosen area on top (FamilyRepository::findAllFiltered)
+        if ($areaId > 0) {
+            $query = $query->where(['category_secondary_id' => $areaId]);
+        }
 
         return array_map('intval', array_column($query->fetchAll(), 'id'));
     }
@@ -61,5 +65,11 @@ final class FamilyInCategoryPrimarySqliteTest
     {
         Assert::false(in_array(3, $this->found(3, [8, 9]), true));
         Assert::false(in_array(5, $this->found(3, [8, 9]), true));
+    }
+
+    public function aChosenAreaNarrowsTheCategoryFurther(): void
+    {
+        Assert::same($this->found(3, [8, 9], 9), [4]);
+        Assert::same($this->found(3, [8, 9], 8), [2]);
     }
 }

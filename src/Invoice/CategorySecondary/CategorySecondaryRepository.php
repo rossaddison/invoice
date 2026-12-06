@@ -140,7 +140,7 @@ final class CategorySecondaryRepository extends Select\Repository
     }
 
     /**
-     * @return array
+     * @return array<array-key, string>
      */
     public function optionsDataCategorySecondariesWithCategoryPrimaryId(
         int $category_primary_id

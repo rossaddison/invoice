@@ -88,8 +88,19 @@ final class FamilyController extends BaseController
         $sort = Sort::only(['id', 'family_name', 'family_commalist', 'family_productprefix'])
             ->withOrderString($sortString);
         $currentPage = max(1, isset($q['page']) ? (int) $q['page'] : 1);
+        // ?category_primary_id=N lists the streets of that category (a run), ?category_secondary_id=N those of one area;
+        // once a category is chosen the area choices are only its areas.
+        $categoryId = self::idFromQuery($q['category_primary_id'] ?? null);
+        $secondaryId = self::idFromQuery($q['category_secondary_id'] ?? null);
+        $secondaries = $categoryId > 0
+            ? $csR->optionsDataCategorySecondariesWithCategoryPrimaryId($categoryId)
+            : $csR->optionsDataCategorySecondaries();
         /** @psalm-suppress InvalidArgument */
-        $paginator = (new OffsetPaginator($this->familys($familyRepository)))
+        $paginator = (new OffsetPaginator($familyRepository->findAllFiltered(
+            $categoryId,
+            $secondaryId,
+            $categoryId > 0 ? array_map('intval', array_keys($secondaries)) : [],
+        )))
             ->withPageSize($this->sR->positiveListLimit())
             ->withCurrentPage($currentPage)
             ->withSort($sort);
@@ -109,7 +120,8 @@ final class FamilyController extends BaseController
             ->withCsrf((string) (is_array($body) ? ($body['_csrf'] ?? '') : ''))
             ->withGridSummary($gridSummary)
             ->withHomeCareEnabled($homeCareEnabled)
-            ->withSortString($sortString);
+            ->withSortString($sortString)
+            ->withFilters($cpR->optionsDataCategoryPrimaries(), $secondaries, $categoryId, $secondaryId);
         if ($request->hasHeader('Hx-Request')) {
             return $htmlResponseFactory->createResponse($widget->render());
         }
@@ -120,6 +132,10 @@ final class FamilyController extends BaseController
             'paginator'               => $paginator,
             'gridSummary'             => $gridSummary,
             'sortString'              => $sortString,
+            'categories'              => $cpR->optionsDataCategoryPrimaries(),
+            'secondaries'             => $secondaries,
+            'categoryId'              => $categoryId,
+            'secondaryId'             => $secondaryId,
             'homeCareEnabled'         => $homeCareEnabled,
             'modal_generate_products' => $this->indexModalGenerateProducts($taxRateRepository, $unitRepository),
         ];

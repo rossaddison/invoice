@@ -224,6 +224,27 @@ final class FamilyRepository extends Select\Repository
     }
 
     /**
+     * Every family, or only those of one category primary (a run, including streets known only by an area of the run) and/or
+     * one category secondary (an area) when those ids are above zero. Used by the family list filters.
+     *
+     * @param list<int> $secondaryIdsOfCategoryPrimary the secondary categories of $categoryPrimaryId (see inCategoryPrimary)
+     */
+    public function findAllFiltered(
+        int $categoryPrimaryId = 0,
+        int $categorySecondaryId = 0,
+        array $secondaryIdsOfCategoryPrimary = [],
+    ): EntityReader {
+        $query = $this->select();
+        if ($categoryPrimaryId > 0) {
+            $query = $query->where(self::inCategoryPrimary($categoryPrimaryId, $secondaryIdsOfCategoryPrimary));
+        }
+        if ($categorySecondaryId > 0) {
+            $query = $query->where(['category_secondary_id' => $categorySecondaryId]);
+        }
+        return $this->prepareDataReader($query);
+    }
+
+    /**
      * Returns the families ordered by street_sort_order ASC, then family_name ASC: every family, or only the streets of
      * one category (primary, a run) and/or one secondary category (an area of the run) when those ids are above zero.
      * Used exclusively by the cleaning-run street order drag-and-drop view.

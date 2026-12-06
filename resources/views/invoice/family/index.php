@@ -19,6 +19,10 @@ use Yiisoft\Data\Paginator\OffsetPaginator;
  * @var string $sortString
  * @var bool $homeCareEnabled
  * @var string $modal_generate_products
+ * @psalm-var array<array-key, string> $categories
+ * @psalm-var array<array-key, string> $secondaries
+ * @var int $categoryId
+ * @var int $secondaryId
  */
 
 echo $s->getSetting('disable_flash_messages') == '0' ? $alert : '';
@@ -31,6 +35,7 @@ echo FamilyListWidget::widget()
     ->withGridSummary($gridSummary)
     ->withHomeCareEnabled($homeCareEnabled)
     ->withSortString($sortString)
+    ->withFilters($categories, $secondaries, $categoryId, $secondaryId)
     ->render();
 
 echo $modal_generate_products;

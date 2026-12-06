@@ -43,6 +43,12 @@ final class FamilyListWidget extends Widget
     private string $gridSummary = '';
     private string $sortString = '-id';
     private bool $homeCareEnabled = false;
+    /** @var array<array-key, string> */
+    private array $categories = [];
+    /** @var array<array-key, string> */
+    private array $secondaries = [];
+    private int $categoryId = 0;
+    private int $secondaryId = 0;
 
     public function __construct(
         private readonly CurrentRoute $currentRoute,
@@ -84,6 +90,22 @@ final class FamilyListWidget extends Widget
     {
         $new = clone $this;
         $new->homeCareEnabled = $homeCareEnabled;
+        return $new;
+    }
+
+    /**
+     * The category primary (run) and category secondary (area) choices of the list filter, and the ones chosen (0 = all).
+     *
+     * @param array<array-key, string> $categories
+     * @param array<array-key, string> $secondaries
+     */
+    public function withFilters(array $categories, array $secondaries, int $categoryId, int $secondaryId): static
+    {
+        $new = clone $this;
+        $new->categories = $categories;
+        $new->secondaries = $secondaries;
+        $new->categoryId = $categoryId;
+        $new->secondaryId = $secondaryId;
         return $new;
     }
 
@@ -132,6 +154,7 @@ final class FamilyListWidget extends Widget
             ->columns(...$this->buildColumns())
             ->dataReader($this->paginator)
             ->urlCreator($urlCreator)
+            ->urlQueryParameters($this->filterQueryParameters())
             ->paginationWidget(GridPagination::forGrid($pagination))
             ->sortableLinkAttributes(['hx-boost' => 'true', ...$htmxAttrs])
             ->filterFormAttributes(['hx-boost' => 'true', ...$htmxAttrs])
@@ -192,7 +215,47 @@ final class FamilyListWidget extends Widget
             . (new Div())->addClass(self::DIV_FLOAT)->content($toolbarReset)->encode(false)->render()
             . (new Form())->close()
             // after the toolbar form closes: a form cannot sit inside another form, and the browser would drop it
-            . $this->dwellingsForm();
+            . $this->dwellingsForm()
+            . $this->filterForm();
+    }
+
+    /** @return array<string, string> the chosen filters, carried in the sort and page links */
+    private function filterQueryParameters(): array
+    {
+        return ($this->categoryId > 0 ? ['category_primary_id' => (string) $this->categoryId] : [])
+            + ($this->secondaryId > 0 ? ['category_secondary_id' => (string) $this->secondaryId] : []);
+    }
+
+    /** A plain GET form: choosing a run and/or an area reloads the list with ?category_primary_id=N&category_secondary_id=N. */
+    private function filterForm(): string
+    {
+        $t = $this->translator;
+        return (new Form())
+            ->get($this->urlGenerator->generate(self::ROUTE_INDEX))
+            ->addClass('d-inline-block ms-2')
+            ->addAttributes(['hx-boost' => 'false'])
+            ->open()
+            . $this->filterSelect('category_primary_id', $t->translate('category.primary'), $this->categories, $this->categoryId)
+            . $this->filterSelect('category_secondary_id', $t->translate('category.secondary'), $this->secondaries, $this->secondaryId)
+            . Html::submitButton('🔍', ['class' => 'btn btn-primary ms-1'])
+            . (new Form())->close();
+    }
+
+    /** @param array<array-key, string> $options */
+    private function filterSelect(string $name, string $label, array $options, int $selected): string
+    {
+        $html = Html::tag('option', $this->translator->translate('all'), ['value' => ''])->render();
+        foreach ($options as $id => $optionName) {
+            $html .= Html::tag('option', Html::encode($optionName), [
+                'value' => (string) $id,
+                'selected' => $id === $selected,
+            ])->encode(false)->render();
+        }
+        return Html::tag('select', $html, [
+            'name' => $name,
+            'class' => 'form-select d-inline-block w-auto ms-1',
+            'aria-label' => $label,
+        ])->encode(false)->render();
     }
 
     /**

@@ -19,7 +19,7 @@ use Yiisoft\Translator\TranslatorInterface;
 #[Test]
 final class FamilyListWidgetDwellingButtonTest
 {
-    private function toolbar(bool $homeCareEnabled): string
+    private function toolbar(bool $homeCareEnabled, int $categoryId = 0, int $secondaryId = 0): string
     {
         $urlGenerator = TypedMock::of(UrlGeneratorInterface::class);
         $urlGenerator->shouldReceive('generate')->andReturnUsing(static fn (string $name): string => '/invoice/' . $name);
@@ -28,7 +28,8 @@ final class FamilyListWidgetDwellingButtonTest
 
         $widget = (new FamilyListWidget(new CurrentRoute(), $urlGenerator, $translator))
             ->withCsrf('token-1')
-            ->withHomeCareEnabled($homeCareEnabled);
+            ->withHomeCareEnabled($homeCareEnabled)
+            ->withFilters([3 => 'Virtual Run', 4 => 'Other Run'], [8 => 'Virtual Area'], $categoryId, $secondaryId);
         $method = new \ReflectionMethod($widget, 'buildToolbarString');
 
         return (string) $method->invoke($widget);
@@ -76,8 +77,9 @@ final class FamilyListWidgetDwellingButtonTest
         $dwellingsFormStarts = (int) strpos($html, 'id="generate-dwellings-form"');
         Assert::true($toolbarFormEnds > 0);
         Assert::true($dwellingsFormStarts > $toolbarFormEnds);
-        Assert::same(substr_count($html, '<form'), 2);
-        Assert::same(substr_count($html, '</form>'), 2);
+        // the toolbar form, the generator form and the category filter form: three side by side, none inside another
+        Assert::same(substr_count($html, '<form'), 3);
+        Assert::same(substr_count($html, '</form>'), 3);
     }
 
     public function theFormCarriesTheCsrfToken(): void
@@ -112,5 +114,19 @@ final class FamilyListWidgetDwellingButtonTest
         $method = new \ReflectionMethod($widget, 'buildToolbarString');
 
         Assert::false(str_contains((string) $method->invoke($widget), 'btn-generate-dwellings'));
+    }
+
+    public function theListCanBeFilteredByCategoryPrimaryAndSecondary(): void
+    {
+        $html = $this->toolbar(false, 3, 8);
+
+        Assert::true(str_contains($html, 'name="category_primary_id"'));
+        Assert::true(str_contains($html, 'name="category_secondary_id"'));
+        Assert::true(str_contains($html, 'Virtual Run'));
+        Assert::true(str_contains($html, 'Virtual Area'));
+        // the chosen ones are selected
+        Assert::true(str_contains($html, '<option value="3" selected>'));
+        Assert::true(str_contains($html, '<option value="8" selected>'));
+        Assert::false(str_contains($html, '<option value="4" selected>'));
     }
 }
