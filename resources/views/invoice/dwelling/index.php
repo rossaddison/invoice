@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Infrastructure\Persistence\Dwelling\Dwelling;
+use App\Invoice\Dwelling\DwellingListReturn;
 use Yiisoft\Html\Html;
 use Yiisoft\Html\Tag\A;
 use Yiisoft\Html\Tag\Div;
@@ -39,6 +40,10 @@ $toolbarReset =  new A()
   ->href($urlGenerator->generate($currentRoute->getName() ?? 'dwelling/index'))
   ->id('btn-reset')
   ->render();
+
+// The street, Active/Inactive choice and page this list is on: put on each edit link, so after the save the person lands
+// back here, not on the unfiltered first page.
+$listReturn = DwellingListReturn::build($filterFamilyId, $showActive, $paginator->getCurrentPage());
 
 $columns = [
     new DataColumn(
@@ -100,9 +105,9 @@ $columns = [
         ),
         new ActionButton(
             content: '✎',
-            url: function (Dwelling $model) use ($urlGenerator): string {
+            url: function (Dwelling $model) use ($urlGenerator, $listReturn): string {
                 /** @psalm-suppress InvalidArgument */
-                return $urlGenerator->generate('dwelling/edit', ['id' => $model->reqId()]);
+                return $urlGenerator->generate('dwelling/edit', ['id' => $model->reqId()], $listReturn);
             },
             attributes: [
                 'data-bs-toggle' => 'tooltip',

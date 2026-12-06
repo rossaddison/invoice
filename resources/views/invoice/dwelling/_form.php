@@ -16,6 +16,7 @@ use Yiisoft\Html\Tag\Form;
  * @var string $actionName
  * @var string $title
  * @psalm-var array<string, Stringable|null|scalar> $actionArguments
+ * @psalm-var array<string, string> $actionQuery the list's filter, put back on the address (see DwellingListReturn)
  * @psalm-var array<string,list<string>> $errors
  * @psalm-var array<array-key, array<array-key, string>|string> $families
  */
@@ -33,7 +34,7 @@ use Yiisoft\Html\Tag\Form;
                         <?= $title; ?>
                     <?= Html::closeTag('h1'); ?>
                     <?=  new Form()
-                        ->post($urlGenerator->generate($actionName, $actionArguments))
+                        ->post($urlGenerator->generate($actionName, $actionArguments, $actionQuery))
                         ->enctypeMultipartFormData()
                         ->csrf($csrf)
                         ->id('DwellingForm')

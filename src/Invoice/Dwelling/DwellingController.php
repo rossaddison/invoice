@@ -57,6 +57,7 @@ final class DwellingController extends BaseController
             'title' => $this->translator->translate('add'),
             'actionName' => 'dwelling/add',
             'actionArguments' => [],
+            'actionQuery' => [],
             'errors' => [],
             'form' => $form,
             'families' => $familyRepository->optionsDataAllFamilyNames(),
@@ -278,10 +279,13 @@ final class DwellingController extends BaseController
         $dwelling = $this->dwelling($dwellingRepository, $id);
         if ($dwelling) {
             $form = DwellingForm::show($dwelling);
+            // the list's street, Active/Inactive choice and page, carried on the edit address and back to the list
+            $listReturn = DwellingListReturn::fromQueryParams($request->getQueryParams());
             $parameters = [
                 'title' => $this->translator->translate('edit'),
                 'actionName' => 'dwelling/edit',
                 'actionArguments' => ['id' => $id],
+                'actionQuery' => $listReturn,
                 'families' => $familyRepository->optionsDataAllFamilyNames(),
                 'errors' => [],
                 'form' => $form,
@@ -291,7 +295,7 @@ final class DwellingController extends BaseController
                 if (is_array($body)) {
                     if ($formHydrator->populateFromPostAndValidate($form, $request)) {
                         $this->dwellingService->saveDwelling($dwelling, $body);
-                        return $this->webService->getRedirectResponse('dwelling/index');
+                        return $this->webService->getRedirectResponse('dwelling/index', [], $listReturn);
                     }
                     $parameters['errors'] = $form->getValidationResult()->getErrorMessagesIndexedByProperty();
                     $parameters['form'] = $form;

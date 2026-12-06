@@ -1,0 +1,57 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Invoice\Dwelling;
+
+/**
+ * The state of the dwelling list (the street filter, the Active/Inactive choice and the page) as the query values that put
+ * it back: carried from the list to a dwelling's edit page and, after the save, back to the list, so the person is
+ * returned to the same street, the same Active/Inactive choice and the same page they came from.
+ *
+ * Only values that differ from the list's default are kept (every street, active, page 1), so a plain list gives an
+ * empty array and a plain address.
+ */
+final readonly class DwellingListReturn
+{
+    /**
+     * @return array<string, string>
+     */
+    public static function build(int $familyId, bool $showActive, int $page): array
+    {
+        $query = [];
+        if ($familyId > 0) {
+            $query['family_id'] = (string) $familyId;
+        }
+        if (!$showActive) {
+            $query['active'] = '0';
+        }
+        if ($page > 1) {
+            $query['page'] = (string) $page;
+        }
+
+        return $query;
+    }
+
+    /**
+     * Reads the same three values back from a request's query, ignoring anything that is not a plain number (or, for
+     * active, the "0" of the inactive list).
+     *
+     * @param array<array-key, mixed> $queryParams
+     *
+     * @return array<string, string>
+     */
+    public static function fromQueryParams(array $queryParams): array
+    {
+        return self::build(
+            self::positiveInt($queryParams['family_id'] ?? null),
+            ($queryParams['active'] ?? '1') !== '0',
+            self::positiveInt($queryParams['page'] ?? null),
+        );
+    }
+
+    private static function positiveInt(mixed $value): int
+    {
+        return is_string($value) && ctype_digit($value) ? (int) $value : 0;
+    }
+}
