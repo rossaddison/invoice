@@ -31,6 +31,8 @@ final readonly class RunSheetPdfRow
         public ?DateTimeImmutable $delegatedAt = null,
         /** The street (family) the house is on, so two streets with the same order stay apart. */
         public int $familyId = 0,
+        /** The street and its postcode as a Google Maps stop (see RunRouteLegs::stop()); '' for a row with no street. */
+        public string $routeStop = '',
     ) {
     }
 
@@ -55,6 +57,7 @@ final readonly class RunSheetPdfRow
             $this->houseNumber,
             $this->delegatedAt,
             $this->familyId,
+            $this->routeStop,
         );
     }
 
@@ -74,6 +77,7 @@ final readonly class RunSheetPdfRow
             $this->houseNumber,
             $this->delegatedAt,
             $this->familyId,
+            $this->routeStop,
         );
     }
 }

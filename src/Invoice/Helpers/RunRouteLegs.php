@@ -36,20 +36,21 @@ final class RunRouteLegs
 
     /**
      * @param list<string> $stops the stops in order; blank ones are left out
+     * @param string|null $origin where the first leg starts (a run's starting postcode); null = the phone's own location
      *
      * @return list<array{url: string, first: int, last: int}> each leg's Google Maps link and the numbers (1-based, among
      *                                                          the stops) of its first and last stop
      */
-    public static function legs(array $stops, int $stopsPerLeg = self::STOPS_PER_LEG): array
+    public static function legs(array $stops, ?string $origin = null, int $stopsPerLeg = self::STOPS_PER_LEG): array
     {
         $stops = array_values(array_filter($stops, static fn (string $stop): bool => '' !== trim($stop)));
         $stopsPerLeg = max(1, $stopsPerLeg);
         $legs = [];
         foreach (array_chunk($stops, $stopsPerLeg) as $index => $chunk) {
             $destination = array_pop($chunk);
-            $origin = $index > 0 ? $stops[$index * $stopsPerLeg - 1] : null;
+            $legOrigin = $index > 0 ? $stops[$index * $stopsPerLeg - 1] : $origin;
             $legs[] = [
-                'url'   => GoogleMapsLink::directionsVia($origin, $chunk, $destination),
+                'url'   => GoogleMapsLink::directionsVia($legOrigin, $chunk, $destination),
                 'first' => $index * $stopsPerLeg + 1,
                 'last'  => $index * $stopsPerLeg + count($chunk) + 1,
             ];

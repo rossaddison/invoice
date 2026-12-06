@@ -12,6 +12,7 @@ use App\Invoice\Dwelling\DwellingRepository as DwR;
 use App\Invoice\Enum\AllocationSide;
 use App\Invoice\Enum\AllocationStatus;
 use App\Invoice\Helpers\GoogleMapsLink;
+use App\Invoice\Helpers\RunRouteLegs;
 use App\Invoice\InvWorkerAllocation\AllocationSidesSummary;
 use App\Invoice\Family\FamilyRepository as FR;
 
@@ -71,6 +72,25 @@ final class RunSheetPdfRowBuilder
     public function withoutClientDetails(array $rows): array
     {
         return array_map(static fn (RunSheetPdfRow $row): RunSheetPdfRow => $row->withoutClientDetails(), $rows);
+    }
+
+    /**
+     * The sheet's streets as Google Maps route legs for the phone: each street once, in the sheet's order, nine to a leg,
+     * the first leg starting at the run's starting postcode when there is one.
+     *
+     * @param list<RunSheetPdfRow> $rows
+     *
+     * @return list<array{url: string, first: int, last: int}>
+     */
+    public function routeLegs(array $rows, ?string $startPostcode = null): array
+    {
+        $stops = [];
+        foreach ($rows as $row) {
+            if ('' !== $row->routeStop && !in_array($row->routeStop, $stops, true)) {
+                $stops[] = $row->routeStop;
+            }
+        }
+        return RunRouteLegs::legs($stops, $startPostcode);
     }
 
     public function compareRows(RunSheetPdfRow $a, RunSheetPdfRow $b): int
@@ -154,6 +174,7 @@ final class RunSheetPdfRowBuilder
             houseNumber: $dwelling->getHouseNumberNumeric(),
             delegatedAt: $dwelling->getPullPointSortOrder(),
             familyId: $dwelling->getFamilyId() ?? 0,
+            routeStop: RunRouteLegs::stop($streetName, $family?->getPostcode() ?? $postcode),
         );
     }
 

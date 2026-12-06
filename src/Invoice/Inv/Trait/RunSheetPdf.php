@@ -122,6 +122,7 @@ trait RunSheetPdf
                 'showPrivateDetails' => $showPrivateDetails,
                 'startPostcode' => $startPostcode,
                 'startLabel'   => $this->translator->translate('run.start.postcode'),
+                'routeLegs'    => $rowBuilder->routeLegs($rows, $startPostcode),
                 'title'        => $title,
                 'numberHelper' => new NumberHelper($this->sR),
             ],

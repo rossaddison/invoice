@@ -28,17 +28,17 @@ final class RunSheetPdfRowBuilderTest
         $dwelling = new Dwelling(
             house_number_numeric: 12,
             house_number_suffix: 'A',
-            postcode: 'SW1A1AA',
+            postcode: 'ZZ11AA',
         );
         $family = new Family(family_name: 'Elm Street', street_sort_order: 3);
 
         $row = $builder->buildDwellingRowWithFamily($inv, null, $dwelling, $family);
 
-        Assert::same($row->address, '12A Elm Street, SW1A1AA');
+        Assert::same($row->address, '12A Elm Street, ZZ11AA');
         Assert::same($row->streetSortOrder, 3);
         Assert::true(str_contains(
             $row->mapsUrl ?? '',
-            'destination=12A%20Elm%20Street%2C%20SW1A1AA',
+            'destination=12A%20Elm%20Street%2C%20ZZ11AA',
         ));
         // A freshly constructed Inv always has a default InvAmount
         // (balance 0.00, set in Inv's own constructor) -- confirms
@@ -52,7 +52,7 @@ final class RunSheetPdfRowBuilderTest
         $inv = $this->invWithNumber('INV-2');
         $dwelling = new Dwelling(
             house_number_numeric: 5,
-            postcode: 'AB1 2CD',
+            postcode: 'ZZ1 2CD',
             latitude: 51.5074,
             longitude: -0.1278,
         );
@@ -69,7 +69,7 @@ final class RunSheetPdfRowBuilderTest
         $inv = $this->invWithNumber('INV-3');
         $dwelling = new Dwelling(
             house_number_numeric: 7,
-            postcode: 'AB1 2CD',
+            postcode: 'ZZ1 2CD',
             latitude: 51.5074,
             longitude: null,
         );
@@ -174,17 +174,17 @@ final class RunSheetPdfRowBuilderTest
     public function clientPhonePrefersMobileOverLandline(): void
     {
         $builder = new RunSheetPdfRowBuilder();
-        $client = new Client(client_mobile: '07700900000', client_phone: '02071234567');
+        $client = new Client(client_mobile: '01632960001', client_phone: '01632960002');
 
-        Assert::same($builder->clientPhone($client), '07700900000');
+        Assert::same($builder->clientPhone($client), '01632960001');
     }
 
     public function clientPhoneFallsBackToLandlineWhenNoMobile(): void
     {
         $builder = new RunSheetPdfRowBuilder();
-        $client = new Client(client_phone: '02071234567');
+        $client = new Client(client_phone: '01632960002');
 
-        Assert::same($builder->clientPhone($client), '02071234567');
+        Assert::same($builder->clientPhone($client), '01632960002');
     }
 
     public function clientPhoneIsNullWhenClientHasNeither(): void
@@ -215,9 +215,74 @@ final class RunSheetPdfRowBuilderTest
         return $inv;
     }
 
+    private function stopRow(string $routeStop): RunSheetPdfRow
+    {
+        return new RunSheetPdfRow('x', null, '', null, '', null, null, routeStop: $routeStop);
+    }
+
+    public function aDwellingRowCarriesItsStreetAndPostcodeAsARouteStop(): void
+    {
+        $builder = new RunSheetPdfRowBuilder();
+        $family = new Family(family_name: 'Virtual Lane');
+        $family->setPostcode('ZZ12AB');
+        $dwelling = new Dwelling(house_number_numeric: 4, postcode: 'ZZ99XX');
+
+        $row = $builder->buildDwellingRowWithFamily($this->invWithNumber('INV-9'), null, $dwelling, $family);
+
+        Assert::same($row->routeStop, 'Virtual Lane, ZZ1 2AB');
+        // it survives the copies made for the sides and for a worker's sheet
+        Assert::same($row->withSides('Front: Test')->routeStop, 'Virtual Lane, ZZ1 2AB');
+        Assert::same($row->withoutClientDetails()->routeStop, 'Virtual Lane, ZZ1 2AB');
+    }
+
+    public function aStreetWithoutAPostcodeUsesTheHousePostcode(): void
+    {
+        $builder = new RunSheetPdfRowBuilder();
+        $dwelling = new Dwelling(house_number_numeric: 4, postcode: 'ZZ99XX');
+
+        $row = $builder->buildDwellingRowWithFamily(
+            $this->invWithNumber('INV-9'),
+            null,
+            $dwelling,
+            new Family(family_name: 'Virtual Lane'),
+        );
+
+        Assert::same($row->routeStop, 'Virtual Lane, ZZ9 9XX');
+    }
+
+    public function theRouteLegsHaveEachStreetOnceInTheSheetsOrder(): void
+    {
+        $rows = [
+            $this->stopRow('Virtual Lane, ZZ1 2AB'),
+            $this->stopRow('Virtual Lane, ZZ1 2AB'),
+            $this->stopRow(''),
+            $this->stopRow('Test Road, ZZ3 4CD'),
+            $this->stopRow('Virtual Lane, ZZ1 2AB'),
+        ];
+
+        $legs = (new RunSheetPdfRowBuilder())->routeLegs($rows);
+
+        Assert::same(count($legs), 1);
+        Assert::same([$legs[0]['first'], $legs[0]['last']], [1, 2]);
+        Assert::true(str_contains($legs[0]['url'], 'destination=' . rawurlencode('Test Road, ZZ3 4CD')));
+        Assert::true(str_contains($legs[0]['url'], 'waypoints=' . rawurlencode('Virtual Lane, ZZ1 2AB')));
+    }
+
+    public function theFirstLegStartsAtTheRunsStartingPostcode(): void
+    {
+        $legs = (new RunSheetPdfRowBuilder())->routeLegs([$this->stopRow('Virtual Lane, ZZ1 2AB')], 'ZZ0 0AA');
+
+        Assert::true(str_contains($legs[0]['url'], 'origin=' . rawurlencode('ZZ0 0AA')));
+    }
+
+    public function aSheetWithNoStreetsHasNoRouteLegs(): void
+    {
+        Assert::same((new RunSheetPdfRowBuilder())->routeLegs([$this->stopRow('')]), []);
+    }
+
     public function aWorkersRowsNameNoClientAndGiveNoPhoneOrAmount(): void
     {
-        $named = new RunSheetPdfRow('12 High St, SP1 1AA', 'https://maps/x', 'Jane Smith', '01234 567890', 'INV-1', 10.0, 1, 5, 'Front: Dave');
+        $named = new RunSheetPdfRow('12 High St, ZZ1 1AA', 'https://maps/x', 'Jane Smith', '01632 960003', 'INV-1', 10.0, 1, 5, 'Front: Dave');
         // no address on file: the address was only the client's name
         $nameAsAddress = new RunSheetPdfRow('Joe Bloggs', null, 'Joe Bloggs', '0777', 'INV-2', 5.0, null, 6);
 
@@ -229,7 +294,7 @@ final class RunSheetPdfRowBuilderTest
         Assert::null($rows[0]->balance);
         Assert::null($rows[1]->balance);
         // everything that identifies the house or the job is kept
-        Assert::same($rows[0]->address, '12 High St, SP1 1AA');
+        Assert::same($rows[0]->address, '12 High St, ZZ1 1AA');
         Assert::same($rows[0]->mapsUrl, 'https://maps/x');
         Assert::same($rows[0]->invNumber, 'INV-1');
         Assert::same($rows[0]->invId, 5);

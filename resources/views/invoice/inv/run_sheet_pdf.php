@@ -14,6 +14,7 @@ use Yiisoft\Html\Html as H;
  * @var string $title
  * @var string|null $startPostcode
  * @var string $startLabel
+ * @psalm-var list<array{url: string, first: int, last: int}> $routeLegs Google Maps routes through the sheet's streets, nine stops a leg
  * @var bool $showPrivateDetails false on a field worker's sheet: no client, phone or balance column
  */
 
@@ -32,6 +33,13 @@ $this->beginPage();
 <?php if (null !== $startPostcode && '' !== $startPostcode) { ?>
 <p><strong><?= H::encode($startLabel); ?>:</strong>
     <a href="<?= H::encode(GoogleMapsLink::directionsTo($startPostcode)); ?>"><?= H::encode($startPostcode); ?></a></p>
+<?php } ?>
+<?php if ([] !== $routeLegs) { ?>
+<p><strong><?= H::encode($translator->translate('street.order.route.legs')); ?>:</strong>
+    <?php foreach ($routeLegs as $legNumber => $leg) { ?>
+    <a href="<?= H::encode($leg['url']); ?>">🧭 <?= H::encode($translator->translate('street.order.route.leg')); ?> <?= $legNumber + 1; ?>/<?= count($routeLegs); ?> (<?= $leg['first']; ?>–<?= $leg['last']; ?>)</a>
+    <?php } ?>
+</p>
 <?php } ?>
 <table>
     <tr>
