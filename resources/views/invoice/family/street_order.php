@@ -15,6 +15,10 @@ use Yiisoft\Html\Html as H;
  * @var string $alert
  * @var string $csrf
  * @var string $reorderUrl
+ * @psalm-var array<array-key, string> $secondaries secondary category (area) id => name
+ * @var int $secondaryId 0 = every street, otherwise only the streets of that secondary category
+ * @psalm-var array<array-key, string> $categories category (primary, a run) id => name
+ * @var int $categoryId 0 = every category, otherwise only the streets of that category (run)
  */
 
 echo $s->getSetting('disable_flash_messages') == '0' ? $alert : '';
@@ -32,6 +36,37 @@ echo H::openTag('div', ['class' => 'row']);
     echo H::openTag('p', ['class' => 'text-muted mb-3']);
      echo H::encode($translator->translate('street.order.drag.hint'));
     echo H::closeTag('p');
+
+    // Choose a category (?category_primary_id=N, the run) and/or a secondary category (?category_secondary_id=N, an area of
+    // the run) to order only those streets; the blank choices show every street. After a category is chosen and the page
+    // reloaded, the secondary list holds only that category's areas.
+    $secondaryOptions = H::tag('option', $translator->translate('all'), ['value' => ''])->render();
+    foreach ($secondaries as $id => $name) {
+        $secondaryOptions .= H::tag('option', H::encode($name), [
+            'value'    => (string) $id,
+            'selected' => (int) $id === $secondaryId,
+        ])->encode(false)->render();
+    }
+    echo H::openTag('form', ['method' => 'get', 'action' => $urlGenerator->generate('family/streetOrder'), 'class' => 'mb-3']);
+    $categoryOptions = H::tag('option', $translator->translate('all'), ['value' => ''])->render();
+    foreach ($categories as $id => $name) {
+        $categoryOptions .= H::tag('option', H::encode($name), [
+            'value'    => (string) $id,
+            'selected' => (int) $id === $categoryId,
+        ])->encode(false)->render();
+    }
+    echo H::tag('select', $categoryOptions, [
+        'name'       => 'category_primary_id',
+        'class'      => 'form-select d-inline-block w-auto me-1',
+        'aria-label' => $translator->translate('category.primary'),
+    ])->encode(false)->render();
+    echo H::tag('select', $secondaryOptions, [
+        'name'       => 'category_secondary_id',
+        'class'      => 'form-select d-inline-block w-auto',
+        'aria-label' => $translator->translate('category.secondary'),
+    ])->encode(false)->render();
+    echo H::tag('button', '🔍', ['type' => 'submit', 'class' => 'btn btn-primary ms-1'])->render();
+    echo H::closeTag('form');
 
     // CSRF token read by family-street-order.ts
     echo H::input('hidden', '_csrf', $csrf, ['id' => 'street-order-csrf']);

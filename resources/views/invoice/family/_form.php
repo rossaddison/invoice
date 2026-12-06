@@ -93,7 +93,17 @@ echo Html::cssFile('/assets/css/family-commalist-picker.css');
                         &nbsp;&mdash;&nbsp;
                       <?php endif; ?>
                       <?= Html::openTag('a', [
-                          'href'  => $urlGenerator->generate('family/streetOrder'),
+                          'href'  => $urlGenerator->generate(
+                              'family/streetOrder',
+                              [],
+                              // opens on this street's category and area, so only its neighbours are listed
+                              (null !== $form->getCategoryPrimaryId() && $form->getCategoryPrimaryId() > 0
+                                  ? ['category_primary_id' => (string) $form->getCategoryPrimaryId()]
+                                  : [])
+                              + (null !== $form->getCategorySecondaryId() && $form->getCategorySecondaryId() > 0
+                                  ? ['category_secondary_id' => (string) $form->getCategorySecondaryId()]
+                                  : []),
+                          ),
                           'class' => 'alert-link',
                       ]); ?>
                         <?= Html::encode($translator->translate('street.order.manage.link')) ?>

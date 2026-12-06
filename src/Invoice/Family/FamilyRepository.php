@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Invoice\Family;
 
 use App\Infrastructure\Persistence\Family\Family;
+use Cycle\Database\Injection\Parameter;
 use Cycle\ORM\Select;
 use Throwable;
 use Yiisoft\Data\Reader\Sort;
@@ -192,13 +193,56 @@ final class FamilyRepository extends Select\Repository
     }
 
     /**
-     * Returns all families ordered by street_sort_order ASC, then family_name ASC.
-     * Used exclusively by the cleaning-run street order drag-and-drop view.
+     * The condition for "the streets of this category (primary, a run)". A street is in it when its own category_primary_id
+     * says so or when its secondary category (an area of the run) belongs to it: the streets the run import, the sign-up
+     * and the placeholder runs make are given only a secondary category, so their own primary id is empty.
+     *
+     * @param list<int> $secondaryIds the ids of the secondary categories (areas) of the primary category
+     *
+     * @return array<array-key, mixed>
      */
-    public function findAllByStreetOrder(): EntityReader
+    public static function inCategoryPrimary(int $categoryPrimaryId, array $secondaryIds): array
     {
-        $query = $this->select()
-            ->orderBy(['street_sort_order' => 'asc', 'family_name' => 'asc']);
+        if ([] === $secondaryIds) {
+            return ['category_primary_id' => $categoryPrimaryId];
+        }
+        return ['@or' => [
+            ['category_primary_id' => $categoryPrimaryId],
+            ['category_secondary_id' => ['in' => new Parameter($secondaryIds)]],
+        ]];
+    }
+
+    /**
+     * Every street of one category (primary, a run), across all its areas, with its street order: the streets numbered
+     * together when the run import orders them.
+     *
+     * @param list<int> $secondaryIds the ids of the secondary categories (areas) of the primary category
+     */
+    public function repoStreetsOfCategoryPrimaryQuery(int $categoryPrimaryId, array $secondaryIds): EntityReader
+    {
+        return new EntityReader($this->select()->where(self::inCategoryPrimary($categoryPrimaryId, $secondaryIds)));
+    }
+
+    /**
+     * Returns the families ordered by street_sort_order ASC, then family_name ASC: every family, or only the streets of
+     * one category (primary, a run) and/or one secondary category (an area of the run) when those ids are above zero.
+     * Used exclusively by the cleaning-run street order drag-and-drop view.
+     *
+     * @param list<int> $secondaryIdsOfCategoryPrimary the secondary categories of $categoryPrimaryId (see inCategoryPrimary)
+     */
+    public function findAllByStreetOrder(
+        int $categorySecondaryId = 0,
+        int $categoryPrimaryId = 0,
+        array $secondaryIdsOfCategoryPrimary = [],
+    ): EntityReader {
+        $query = $this->select();
+        if ($categoryPrimaryId > 0) {
+            $query = $query->where(self::inCategoryPrimary($categoryPrimaryId, $secondaryIdsOfCategoryPrimary));
+        }
+        if ($categorySecondaryId > 0) {
+            $query = $query->where(['category_secondary_id' => $categorySecondaryId]);
+        }
+        $query = $query->orderBy(['street_sort_order' => 'asc', 'family_name' => 'asc']);
         return new EntityReader($query);
     }
 

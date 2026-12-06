@@ -467,13 +467,39 @@ final class FamilyController extends BaseController
     /**
      * Renders the drag-and-drop street order page for the cleaning run.
      */
-    public function streetOrder(fR $familyRepository): Response
-    {
+    public function streetOrder(
+        Request $request,
+        fR $familyRepository,
+        csR $categorySecondaryRepository,
+        cpR $categoryPrimaryRepository,
+    ): Response {
+        // ?category_primary_id=N shows only the streets of that category (a run) and ?category_secondary_id=N only those of
+        // that secondary category (an area of the run); both together show the streets in both. None (or anything that is
+        // not a number) shows every street. Once a category is chosen the secondary dropdown lists only its areas.
+        $queryParams = $request->getQueryParams();
+        $secondaryId = self::idFromQuery($queryParams['category_secondary_id'] ?? null);
+        $categoryId = self::idFromQuery($queryParams['category_primary_id'] ?? null);
+        $secondaries = $categoryId > 0
+            ? $categorySecondaryRepository->optionsDataCategorySecondariesWithCategoryPrimaryId($categoryId)
+            : $categorySecondaryRepository->optionsDataCategorySecondaries();
         return $this->webViewRenderer->render('street_order', [
             'alert'       => $this->alert(),
-            'streets'     => $familyRepository->findAllByStreetOrder(),
+            'streets'     => $familyRepository->findAllByStreetOrder(
+                $secondaryId,
+                $categoryId,
+                $categoryId > 0 ? array_map('intval', array_keys($secondaries)) : [],
+            ),
+            'secondaries' => $secondaries,
+            'secondaryId' => $secondaryId,
+            'categories'  => $categoryPrimaryRepository->optionsDataCategoryPrimaries(),
+            'categoryId'  => $categoryId,
             'reorderUrl'  => $this->urlGenerator->generate('family/reorder'),
         ]);
+    }
+
+    private static function idFromQuery(mixed $value): int
+    {
+        return is_string($value) && ctype_digit($value) ? (int) $value : 0;
     }
 
     /**
