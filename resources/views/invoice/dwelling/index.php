@@ -72,6 +72,11 @@ $columns = [
         content: static fn (Dwelling $model) => Html::encode($model->getPostcode()),
     ),
     new DataColumn(
+        'water_point',
+        header: $translator->translate('dwelling.water.point'),
+        content: static fn (Dwelling $model) => $model->hasWaterPoint() ? '✔' : '',
+    ),
+    new DataColumn(
         'active',
         header: $translator->translate('active'),
         content: static fn (Dwelling $model) => $model->isActive() ? '✔' : '',

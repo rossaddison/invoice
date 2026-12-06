@@ -52,6 +52,13 @@ class Dwelling
     #[Column(type: 'boolean', default: true)]
     private bool $active = true;
 
+    /**
+     * Whether the house has an outside water point (a tap the window cleaner can use). Off until someone says so.
+     * Declared here with a default, like $active, so a dwelling read before the column exists reads as off.
+     */
+    #[Column(type: 'boolean', default: false)]
+    private bool $water_point = false;
+
     #[Column(type: 'datetime')]
     private \DateTimeImmutable $date_created;
 
@@ -263,6 +270,16 @@ class Dwelling
     public function setActive(bool $active): void
     {
         $this->active = $active;
+    }
+
+    public function hasWaterPoint(): bool
+    {
+        return $this->water_point;
+    }
+
+    public function setWaterPoint(bool $water_point): void
+    {
+        $this->water_point = $water_point;
     }
 
     public function isPullPoint(): bool

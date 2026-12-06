@@ -793,6 +793,7 @@ return [
   'dwelling.postcode.pending' => 'No Dwelling linked to this client yet',
   'dwelling.source' => 'Source',
   'dwelling.pull.point' => 'Pull point',
+  'dwelling.water.point' => 'Water point',
   'dwelling.pull.point.delegated' => 'Pull point marked as delegated.',
   'dwelling.pull.point.delegate' => 'Delegated',
   'dwelling.pull.point.delegate.tip' => 'Tap once the houses around this pull point have been given to the workers.',

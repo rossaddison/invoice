@@ -102,6 +102,12 @@ use Yiisoft\Html\Tag\Form;
                                                 ->value($form->getLongitude() !== null ? (string) $form->getLongitude() : ''); ?>
                                        <?= Html::closeTag('div'); ?>
                                        <?= Html::openTag('div', ['class' => 'mt-2']); ?>
+                                            <?= Field::checkbox($form, 'water_point')
+                                                ->inputLabelAttributes(['class' => 'form-check-label'])
+                                                ->inputClass('form-check-input')
+                                                ->label($translator->translate('dwelling.water.point')); ?>
+                                       <?= Html::closeTag('div'); ?>
+                                       <?= Html::openTag('div', ['class' => 'mt-2']); ?>
                                             <?= Field::checkbox($form, 'active')
                                                 ->inputLabelAttributes(['class' => 'form-check-label'])
                                                 ->inputClass('form-check-input')
