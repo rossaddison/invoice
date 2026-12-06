@@ -49,6 +49,12 @@ final class RecordingTelegramTransport implements TransportInterface
     }
 
     #[\Override]
+    public function longPoll(string $url, int $timeout): ApiResponse
+    {
+        return new ApiResponse(400, self::ANSWER);
+    }
+
+    #[\Override]
     public function post(string $url, string $body, array $headers): ApiResponse
     {
         /** @var array<string, mixed> $decoded */

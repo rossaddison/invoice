@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "554f30d8c947d7a82dffd998a7be77b8",
+    "content-hash": "b386bd2ee54ba3f8be39a3504cc276b1",
     "packages": [
         {
             "name": "adyen/php-api-library",
@@ -7749,16 +7749,16 @@
         },
         {
             "name": "phptg/bot-api",
-            "version": "0.24.2",
+            "version": "0.25",
             "source": {
                 "type": "git",
                 "url": "https://github.com/phptg/bot-api.git",
-                "reference": "473eb69b0c4225f27712df9fff924cdfbae4e088"
+                "reference": "1bc23fdd9438200f21281ba7038e2f5eec17c0b5"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/phptg/bot-api/zipball/473eb69b0c4225f27712df9fff924cdfbae4e088",
-                "reference": "473eb69b0c4225f27712df9fff924cdfbae4e088",
+                "url": "https://api.github.com/repos/phptg/bot-api/zipball/1bc23fdd9438200f21281ba7038e2f5eec17c0b5",
+                "reference": "1bc23fdd9438200f21281ba7038e2f5eec17c0b5",
                 "shasum": ""
             },
             "require": {
@@ -7825,7 +7825,8 @@
                     "type": "cloudtips"
                 }
             ],
-            "time": "2026-11-24T18:11:07+00:00"
+            "time": "2026-12-03T14:05:32+00:00",
+            "published-time": "2026-12-03T14:07:19+00:00"
         },
         {
             "name": "psalm/plugin-symfony",
@@ -28944,5 +28945,5 @@
         "ext-zlib": "*"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }

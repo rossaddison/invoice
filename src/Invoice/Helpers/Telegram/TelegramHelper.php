@@ -117,7 +117,7 @@ final class TelegramHelper
     /**
      * @param int|null $offset
      * @param int|null $limit
-     * @param int|null $timeout
+     * @param int<0, max>|null $timeout
      * @param string[]|null $allowedUpdates
      * @return FailResult|Update[]
      */
