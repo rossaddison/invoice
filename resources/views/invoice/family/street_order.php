@@ -67,6 +67,17 @@ echo H::openTag('div', ['class' => 'row']);
         'aria-label' => $translator->translate('category.secondary'),
     ])->encode(false)->render();
     echo H::tag('button', '🔍', ['type' => 'submit', 'class' => 'btn btn-primary ms-1'])->render();
+    // the run sheet PDF of what is listed here: the same category and area
+    echo H::a(
+        '📄 ' . $translator->translate('pdf'),
+        $urlGenerator->generate(
+            'family/streetOrderPdf',
+            [],
+            ($categoryId > 0 ? ['category_primary_id' => (string) $categoryId] : [])
+            + ($secondaryId > 0 ? ['category_secondary_id' => (string) $secondaryId] : []),
+        ),
+        ['class' => 'btn btn-outline-secondary ms-1', 'target' => '_blank', 'rel' => 'noopener noreferrer', 'title' => $translator->translate('street.order.run.sheet')],
+    )->render();
     echo H::closeTag('form');
 
     // The chosen category (run) as Google Maps routes for the phone: its streets and postcodes in street order, in legs

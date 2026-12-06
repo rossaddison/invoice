@@ -964,6 +964,7 @@ return [
   'street.order.manage.link' => 'Manage street order →',
   'street.order.route.legs' => 'Route for the phone (Google Maps, 9 stops a leg, in street order)',
   'street.order.route.leg' => 'Leg',
+  'street.order.run.sheet' => 'Cleaning Run Sheet — Street Order',
   'street.order.route.choose.category' => 'Choose a category (a run) to get its route for the phone.',
   'run.sheet.pdf' => 'Run Sheet (PDF)',
   'run.sheet.pdf.tooltip' =>

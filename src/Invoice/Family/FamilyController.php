@@ -10,6 +10,8 @@ use App\Infrastructure\Persistence\FamilyCustom\FamilyCustom;
 use App\Infrastructure\Persistence\Product\Product;
 use App\Invoice\Enum\ProductType;
 use App\Invoice\Family\Widget\FamilyListWidget;
+use App\Invoice\Helpers\MpdfHelper;
+use App\Invoice\Helpers\PdfCreateContext;
 use App\Invoice\Helpers\RunRouteLegs;
 use App\Invoice\Setting\SettingRepository as sR;
 use App\Invoice\CategoryPrimary\CategoryPrimaryRepository as cpR;
@@ -493,7 +495,84 @@ final class FamilyController extends BaseController
         // ?category_primary_id=N shows only the streets of that category (a run) and ?category_secondary_id=N only those of
         // that secondary category (an area of the run); both together show the streets in both. None (or anything that is
         // not a number) shows every street. Once a category is chosen the secondary dropdown lists only its areas.
-        $queryParams = $request->getQueryParams();
+        $filtered = $this->streetOrderFiltered(
+            $request->getQueryParams(),
+            $familyRepository,
+            $categorySecondaryRepository,
+            $categoryPrimaryRepository,
+        );
+        return $this->webViewRenderer->render('street_order', $filtered + [
+            'alert'      => $this->alert(),
+            'reorderUrl' => $this->urlGenerator->generate('family/reorder'),
+        ]);
+    }
+
+    /**
+     * The street order as a run sheet PDF: the streets the page is showing, with the same ?category_primary_id=N and
+     * ?category_secondary_id=N filters, and the Google Maps route legs of the chosen category.
+     *
+     * @return Response|string
+     */
+    public function streetOrderPdf(
+        Request $request,
+        fR $familyRepository,
+        csR $categorySecondaryRepository,
+        cpR $categoryPrimaryRepository,
+    ): Response|string {
+        $title = $this->translator->translate('street.order.run.sheet');
+        $html = $this->streetOrderPdfHtml($request, $familyRepository, $categorySecondaryRepository, $categoryPrimaryRepository);
+        $mpdfHelper = new MpdfHelper($this->translator);
+        $mpdfHelper->orientation = MpdfHelper::ORIENT_LANDSCAPE;
+        /** @psalm-suppress MixedReturnStatement */
+        return $mpdfHelper->pdfCreate(
+            $html,
+            $title,
+            true,
+            $this->sR,
+            new PdfCreateContext('', null, null, false, false, [], null),
+        );
+    }
+
+    /** The run sheet's HTML, which mPDF turns into the PDF. */
+    public function streetOrderPdfHtml(
+        Request $request,
+        fR $familyRepository,
+        csR $categorySecondaryRepository,
+        cpR $categoryPrimaryRepository,
+    ): string {
+        $filtered = $this->streetOrderFiltered(
+            $request->getQueryParams(),
+            $familyRepository,
+            $categorySecondaryRepository,
+            $categoryPrimaryRepository,
+        );
+        return $this->webViewRenderer->renderPartialAsString('//invoice/family/street_order_pdf', $filtered + [
+            'title'    => $this->translator->translate('street.order.run.sheet'),
+            'allAreas' => $categorySecondaryRepository->optionsDataCategorySecondaries(),
+        ]);
+    }
+
+    /**
+     * What the street order page and its PDF both show: the streets of the chosen category (primary, a run) and/or
+     * secondary category (an area), the choices for the two dropdowns and the route legs of the whole category.
+     *
+     * @param array<array-key, mixed> $queryParams
+     *
+     * @return array{
+     *     streets: \Yiisoft\Data\Cycle\Reader\EntityReader,
+     *     secondaries: array<array-key, string>,
+     *     secondaryId: int,
+     *     categories: array<array-key, string>,
+     *     categoryId: int,
+     *     routeLegs: list<array{url: string, first: int, last: int}>
+     * }
+     */
+    private function streetOrderFiltered(
+        array $queryParams,
+        fR $familyRepository,
+        csR $categorySecondaryRepository,
+        cpR $categoryPrimaryRepository,
+    ): array {
         $secondaryId = self::idFromQuery($queryParams['category_secondary_id'] ?? null);
         $categoryId = self::idFromQuery($queryParams['category_primary_id'] ?? null);
         $secondaries = $categoryId > 0
@@ -509,9 +588,8 @@ final class FamilyController extends BaseController
             }
             $routeLegs = RunRouteLegs::legs($stops);
         }
-        return $this->webViewRenderer->render('street_order', [
+        return [
             'routeLegs'   => $routeLegs,
-            'alert'       => $this->alert(),
             'streets'     => $familyRepository->findAllByStreetOrder(
                 $secondaryId,
                 $categoryId,
@@ -521,8 +599,7 @@ final class FamilyController extends BaseController
             'secondaryId' => $secondaryId,
             'categories'  => $categoryPrimaryRepository->optionsDataCategoryPrimaries(),
             'categoryId'  => $categoryId,
-            'reorderUrl'  => $this->urlGenerator->generate('family/reorder'),
-        ]);
+        ];
     }
 
     private static function idFromQuery(mixed $value): int

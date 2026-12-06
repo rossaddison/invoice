@@ -85,6 +85,12 @@ return [
             ->middleware(RoutePermission::check(Permissions::EDIT_INV))
             ->action([FamilyController::class, 'streetOrder']),
 
+        // Cleaning run: the street order as a run sheet PDF, with the same category filters as the page
+        Route::get('/family/street-order/pdf')
+            ->name('family/streetOrderPdf')
+            ->middleware(RoutePermission::check(Permissions::EDIT_INV))
+            ->action([FamilyController::class, 'streetOrderPdf']),
+
         // Cleaning run: persist new street order (called by TypeScript drag-and-drop)
         Route::post('/family/reorder')
             ->name('family/reorder')

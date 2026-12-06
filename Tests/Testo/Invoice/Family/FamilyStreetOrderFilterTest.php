@@ -42,6 +42,9 @@ final class FamilyStreetOrderFilterTest
     /** @var array<string, mixed> */
     private array $rendered = [];
 
+    /** @var array<string, mixed> the last partial (the PDF's HTML) and what it was given */
+    private array $partial = [];
+
     /** @var list<array{int, int}> */
     private array $asked = [];
 
@@ -51,8 +54,9 @@ final class FamilyStreetOrderFilterTest
     /**
      * @param array<string, string> $query
      */
-    private function visit(array $query): void
+    private function visit(array $query, bool $pdf = false): void
     {
+        $this->partial = [];
         $this->rendered = [];
         $this->asked = [];
         $this->askedAreas = [];
@@ -61,7 +65,14 @@ final class FamilyStreetOrderFilterTest
         $renderer = m::mock(WebViewRenderer::class);
         $renderer->shouldReceive('withControllerName')->andReturnSelf();
         $renderer->shouldReceive('withLayout')->andReturnSelf();
-        $renderer->shouldReceive('renderPartialAsString')->andReturn('');
+        $renderer->shouldReceive('renderPartialAsString')->andReturnUsing(
+            function (string $view, array $parameters = []): string {
+                /** @var array<string, mixed> $parameters */
+                $this->partial = ['view' => $view] + $parameters;
+
+                return '';
+            },
+        );
         $renderer->shouldReceive('render')->andReturnUsing(
             function (string $view, array $parameters = []): ResponseInterface {
                 /** @var array<string, mixed> $parameters */
@@ -83,6 +94,7 @@ final class FamilyStreetOrderFilterTest
         $urlGenerator->shouldReceive('generate')->andReturn('/family/reorder');
         /** @var TranslatorInterface&m\MockInterface $translator */
         $translator = m::mock(TranslatorInterface::class);
+        $translator->shouldReceive('translate')->andReturnUsing(static fn (string $id): string => $id);
         /** @var Flash&m\MockInterface $flash */
         $flash = m::mock(Flash::class);
         $flash->shouldReceive('has')->andReturn(false);
@@ -131,6 +143,11 @@ final class FamilyStreetOrderFilterTest
         $request = m::mock(Request::class);
         $request->shouldReceive('getQueryParams')->andReturn($query);
 
+        if ($pdf) {
+            $controller->streetOrderPdfHtml($request, $families, $secondaries, $categories);
+
+            return;
+        }
         $controller->streetOrder($request, $families, $secondaries, $categories);
     }
 
@@ -203,5 +220,26 @@ final class FamilyStreetOrderFilterTest
         $this->visit(['category_secondary_id' => '4']);
 
         Assert::same($this->askedAreas, [[]]);
+    }
+
+    public function theRunSheetPdfIsGivenTheSameFiltersAsThePage(): void
+    {
+        $this->visit(['category_primary_id' => '1', 'category_secondary_id' => '3'], true);
+
+        Assert::same($this->partial['view'], '//invoice/family/street_order_pdf');
+        Assert::same($this->partial['categoryId'], 1);
+        Assert::same($this->partial['secondaryId'], 3);
+        Assert::same($this->partial['secondaries'], [3 => 'Virtual Area A']);
+        // the same two reads as the page: the whole category for the route, then the area for the list
+        Assert::same($this->asked, [[0, 1], [3, 1]]);
+    }
+
+    public function theRunSheetPdfKnowsEveryAreaByNameForItsAreaColumn(): void
+    {
+        $this->visit([], true);
+
+        Assert::same($this->partial['allAreas'], [3 => 'Virtual Area A', 4 => 'Virtual Area B']);
+        Assert::same($this->partial['title'], 'street.order.run.sheet');
+        Assert::same($this->partial['routeLegs'], []);
     }
 }
