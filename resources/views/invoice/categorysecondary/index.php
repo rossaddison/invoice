@@ -43,6 +43,12 @@ $columns = [
         header: $translator->translate('id'),
         content: static fn (CategorySecondary $model) => Html::encode($model->reqId()),
     ),
+    // The relation is loaded with the list (CategorySecondaryRepository::findAllPreloaded), so this costs no query per row.
+    new DataColumn(
+        'category_primary_id',
+        header: $translator->translate('category.primary'),
+        content: static fn (CategorySecondary $model) => Html::encode($model->getCategoryPrimary()?->getName() ?? ''),
+    ),
     new DataColumn(
         'name',
         header: $translator->translate('name'),
