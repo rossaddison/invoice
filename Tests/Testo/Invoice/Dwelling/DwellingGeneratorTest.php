@@ -15,27 +15,41 @@ use Tests\Testo\Support\TypedMock;
 
 /**
  * The Dwelling Generator makes one dwelling per house number of a street's comma list. A house number that already has a
- * dwelling is not made again (but is reported, so it can still be linked), an entry that is not a house number is left
- * out, and the same house number twice in the list counts once. Virtual data only.
+ * dwelling is not made again (but is reported, so it can still be linked), an entry that is a name ("Rose Cottage") is
+ * made as a named dwelling, an entry that is neither is left out, and the same house number twice in the list counts once.
+ * Virtual data only.
  */
 #[Test]
 final class DwellingGeneratorTest
 {
     private const int STREET = 4;
 
-    /** @var list<array{family: int, number: int, suffix: ?string, source: ?string}> */
+    /** @var list<array{family: int, number: int, suffix: ?string, source: ?string, name: ?string}> */
     private array $saved = [];
 
     /**
      * @param array<string, int> $alreadyThere "number|suffix" => dwelling id, for the street
+     * @param array<string, int> $namedAlreadyThere name => dwelling id, for the street
      */
-    private function generator(array $alreadyThere = []): DwellingGenerator
+    private function generator(array $alreadyThere = [], array $namedAlreadyThere = []): DwellingGenerator
     {
         $this->saved = [];
         $repository = TypedMock::of(DwellingRepository::class);
         $repository->shouldReceive('repoDwellingByFamilyIdAndHouseNumberQuery')->andReturnUsing(
             static function (int $family, int $number, ?string $suffix) use ($alreadyThere): ?Dwelling {
                 $id = $alreadyThere[$number . '|' . ($suffix ?? '')] ?? null;
+                if (null === $id || self::STREET !== $family) {
+                    return null;
+                }
+                $dwelling = new Dwelling();
+                $dwelling->setId($id);
+
+                return $dwelling;
+            },
+        );
+        $repository->shouldReceive('repoDwellingByFamilyIdAndNameQuery')->andReturnUsing(
+            static function (int $family, string $name) use ($namedAlreadyThere): ?Dwelling {
+                $id = $namedAlreadyThere[$name] ?? null;
                 if (null === $id || self::STREET !== $family) {
                     return null;
                 }
@@ -53,6 +67,7 @@ final class DwellingGeneratorTest
                 'number' => $dwelling->getHouseNumberNumeric(),
                 'suffix' => $dwelling->getHouseNumberSuffix(),
                 'source' => $dwelling->getSource(),
+                'name' => $dwelling->getFlatUnit(),
             ];
         });
         $service = new DwellingService($repository, TypedMock::of(ClientDwellingRepository::class));
@@ -74,7 +89,10 @@ final class DwellingGeneratorTest
     {
         $this->generator()->generate(self::STREET, '7');
 
-        Assert::same($this->saved, [['family' => self::STREET, 'number' => 7, 'suffix' => null, 'source' => 'generator']]);
+        Assert::same(
+            $this->saved,
+            [['family' => self::STREET, 'number' => 7, 'suffix' => null, 'source' => 'generator', 'name' => null]],
+        );
     }
 
     public function aLetterSuffixIsKeptAndUpperCased(): void
@@ -104,12 +122,51 @@ final class DwellingGeneratorTest
         Assert::same(array_column($this->saved, 'suffix'), [null, 'A']);
     }
 
-    public function anEntryThatIsNotAHouseNumberIsLeftOutAndReported(): void
+    public function anEntryThatIsNeitherAHouseNumberNorANameIsLeftOutAndReported(): void
     {
-        $result = $this->generator()->generate(self::STREET, '1, Flat B, 0, -, 2x3, 4');
+        $result = $this->generator()->generate(self::STREET, '1, 0, -, 00, 4, ...');
 
-        Assert::same($result->invalid, ['Flat B', '0', '-', '2x3']);
+        Assert::same($result->invalid, ['0', '-', '00', '...']);
         Assert::same(array_column($this->saved, 'number'), [1, 4]);
+    }
+
+    public function aNameIsMadeAsANamedDwellingBesideTheHouseNumbers(): void
+    {
+        $result = $this->generator()->generate(self::STREET, '1, Rose Cottage, 2, Flat B, 2x3');
+
+        Assert::same($result->invalid, []);
+        Assert::same(count($result->createdIds), 5);
+        Assert::same(array_column($this->saved, 'number'), [1, 0, 2, 0, 0]);
+        // the name is kept whole as the flat/unit, with no house number suffix
+        Assert::same(array_column($this->saved, 'name'), [null, 'Rose Cottage', null, 'Flat B', '2x3']);
+        Assert::same(array_column($this->saved, 'suffix'), [null, null, null, null, null]);
+    }
+
+    public function aNamedDwellingThatAlreadyExistsIsNotMadeAgainButIsReported(): void
+    {
+        $result = $this->generator([], ['Rose Cottage' => 70])->generate(self::STREET, 'Rose Cottage, The Lodge');
+
+        Assert::same($result->existingIds, [70]);
+        Assert::same(count($result->createdIds), 1);
+        Assert::same(array_column($this->saved, 'name'), ['The Lodge']);
+    }
+
+    public function theSameNameTwiceInTheListCountsOnceWhateverItsCase(): void
+    {
+        $result = $this->generator()->generate(self::STREET, 'The Lodge, the lodge, THE LODGE');
+
+        Assert::same(count($result->createdIds), 1);
+    }
+
+    public function aNameLongerThanTheNameColumnIsLeftOutAndReported(): void
+    {
+        $tooLong = str_repeat('x', DwellingGenerator::NAME_MAX_LENGTH + 1);
+        $fits = str_repeat('y', DwellingGenerator::NAME_MAX_LENGTH);
+
+        $result = $this->generator()->generate(self::STREET, $tooLong . ', ' . $fits);
+
+        Assert::same($result->invalid, [$tooLong]);
+        Assert::same(array_column($this->saved, 'name'), [$fits]);
     }
 
     public function emptyEntriesAndAnEmptyListMakeNothing(): void

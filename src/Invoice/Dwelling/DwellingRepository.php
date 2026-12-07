@@ -150,6 +150,18 @@ final class DwellingRepository extends Select\Repository
     }
 
     /**
+     * The named dwelling ("Rose Cottage": house number 0, the name kept as the flat/unit) of a street, if there is one.
+     */
+    public function repoDwellingByFamilyIdAndNameQuery(int $family_id, string $name): ?Dwelling
+    {
+        $query = $this->select()
+            ->where(['family_id' => $family_id])
+            ->andWhere(['house_number_numeric' => 0])
+            ->andWhere(['flat_unit' => $name]);
+        return $query->fetchOne() ?: null;
+    }
+
+    /**
      * Dedup guard for bulk generation (commalist/spreadsheet import) — mirrors
      * ProductRepository::repoProductWithFamilyIdQuery()'s role for the old Product-per-house approach.
      */

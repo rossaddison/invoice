@@ -71,6 +71,7 @@ final class GenerateDwellingsActionTest
         );
         $repository = TypedMock::of(DwellingRepository::class);
         $repository->shouldReceive('repoDwellingByFamilyIdAndHouseNumberQuery')->andReturn(null);
+        $repository->shouldReceive('repoDwellingByFamilyIdAndNameQuery')->andReturn(null);
         $next = 100;
         $repository->shouldReceive('save')->andReturnUsing(static function (Dwelling $dwelling) use (&$next): void {
             $dwelling->setId(++$next);
@@ -128,9 +129,9 @@ final class GenerateDwellingsActionTest
         Assert::same($this->flashed[0], ['warning', 'dwellings.generate.family.no.commalist']);
     }
 
-    public function entriesThatAreNotHouseNumbersAreReportedAndNothingMadeGoesBackToTheList(): void
+    public function entriesThatAreNeitherHouseNumbersNorNamesAreReportedAndNothingMadeGoesBackToTheList(): void
     {
-        $response = $this->action(true, [1 => 'abc'])->generate($this->request(['family_ids' => ['1']]));
+        $response = $this->action(true, [1 => '-'])->generate($this->request(['family_ids' => ['1']]));
 
         Assert::same($response->getHeaderLine('Location'), 'family/index');
         Assert::same($this->flashed, [['success', 'dwellings.generated.summary'], ['warning', 'dwellings.generated.invalid']]);

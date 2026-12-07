@@ -432,7 +432,7 @@ return [
   'dwellings.generate.no.family.ticked' => 'Tick at least one family to generate its dwellings.',
   'dwellings.generate.family.no.commalist' => 'The family "%s" has no comma list of house numbers, so no dwellings were made for it.',
   'dwellings.generated.summary' => '%1$d dwelling(s) made, %2$d already existed.',
-  'dwellings.generated.invalid' => 'Not a house number, left out: %s',
+  'dwellings.generated.invalid' => 'Not a house number or a name, left out: %s',
   'dwelling.link.clients' => 'Link dwellings to clients',
   'dwelling.link.clients.help' => 'A client holds one dwelling and a dwelling has one client. Only clients with no dwelling are listed;'
     . ' leave a row empty to link it later from the client form.',

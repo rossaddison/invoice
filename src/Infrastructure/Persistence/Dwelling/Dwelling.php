@@ -195,10 +195,15 @@ class Dwelling
 
     /**
      * House number and suffix combined for display, e.g. "12A". Never includes the flat/unit — see
-     * {@see self::getFlatUnit()} for that, which conventionally comes before this in a formatted address.
+     * {@see self::getFlatUnit()} for that, which conventionally comes before this in a formatted address. A named
+     * dwelling (house number 0, made by the Dwelling Generator from a name such as "Rose Cottage") shows its name.
      */
     public function getHouseNumberDisplay(): string
     {
+        if (0 === $this->house_number_numeric && null !== $this->flat_unit && '' !== $this->flat_unit) {
+            return $this->flat_unit;
+        }
+
         return $this->house_number_numeric . ($this->house_number_suffix ?? '');
     }
 
