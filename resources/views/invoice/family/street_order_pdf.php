@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Invoice\Family\FamilyLabel;
 use App\Infrastructure\Persistence\Dwelling\Dwelling;
 use App\Infrastructure\Persistence\Family\Family;
 use App\Invoice\Asset\ReportAsset;
@@ -12,6 +13,7 @@ use Yiisoft\Html\Html as H;
 /**
  * The cleaning run's street order as a run sheet PDF, for the category (run) and area chosen on family/streetOrder.
  *
+ * @var App\Invoice\Setting\SettingRepository $s
  * @var Yiisoft\Assets\AssetManager $assetManager
  * @var Yiisoft\Translator\TranslatorInterface $translator
  * @var Yiisoft\View\WebView $this
@@ -55,7 +57,7 @@ $this->beginPage();
 <table>
     <tr>
         <th>#</th>
-        <th style="width:40%;"><?= H::encode($translator->translate('family')); ?></th>
+        <th style="width:40%;"><?= H::encode(FamilyLabel::forSettings($translator, $s, 'family')); ?></th>
         <th><?= H::encode($translator->translate('dwelling.postcode')); ?></th>
         <th><?= H::encode($translator->translate('category.primary')); ?></th>
         <th><?= H::encode($translator->translate('category.secondary')); ?></th>

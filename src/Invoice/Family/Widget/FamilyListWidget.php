@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Invoice\Family\Widget;
 
+use App\Invoice\Family\FamilyLabel;
 use App\Infrastructure\Persistence\Family\Family;
 use App\Invoice\CategoryPrimary\CategoryPrimaryRepository;
 use App\Invoice\CategorySecondary\CategorySecondaryRepository;
@@ -159,7 +160,7 @@ final class FamilyListWidget extends Widget
             ->sortableLinkAttributes(['hx-boost' => 'true', ...$htmxAttrs])
             ->filterFormAttributes(['hx-boost' => 'true', ...$htmxAttrs])
             ->headerRowAttributes(['class' => 'card-header bg-info text-black'])
-            ->header($this->translator->translate('families'))
+            ->header(FamilyLabel::translate($this->translator, 'families', $this->homeCareEnabled))
             ->multiSort(true)
             ->summaryAttributes(['class' => 'mt-3 me-3 summary text-end'])
             ->summaryTemplate('<div class="d-flex align-items-center">' . $this->gridSummary . '</div>')
@@ -369,7 +370,7 @@ final class FamilyListWidget extends Widget
             ),
             new DataColumn(
                 property: 'family_name',
-                header: $t->translate('family'),
+                header: FamilyLabel::translate($t, 'family', $this->homeCareEnabled),
                 content: static fn (Family $m): string =>
                     '<span data-family-name>' . Html::encode($m->getFamilyName() ?? '') . '</span>',
                 encodeContent: false,

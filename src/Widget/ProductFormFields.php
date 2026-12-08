@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Widget;
 
+use App\Invoice\Family\FamilyLabel;
 use App\Invoice\Product\ProductForm;
 use App\Invoice\Setting\SettingRepository;
 use Yiisoft\FormModel\Field;
@@ -39,7 +40,7 @@ final readonly class ProductFormFields
                 self::OPTIONAL_FIELD_CLASS;
 
         return Field::select($form, 'family_id')
-            ->label($this->translator->translate('family'))
+            ->label(FamilyLabel::forSettings($this->translator, $this->settingRepository, 'family'))
             ->addInputAttributes(['class' => $cssClass])
             ->value($form->family_id)
             ->prompt($this->translator->translate('none'))

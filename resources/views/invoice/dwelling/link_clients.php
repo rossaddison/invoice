@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Invoice\Family\FamilyLabel;
 use Yiisoft\Html\Html;
 use Yiisoft\Html\Tag\Form;
 
@@ -38,7 +39,7 @@ $free = array_filter($rows, static fn (array $row): bool => null === $row['heldB
             <table class="table table-striped align-middle" id="table-link-dwellings">
                 <thead>
                     <tr>
-                        <th><?= Html::encode($translator->translate('family')); ?></th>
+                        <th><?= Html::encode(FamilyLabel::forSettings($translator, $s, 'family')); ?></th>
                         <th><?= Html::encode($translator->translate('dwelling')); ?></th>
                         <th><?= Html::encode($translator->translate('client')); ?></th>
                     </tr>

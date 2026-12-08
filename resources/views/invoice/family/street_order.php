@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Invoice\Family\FamilyLabel;
 use App\Infrastructure\Persistence\Family\Family;
 use Yiisoft\Html\Html as H;
 
@@ -141,7 +142,7 @@ echo H::openTag('div', ['class' => 'row']);
         'href'  => $urlGenerator->generate('family/index'),
         'class' => 'btn btn-secondary btn-sm',
     ]);
-     echo H::encode($translator->translate('street.order.back.to.families'));
+     echo H::encode(FamilyLabel::forSettings($translator, $s, 'street.order.back.to.families'));
     echo H::closeTag('a');
    echo H::closeTag('div'); // card-footer
   echo H::closeTag('div'); // card

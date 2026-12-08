@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Invoice\Family\FamilyLabel;
 use App\Invoice\Asset\YiiDataViewNoInlineJsAsset;
 use App\Invoice\Inv\Widget\InvsCardsWidget;
 use App\Invoice\Inv\Widget\InvsFilterOptions;
@@ -256,7 +257,7 @@ $filterPromptLabels = json_encode([
     'filter-inv-number'        => '— ' . $translator->translate('number') . ' —',
     'filter-credit-inv-number' => '— ' . $translator->translate(
         'credit.invoice.for.invoice') . ' —',
-    'filter-family-name'       => '— ' . $translator->translate('family.name') .
+    'filter-family-name'       => '— ' . FamilyLabel::forSettings($translator, $s, 'family.name') .
      ' —',
     'filter-year-month'   => '— ' . $translator->translate(
         'datetime.immutable.date.created.mySql.format.year.month.filter')  . ' —',

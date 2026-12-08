@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Invoice\Family;
 
+use App\Invoice\Family\FamilyLabel;
 use App\Invoice\BaseController;
 use App\Infrastructure\Persistence\Family\Family;
 use App\Infrastructure\Persistence\FamilyCustom\FamilyCustom;
@@ -112,7 +113,7 @@ final class FamilyController extends BaseController
             $paginator,
             $this->translator,
             (int) $this->sR->getSetting('default_list_limit'),
-            $this->translator->translate('families'),
+            FamilyLabel::forSettings($this->translator, $this->sR, 'families'),
             '',
         );
         $body = $request->getParsedBody();
@@ -164,7 +165,7 @@ final class FamilyController extends BaseController
         }
         $form = new FamilyForm();
         $parameters = [
-            'title' => $this->translator->translate('search.family'),
+            'title' => FamilyLabel::forSettings($this->translator, $this->sR, 'search.family'),
             'form' => $form,
             'actionName' => 'family/search',
             'actionArguments' => [],
@@ -437,7 +438,7 @@ final class FamilyController extends BaseController
             return $this->webService->getRedirectResponse('family/index');
         } catch (\Exception $e) {
             unset($e);
-            $this->flashMessage('danger', $this->translator->translate('family.history'));
+            $this->flashMessage('danger', FamilyLabel::forSettings($this->translator, $this->sR, 'family.history'));
             return $this->webService->getRedirectResponse('family/index');
         }
     }

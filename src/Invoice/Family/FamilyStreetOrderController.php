@@ -139,6 +139,7 @@ final class FamilyStreetOrderController extends BaseController
         return $this->webViewRenderer->renderPartialAsString('//invoice/family/street_order_pdf', [
             'streets'           => $streets,
             'dwellingsByStreet' => $dwellingsByStreet,
+            's'                 => $this->sR,
             'title'    => $this->translator->translate('street.order.run.sheet'),
             'allAreas' => $categorySecondaryRepository->optionsDataCategorySecondaries(),
         ] + $filtered);

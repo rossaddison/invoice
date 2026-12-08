@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Invoice\Family\FamilyLabel;
 use App\Widget\ReadOnlyField;
 use Yiisoft\Html\Html;
 use Yiisoft\Html\Tag\A;
@@ -100,7 +101,7 @@ $selectLabel = static function (array $optionsData, int|string|null $value): str
                     $col,
                 ); ?>
                 <?php ReadOnlyField::render(
-                    $translator->translate('family'),
+                    FamilyLabel::forSettings($translator, $s, 'family'),
                     $selectLabel($families, $form->family_id),
                     $col,
                 ); ?>

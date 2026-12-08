@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Invoice\Product\Widget;
 
+use App\Invoice\Family\FamilyLabel;
 use App\Infrastructure\Persistence\Product\Product;
 use App\Invoice\ProductClient\ProductClientRepository as PcR;
 use App\Invoice\Setting\SettingRepository as SR;
@@ -293,7 +294,7 @@ final class ProductsListWidget extends Widget
                 content: static fn (Product $m): string => Html::encode((string) $m->reqId()),
                 withSorting: true,
             ),
-            $this->buildFamilyColumn($t, $optionsFam),
+            $this->buildFamilyColumn($t, $sR, $optionsFam),
             new DataColumn(
                 property: 'product_name',
                 header: $t->translate('product.name'),
@@ -376,11 +377,11 @@ final class ProductsListWidget extends Widget
     /**
      * @psalm-param array<array-key, array<array-key, string>|string> $optionsFam
      */
-    private function buildFamilyColumn(TranslatorInterface $t, array $optionsFam): DataColumn
+    private function buildFamilyColumn(TranslatorInterface $t, SR $sR, array $optionsFam): DataColumn
     {
         return new DataColumn(
             property: 'family_id',
-            header: $t->translate('family.name'),
+            header: FamilyLabel::forSettings($t, $sR, 'family.name'),
             encodeHeader: true,
             content: static fn (Product $m): string =>
                 Html::encode($m->getFamily()?->getFamilyName() ?? ''),
@@ -390,8 +391,8 @@ final class ProductsListWidget extends Widget
                 ->addAttributes([
                     'name' => 'family_id',
                     'class' => 'native-reset',
-                    'aria-label' => $t->translate('filter.by') . ' ' . $t->translate('family.name'),
-                    'title' => $t->translate('family.name'),
+                    'aria-label' => $t->translate('filter.by') . ' ' . FamilyLabel::forSettings($t, $sR, 'family.name'),
+                    'title' => FamilyLabel::forSettings($t, $sR, 'family.name'),
                 ])
                 ->optionsData($optionsFam),
             filterFactory: new NoOpFilterFactory(),

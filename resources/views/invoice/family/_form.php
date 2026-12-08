@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Invoice\Family\FamilyLabel;
 use Yiisoft\FormModel\Field;
 use Yiisoft\Html\Html;
 use Yiisoft\Html\Tag\Form;
@@ -67,9 +68,9 @@ echo Html::cssFile('/assets/css/family-commalist-picker.css');
                 <?= Html::closeTag('div'); ?>
                 <?= Html::openTag('div', ['class' => 'mb-3']); ?>
                   <?= Field::text($form, 'family_name')
-                    ->label($translator->translate('family.name'))
+                    ->label(FamilyLabel::forSettings($translator, $s, 'family.name'))
                     ->addInputAttributes([
-                        'placeholder' => $translator->translate('family.name'),
+                        'placeholder' => FamilyLabel::forSettings($translator, $s, 'family.name'),
                         'value' => Html::encode($form->getFamilyName() ?? ''),
                         'class' => 'form-control form-control-lg',
                         'id' => 'family_name',

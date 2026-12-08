@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Invoice\Inv\Widget;
 
+use App\Invoice\Family\FamilyLabel;
 use App\Infrastructure\Persistence\Inv\Inv;
 use App\Infrastructure\Persistence\InvSentLog\InvSentLog;
 use App\Invoice\DeliveryLocation\DeliveryLocationRepository as DLR;
@@ -110,7 +111,7 @@ final class InvsColumnBuilder
             $this->buildDoNotSendColumn($homeCareEnabled),
             $this->buildPdfEmailColumn(!$isHidden('pdf_email')),
             $this->buildInvNumberColumn(),
-            $this->buildFamilyNameColumn(!$isHidden('family_name')),
+            $this->buildFamilyNameColumn(!$isHidden('family_name'), $homeCareEnabled),
             $this->buildDwellingHouseNumberColumn($p->dwR, $homeCareEnabled),
             $this->buildDwellingPostcodeColumn($p->dwR, $homeCareEnabled),
             $this->buildCategorySecondaryRunColumn($p->csR, $homeCareEnabled),
@@ -668,19 +669,19 @@ final class InvsColumnBuilder
         );
     }
 
-    private function buildFamilyNameColumn(bool $visible = true): DataColumn
+    private function buildFamilyNameColumn(bool $visible = true, bool $homeCare = false): DataColumn
     {
         $t = $this->translator;
         return new DataColumn(
             property: 'filterFamilyName',
-            header: $t->translate('family.name'),
+            header: FamilyLabel::translate($t, 'family.name', $homeCare),
             content: static fn (Inv $model): string => $model->getFirstItemFamilyName(),
             encodeContent: false,
             filter: DropdownFilter::widget()
                 ->addAttributes(['id' => 'filter-family-name', 'name' => 'number',
                     'class' => self::FILTER_CLASS,
-                    'aria-label' => $t->translate('filter.by') . ' ' . $t->translate('family.name'),
-                    'title' => $t->translate('family.name')])
+                    'aria-label' => $t->translate('filter.by') . ' ' . FamilyLabel::translate($t, 'family.name', $homeCare),
+                    'title' => FamilyLabel::translate($t, 'family.name', $homeCare)])
                 ->optionsData($this->filterOptions->familyName),
             filterFactory: new NoOpFilterFactory(),
             withSorting: false,

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Invoice\Family\FamilyLabel;
 use App\Invoice\Asset\InvoiceCdnAsset as InvCdn;
 use App\Invoice\Asset\InvoiceNodeModulesAsset as InvNm;
 use App\Invoice\Asset\MonospaceAsset;
@@ -1446,10 +1447,10 @@ if ((null !== $currentPath) && !$isGuest) {
             DropdownItem::link($t->translate('category.secondary'),
                 $urlGenerator->generate('categorysecondary/index'),
                 itemAttributes: $itemFontArray),
-            DropdownItem::link($t->translate('family'),
+            DropdownItem::link(FamilyLabel::forSettings($t, $s, 'family'),
                 $urlGenerator->generate('family/index'),
                 itemAttributes: $itemFontArray),
-            DropdownItem::link($t->translate('family.search'),
+            DropdownItem::link(FamilyLabel::forSettings($t, $s, 'family.search'),
                 $urlGenerator->generate('family/search'),
                 itemAttributes: $itemFontArray),
             DropdownItem::link($t->translate('dwelling.plural'),
