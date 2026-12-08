@@ -5,6 +5,8 @@ declare(strict_types=1);
 use App\Infrastructure\Persistence\Dwelling\Dwelling;
 use App\Infrastructure\Persistence\Family\Family;
 use App\Invoice\Asset\ReportAsset;
+use App\Invoice\Helpers\GoogleMapsLink;
+use App\Invoice\Helpers\RunRouteLegs;
 use Yiisoft\Html\Html as H;
 
 /**
@@ -64,7 +66,13 @@ $this->beginPage();
     <tr>
         <td><?= $position; ?></td>
         <td style="font-size:14px;font-weight:bold;"><?= H::encode($street->getFamilyName() ?? ''); ?></td>
-        <td><?= H::encode($street->getPostcode() ?? ''); ?></td>
+        <td><?php
+            // the postcode is a link that opens a Google Maps search for it (clickable in the PDF)
+            $postcode = RunRouteLegs::formatPostcode($street->getPostcode());
+            echo '' === $postcode
+                ? ''
+                : H::a($postcode, GoogleMapsLink::search($postcode), ['target' => '_blank', 'rel' => 'noopener noreferrer'])->render();
+        ?></td>
         <td><?= H::encode($categories[$street->getCategoryPrimaryId() ?? $categoryId] ?? ''); ?></td>
         <td><?= H::encode($allAreas[$street->getCategorySecondaryId() ?? 0] ?? ''); ?></td>
     </tr>

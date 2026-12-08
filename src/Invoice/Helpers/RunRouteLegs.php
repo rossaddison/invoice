@@ -24,14 +24,22 @@ final class RunRouteLegs
         if ('' === $name) {
             return '';
         }
+        $code = self::formatPostcode($postcode);
+        return '' === $code ? $name : $name . ', ' . $code;
+    }
+
+    /**
+     * A postcode as it is written: upper case, with the space before the last three characters that the stored form
+     * leaves out (AB12CD becomes AB1 2CD). '' for none. A code too short to have an inward part keeps no space.
+     */
+    public static function formatPostcode(?string $postcode): string
+    {
         $code = strtoupper(preg_replace('/\s+/', '', $postcode ?? '') ?? '');
-        if ('' === $code) {
-            return $name;
-        }
-        if (strlen($code) >= 5 && !str_contains($code, ' ')) {
+        if (strlen($code) >= 5) {
             $code = substr($code, 0, -3) . ' ' . substr($code, -3);
         }
-        return $name . ', ' . $code;
+
+        return $code;
     }
 
     /**

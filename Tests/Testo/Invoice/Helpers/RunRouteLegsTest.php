@@ -31,6 +31,20 @@ final class RunRouteLegsTest
         Assert::same(RunRouteLegs::stop('Virtual Lane', 'zz1 2ab'), 'Virtual Lane, ZZ1 2AB');
     }
 
+    public function aPostcodeIsWrittenUpperCaseWithItsSpace(): void
+    {
+        Assert::same(RunRouteLegs::formatPostcode('zz12ab'), 'ZZ1 2AB');
+        Assert::same(RunRouteLegs::formatPostcode('ZZ1 2AB'), 'ZZ1 2AB');
+        Assert::same(RunRouteLegs::formatPostcode(' zz10 9xy '), 'ZZ10 9XY');
+        Assert::same(RunRouteLegs::formatPostcode('ZZ1'), 'ZZ1');
+    }
+
+    public function noPostcodeIsWrittenAsNothing(): void
+    {
+        Assert::same(RunRouteLegs::formatPostcode(null), '');
+        Assert::same(RunRouteLegs::formatPostcode('  '), '');
+    }
+
     public function aStreetWithoutAPostcodeIsTheNameAlone(): void
     {
         Assert::same(RunRouteLegs::stop('Virtual Lane', null), 'Virtual Lane');
