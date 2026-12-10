@@ -237,4 +237,34 @@ final class DateHelperTest
 
         $this->sRepo->settingsArray['date_format'] = 'Y-m-d';
     }
+
+    public function ymdToImmutableReadsTwoDigitMonthsFromOctoberToDecember(): void
+    {
+        // Regression: the month was read from offset 6, so '2026-11-05' became January
+        $result = $this->dh->ymdToImmutable('2026-11-05');
+
+        Assert::same($result->format('Y-m-d'), '2026-11-05');
+
+        $december = $this->dh->ymdToImmutable('1999-12-31');
+
+        Assert::same($december->format('Y-m-d'), '1999-12-31');
+    }
+
+    public function ymdToImmutableReadsEveryDigitOfTheDay(): void
+    {
+        Assert::same($this->dh->ymdToImmutable('2026-03-09')->format('Y-m-d'), '2026-03-09');
+        Assert::same($this->dh->ymdToImmutable('2026-03-28')->format('Y-m-d'), '2026-03-28');
+    }
+
+    public function dateToMysqlExceptionMessageNamesTheOffendingDate(): void
+    {
+        $message = '';
+        try {
+            $this->dh->dateToMysql('15/07/2026');
+        } catch (\InvalidArgumentException $e) {
+            $message = $e->getMessage();
+        }
+
+        Assert::same($message, 'The date "15/07/2026" does not match the date format setting.');
+    }
 }
