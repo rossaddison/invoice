@@ -9,6 +9,7 @@ use App\Invoice\Setting\SettingRepository;
 use DateTimeImmutable;
 use ReflectionClass;
 use Testo\Assert;
+use Testo\Assert\ExpectException;
 use Testo\Test;
 
 #[Test]
@@ -187,6 +188,13 @@ final class DateHelperTest
         $result = $this->dh->dateToMysql('2026-07-15');
 
         Assert::same($result, '2026-07-15');
+    }
+
+    #[ExpectException(\InvalidArgumentException::class)]
+    public function dateToMysqlRefusesADateThatDoesNotMatchTheDateFormat(): void
+    {
+        // date_format is Y-m-d, so a d/m/Y date cannot be read
+        $this->dh->dateToMysql('15/07/2026');
     }
 
     public function incrementUserDateAddsOneMonthAndReturnsConfiguredFormat(): void
