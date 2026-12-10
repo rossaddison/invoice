@@ -31,9 +31,10 @@ final readonly class MerchantService
         $datetime = new \DateTime();
         /** @var string $date */
         $date = $array['date'] ?? '';
-        $model->setDate(
-            $datetime::createFromFormat('Y-m-d', $date)
-        );
+        $parsedDate = $datetime::createFromFormat('Y-m-d', $date);
+        if ($parsedDate !== false) {
+            $model->setDate($parsedDate);
+        }
 
         isset($array['driver']) ?
             $model->setDriver((string) $array['driver']) : '';

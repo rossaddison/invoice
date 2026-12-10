@@ -13,7 +13,7 @@ use App\Infrastructure\Persistence\UserInv\UserInv;
 // Repositories
 use App\Invoice\Client\ClientRepository as CR;
 use App\Invoice\Group\GroupRepository as GR;
-use App\Invoice\Inv\InvService as IS;
+use App\Invoice\Inv\InvService;
 use App\Invoice\Inv\InvRepository as IR;
 use App\Invoice\InvRecurring\InvRecurringRepository as IRR;
 use App\Invoice\ProductClient\ProductClientRepository as PCR;
@@ -49,7 +49,7 @@ final class InvRecurringController extends BaseController
         private InvAmountService $invAmountService,
         private InvRecurringService $invrecurringService,
         private InvTaxRateService $invTaxRateService,
-        private IS $iS,
+        private InvService $iS,
         private MailerInterface $mailer,
         SessionInterface $session,
         SR $sR,

@@ -52,7 +52,7 @@ final class InvRepairPaidBalancesCommand extends Command
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io = new SymfonyStyle($input, $output);
-        $apply = (bool) $input->getOption('apply');
+        $apply = $input->getOption('apply');
         $rows = [];
         /** @var iterable<Inv> $invoices */
         $invoices = $this->invRepository->findAllWithStatus(4);

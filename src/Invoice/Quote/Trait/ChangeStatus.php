@@ -19,7 +19,7 @@ trait ChangeStatus
         /**
         * Purpose: Provide a list of ids from quote/index checkbox column
         * as an array
-        * @var array $data['keylist']
+        * @var mixed $raw
         */
         $raw = $data['keylist'] ?? null;
         $keyList = is_array($raw)

@@ -6,6 +6,9 @@ namespace App\Invoice\As4;
 
 use App\Invoice\Helpers\Peppol\Rule\ValidationViolation;
 
+/**
+ * @api
+ */
 interface As4PayloadValidatorInterface
 {
     /**

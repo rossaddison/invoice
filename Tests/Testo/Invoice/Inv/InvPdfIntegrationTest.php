@@ -195,7 +195,7 @@ final class InvPdfIntegrationTest
     private function xpath(string $xml): DOMXPath
     {
         $doc = new DOMDocument();
-        Assert::true($doc->loadXML($xml));
+        Assert::true('' !== $xml && $doc->loadXML($xml));
         $xpath = new DOMXPath($doc);
         $xpath->registerNamespace('rsm', 'urn:ferd:CrossIndustryDocument:invoice:1p0');
         $xpath->registerNamespace('ram', 'urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:12');

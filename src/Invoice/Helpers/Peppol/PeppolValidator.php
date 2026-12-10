@@ -85,7 +85,7 @@ class PeppolValidator
     {
         libxml_use_internal_errors(true);
 
-        if (!$this->dom->loadXML($xmlContent)) {
+        if ('' === $xmlContent || !$this->dom->loadXML($xmlContent)) {
             $this->addError('Invalid XML: ' . $this->getXMLErrors());
             return false;
         }

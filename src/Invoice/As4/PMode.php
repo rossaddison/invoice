@@ -19,6 +19,8 @@ namespace App\Invoice\As4;
  *
  * Detailed configuration is delegated to five sub-objects:
  * getParties(), getSecurity(), getReliability(), getReceiptConfig(), getErrorConfig().
+ *
+ * @api
  */
 class PMode
 {

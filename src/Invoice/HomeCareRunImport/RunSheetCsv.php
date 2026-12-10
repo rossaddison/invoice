@@ -123,7 +123,7 @@ final class RunSheetCsv
      */
     private function readRow(int $lineNo, array $cells, array $index, array &$seen, array &$warnings): ?array
     {
-        $get = fn (string $column): string => isset($index[$column]) ? $this->unguard(trim((string) ($cells[$index[$column]] ?? ''))) : '';
+        $get = fn (string $column): string => isset($index[$column]) ? $this->unguard(trim(($cells[$index[$column]] ?? ''))) : '';
         $street = $get('street');
         $number = strtoupper($get('number'));
         // the same house numbers the pasted-text parser reads: 14, 12A ("Flat 1" or "12-14" would collapse

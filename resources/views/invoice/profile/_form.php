@@ -63,7 +63,7 @@ use Yiisoft\Html\Tag\Form;
                     foreach ($companies as $company) {
                         $companyId = (string) $company->reqId();
                         $companyName = $company->getName();
-                        if (strlen($companyId) > 0 && null !== $companyName) {
+                        if (null !== $companyName) {
                             $optionsDataCompany[$companyId] = $companyName;
                         }
                     }

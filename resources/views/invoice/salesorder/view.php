@@ -297,9 +297,7 @@ echo H::openTag('div', ['class' => 'card']); //0
             'disabled' => true,
             'class' => $fc,
             'value' => H::encode(
-             $so->getDateCreated() instanceof \DateTimeImmutable
-              ? $so->getDateCreated()->format('Y-m-d')
-              : (is_string($so->getDateCreated()) ? $so->getDateCreated() : '')
+             $so->getDateCreated()->format('Y-m-d')
             ),
            ]);
            echo H::closeTag('div'); //10

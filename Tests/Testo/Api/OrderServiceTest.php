@@ -19,7 +19,7 @@ use App\Invoice\Client\ClientRepository as cR;
 use App\Invoice\Group\GroupRepository as gR;
 use App\Invoice\Helpers\NumberHelper;
 use App\Invoice\Inv\InvRepository as iR;
-use App\Invoice\Inv\InvService as IS;
+use App\Invoice\Inv\InvService;
 use App\Invoice\InvAmount\InvAmountRepository as iaR;
 use App\Invoice\InvItem\IiAddProductDeps;
 use App\Invoice\InvItem\InvItemRepository as iiR;
@@ -437,8 +437,8 @@ final class OrderServiceTest
         $authService = m::mock(AuthService::class);
         /** @var SessionInterface&m\MockInterface $session */
         $session = m::mock(SessionInterface::class);
-        /** @var IS&m\MockInterface $invService */
-        $invService = m::mock(IS::class);
+        /** @var InvService&m\MockInterface $invService */
+        $invService = m::mock(InvService::class);
         /** @var InvItemService&m\MockInterface $invItemService */
         $invItemService = m::mock(InvItemService::class);
         /** @var FormHydrator&m\MockInterface $formHydrator */
@@ -543,8 +543,8 @@ final class OrderServiceTest
         // called at all (the other tests here only need the latter).
         ?float $expectedItemPrice = null,
     ): OrderService {
-        /** @var IS&m\MockInterface $invService */
-        $invService = m::mock(IS::class);
+        /** @var InvService&m\MockInterface $invService */
+        $invService = m::mock(InvService::class);
         $invService->shouldReceive('withTransaction')->andReturnUsing(static function (callable $fn): void {
             $fn();
         });

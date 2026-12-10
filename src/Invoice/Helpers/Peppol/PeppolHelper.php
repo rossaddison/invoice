@@ -574,7 +574,7 @@ class PeppolHelper
      */
     private function buildPeppolPaymentMeansArray(): array
     {
-        /** @var array{PaymentMeans: array} $config_peppol */
+        /** @var array{PaymentMeans?: array} $config_peppol */
         $config_peppol = $this->s->getConfigPeppol();
         /**
          * @var array{
@@ -652,7 +652,7 @@ class PeppolHelper
      */
     public function documentCurrencyCode(): string
     {
-        /** @var array{DocumentCurrencyCode: string} $config */
+        /** @var array{DocumentCurrencyCode?: string} $config */
         $config = $this->s->getConfigPeppol();
         return $config['DocumentCurrencyCode'] ?? '';
     }

@@ -10,6 +10,9 @@ use App\Invoice\SalesOrderCustom\SalesOrderCustomService;
 use App\Invoice\SalesOrderItem\SalesOrderItemService;
 use App\Invoice\SalesOrderTaxRate\SalesOrderTaxRateService;
 
+/**
+ * @api
+ */
 final class QuoteControllerSoDeps
 {
     public function __construct(

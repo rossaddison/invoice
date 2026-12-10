@@ -81,7 +81,7 @@ final class As4MonitorCommand extends Command
     {
         $io       = new SymfonyStyle($input, $output);
         $io->title('AS4 Access Point Monitor');
-        $warnDays = (int) ($input->getOption('warn-days') ?? self::DEFAULT_WARN_DAYS);
+        $warnDays = (int) $input->getOption('warn-days');
         $issues   = 0;
 
         // ── 1. Certificate expiry ─────────────────────────────────────────────

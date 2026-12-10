@@ -43,7 +43,7 @@ final class As4PayloadRouter implements As4PayloadHandlerInterface
     {
         $doc  = new DOMDocument();
         $prev = libxml_use_internal_errors(true);
-        $ok   = $doc->loadXML($payloadXml);
+        $ok   = '' !== $payloadXml && $doc->loadXML($payloadXml);
         libxml_use_internal_errors($prev);
         libxml_clear_errors();
 

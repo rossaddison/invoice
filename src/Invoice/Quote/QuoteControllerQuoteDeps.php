@@ -10,6 +10,9 @@ use App\Invoice\QuoteCustom\QuoteCustomService;
 use App\Invoice\QuoteItem\QuoteItemService;
 use App\Invoice\QuoteTaxRate\QuoteTaxRateService;
 
+/**
+ * @api
+ */
 final class QuoteControllerQuoteDeps
 {
     public function __construct(

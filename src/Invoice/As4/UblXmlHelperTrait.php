@@ -22,7 +22,7 @@ trait UblXmlHelperTrait
     {
         $doc  = new DOMDocument();
         $prev = libxml_use_internal_errors(true);
-        $ok   = $doc->loadXML($xml);
+        $ok   = '' !== $xml && $doc->loadXML($xml);
         libxml_use_internal_errors($prev);
         libxml_clear_errors();
 
@@ -38,7 +38,7 @@ trait UblXmlHelperTrait
         if ($nodes === false || $nodes->length === 0) {
             return '';
         }
-        return $nodes->item(0)?->textContent ?? '';
+        return $nodes->item(0)->textContent ?? '';
     }
 
     private function rel(DOMXPath $xpath, string $query, DOMElement $context): string
@@ -47,7 +47,7 @@ trait UblXmlHelperTrait
         if ($nodes === false || $nodes->length === 0) {
             return '';
         }
-        return $nodes->item(0)?->textContent ?? '';
+        return $nodes->item(0)->textContent ?? '';
     }
 
     private function nullable(DOMXPath $xpath, string $query): ?string

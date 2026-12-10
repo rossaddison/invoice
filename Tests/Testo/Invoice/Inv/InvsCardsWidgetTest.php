@@ -87,6 +87,7 @@ final class InvsCardsWidgetTest
             static fn (Inv $inv): HomeCareCardData => $dataById[$inv->reqId()],
         );
 
+        /** @var OffsetPaginator<array-key, array<array-key, mixed>|object> $paginator */
         $paginator = (new OffsetPaginator(new IterableDataReader($invs)))
             ->withPageSize($pageSize)
             ->withCurrentPage($page);
@@ -221,8 +222,11 @@ final class InvsCardsWidgetTest
         $inv = new Inv();
         $inv->setId(1);
 
+        /** @var OffsetPaginator<array-key, array<array-key, mixed>|object> $paginator */
+        $paginator = (new OffsetPaginator(new IterableDataReader([$inv])))->withPageSize(10)->withCurrentPage(1);
+
         return InvsCardsWidget::widget()
-            ->withPaginator((new OffsetPaginator(new IterableDataReader([$inv])))->withPageSize(10)->withCurrentPage(1))
+            ->withPaginator($paginator)
             ->withCards($homeCareCards)
             ->withPullPointMapDownload($download)
             ->render();

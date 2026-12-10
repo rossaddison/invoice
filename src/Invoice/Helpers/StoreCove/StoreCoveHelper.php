@@ -136,9 +136,9 @@ final readonly class StoreCoveHelper
                 $attachments[$incrementor] = [
                     'filename' => $inv_attachment->getFileNameOriginal(),
                     'document'
-                    => mb_convert_encoding(
+                    => mb_encode_numericentity(
                         $target_path_with_filename,
-                        'HTML-ENTITIES',
+                        [0x80, 0x10FFFF, 0, 0x1FFFFF],
                         'UTF-8'
                     ),
                     'mimeType' => $ctype,

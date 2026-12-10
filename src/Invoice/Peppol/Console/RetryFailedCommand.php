@@ -61,7 +61,7 @@ final class RetryFailedCommand extends Command
     {
         $io = new SymfonyStyle($input, $output);
 
-        $maxRetries = (int) ($input->getOption('max-retries') ?? self::DEFAULT_MAX_RETRIES);
+        $maxRetries = (int) $input->getOption('max-retries');
 
         $attempted = 0;
         $succeeded = 0;

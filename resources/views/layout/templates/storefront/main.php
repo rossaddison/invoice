@@ -136,7 +136,7 @@ $deliveryModal = Modal::widget()
         . Html::hiddenInput('redirect', $currentPath)
         . Html::div(
             Html::label('First name', 'delivery-name')->render()
-            . Html::input('text', 'name', $delivery?->name ?? '', [
+            . Html::input('text', 'name', $delivery->name ?? '', [
                 'id' => 'delivery-name',
                 'class' => 'form-control',
                 'maxlength' => '100',
@@ -146,7 +146,7 @@ $deliveryModal = Modal::widget()
         )->encode(false)->render()
         . Html::div(
             Html::label('Last name', 'delivery-surname')->render()
-            . Html::input('text', 'surname', $delivery?->surname ?? '', [
+            . Html::input('text', 'surname', $delivery->surname ?? '', [
                 'id' => 'delivery-surname',
                 'class' => 'form-control',
                 'maxlength' => '100',
@@ -156,7 +156,7 @@ $deliveryModal = Modal::widget()
         )->encode(false)->render()
         . Html::div(
             Html::label('City', 'delivery-city')->render()
-            . Html::input('text', 'city', $delivery?->city ?? '', [
+            . Html::input('text', 'city', $delivery->city ?? '', [
                 'id' => 'delivery-city',
                 'class' => 'form-control',
                 'maxlength' => '100',
@@ -166,7 +166,7 @@ $deliveryModal = Modal::widget()
         )->encode(false)->render()
         . Html::div(
             Html::label('Postcode', 'delivery-postcode')->render()
-            . Html::input('text', 'postcode', $delivery?->postcode ?? '', [
+            . Html::input('text', 'postcode', $delivery->postcode ?? '', [
                 'id' => 'delivery-postcode',
                 'class' => 'form-control',
                 'maxlength' => '20',

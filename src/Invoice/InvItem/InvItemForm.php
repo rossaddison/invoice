@@ -74,8 +74,7 @@ final class InvItemForm extends FormModel
         $form->order = $invitem->getOrder();
         $form->product_unit = $invitem->getProductUnit();
         $form->product_unit_id = $invitem->getProductUnitId();
-        $form->date = $invitem->getDate() instanceof DateTimeImmutable ?
-                $invitem->getDate()->format('Y-m-d') : null;
+        $form->date = $invitem->getDate()->format('Y-m-d');
         $form->belongs_to_vat_invoice = (int) $invitem->getBelongsToVatInvoice();
         $form->delivery_id = $invitem->getDeliveryId();
         $form->peppol_po_itemid = $invitem->getPeppolPoItemid();

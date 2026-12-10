@@ -116,7 +116,7 @@ final class PeppolMessageRepository extends Select\Repository implements PeppolM
     }
 
     /**
-     * @psalm-suppress LessSpecificImplementedReturnType
+     * @psalm-suppress ImplementedReturnTypeMismatch
      */
     #[\Override]
     public function repoByStatus(string $status): EntityReader

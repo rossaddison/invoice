@@ -275,7 +275,6 @@ class CustomValuesHelper
         // must now be unserialized to an array and placed in '->values($selChoices)'
         // Search 'serialize' in e.g. src/Invoice/Client/ClientController
         // Only scalar entries can be selected values; anything else in the stored array is ignored.
-        /** @var list<scalar> $selChoices */
         $selChoices = $this->isSerialized($fieldValue, true)
             ? array_values(array_filter((array) unserialize((string) $fieldValue), 'is_scalar'))
             : [];

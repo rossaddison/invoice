@@ -21,6 +21,8 @@ use App\Infrastructure\Persistence\UserInv\UserInv;
  *
  * Everything else the form carries (name, address, contact, language, consents, ...) is the user's own to
  * edit and passes through.
+ *
+ * @api
  */
 final class GuestProfileInput
 {

@@ -13,6 +13,7 @@ use Testo\Assert;
 use Testo\Test;
 use Tests\Testo\Support\TypedMock;
 use Yiisoft\Router\UrlGeneratorInterface;
+use Yiisoft\Yii\DataView\GridView\Column\Base\DataContext;
 use Yiisoft\Translator\TranslatorInterface;
 
 /**
@@ -55,11 +56,12 @@ final class SalesOrdersStatusColumnTest
             $order->setStatusId($statusId);
         }
 
-        $content = $builder->buildStatusColumn()->content;
+        $column = $builder->buildStatusColumn();
+        $content = $column->content;
         if (!$content instanceof \Closure) {
             throw new \LogicException('the status column has no content closure');
         }
-        return (string) $content($order);
+        return (string) $content($order, new DataContext(null, $column, $order, 17, 0));
     }
 
     public function invoiceGenerateIsABadgeInsideALinkNotEscapedText(): void

@@ -9,6 +9,8 @@ use App\Invoice\Helpers\Peppol\Rule\Severity;
 /**
  * A single validation violation produced by a generated rule function.
  * Identical concept in every target language — ruleId, severity, message.
+ *
+ * @api
  */
 readonly class Violation
 {

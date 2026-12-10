@@ -35,9 +35,6 @@ final class TranslateCommand extends Command
     #[\Override]
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        /**
-         * @var string $message
-         */
         $message = $input->getArgument('message');
         /**
          * @var string $locale

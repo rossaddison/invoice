@@ -39,13 +39,13 @@ use Yiisoft\Yii\View\Renderer\WebViewRenderer;
 #[Test]
 final class HomeCareRunImportControllerTest
 {
-    private const string TEXT = "RUN ONE\nEXAMPLE CRESCENT AB1 2CD (2)\n3\n14\n";
-    private const string SHEET = "street,postcode,number,client_name,price\r\nExample Crescent,AB1 2CD,3,Mrs A,9.5\r\n";
+    private const string TEXT = "RUN ONE\nEXAMPLE CRESCENT ZZ1 1AA (2)\n3\n14\n";
+    private const string SHEET = "street,postcode,number,client_name,price\r\nExample Crescent,ZZ1 1AA,3,Mrs A,9.5\r\n";
 
     /** @var \ArrayObject<int, array{string, string}> */
     private \ArrayObject $flashes;
 
-    /** @var \ArrayObject<int, array{string, array<string, mixed>}> */
+    /** @var \ArrayObject<int, array{string, array<array-key, mixed>}> */
     private \ArrayObject $rendered;
 
     private Psr17Factory $http;
@@ -272,7 +272,7 @@ final class HomeCareRunImportControllerTest
         Assert::true(str_contains($blank->getHeaderLine('Content-Type'), 'text/csv'));
         Assert::true(str_contains($blank->getHeaderLine('Content-Disposition'), 'run-import-sheet.csv'));
         Assert::true(str_contains((string) $blank->getBody(), '"street","postcode","number"'));
-        Assert::true(str_contains((string) $filled->getBody(), '"Example Crescent","AB1 2CD","14"'));
+        Assert::true(str_contains((string) $filled->getBody(), '"Example Crescent","ZZ1 1AA","14"'));
     }
 
     public function theCanonicalRunFileIsAJsonDownloadNamedAfterTheRun(): void

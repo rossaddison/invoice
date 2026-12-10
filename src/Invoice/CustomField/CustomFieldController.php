@@ -50,7 +50,7 @@ final class CustomFieldController extends BaseController
      */
     public function index(CustomFieldRepository $customfieldRepository, Request $request): \Psr\Http\Message\ResponseInterface
     {
-        /** @var array{page: string, sort: string} $query_params */
+        /** @var array{page?: string, sort?: string} $query_params */
         $query_params = $request->getQueryParams();
         $page = $query_params['page'] ?? 1;
         /** @psalm-var positive-int $currentPageNeverZero */

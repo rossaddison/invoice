@@ -7,6 +7,9 @@ namespace App\Invoice\SalesOrderAmount;
 use Yiisoft\FormModel\FormModel;
 use Yiisoft\Validator\Rule\Required;
 
+/**
+ * @api
+ */
 final class SalesOrderAmountForm extends FormModel
 {
     private ?int $sales_order_id = null;

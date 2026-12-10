@@ -13,6 +13,8 @@ namespace App\Bookkeeping\Application;
  * try/catch. $providerReference is the provider's own assigned id for the
  * transaction (e.g. QuickBooks' JournalEntry id) -- empty when $success is false or
  * the operation (delete) has none to give.
+ *
+ * @api
  */
 final class BookkeepingResult
 {

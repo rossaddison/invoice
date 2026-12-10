@@ -107,9 +107,9 @@ final class PeppolArrays
             $nameList = $xpath->query('cl:Name', $node);
             $descList = $xpath->query('cl:Description', $node);
             $codes[] = [
-                'Id'          => $idList   !== false ? ($idList->item(0)?->textContent   ?? '') : '',
-                'Name'        => $nameList !== false ? ($nameList->item(0)?->textContent ?? '') : '',
-                'Description' => trim($descList !== false ? ($descList->item(0)?->textContent ?? '') : ''),
+                'Id'          => $idList   !== false ? ($idList->item(0)->textContent   ?? '') : '',
+                'Name'        => $nameList !== false ? ($nameList->item(0)->textContent ?? '') : '',
+                'Description' => trim($descList !== false ? ($descList->item(0)->textContent ?? '') : ''),
             ];
         }
         return $codes;

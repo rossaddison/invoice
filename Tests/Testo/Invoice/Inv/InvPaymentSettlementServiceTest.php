@@ -13,7 +13,7 @@ use App\Invoice\Inv\InvBookkeepingTransactionFactory;
 use App\Invoice\Inv\InvPaymentSettlementDeps;
 use App\Invoice\Inv\InvPaymentSettlementService;
 use App\Invoice\Inv\InvRepository as IR;
-use App\Invoice\Inv\InvService as IS;
+use App\Invoice\Inv\InvService;
 use App\Invoice\InvAmount\InvAmountRepository as IAR;
 use App\Invoice\InvItem\InvItemRepository as IIR;
 use App\Invoice\Product\ProductRepository as PR;
@@ -269,8 +269,8 @@ final class InvPaymentSettlementServiceTest
         ?LowStockNotifier $lowStockNotifier = null,
         ?InvBookkeepingTransactionFactory $bookkeepingTransactionFactory = null,
     ): InvPaymentSettlementService {
-        /** @var IS&m\MockInterface $invService */
-        $invService = m::mock(IS::class);
+        /** @var InvService&m\MockInterface $invService */
+        $invService = m::mock(InvService::class);
         /**
          * @param callable(): void $fn
          */

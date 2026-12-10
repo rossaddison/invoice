@@ -60,7 +60,6 @@ return [
         // The container calls this with itself as the first argument. It must stay a non-static closure:
         // the container binds it to the service with bindTo(), which a static closure refuses.
         'reset' => function (ContainerInterface $container) use ($yiisoftTranslatorParams): void {
-            /** @var TranslatorInterface $translator */
             $translator = $container->get(TranslatorInterface::class);
             if ($translator instanceof Translator) {
                 $translator->setLocale($yiisoftTranslatorParams['locale']);

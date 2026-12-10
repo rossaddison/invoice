@@ -8,6 +8,8 @@ namespace App\Bookkeeping\Application;
  * Result of one BookkeepingService::exportDueTransactions() run -- a
  * caller (a future console command, most likely) logs/reports $messages
  * as needed; this class holds no opinion on how.
+ *
+ * @api
  */
 final class BookkeepingExportSummary
 {

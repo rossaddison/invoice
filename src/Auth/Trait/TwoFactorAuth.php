@@ -49,7 +49,6 @@ trait TwoFactorAuth
         $email = $user->getEmail();
         if (strlen($email) > 0) {
             $totp = TOTP::create();
-            /** @var non-empty-string $email */
             $totp->setLabel($email);
             $secret = $totp->getSecret();
             $this->session->set('2fa_temp_secret', $secret);
@@ -224,7 +223,7 @@ trait TwoFactorAuth
         TranslatorInterface $translator,
     ): ?string {
         $totp = TOTP::create($tempSecret);
-        if ($totp->verify($inputCode)) {
+        if ('' !== $inputCode && $totp->verify($inputCode)) {
             $user->setTotpSecret($tempSecret);
             $user->set2FAEnabled(true);
             $userRepository->save($user);
@@ -347,7 +346,7 @@ trait TwoFactorAuth
         UserRepository $userRepository,
     ): ?ResponseInterface {
         $totp = TOTP::create($totpSec);
-        if (!$totp->verify($inputCode)) {
+        if ('' === $inputCode || !$totp->verify($inputCode)) {
             return null;
         }
         if ($this->sR->getSetting('enable_tfa_with_disabling') == '1') {

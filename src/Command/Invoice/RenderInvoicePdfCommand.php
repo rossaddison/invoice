@@ -62,7 +62,6 @@ final class RenderInvoicePdfCommand extends Command
     {
         $io = new SymfonyStyle($input, $output);
 
-        /** @var string $invoiceId */
         $invoiceId = $input->getArgument('invoiceId');
         $validationError = $this->validate($invoiceId);
         if (null !== $validationError) {
@@ -70,7 +69,6 @@ final class RenderInvoicePdfCommand extends Command
             return ExitCode::DATAERR;
         }
 
-        /** @var string|null $outputPathArg */
         $outputPathArg = $input->getArgument('outputPath');
         $outputPath = (null !== $outputPathArg && $outputPathArg !== '')
             ? $outputPathArg

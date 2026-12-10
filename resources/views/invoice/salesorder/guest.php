@@ -184,11 +184,7 @@ $columns = [
         'date_created',
         header: $translator->translate('date.created'),
         content: static function (SalesOrder $model): string {
-/**
- * @psalm-suppress PossiblyInvalidMethodCall $model->getDateCreated()->format('Y-m-d')
- */
-            return $model->getDateCreated() instanceof \DateTimeImmutable ?
-                    $model->getDateCreated()->format('Y-m-d') : '';
+            return $model->getDateCreated()->format('Y-m-d');
         },
         encodeContent: true,
     ),

@@ -9,6 +9,9 @@ use Yiisoft\Data\Paginator\OffsetPaginator as Paginator;
 use Yiisoft\Html\Html;
 use Yiisoft\Widget\Widget;
 
+/**
+ * @api
+ */
 final class OffsetPagination extends Widget
 {
     /** @var array<string, mixed> */

@@ -304,7 +304,7 @@ final class RobokassaPaymentServiceTest
     {
         $service = $this->makeService(new MockHandler([]));
 
-        $valid = hash('md5', '100.00:456:password2');
+        $valid = 'fb984b27b26f757f5ba133c5d5a91059' /* md5 of 100.00:456:password2 */;
 
         Assert::true($service->verifyResultUrlCallback('100.00', '456', $valid));
         Assert::false($service->verifyResultUrlCallback('100.00', '456', 'wrong-signature'));

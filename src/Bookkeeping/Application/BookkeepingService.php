@@ -23,6 +23,8 @@ use DateTimeImmutable;
  * already writes StockMovement rows when an Inv reaches status_id 4).
  * This service only knows how to export whatever the repository already
  * has queued.
+ *
+ * @api
  */
 final class BookkeepingService
 {

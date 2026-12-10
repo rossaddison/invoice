@@ -743,7 +743,7 @@ class ReportController extends BaseController
     }
 
     /**
-     * @param (float|(float|string)[][]|string)[] $year $year
+     * @param array<string, mixed> $year
      * @param \DateTimeImmutable $immutable_from
      * @param \DateTimeImmutable $current_year
      * @param QuartersClientContext $cc
@@ -766,13 +766,13 @@ class ReportController extends BaseController
             return [];
         }
         $quarterDefs = ['first' => 3, 'second' => 6, 'third' => 9, 'fourth' => 12];
+        $quarterData = [];
         foreach ($quarterDefs as $quarter => $month_ending) {
-            $year['quarters'][$quarter] = $this->buildQuarterData($month_ending, $immutable_from, $client_id, $iR, $iaR);
+            $quarterData[$quarter] = $this->buildQuarterData($month_ending, $immutable_from, $client_id, $iR, $iaR);
         }
-        /** @var array{first: array{beginning: string, end: string}, fourth: array{beginning: string, end: string}} $yearQuarters */
-        $yearQuarters = $year['quarters'];
-        $from = $yearQuarters['first']['beginning'];
-        $to = $yearQuarters['fourth']['end'];
+        $year['quarters'] = $quarterData;
+        $from = $quarterData['first']['beginning'];
+        $to = $quarterData['fourth']['end'];
         $year['year'] = $current_year->format('Y');
         $year['Name'] = $clienthelper->formatClient($client);
         $year['VAT_ID'] = $client->getClientVatId();
@@ -785,6 +785,9 @@ class ReportController extends BaseController
         return $year;
     }
 
+    /**
+     * @return array{beginning: string, end: string, sales_no_tax: mixed, item_tax_total: mixed, tax_total: mixed, sales_with_tax: mixed, paid: mixed}
+     */
     private function buildQuarterData(
         int $month_ending,
         \DateTimeImmutable $immutable_from,

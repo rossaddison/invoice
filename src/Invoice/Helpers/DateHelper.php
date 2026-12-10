@@ -56,6 +56,9 @@ class DateHelper extends AbstractDateHelper
     public function dateToMysql(string $date): string
     {
         $mydate = DateTime::createFromFormat($this->s->getSetting('date_format'), $date);
+        if ($mydate === false) {
+            throw new \InvalidArgumentException('The date "' . $date . '" does not match the date format setting.');
+        }
         return $mydate->format('Y-m-d');
     }
 

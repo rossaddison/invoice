@@ -13,22 +13,18 @@ use App\Invoice\Task\TaskService;
 use App\Invoice\TaxRate\TaxRateRepository as TRR;
 use Mockery as m;
 use Testo\Assert;
-use Testo\Assert\ExpectException;
 use Testo\Test;
 
 /**
  * Covers TaskService: saveTask's project/tax-rate relation persistence and
  * field assignment, and deleteTask.
  *
- * See PR #998 "Possible issues found": saveTask() unconditionally does
- * `$model->setFinishDate($datetime::createFromFormat('Y-m-d', $finish_date))`
- * with no isset guard and no fallback for a failed parse. When
- * `finish_date` is absent (`$array['finish_date'] ?? ''`) or not a valid
- * `Y-m-d` string, `DateTime::createFromFormat()` returns `false`, and
- * passing `false` to `setFinishDate(?DateTime $finish_date)` throws a
- * TypeError immediately under strict_types — so saveTask() can never
- * succeed for a task without an already-valid finish date, unlike every
- * other optional field in this method. Separately, `getFinishDate(): string
+ * See PR #998 "Possible issues found": saveTask() used to pass the `false`
+ * that `DateTime::createFromFormat()` returns for an absent or invalid
+ * `finish_date` straight to `setFinishDate(?DateTime $finish_date)`, which
+ * threw a TypeError under strict_types, so a task without a valid finish
+ * date could never be saved. A failed parse is now stored as null.
+ * Separately, `getFinishDate(): string
  * |DateTimeImmutable` doesn't accept the plain `\DateTime` that
  * setFinishDate() actually stores, so reading it back afterward would
  * throw too (same family as the Payment/Merchant/InvRecurring bugs above)
@@ -57,8 +53,7 @@ final class TaskServiceTest
         return new TaskService($repository, $pR, $trR);
     }
 
-    #[ExpectException(\TypeError::class)]
-    public function saveTaskThrowsWhenFinishDateMissing(): void
+    public function saveTaskSavesWithNullFinishDateWhenMissing(): void
     {
         $model = new Task();
 
@@ -70,9 +65,12 @@ final class TaskServiceTest
         $trR->shouldNotReceive('repoTaxRatequery');
         /** @var TaskRepository&m\MockInterface $repository */
         $repository = m::mock(TaskRepository::class);
-        $repository->shouldNotReceive('save');
+        $e = $repository->shouldReceive('save');
+        $e->once()->with($model);
 
         $this->makeService($repository, $pR, $trR)->saveTask($model, []);
+
+        Assert::null($this->finishDateProperty($model));
     }
 
     public function saveTaskSetsAllFieldsAndSavesWhenFinishDateValid(): void

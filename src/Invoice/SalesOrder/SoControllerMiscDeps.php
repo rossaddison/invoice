@@ -7,6 +7,9 @@ namespace App\Invoice\SalesOrder;
 use App\Widget\SalesOrderToolbar;
 use Yiisoft\DataResponse\ResponseFactory\DataResponseFactoryInterface;
 
+/**
+ * @api
+ */
 final class SoControllerMiscDeps
 {
     public function __construct(

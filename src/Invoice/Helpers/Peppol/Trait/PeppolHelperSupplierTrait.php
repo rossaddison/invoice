@@ -119,7 +119,7 @@ trait PeppolHelperSupplierTrait
     {
         /** @var array{PartyTaxScheme: array} $config */
         $config = $this->s->getConfigPeppol();
-        /** @var array{ID: string} $tax_scheme */
+        /** @var array{ID?: string} $tax_scheme */
         $tax_scheme = $config['PartyTaxScheme']['TaxScheme'];
         $id = $tax_scheme['ID'] ?? '';
 

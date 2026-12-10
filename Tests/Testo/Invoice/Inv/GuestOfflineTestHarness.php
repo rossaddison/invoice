@@ -55,25 +55,25 @@ final class GuestOfflineTestHarness extends BaseController
     // property this harness deliberately doesn't have) too.
 
     /** @return array<string, string> */
-    public function optionsDataUserClientsFilter(UCR $ucR, int $userId): array
+    public function optionsDataUserClientsFilter(UCR $_ucR, int $_userId): array
     {
         throw new \LogicException('Not exercised by GuestOfflineTest.');
     }
 
     /** @return array<string, string> */
-    public function optionsDataInvNumberGuestFilter(SDI&DRI $invs): array
+    public function optionsDataInvNumberGuestFilter(SDI&DRI $_invs): array
     {
         throw new \LogicException('Not exercised by GuestOfflineTest.');
     }
 
     /** @return array<string, string> */
-    public function optionsDataCreditInvNumberGuestFilter(SDI&DRI $invs, InvRepository $iR): array
+    public function optionsDataCreditInvNumberGuestFilter(SDI&DRI $_invs, InvRepository $_iR): array
     {
         throw new \LogicException('Not exercised by GuestOfflineTest.');
     }
 
     /** @return array<string, string> */
-    public function optionsDataStatusFilter(InvRepository $iR): array
+    public function optionsDataStatusFilter(InvRepository $_iR): array
     {
         throw new \LogicException('Not exercised by GuestOfflineTest.');
     }
@@ -90,10 +90,10 @@ final class GuestOfflineTestHarness extends BaseController
     // as the optionsData* methods above.
     /** @return Response|\Mpdf\Mpdf|array<array-key, mixed>|string */
     public function renderRunSheetPdf(
-        iterable $invs,
-        \App\Invoice\Dwelling\DwellingRepository $dwR,
-        \App\Invoice\Family\FamilyRepository $fR,
-        \App\Invoice\Inv\RunSheetPdfRowBuilder $rowBuilder,
+        iterable $_invs,
+        \App\Invoice\Dwelling\DwellingRepository $_dwR,
+        \App\Invoice\Family\FamilyRepository $_fR,
+        \App\Invoice\Inv\RunSheetPdfRowBuilder $_rowBuilder,
         \App\Invoice\InvWorkerAllocation\AllocationSidesSummary $_sides,
         bool $_showClientDetails = true,
     ): Response|\Mpdf\Mpdf|array|string {

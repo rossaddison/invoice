@@ -86,7 +86,7 @@ trait ClientNoteTrait
     public function deleteClientNote(Request $request, cnR $cnR, cnS $cnS): Response
     {
         try {
-            /** @var array{note_id: string} $body */
+            /** @var array{note_id?: string} $body */
             $body = $request->getQueryParams();
             $note_id = $body['note_id'] ?? '';
 

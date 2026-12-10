@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Contact;
 
 use Exception;
+use Psr\Http\Message\UploadedFileInterface;
 use Psr\Log\LoggerInterface;
 use Yiisoft\Mailer\File;
 use Yiisoft\Mailer\MailerInterface;
@@ -51,13 +52,13 @@ final class ContactMailer
              * @psalm-suppress MixedMethodCall
              */
             foreach ($attachFile as $file) {
-                if ($file[0]?->getError() === UPLOAD_ERR_OK && (null !== $file[0]?->getStream())) {
+                if ($file[0] instanceof UploadedFileInterface && $file[0]->getError() === UPLOAD_ERR_OK) {
                     /** @psalm-suppress MixedAssignment $message */
                     $message = $message->withAttachments(
                         File::fromContent(
-                            (string) $file[0]?->getStream(),
-                            (string) $file[0]?->getClientFilename(),
-                            (string) $file[0]?->getClientMediaType(),
+                            (string) $file[0]->getStream(),
+                            (string) $file[0]->getClientFilename(),
+                            (string) $file[0]->getClientMediaType(),
                         ),
                     );
                 }

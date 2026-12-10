@@ -12,6 +12,9 @@ use Yiisoft\Session\SessionInterface;
 use Yiisoft\Translator\TranslatorInterface;
 use Yiisoft\Yii\View\Renderer\WebViewRenderer;
 
+/**
+ * @api
+ */
 final class SoControllerBaseDeps
 {
     public function __construct(

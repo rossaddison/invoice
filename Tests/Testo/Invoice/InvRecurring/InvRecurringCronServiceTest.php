@@ -14,7 +14,7 @@ use App\Infrastructure\Persistence\UserClient\UserClient;
 use App\Infrastructure\Persistence\UserInv\UserInv;
 use App\Invoice\Group\GroupRepository as GR;
 use App\Invoice\Inv\InvRepository as IR;
-use App\Invoice\Inv\InvService as IS;
+use App\Invoice\Inv\InvService;
 use App\Invoice\InvAmount\InvAmountRepository;
 use App\Invoice\InvItem\IiAddProductDeps;
 use App\Invoice\InvItem\InvItemService;
@@ -73,7 +73,7 @@ final class InvRecurringCronServiceTest
         IR $iR,
         GR $gR,
         PCR $pcR,
-        IS $iS,
+        InvService $iS,
         InvItemService $invItemService,
         SR $sR,
     ): InvRecurringCronService {
@@ -166,8 +166,8 @@ final class InvRecurringCronServiceTest
         $gR = m::mock(GR::class);
         /** @var PCR&m\MockInterface $pcR */
         $pcR = m::mock(PCR::class);
-        /** @var IS&m\MockInterface $iS */
-        $iS = m::mock(IS::class);
+        /** @var InvService&m\MockInterface $iS */
+        $iS = m::mock(InvService::class);
         /** @var InvItemService&m\MockInterface $invItemService */
         $invItemService = m::mock(InvItemService::class);
         /** @var SR&m\MockInterface $sR */
@@ -199,8 +199,8 @@ final class InvRecurringCronServiceTest
         $gR = m::mock(GR::class);
         /** @var PCR&m\MockInterface $pcR */
         $pcR = m::mock(PCR::class);
-        /** @var IS&m\MockInterface $iS */
-        $iS = m::mock(IS::class);
+        /** @var InvService&m\MockInterface $iS */
+        $iS = m::mock(InvService::class);
         /** @var InvItemService&m\MockInterface $invItemService */
         $invItemService = m::mock(InvItemService::class);
         /** @var SR&m\MockInterface $sR */
@@ -235,8 +235,8 @@ final class InvRecurringCronServiceTest
 
         /** @var GR&m\MockInterface $gR */
         $gR = m::mock(GR::class);
-        /** @var IS&m\MockInterface $iS */
-        $iS = m::mock(IS::class);
+        /** @var InvService&m\MockInterface $iS */
+        $iS = m::mock(InvService::class);
         /** @var InvItemService&m\MockInterface $invItemService */
         $invItemService = m::mock(InvItemService::class);
         $service = $this->makeService($irR, $iR, $gR, $pcR, $iS, $invItemService, $sR);
@@ -297,8 +297,8 @@ final class InvRecurringCronServiceTest
 
         /** @var GR&m\MockInterface $gR */
         $gR = m::mock(GR::class);
-        /** @var IS&m\MockInterface $iS */
-        $iS = m::mock(IS::class);
+        /** @var InvService&m\MockInterface $iS */
+        $iS = m::mock(InvService::class);
         /** @var InvItemService&m\MockInterface $invItemService */
         $invItemService = m::mock(InvItemService::class);
         $service = $this->makeService($irR, $iR, $gR, $pcR, $iS, $invItemService, $sR);
@@ -366,8 +366,8 @@ final class InvRecurringCronServiceTest
         $eReqId = $savedInv->shouldReceive('reqId');
         $eReqId->andReturn(55);
 
-        /** @var IS&m\MockInterface $iS */
-        $iS = m::mock(IS::class);
+        /** @var InvService&m\MockInterface $iS */
+        $iS = m::mock(InvService::class);
         $eSaveInv = $iS->shouldReceive('saveInv');
         $eSaveInv->once()->andReturn($savedInv);
 
@@ -443,8 +443,8 @@ final class InvRecurringCronServiceTest
         $gR = m::mock(GR::class);
         /** @var PCR&m\MockInterface $pcR */
         $pcR = m::mock(PCR::class);
-        /** @var IS&m\MockInterface $iS */
-        $iS = m::mock(IS::class);
+        /** @var InvService&m\MockInterface $iS */
+        $iS = m::mock(InvService::class);
         /** @var SR&m\MockInterface $sR */
         $sR = m::mock(SR::class);
         $service = $this->makeService($irR, $iR, $gR, $pcR, $iS, $invItemService, $sR);

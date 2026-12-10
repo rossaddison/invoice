@@ -76,7 +76,7 @@ trait TelegramInvoiceTrait
             $invId   = $payload['inv_id'] ?? 0;
             if ($invId > 0) {
                 $methodId    = (int) ($this->sR->getSetting('telegram_payment_method_id') ?: 1);
-                $buyerUserId = $update->message?->from?->id ?? 0;
+                $buyerUserId = $update->message->from->id ?? 0;
                 $chargeId    = $successfulPayment->telegramPaymentChargeId;
                 $note = $buyerUserId > 0
                     ? 'Telegram: ' . $chargeId . ' | tguid:' . $buyerUserId

@@ -100,7 +100,7 @@ $renderFilterGroup = function (string $legend, string $paramName, array $options
     $checkboxes = '';
     /** @var list<string> $options */
     foreach ($options as $option) {
-        $id = $paramName . '-' . md5($option);
+        $id = $paramName . '-' . hash('xxh3', $option);
         $checkboxes .= '<div class="form-check">'
             . Html::checkbox($paramName . '[]', $option, ['id' => $id, 'class' => 'form-check-input'])
                 ->checked(in_array($option, $selected, true))

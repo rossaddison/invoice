@@ -11,7 +11,7 @@ class SampleTest extends TestCase
     public function testBasicAssertion(): void
     {
         $this->assertTrue(true);
-        $this->assertEquals(1, 1);
+        $this->assertSame(1, 1);
         $this->assertSame('hello', 'hello');
     }
 

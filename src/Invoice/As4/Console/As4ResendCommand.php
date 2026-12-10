@@ -62,7 +62,7 @@ final class As4ResendCommand extends Command
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io        = new SymfonyStyle($input, $output);
-        $messageId = (string) ($input->getOption('message-id') ?? '');
+        $messageId = ($input->getOption('message-id') ?? '');
 
         if ($messageId === '') {
             $io->error('--message-id is required.');
@@ -154,7 +154,7 @@ final class As4ResendCommand extends Command
     {
         $doc        = new DOMDocument();
         $prevErrors = libxml_use_internal_errors(true);
-        $loaded     = $doc->loadXML($xml);
+        $loaded     = '' !== $xml && $doc->loadXML($xml);
         libxml_clear_errors();
         libxml_use_internal_errors($prevErrors);
         return $loaded ? $doc : null;

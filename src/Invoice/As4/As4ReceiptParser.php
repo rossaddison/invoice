@@ -129,7 +129,7 @@ final class As4ReceiptParser implements As4ReceiptParserInterface
     {
         $doc        = new DOMDocument();
         $prevErrors = libxml_use_internal_errors(true);
-        $loaded     = $doc->loadXML($xml);
+        $loaded     = '' !== $xml && $doc->loadXML($xml);
         libxml_clear_errors();
         libxml_use_internal_errors($prevErrors);
         return $loaded ? $doc : null;

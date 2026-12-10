@@ -184,11 +184,11 @@ $offcanvasPlacement = match ($bootstrap5OffcanvasPlacement) {
 };
 
 echo $bootstrap5OffcanvasEnable ? Offcanvas::widget()
-        ->id('offcanvas' . ucFirst($bootstrap5OffcanvasPlacement))
+        ->id('offcanvas' . ucfirst($bootstrap5OffcanvasPlacement))
         ->placement($offcanvasPlacement)
         ->title('Offcanvas')
         ->togglerContent('Toggle '
-            . strtolower($bootstrap5OffcanvasPlacement) . ' offcanvas')
+            . $bootstrap5OffcanvasPlacement . ' offcanvas')
         ->begin() : '';
 
 $navBar = NavBar::widget()
@@ -788,8 +788,8 @@ if ((null !== $currentPath) && !$isGuest) {
                     itemAttributes: $itemFontArray),
                 DropdownItem::text(
                     'php.ini (line 425): max_execution_time (pref 400) = '
-                    . ((string) ini_get('max_execution_time') ?: 'unknown')
-                    . (((string) ini_get('max_execution_time')  == 400 ?
+                    . (ini_get('max_execution_time') ?: 'unknown')
+                    . ((ini_get('max_execution_time')  == 400 ?
                     '✅' : '❌')), itemAttributes: $itemFontArray),
                 DropdownItem::text(
                     'php.ini: (line 1788): opcache.jit (pref see nothing) = '
@@ -873,8 +873,8 @@ if ((null !== $currentPath) && !$isGuest) {
                     itemAttributes: $itemFontArray),
                 DropdownItem::text(
                     'php.ini (line 451): memory_limit (pref 1024 M) = '
-                    . ((string) ini_get('memory_limit') ?: 'unknown')
-                    . (((string) ini_get('memory_limit') == '1024M' ? '✅' : '❌')),
+                    . (ini_get('memory_limit') ?: 'unknown')
+                    . ((ini_get('memory_limit') == '1024M' ? '✅' : '❌')),
                     itemAttributes: $itemFontArray),
                 DropdownItem::divider(),
                 DropdownItem::text(

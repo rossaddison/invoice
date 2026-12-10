@@ -432,7 +432,7 @@ trait MultipleCopy
             return $responseFactory->createResponse(500);
         }
         foreach ($rows as $row) {
-            fputcsv($handle, $row);
+            fputcsv($handle, $row, escape: '\\');
         }
         rewind($handle);
         $csv = (string) stream_get_contents($handle);
