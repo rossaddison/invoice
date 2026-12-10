@@ -249,13 +249,13 @@ final class SetWorkerTestHarness extends BaseController
     }
 
     /** @return array<string, string> */
-    public function optionsDataClientsFilter(IR $iR): array
+    public function optionsDataClientsFilter(IR $_iR): array
     {
         throw new \LogicException(self::NOT_EXERCISED);
     }
 
     /** @return array<string, string> */
-    public function optionsDataClientGroupFilter(CR $cR): array
+    public function optionsDataClientGroupFilter(CR $_cR): array
     {
         throw new \LogicException(self::NOT_EXERCISED);
     }
@@ -267,25 +267,25 @@ final class SetWorkerTestHarness extends BaseController
     }
 
     /** @return array<string, string> */
-    public function optionsDataInvNumberFilter(IR $iR): array
+    public function optionsDataInvNumberFilter(IR $_iR): array
     {
         throw new \LogicException(self::NOT_EXERCISED);
     }
 
     /** @return array<string, string> */
-    public function optionsDataFamilyNameFilter(IR $iR): array
+    public function optionsDataFamilyNameFilter(IR $_iR): array
     {
         throw new \LogicException(self::NOT_EXERCISED);
     }
 
     /** @return array<string, string> */
-    public function optionsDataCreditInvNumberFilter(IR $iR): array
+    public function optionsDataCreditInvNumberFilter(IR $_iR): array
     {
         throw new \LogicException(self::NOT_EXERCISED);
     }
 
     /** @return array<string, string> */
-    public function optionsDataStatusFilter(IR $iR): array
+    public function optionsDataStatusFilter(IR $_iR): array
     {
         throw new \LogicException(self::NOT_EXERCISED);
     }

@@ -64,7 +64,7 @@ final class ContractController extends BaseController
         iR $iR
     ): \Psr\Http\Message\ResponseInterface {
         $this->rbac();
-        /** @var array{page: string, sort: string} $query_params */
+        /** @var array{page?: string, sort?: string} $query_params */
         $query_params = $request->getQueryParams();
         $page = (int) ($query_params['page'] ??
                 $currentRoute->getArgument('page', '1'));

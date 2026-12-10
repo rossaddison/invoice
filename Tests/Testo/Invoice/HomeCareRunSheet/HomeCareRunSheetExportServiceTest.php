@@ -171,7 +171,7 @@ final class HomeCareRunSheetExportServiceTest
             $lines = file($csvPath, FILE_IGNORE_NEW_LINES);
             Assert::false($lines === false);
             /** @var list<string> $lines */
-            $rows = array_map('str_getcsv', $lines);
+            $rows = array_map(static fn (string $line): array => str_getcsv($line, escape: '\\'), $lines);
 
             Assert::same(
                 ['seq', 'invoice_id', 'client', 'house_no', 'assigned_worker', 'actual_worker', 'completed_y_n', 'reason_code'],
@@ -260,7 +260,7 @@ final class HomeCareRunSheetExportServiceTest
             $lines = file($tempDir . DIRECTORY_SEPARATOR . 'runsheet_98.csv', FILE_IGNORE_NEW_LINES);
             Assert::false($lines === false);
             /** @var list<string> $lines */
-            $rows = array_map('str_getcsv', $lines);
+            $rows = array_map(static fn (string $line): array => str_getcsv($line, escape: '\\'), $lines);
 
             // a whole house keeps its single worker name, exactly as before
             Assert::same('Amy Lee', $rows[1][4]);

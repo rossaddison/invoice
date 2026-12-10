@@ -7,6 +7,9 @@ namespace App\Invoice\InvAllowanceCharge;
 use App\Invoice\InvAllowanceCharge\InvAllowanceChargeService;
 use App\Service\WebControllerService;
 
+/**
+ * @api
+ */
 final class InvAllowanceChargeControllerDeps
 {
     public function __construct(

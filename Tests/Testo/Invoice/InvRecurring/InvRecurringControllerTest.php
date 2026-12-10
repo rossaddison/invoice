@@ -8,7 +8,7 @@ use App\Auth\Permissions;
 use App\Infrastructure\Persistence\Inv\Inv;
 use App\Infrastructure\Persistence\InvRecurring\InvRecurring;
 use App\Invoice\Inv\InvRepository as IR;
-use App\Invoice\Inv\InvService as IS;
+use App\Invoice\Inv\InvService;
 use App\Invoice\InvAmount\InvAmountService;
 use App\Invoice\InvCustom\InvCustomService;
 use App\Invoice\InvRecurring\InvRecurringController;
@@ -114,8 +114,8 @@ final class InvRecurringControllerTest
         $invAmountService = m::mock(InvAmountService::class);
         /** @var InvTaxRateService&m\MockInterface $invTaxRateService */
         $invTaxRateService = m::mock(InvTaxRateService::class);
-        /** @var IS&m\MockInterface $iS */
-        $iS = m::mock(IS::class);
+        /** @var InvService&m\MockInterface $iS */
+        $iS = m::mock(InvService::class);
         /** @var MailerInterface&m\MockInterface $mailer */
         $mailer = m::mock(MailerInterface::class);
 

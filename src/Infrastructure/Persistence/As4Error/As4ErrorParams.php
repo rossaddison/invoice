@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Infrastructure\Persistence\As4Error;
 
+/**
+ * @api
+ */
 final readonly class As4ErrorParams
 {
     public function __construct(

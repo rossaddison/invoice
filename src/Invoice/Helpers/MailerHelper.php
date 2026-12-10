@@ -10,6 +10,7 @@ use App\Infrastructure\Persistence\UserInv\UserInv;
 use App\Invoice\Setting\SettingRepository as SRepo;
 use App\Invoice\UserInv\UserInvRepository as UIR;
 //psr
+use Psr\Http\Message\UploadedFileInterface;
 use Psr\Log\LoggerInterface;
 //yiisoft
 use Yiisoft\Files\FileHelper;
@@ -119,7 +120,7 @@ class MailerHelper
 
     private function normalizeEmailList(array|string|null $value): array|string|null
     {
-        if (null !== $value && is_string($value) && strlen($value) > 4 && !is_array($value)) {
+        if (is_string($value) && strlen($value) > 4) {
             return strpos($value, ',') > 0 ? explode(',', $value) : explode(';', $value);
         }
         return $value;
@@ -150,13 +151,13 @@ class MailerHelper
              * @psalm-suppress MixedMethodCall
              */
             foreach ($attachFile as $file) {
-                if ($file[0]?->getError() === UPLOAD_ERR_OK && null !== $file[0]?->getStream()) {
+                if ($file[0] instanceof UploadedFileInterface && $file[0]->getError() === UPLOAD_ERR_OK) {
                     /** @psalm-suppress MixedAssignment */
                     $email = $email->withAttachments(
                         File::fromContent(
-                            (string) $file[0]?->getStream(),
-                            (string) $file[0]?->getClientFilename(),
-                            (string) $file[0]?->getClientMediaType(),
+                            (string) $file[0]->getStream(),
+                            (string) $file[0]->getClientFilename(),
+                            (string) $file[0]->getClientMediaType(),
                         ),
                     );
                 }

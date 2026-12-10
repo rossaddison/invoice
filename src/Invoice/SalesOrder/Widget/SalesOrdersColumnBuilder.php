@@ -162,9 +162,7 @@ final class SalesOrdersColumnBuilder
             'date_created',
             header: $t->translate('date.created'),
             content: static fn (SalesOrder $m): string =>
-                $m->getDateCreated() instanceof \DateTimeImmutable
-                    ? $m->getDateCreated()->format('Y-m-d')
-                    : '',
+                $m->getDateCreated()->format('Y-m-d'),
             encodeContent: true,
             visible: $vis,
         );

@@ -59,9 +59,7 @@ final readonly class TaskService
         $datetime = new \DateTime();
         /** @var string $finish_date */
         $finish_date = $array['finish_date'] ?? '';
-        $model->setFinishDate(
-            $datetime::createFromFormat('Y-m-d', $finish_date)
-        );
+        $model->setFinishDate($datetime::createFromFormat('Y-m-d', $finish_date) ?: null);
         $this->repository->save($model);
     }
 

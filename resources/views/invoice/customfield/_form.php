@@ -103,7 +103,7 @@ foreach ($types as $type) {
     if ($translated === '' || $translated === '#') {
         continue;
     }
-    $optionsDataType[$type] = ucFirst($translated);
+    $optionsDataType[$type] = ucfirst($translated);
 }
 ?>   
             <?= Html::openTag('div', ['class' => 'mb-3']); ?>

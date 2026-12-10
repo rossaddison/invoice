@@ -56,7 +56,7 @@ final readonly class CompanyPrivateService
                 $datetime_start_date::createFromFormat(
                     'Y-m-d',
                     (string) $array['start_date']
-                )
+                ) ?: null
             ) : '';
         $datetime_end_date = new \DateTime();
         isset($array['end_date']) ?
@@ -64,7 +64,7 @@ final readonly class CompanyPrivateService
                 $datetime_end_date::createFromFormat(
                     'Y-m-d',
                     (string) $array['end_date']
-                )
+                ) ?: null
             ) : '';
         $this->repository->save($model);
     }

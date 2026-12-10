@@ -107,10 +107,6 @@ class Invoice implements XmlSerializable
             throw new InvalidArgumentException($mI . ' note');
         }
 
-        if (!$this->issueDate instanceof DateTime) {
-            throw new InvalidArgumentException('Invalid invoice issueDate');
-        }
-
         if ($this->invoiceTypeCode === null) {
             throw new InvalidArgumentException($mI . ' invoiceTypeCode');
         }
@@ -272,7 +268,7 @@ class Invoice implements XmlSerializable
     private function writeTaxAndTotals(Writer $writer): void
     {
         $this->validate();
-        /** @var array{supp_tax_cc_tax_amount: float, supp_tax_cc: string} $tst */
+        /** @var array{supp_tax_cc_tax_amount: float, supp_tax_cc?: string} $tst */
         $tst = $this->taxAmounts;
         $suppTaxAmount = $tst['supp_tax_cc_tax_amount'] ?: 0.00;
         $suppCc = $tst['supp_tax_cc'] ?? '';

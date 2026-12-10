@@ -15,6 +15,8 @@ namespace App\Bookkeeping\Application;
  * Named factory methods (private constructor) rather than a public one,
  * so an invalid combination -- e.g. found=true with no providerReference
  * -- can't be constructed at all.
+ *
+ * @api
  */
 final class BookkeepingTransactionLookupResult
 {

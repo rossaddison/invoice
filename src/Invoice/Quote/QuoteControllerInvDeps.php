@@ -11,6 +11,9 @@ use App\Invoice\InvItem\InvItemService;
 use App\Invoice\InvTaxRate\InvTaxRateService;
 use App\Invoice\Inv\InvService;
 
+/**
+ * @api
+ */
 final class QuoteControllerInvDeps
 {
     public function __construct(

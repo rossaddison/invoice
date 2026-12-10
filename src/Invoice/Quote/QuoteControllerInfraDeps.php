@@ -11,6 +11,9 @@ use Yiisoft\DataResponse\ResponseFactory\HtmlResponseFactory;
 use Yiisoft\Mailer\MailerInterface;
 use Yiisoft\Router\FastRoute\UrlGenerator;
 
+/**
+ * @api
+ */
 final class QuoteControllerInfraDeps
 {
     public function __construct(

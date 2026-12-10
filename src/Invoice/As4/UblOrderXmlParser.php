@@ -63,7 +63,7 @@ final class UblOrderXmlParser
         }
         $node = $nodes->item(0);
         if (!($node instanceof DOMElement)) {
-            return [$node?->textContent ?? '', ''];
+            return [$node->textContent ?? '', ''];
         }
         return [$node->textContent, $node->getAttribute('schemeID')];
     }

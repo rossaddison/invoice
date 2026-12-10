@@ -37,10 +37,8 @@ return [
         new DateInterval('P' . $settingRepository->rememberMeDurationDays() . 'D')
     ),
     IdentityRepositoryInterface::class => static function (ContainerInterface $container): RepositoryInterface {
-        /** @var ORMInterface $orm */
         $orm = $container->get(ORMInterface::class);
         $repository = $orm->getRepository(Identity::class);
-        assert($repository instanceof \Cycle\ORM\RepositoryInterface);
         return $repository;
     },
     CookieMiddleware::class => static fn (

@@ -270,7 +270,7 @@ final class PurchaseEntryController extends BaseController
         $delimiter = substr_count($header, ';') >= substr_count($header, ',') ? ';' : ',';
         rewind($handle);
 
-        while (($cols = fgetcsv($handle, 0, $delimiter)) !== false) {
+        while (($cols = fgetcsv($handle, 0, $delimiter, escape: '\\')) !== false) {
             if (!is_array($cols)) {
                 continue;
             }
@@ -314,7 +314,7 @@ final class PurchaseEntryController extends BaseController
             return $this->responseFactory->createResponse(500);
         }
         foreach ($rows as $row) {
-            fputcsv($handle, $row);
+            fputcsv($handle, $row, escape: '\\');
         }
         rewind($handle);
         $csv = (string) stream_get_contents($handle);

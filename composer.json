@@ -34,6 +34,7 @@
         "ext-pdo_sqlite": "*",
         "ext-simplexml": "*",
         "ext-sodium": "*",
+        "ext-tokenizer": "*",
         "ext-xmlwriter": "*",
         "ext-zend-opcache": "*",
         "ext-zlib": "*",
@@ -175,7 +176,6 @@
         "phpunit/phpunit": ">=13.1.4",
         "rector/rector": "^2.9.4",
         "roave/better-reflection": "^6.75",
-        "roave/infection-static-analysis-plugin": ">=1.44",
         "roave/security-advisories": "*",
         "rossaddison/translator-extractor": "dev-master",
         "shipmonk/composer-dependency-analyser": "^1.8.4",
@@ -184,7 +184,7 @@
         "testo/bridge-mockery": "^0.1.2",
         "testo/facade": ">=0.1.1",
         "testo/testo": "^0.10.62",
-        "vimeo/psalm": ">=6.21.4"
+        "vimeo/psalm": "^7.32"
     },
     "autoload": {
         "psr-4": {

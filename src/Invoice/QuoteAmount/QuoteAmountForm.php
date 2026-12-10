@@ -7,6 +7,9 @@ namespace App\Invoice\QuoteAmount;
 use Yiisoft\FormModel\FormModel;
 use Yiisoft\Validator\Rule\Required;
 
+/**
+ * @api
+ */
 final class QuoteAmountForm extends FormModel
 {
     private ?int $quote_id = null;

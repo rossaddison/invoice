@@ -102,11 +102,11 @@ final class As4TestSendCommand extends Command
         $io = new SymfonyStyle($input, $output);
         $io->title('AS4 Test Send');
 
-        $receiverId   = (string) ($input->getOption('receiver-id')    ?? '');
-        $endpoint     = (string) ($input->getOption('endpoint')       ?? '');
-        $documentType = (string) ($input->getOption('document-type')  ?? self::PING_DOCUMENT_TYPE);
-        $processId    = (string) ($input->getOption('process-id')     ?? self::PING_PROCESS_ID);
-        $payloadPath  = (string) ($input->getOption('payload')        ?? '');
+        $receiverId   = $input->getOption('receiver-id');
+        $endpoint     = $input->getOption('endpoint');
+        $documentType = $input->getOption('document-type');
+        $processId    = $input->getOption('process-id');
+        $payloadPath  = ($input->getOption('payload')        ?? '');
 
         if ($receiverId === '') {
             $io->error('--receiver-id is required (or set AS4_PEER_PARTY_ID in .env).');

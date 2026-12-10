@@ -29,7 +29,7 @@ final class PullPointKmlTest
     private function values(string $kml, string $expression): array
     {
         $dom = new \DOMDocument();
-        Assert::true($dom->loadXML($kml));
+        Assert::true('' !== $kml && $dom->loadXML($kml));
         $xpath = new \DOMXPath($dom);
         $xpath->registerNamespace('k', self::NAMESPACE_URI);
         $found = [];

@@ -65,7 +65,7 @@ final class CleanupUnconfirmedCommand extends Command
             $io,
             $this->cleaner->findCandidates(new DateTimeImmutable('-' . $hours . ' hours')),
             $hours,
-            (bool) $input->getOption(self::OPTION_FORCE),
+            $input->getOption(self::OPTION_FORCE),
         );
     }
 

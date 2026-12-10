@@ -151,7 +151,7 @@ final class SoapEnvelopeBuilder implements As4EnvelopeBuilderInterface
     {
         $payloadDoc = new DOMDocument();
         $prevErrors = libxml_use_internal_errors(true);
-        $loaded     = $payloadDoc->loadXML($payloadXml);
+        $loaded     = '' !== $payloadXml && $payloadDoc->loadXML($payloadXml);
         libxml_clear_errors();
         libxml_use_internal_errors($prevErrors);
 

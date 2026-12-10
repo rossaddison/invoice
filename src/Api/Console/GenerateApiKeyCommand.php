@@ -49,7 +49,6 @@ final class GenerateApiKeyCommand extends Command
     {
         $io = new SymfonyStyle($input, $output);
 
-        /** @var string $name */
         $name = $input->getArgument('name');
 
         try {

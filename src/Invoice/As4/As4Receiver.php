@@ -228,6 +228,6 @@ class As4Receiver
         if ($nodes === false || $nodes->length === 0) {
             return '';
         }
-        return $nodes->item(0)?->nodeValue ?? '';
+        return $nodes->item(0)->nodeValue ?? '';
     }
 }

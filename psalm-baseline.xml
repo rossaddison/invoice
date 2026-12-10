@@ -1,29 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<files psalm-version="6.16.1@f1f5de594dc76faf8784e02d3dc4716c91c6f6ac">
-  <file src="Tests/Testo/Invoice/Inv/GuestOfflineTestHarness.php">    
-    <UnusedParam>
-      <code><![CDATA[$dwR]]></code>
-      <code><![CDATA[$fR]]></code>
-      <code><![CDATA[$iR]]></code>
-      <code><![CDATA[$iR]]></code>
-      <code><![CDATA[$invs]]></code>
-      <code><![CDATA[$invs]]></code>
-      <code><![CDATA[$invs]]></code>
-      <code><![CDATA[$rowBuilder]]></code>
-      <code><![CDATA[$ucR]]></code>
-      <code><![CDATA[$userId]]></code>
-    </UnusedParam>
-  </file>
-  <file src="Tests/Testo/Invoice/Inv/SetWorkerTest.php">
-    <UnusedParam>
-      <code><![CDATA[$cR]]></code>
-      <code><![CDATA[$iR]]></code>
-      <code><![CDATA[$iR]]></code>
-      <code><![CDATA[$iR]]></code>
-      <code><![CDATA[$iR]]></code>
-      <code><![CDATA[$iR]]></code>
-    </UnusedParam>
-  </file>
+<files psalm-version="7.33.0@ae74e93a61ed197863932f08627f64735b2d9df6">
   <file src="resources/views/invoice/layout/sidebar.php">
     <UnnecessaryVarAnnotation>
       <code><![CDATA[App\Invoice\Setting\SettingRepository]]></code>

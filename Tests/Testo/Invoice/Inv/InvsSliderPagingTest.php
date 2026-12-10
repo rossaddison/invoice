@@ -67,6 +67,7 @@ final class InvsSliderPagingTest
     public function thePaginationIsSetUpForTheDelegatedHandlers(): void
     {
         $rows = array_map(static fn (int $i): array => ['id' => $i], range(1, 55));
+        /** @var OffsetPaginator<array-key, array<array-key, mixed>|object> $paginator */
         $paginator = (new OffsetPaginator(new IterableDataReader($rows)))->withPageSize(10)->withCurrentPage(2);
 
         $html = InvsSliderPaging::pagination(['hx-boost' => 'true'], ['data-hx-target' => '#grid'])

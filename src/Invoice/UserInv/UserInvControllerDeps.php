@@ -10,6 +10,9 @@ use Yiisoft\Rbac\ItemsStorageInterface as ItemStorage;
 use Yiisoft\Rbac\RuleFactoryInterface as Rule;
 use Yiisoft\Router\FastRoute\UrlGenerator;
 
+/**
+ * @api
+ */
 final class UserInvControllerDeps
 {
     public function __construct(

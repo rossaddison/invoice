@@ -13,7 +13,7 @@ use App\Invoice\Group\GroupRepository as GR;
 use App\Invoice\Helpers\DateHelper;
 use App\Invoice\Helpers\Telegram\TelegramHelper;
 use App\Invoice\Inv\InvRepository as IR;
-use App\Invoice\Inv\InvService as IS;
+use App\Invoice\Inv\InvService;
 use App\Invoice\InvItem\IiAddProductDeps;
 use App\Invoice\InvItem\InvItemService;
 use App\Invoice\ProductClient\ProductClientRepository as PCR;
@@ -36,7 +36,7 @@ final class InvRecurringCronService
         private readonly IR $iR,
         private readonly GR $gR,
         private readonly PCR $pcR,
-        private readonly IS $iS,
+        private readonly InvService $iS,
         private readonly InvItemService $invItemService,
         private readonly SR $sR,
         private readonly Logger $_logger,

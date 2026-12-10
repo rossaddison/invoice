@@ -420,7 +420,7 @@ final class InvsListWidget extends Widget
      * @param callable(Inv): string $getGroupValue
      * @return OffsetPaginator<array-key, array<array-key, mixed>|object>
      * @phpstan-return OffsetPaginator<int, Inv>
-     * @psalm-return OffsetPaginator<array-key, array<array-key, mixed>|object>
+     * @psalm-return OffsetPaginator<int, Inv>
      */
     private function buildSortedPaginator(
         OffsetPaginator $paginator,

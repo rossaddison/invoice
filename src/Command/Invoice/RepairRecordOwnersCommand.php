@@ -66,7 +66,7 @@ final class RepairRecordOwnersCommand extends Command
         );
         $repairable = count(array_filter($mismatches, static fn (array $m): bool => $m['repairable']));
 
-        if (!(bool) $input->getOption(self::OPTION_FORCE)) {
+        if (!$input->getOption(self::OPTION_FORCE)) {
             $io->note(
                 $repairable . ' of ' . count($mismatches) . ' record(s) would be given to their client\'s user.'
                 . ' Back up first (php yii setting/backup-database), then run again with --force.',

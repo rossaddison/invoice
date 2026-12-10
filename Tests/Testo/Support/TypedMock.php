@@ -45,7 +45,11 @@ final class TypedMock
             if (isset($given[$name])) {
                 $arguments[$name] = $given[$name];
             } elseif ($type instanceof \ReflectionNamedType && !$type->isBuiltin()) {
-                $arguments[$name] = self::of($type->getName());
+                $typeName = $type->getName();
+                // getName() may also say self, static or parent, which cannot be mocked
+                if (class_exists($typeName) || interface_exists($typeName)) {
+                    $arguments[$name] = self::of($typeName);
+                }
             }
         }
         /** @var T */

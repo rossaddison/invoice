@@ -106,7 +106,9 @@ final class PeppolTransmitDocumentTest
         $invoice = m::mock(Inv::class);
         // generateInvoicePeppolUblXmlTempFile()'s very first line -- fails
         // before anything else in the pipeline is ever touched.
-        $invoice->shouldReceive('reqId')->andThrow($e);
+        $invoice->shouldReceive('reqId')->andReturnUsing(static function () use ($e): never {
+            throw $e;
+        });
         $invoice->shouldReceive('getInvAmount')->andReturn($invAmount);
 
         return $invoice;

@@ -66,7 +66,7 @@ final class UploadController extends BaseController
      */
     public function index(Request $request, CurrentRoute $currentRoute, UploadRepository $uploadRepository): Response
     {
-        /** @var array{page: string, sort: string} $query_params */
+        /** @var array{page?: string, sort?: string} $query_params */
         $query_params = $request->getQueryParams();
         $page = $query_params['page'] ?? $currentRoute->getArgument('page', '1');
         /** @psalm-var positive-int $currentPageNeverZero */

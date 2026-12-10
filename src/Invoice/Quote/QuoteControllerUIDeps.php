@@ -6,6 +6,9 @@ namespace App\Invoice\Quote;
 
 use App\Widget\QuoteToolbar;
 
+/**
+ * @api
+ */
 final class QuoteControllerUIDeps
 {
     public function __construct(

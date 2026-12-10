@@ -119,7 +119,7 @@ final readonly class CompanyPrivateFormFields
 
     /**
      * CompanyPrivate company selection dropdown
-     * @param array<string, string> $companyOptions
+     * @param array<array-key, string> $companyOptions
      */
     public function companyPrivateCompanySelect(
         CompanyPrivateForm $form,
@@ -172,11 +172,9 @@ final readonly class CompanyPrivateFormFields
 
         $formattedValue = '';
         if ($value !== null) {
-            if (!is_string($value) && $value instanceof \DateTimeInterface) {
-                $formattedValue = $value->format('Y-m-d');
-            } else {
-                $formattedValue = (new \DateTimeImmutable('now'))->format('Y-m-d');
-            }
+            $formattedValue = $value instanceof \DateTimeInterface
+                ? $value->format('Y-m-d')
+                : (new \DateTimeImmutable('now'))->format('Y-m-d');
         }
 
         return Field::date($form, $fieldName)

@@ -158,18 +158,18 @@ final readonly class LayoutViewInjection implements LayoutParametersInjectionInt
                 : 'php.ini zend_extension Commented out: Performance NOT compromised'),
             // 0 => fast Read and Write, // 1 => slower Write Only
             'read_write' => $this->settingRepository->getSchemaProvidersMode(),
-            'brandLabel' => $company['brandLabel'] ?? 'Yii3-i',
-            'companyWeb' => $company['companyWeb'] ?? 'https://www.web.com',
-            'companySlack' => $company['companySlack'] ?? 'https://www.slack.com',
-            'companyFaceBook' => $company['companyFaceBook'] ?? 'https://www.facebook.com',
-            'companyTwitter' => $company['companyTwitter'] ?? 'https://www.twitter.com',
-            'companyLinkedIn' => $company['companyLinkedIn'] ?? 'https://www.linkedin.com',
-            'companyWhatsApp' => $company['companyWhatsApp'] ?? 'https://www.whatsapp.com',
-            'companyEmail' => $company['companyEmail'] ?? 'mailto:js@example.com',
-            'companyLogoFileName' => $company['companyLogoFileName'] ?? '',
-            'companyLogoWidth' => $company['companyLogoWidth'] ?? '',
-            'companyLogoHeight' => $company['companyLogoHeight'] ?? '',
-            'companyLogoMargin' => $company['companyLogoMargin'] ?? '',
+            'brandLabel' => $company['brandLabel'],
+            'companyWeb' => $company['companyWeb'],
+            'companySlack' => $company['companySlack'],
+            'companyFaceBook' => $company['companyFaceBook'],
+            'companyTwitter' => $company['companyTwitter'],
+            'companyLinkedIn' => $company['companyLinkedIn'],
+            'companyWhatsApp' => $company['companyWhatsApp'],
+            'companyEmail' => $company['companyEmail'],
+            'companyLogoFileName' => $company['companyLogoFileName'],
+            'companyLogoWidth' => $company['companyLogoWidth'],
+            'companyLogoHeight' => $company['companyLogoHeight'],
+            'companyLogoMargin' => $company['companyLogoMargin'],
             /**
              * Related logic:
              * see Use the repository name to build a quick link to scrutinizer php and javascript code checks
@@ -438,7 +438,7 @@ final readonly class LayoutViewInjection implements LayoutParametersInjectionInt
         $guestStickyGridHeaderOnUrl = '';
         $guestStickyGridHeaderOffUrl = '';
         $guestStickyGridHeader = false;
-        if (!$isGuest && $user !== null) {
+        if (!$isGuest) {
             $userInv = $this->userInvRepository->repoUserInvUserIdquery($user->reqId());
             if ($userInv !== null) {
                 $routeName = $this->currentRoute->getName() ?? '';

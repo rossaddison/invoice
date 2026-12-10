@@ -101,7 +101,7 @@ final readonly class HomeCareRunSheetExportService
             throw new RunSheetCsvWriteException('Could not open a temp stream for the run sheet CSV');
         }
         fputcsv($handle, ['seq', 'invoice_id', 'client', 'house_no', 'assigned_worker',
-            'actual_worker', 'completed_y_n', 'reason_code']);
+            'actual_worker', 'completed_y_n', 'reason_code'], escape: '\\');
         $seq = 1;
         $workerNames = $this->sides?->workerNames() ?? [];
         foreach ($invoices as $inv) {
@@ -126,12 +126,12 @@ final readonly class HomeCareRunSheetExportService
                 '', // actual_worker — filled in by hand
                 '', // completed_y_n — filled in by hand
                 '', // reason_code — filled in by hand, see legend below
-            ]);
+            ], escape: '\\');
         }
-        fputcsv($handle, []);
-        fputcsv($handle, ['reason_code legend (use exactly one of these if not completed):']);
+        fputcsv($handle, [], escape: '\\');
+        fputcsv($handle, ['reason_code legend (use exactly one of these if not completed):'], escape: '\\');
         foreach (DoNotSendReason::cases() as $reason) {
-            fputcsv($handle, [$reason->value]);
+            fputcsv($handle, [$reason->value], escape: '\\');
         }
         rewind($handle);
         $csv = (string) stream_get_contents($handle);

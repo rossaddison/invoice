@@ -1070,6 +1070,9 @@ final class StoreCoveHelperTest
 
     // ── sender identifiers ───────────────────────────────────────────────────
 
+    /**
+     * @return array{0: StoreCoveHelperInvDeps, 1: StoreCoveHelperNetDeps, 2: StoreCoveHelperChargeDeps}
+     */
     private function identifierDeps(?SalesOrderRepository $soR = null): array
     {
         $inv = new StoreCoveHelperInvDeps(

@@ -8,6 +8,9 @@ use App\Widget\ButtonsToolbarFull;
 use App\Widget\FormFields;
 use App\Invoice\InvItemAllowanceCharge\InvItemAllowanceChargeService;
 
+/**
+ * @api
+ */
 final class InvControllerUIDeps
 {
     public function __construct(

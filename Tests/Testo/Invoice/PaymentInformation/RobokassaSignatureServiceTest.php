@@ -73,12 +73,12 @@ final class RobokassaSignatureServiceTest
     {
         $signature = $this->service()->signOpState('demo', '123', 'password2');
 
-        Assert::same(hash('md5', 'demo:123:password2'), $signature);
+        Assert::same('c77132f85b0359226e97d92620e28821' /* md5 of demo:123:password2 */, $signature);
     }
 
     public function verifyResultUrlSignatureAcceptsACorrectlySignedCallback(): void
     {
-        $expected = hash('md5', '100.00:456:password2');
+        $expected = 'fb984b27b26f757f5ba133c5d5a91059' /* md5 of 100.00:456:password2 */;
 
         Assert::true($this->service()->verifyResultUrlSignature('100.00', '456', 'password2', $expected));
     }
@@ -88,7 +88,7 @@ final class RobokassaSignatureServiceTest
         // Robokassa's classic callback formula is documented (across every
         // third-party integration checked) as case-insensitive on the
         // SignatureValue it sends.
-        $expected = hash('md5', '100.00:456:password2');
+        $expected = 'fb984b27b26f757f5ba133c5d5a91059' /* md5 of 100.00:456:password2 */;
 
         Assert::true($this->service()->verifyResultUrlSignature('100.00', '456', 'password2', strtoupper($expected)));
     }
@@ -96,7 +96,7 @@ final class RobokassaSignatureServiceTest
     public function verifyResultUrlSignatureRejectsAForgedSignatureWhenNoPasswordIsConfigured(): void
     {
         // With a blank password the signed text is just "OutSum:InvId:", which anyone can hash.
-        $forged = md5('1:1:');
+        $forged = '73f2743a7f1e477045820fa9b6b536d7' /* md5 of 1:1: */;
         Assert::false($this->service()->verifyResultUrlSignature('1', '1', '', $forged));
     }
 
@@ -107,14 +107,14 @@ final class RobokassaSignatureServiceTest
 
     public function verifyResultUrlSignatureRejectsATamperedOutSum(): void
     {
-        $expected = hash('md5', '100.00:456:password2');
+        $expected = 'fb984b27b26f757f5ba133c5d5a91059' /* md5 of 100.00:456:password2 */;
 
         Assert::false($this->service()->verifyResultUrlSignature('999.99', '456', 'password2', $expected));
     }
 
     public function verifyResultUrlSignatureRejectsAWrongPassword(): void
     {
-        $expected = hash('md5', '100.00:456:password2');
+        $expected = 'fb984b27b26f757f5ba133c5d5a91059' /* md5 of 100.00:456:password2 */;
 
         Assert::false($this->service()->verifyResultUrlSignature('100.00', '456', 'a-different-password', $expected));
     }
@@ -125,14 +125,14 @@ final class RobokassaSignatureServiceTest
         // reverse/unsorted order to confirm the service does the sorting,
         // not just relies on caller-supplied order.
         $shpParams = ['Shp_userId' => '42', 'Shp_invoiceUrlKey' => 'abc123'];
-        $expected = hash('md5', '100.00:456:password2:Shp_invoiceUrlKey=abc123:Shp_userId=42');
+        $expected = '2c6a0588cce7b298fa4b83bb78010246' /* md5 of 100.00:456:password2:Shp_invoiceUrlKey=abc123:Shp_userId=42 */;
 
         Assert::true($this->service()->verifyResultUrlSignature('100.00', '456', 'password2', $expected, $shpParams));
     }
 
     public function verifyResultUrlSignatureRejectsATamperedShpParam(): void
     {
-        $expected = hash('md5', '100.00:456:password2:Shp_invoiceUrlKey=abc123');
+        $expected = 'c4cf003a4de49d36d957ef48244f12ed' /* md5 of 100.00:456:password2:Shp_invoiceUrlKey=abc123 */;
 
         Assert::false($this->service()->verifyResultUrlSignature(
             '100.00',

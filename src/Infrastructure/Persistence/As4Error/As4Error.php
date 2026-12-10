@@ -15,6 +15,8 @@ use App\Infrastructure\Persistence\As4Error\As4ErrorParams;
  * per eDelivery AS4 2.0 section 3.2.5.
  *
  * @Cycle\Entity(role="as4Error", table="as4_errors")
+ *
+ * @api
  */
 #[Cycle\Entity(role: 'as4Error', table: 'as4_errors')]
 class As4Error

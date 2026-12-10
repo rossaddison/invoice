@@ -12,6 +12,8 @@ use DOMElement;
  *
  * Extracted from As4SecurityHandler to keep that class within SonarQube's
  * 20-method limit while preserving the verification algorithm intact.
+ *
+ * @api
  */
 class As4SignatureVerifier
 {

@@ -14,6 +14,8 @@ namespace App\Invoice\Testing;
  *    shows as unknown instead of silently disappearing.
  *
  * Writes the shields.io endpoint JSON to $badgeFile, and optionally a markdown table to $summaryFile.
+ *
+ * @api
  */
 final class PhpVersionStatusReport
 {

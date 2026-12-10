@@ -489,12 +489,10 @@ if (!$isGuest) {
     ->csrf($csrf)
     ->open()
     . Html::openTag('div')
-    . Button::submit(null !== $user ?
+    . Button::submit(
         (new I())->addClass('bi bi-box-arrow-right me-1')->render()
         . Html::encode((preg_replace('/\d+/', '', $user->getLogin()) ?? '')
-        . ' ' . $t->translate('logout')) :
-        (new I())->addClass('bi bi-box-arrow-right me-1')->render()
-        . ' ' . Html::encode($t->translate('logout')))
+        . ' ' . $t->translate('logout')))
         ->encode(false)
         ->addClass('btn btn-outline-danger')
         ->addStyle('font-size: '

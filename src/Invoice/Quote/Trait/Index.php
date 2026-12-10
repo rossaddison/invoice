@@ -60,7 +60,7 @@ trait Index
         $this->session->set('_language', $_language);
         $active_clients = $d->ucR->getClientsWithUserAccounts();
         if (!$active_clients == []) {
-            /** @var array{page: string, sort: string} $query_params */
+            /** @var array{page?: string, sort?: string} $query_params */
             $query_params = $request->getQueryParams();
             $page = $query_params['page'] ?? $page;
             /** @psalm-var positive-int $currentPageNeverZero */

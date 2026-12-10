@@ -32,12 +32,12 @@ final class CacheDiTest
 
     public function fileCacheImplementsPsrCacheInterface(): void
     {
-        Assert::instanceOf($this->fileCache, CacheInterface::class);
+        Assert::true(in_array(CacheInterface::class, class_implements($this->fileCache), true));
     }
 
     public function yiiCacheImplementsYiiCacheInterface(): void
     {
-        Assert::instanceOf($this->yiiCache, YiiCacheInterface::class);
+        Assert::true(in_array(YiiCacheInterface::class, class_implements($this->yiiCache), true));
     }
 
     public function fileCacheDirectoryIsWritable(): void

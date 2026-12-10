@@ -4,6 +4,7 @@
     errorBaseline="psalm-baseline.xml"
     findUnusedBaselineEntry="true"
     findUnusedCode="true"
+    runTaintAnalysis="false"
     strictBinaryOperands="false"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xmlns="https://getpsalm.org/schema/config"
@@ -99,6 +100,16 @@
                 <directory name="Tests/Support" />
             </errorLevel>
         </UndefinedTrait>
+        <!-- md5 is mandated by two external protocols, not chosen here: Robokassa signs its OpStateExt request and its
+             paymentResult webhook with MD5 (RobokassaSignatureService), and the Peppol SML DNS spec names a participant
+             by the MD5 of its identifier (SmpResolver). Neither can move to another algorithm without breaking payments
+             or Peppol lookups. Scoped to those two files so any other md5/sha1 use is still reported. -->
+        <WeakHash>
+            <errorLevel type="suppress">
+                <file name="src/Invoice/PaymentInformation/Service/RobokassaSignatureService.php" />
+                <file name="src/Invoice/Peppol/SmpResolver.php" />
+            </errorLevel>
+        </WeakHash>
         <!-- Data/language files that assign to file-scope variables consumed by require callers -->
         <UnusedVariable>
             <errorLevel type="suppress">

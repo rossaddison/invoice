@@ -11,6 +11,9 @@ use App\Invoice\UserClient\UserClientRepository as UCR;
 use App\Invoice\UserInv\UserInvRepository as UIR;
 use App\User\UserRepository as UR;
 
+/**
+ * @api
+ */
 final class InvCreditDeps
 {
     public function __construct(

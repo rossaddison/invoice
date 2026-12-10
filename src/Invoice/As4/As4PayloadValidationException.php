@@ -12,6 +12,8 @@ use App\Invoice\Helpers\Peppol\Rule\ValidationViolation;
  *
  * The $violations array contains only the fatal entries; warnings that did
  * not block dispatch are returned from validate() rather than thrown.
+ *
+ * @api
  */
 final class As4PayloadValidationException extends \RuntimeException
 {

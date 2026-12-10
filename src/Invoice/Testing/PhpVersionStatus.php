@@ -10,6 +10,8 @@ namespace App\Invoice\Testing;
  * behind. Used daily by .github/workflows/php-version-check.yml.
  *
  * A leg that could not be probed counts as unknown, never as current: a silent gap must not look green.
+ *
+ * @api
  */
 final class PhpVersionStatus
 {

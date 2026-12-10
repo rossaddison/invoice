@@ -182,7 +182,8 @@ final class RunImportServiceTest
         });
         /** @var ORMInterface&m\MockInterface $orm */
         $orm = $this->mock(ORMInterface::class);
-        $orm->shouldReceive('getRepository')->with(User::class)->andReturn($userRepository);
+        $getRepository = $orm->shouldReceive('getRepository');
+        $getRepository->withArgs([User::class])->andReturn($userRepository);
         $orm->shouldReceive('getHeap')->andReturn($heap);
 
         $reflection = new ReflectionClass(RunImportDeps::class);

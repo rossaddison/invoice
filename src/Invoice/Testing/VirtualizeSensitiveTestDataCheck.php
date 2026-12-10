@@ -51,6 +51,8 @@ use const PREG_SET_ORDER;
  *
  * Findings never repeat the value they found, only its kind, line and length, so a CI log or a
  * terminal does not become the next place the data leaks.
+ *
+ * @api
  */
 final readonly class VirtualizeSensitiveTestDataCheck
 {

@@ -121,7 +121,7 @@ final class SmpResolver implements SmpResolverInterface
     {
         $dom = new DOMDocument();
         libxml_use_internal_errors(true);
-        $loaded       = $dom->loadXML($xml);
+        $loaded       = '' !== $xml && $dom->loadXML($xml);
         $libxmlErrors = libxml_get_errors();
         libxml_clear_errors();
 
@@ -185,11 +185,11 @@ final class SmpResolver implements SmpResolverInterface
         $certNodes = $xpath->query("{$pfx}:Certificate", $node);
 
         if ($uriNodes !== false && $uriNodes->length > 0) {
-            $endpointUrl = trim($uriNodes->item(0)?->nodeValue ?? '');
+            $endpointUrl = trim($uriNodes->item(0)->nodeValue ?? '');
         }
 
         if ($certNodes !== false && $certNodes->length > 0) {
-            $certificate = trim($certNodes->item(0)?->nodeValue ?? '');
+            $certificate = trim($certNodes->item(0)->nodeValue ?? '');
         }
 
         return [
