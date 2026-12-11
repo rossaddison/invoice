@@ -4,11 +4,20 @@ declare(strict_types=1);
 
 use App\Auth\Permissions;
 use App\Invoice\Inv\InvController;
+use App\Middleware\RateLimiter;
 use App\Middleware\RoutePermission;
 use Yiisoft\Http\Method;
 use Yiisoft\Router\Route;
 
 return [
+    // The invoice link sent by WhatsApp or SMS. Not under RoutePermission::invoiceGroup(): the person it is sent
+    // to has no account or password. Secured by the 32-character random url_key in the address, not RBAC, and it
+    // shows the customer's name and phone masked. Throttled on GET: 30 per 60 s per real IP, 300 across everyone.
+    Route::get('/invoice-link/{url_key}')
+        ->middleware(RateLimiter::globalAnyMethod(300))
+        ->middleware(RateLimiter::perIpAnyMethod(30, 'public_invoice_link'))
+        ->action([InvController::class, 'publicUrlKey'])
+        ->name('inv/publicUrlKey'),
     RoutePermission::invoiceGroup(
         Route::methods([Method::GET, Method::POST], '/inv/pdfDashboardIncludeCf/{id}')
                 ->middleware(RoutePermission::check(Permissions::VIEW_INV))

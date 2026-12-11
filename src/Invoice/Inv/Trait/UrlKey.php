@@ -44,6 +44,29 @@ trait UrlKey
         return $this->renderUrlKey($inv, $urlKey, $clientChosenGateway, $_language, $repos, $ud);
     }
 
+    /**
+     * The page behind an invoice link sent by WhatsApp or SMS: no login, the unguessable url_key is the
+     * credential. The customer's name and phone are masked (see Invoice_Web). It never writes: a link preview
+     * fetched by the messaging app opens it too, so it must not mark the invoice viewed or change the session.
+     */
+    public function publicUrlKey(
+        #[RouteArgument('url_key')]
+        string $urlKey,
+        #[RouteArgument('_language')]
+        string $_language,
+        InvUrlKeyRepoDeps $repos,
+        InvUrlKeyUserDeps $ud,
+    ): Response {
+        $inv = $urlKey === '' ? null : $repos->iR->repoUrlKeyGuestLoaded($urlKey);
+        if (!($inv instanceof Inv)) {
+            return $this->webService->getNotFoundResponse();
+        }
+        return $this->renderUrlKey($inv, $urlKey, '', $_language, $repos, $ud, true)
+            // the key is in the address: keep it out of caches, search engines and Referer headers
+            ->withHeader('Cache-Control', 'no-store')
+            ->withHeader('X-Robots-Tag', 'noindex, nofollow')
+            ->withHeader('Referrer-Policy', 'no-referrer');
+    }
     private function renderUrlKey(
         Inv $inv,
         string $urlKey,
@@ -51,34 +74,44 @@ trait UrlKey
         string $_language,
         InvUrlKeyRepoDeps $repos,
         InvUrlKeyUserDeps $ud,
+        bool $public = false,
     ): Response {
         $inv_id = $inv->reqId();
-        $this->session->set('inv_id', $inv_id);
-        if ($repos->itrR->repoCount($inv_id) == 0) {
+        if (!$public) {
+            $this->session->set('inv_id', $inv_id);
+        }
+        if (!$public && $repos->itrR->repoCount($inv_id) == 0) {
             $this->flashMessage(
                 'warning',
                 $this->translator->translate('tax.rate.active.not')
             );
         }
         $client_id = $inv->reqClientId();
-        $user = $this->activeUser($client_id, $ud->uR, $ud->ucR, $ud->uiR);
-        $user_id = $user?->reqId() ?? 0;
+        // Public link: the details shown are the business's, i.e. the user who issued the invoice. Signed in:
+        // the customer's own allocated user, as before.
+        $user_id = $public
+            ? $inv->reqUserId()
+            : ($this->activeUser($client_id, $ud->uR, $ud->ucR, $ud->uiR)?->reqId() ?? 0);
         $user_inv = $user_id > 0 ? $ud->uiR->repoUserInvUserIdquery($user_id) : null;
         if ($user_id <= 0 || $user_inv === null || !$user_inv->getActive()) {
-            $this->flashMessage(
-                'danger',
-                $this->translator->translate('client.not.allocated.to.user')
-            );
+            if (!$public) {
+                $this->flashMessage(
+                    'danger',
+                    $this->translator->translate('client.not.allocated.to.user')
+                );
+            }
             return $this->webService->getNotFoundResponse();
         }
-        if ($ud->uiR->repoUserInvUserIdcount($user_id) === 1
+        if (!$public && $ud->uiR->repoUserInvUserIdcount($user_id) === 1
                 && $user_inv->getType() !== 1 && $inv->reqStatusId() === 2) {
             // Mark the invoice as viewed and check whether
             // it should be marked as read only according to the
             // read only toggle setting.
             $this->sR->invoiceMarkViewed($inv_id, $repos->iR);
         }
-        $repos->iR->save($inv);
+        if (!$public) {
+            $repos->iR->save($inv);
+        }
         $payment_method = $inv->getPaymentMethod() !== 0 ?
             $ud->pmR->repoPaymentMethodquery(
                 (int) $inv->getPaymentMethod()
@@ -98,10 +131,12 @@ trait UrlKey
         ) ?
                 $repos->iaR->repoInvquery($inv_id) : null);
         if ($inv_amount === null) {
-            $this->flashMessage(
-                'warning',
-                $this->translator->translate('amount.no')
-            );
+            if (!$public) {
+                $this->flashMessage(
+                    'warning',
+                    $this->translator->translate('amount.no')
+                );
+            }
             return $this->webService->getNotFoundResponse();
         }
         $is_overdue = (
@@ -138,8 +173,8 @@ trait UrlKey
                 'iiaR' => $repos->iiaR,
                 'aciiR' => $ud->aciiR,
                 'is_overdue' => $is_overdue,
-                // a logged-in customer sees their own details in full
-                'maskPersonalData' => false,
+                // a logged-in customer sees their own details in full; the public link masks them
+                'maskPersonalData' => $public,
                 'items' => ($inv_id > 0) ?
                     $repos->iiR->repoInvquery($inv_id) :
                         new InvItem(),
