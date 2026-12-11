@@ -20,7 +20,7 @@ use Yiisoft\Html\Html as H;
  */
 
 $id = $invitation->reqId();
-$post = static fn (string $route, string $labelKey, string $class) => H::openTag('form', ['method' => 'post', 'action' => $urlGenerator->generate($route, ['id' => $id]), 'class' => 'd-inline'])
+$post = static fn (string $route, string $labelKey, string $class): string => H::openTag('form', ['method' => 'post', 'action' => $urlGenerator->generate($route, ['id' => $id]), 'class' => 'd-inline'])
     . H::hiddenInput('_csrf', $csrf)
     . H::submitButton(H::encode($translator->translate($labelKey)), ['class' => $class])
     . H::closeTag('form');

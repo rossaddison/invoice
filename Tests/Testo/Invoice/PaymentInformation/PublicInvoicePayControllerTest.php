@@ -39,6 +39,11 @@ final class PublicInvoicePayControllerTest
     /** @var Response&m\MockInterface */
     private Response $redirect;
 
+    public function __construct()
+    {
+        $this->webService();
+    }
+
     private function webService(): WebControllerService
     {
         $this->notFound = m::mock(Response::class);

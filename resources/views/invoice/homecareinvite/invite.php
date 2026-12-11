@@ -19,10 +19,10 @@ use Yiisoft\Html\Html as H;
 
 $field = static fn (string $name, string $labelKey, string $type = 'text'): string => H::tag(
     'div',
-    H::label(H::encode($translator->translate($labelKey)), $name, ['class' => 'form-label'])
+    H::label(H::encode($translator->translate($labelKey)), $name)->addClass('form-label')
     . H::input($type, $name, $values[$name] ?? '', ['id' => $name, 'class' => 'form-control form-control-lg']),
     ['class' => 'mb-3'],
-);
+)->render();
 
 echo H::tag('h1', H::encode($title), ['class' => 'h3 my-3']);
 if (null !== $refusal) {
@@ -39,13 +39,13 @@ $options = '';
 foreach ($prices as $price) {
     $options .= H::tag('option', H::encode((string) $price), ['value' => (string) $price, 'selected' => (string) $price === ($values['price'] ?? '')]);
 }
-echo H::tag('div', H::label(H::encode($translator->translate('homecare.invite.price')), 'price', ['class' => 'form-label'])
+echo H::tag('div', H::label(H::encode($translator->translate('homecare.invite.price')), 'price')->addClass('form-label')
     . H::tag('select', $options, ['id' => 'price', 'name' => 'price', 'class' => 'form-select form-select-lg']), ['class' => 'mb-3']);
 $options = '';
 foreach ($paymentOptions as $value => $key) {
     $options .= H::tag('option', H::encode($translator->translate($key)), ['value' => $value, 'selected' => $value === ($values['payment_option'] ?? '')]);
 }
-echo H::tag('div', H::label(H::encode($translator->translate('homecare.invite.payment')), 'payment_option', ['class' => 'form-label'])
+echo H::tag('div', H::label(H::encode($translator->translate('homecare.invite.payment')), 'payment_option')->addClass('form-label')
     . H::tag('select', $options, ['id' => 'payment_option', 'name' => 'payment_option', 'class' => 'form-select form-select-lg']), ['class' => 'mb-3']);
 echo H::submitButton(H::encode($translator->translate('homecare.invite.create')), ['class' => 'btn btn-primary btn-lg']);
 echo H::closeTag('form');

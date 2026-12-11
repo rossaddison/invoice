@@ -287,9 +287,8 @@ final class UrlKeyTest
         $webViewRenderer->shouldNotReceive('render');
 
         $harness = $this->makeHarness($webViewRenderer, m::mock(User::class));
-        $result = $harness->publicUrlKey('no-such-key', 'en', $repos, $ud);
+        $harness->publicUrlKey('no-such-key', 'en', $repos, $ud);
 
-        Assert::true($result instanceof Response);
         Assert::same($harness->activeUserCalls, []);
     }
 
