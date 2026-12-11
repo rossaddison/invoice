@@ -40,6 +40,7 @@ use Yiisoft\Html\Tag\Img;
  * @var string $attachments
  * @var string $client_chosen_gateway
  * @var string $inv_url_key
+ * @var bool $maskPersonalData true when the page was opened from a sent invoice link rather than by a logged-in customer
  * @var string $downloadPdfActionName
  * @psalm-var array<string, Stringable|null|scalar> $downloadPdfActionArguments
  *
@@ -163,13 +164,13 @@ echo H::openTag('html', ['lang' => $translator->translate('cldr')]); //0
        echo H::tag('div', '', $colLg2);
        echo H::openTag('div', $col12Md6Lg5R); //7
         echo H::tag('h4',
-         H::encode($clientHelper->formatClient($client)));
+         H::encode($maskPersonalData ? $clientHelper->formatClientMasked($client) : $clientHelper->formatClient($client)));
         echo H::openTag('p'); //8
-         if (strlen($client->getClientVatId()) > 0) {
+         if (!$maskPersonalData && strlen($client->getClientVatId()) > 0) {
           echo $translator->translate('vat.id.short') . ': ' . H::encode($client->getClientVatId());
           echo H::tag('br', '');
          }
-         if (strlen($client->getClientTaxCode() ?? '') > 0) {
+         if (!$maskPersonalData && strlen($client->getClientTaxCode() ?? '') > 0) {
           echo $translator->translate('tax.code.short') . ': ' . H::encode($client->getClientTaxCode() ?? '');
           echo H::tag('br', '');
          }
@@ -192,7 +193,9 @@ echo H::openTag('html', ['lang' => $translator->translate('cldr')]); //0
           echo H::tag('br', '');
          }
          if (strlen($client->getClientPhone() ?? '') > 0) {
-          echo $translator->translate('phone.abbr') . ': ' . H::encode($client->getClientPhone());
+          $clientPhone = $client->getClientPhone() ?? '';
+          echo $translator->translate('phone.abbr') . ': '
+           . H::encode($maskPersonalData ? \App\Invoice\Helpers\ClientHelper::maskPhone($clientPhone) : $clientPhone);
           echo H::tag('br', '');
          }
         echo H::closeTag('p'); //8

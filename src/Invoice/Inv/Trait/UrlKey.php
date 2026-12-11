@@ -138,6 +138,8 @@ trait UrlKey
                 'iiaR' => $repos->iiaR,
                 'aciiR' => $ud->aciiR,
                 'is_overdue' => $is_overdue,
+                // a logged-in customer sees their own details in full
+                'maskPersonalData' => false,
                 'items' => ($inv_id > 0) ?
                     $repos->iiR->repoInvquery($inv_id) :
                         new InvItem(),
