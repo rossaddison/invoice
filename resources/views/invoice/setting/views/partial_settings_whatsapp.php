@@ -334,3 +334,35 @@ echo H::openTag('div', $row); //1
   echo H::closeTag('div'); //3
  echo H::closeTag('div'); //2
 echo H::closeTag('div'); //1
+
+$smsField = static function (string $key, string $labelKey, string $type) use ($s, $translator): void {
+    $name = 'settings[' . $key . ']';
+    $value = $s->getSetting($key);
+    if ('password' === $type && '' !== $value) {
+        $value = (string) $s->decode($value);
+    }
+    echo H::openTag('div', ['class' => 'mb-3']);
+    echo H::tag('label', $translator->translate($labelKey), ['for' => $name]);
+    echo H::input($type, $name, $value, ['id' => $name, 'class' => 'form-select']);
+    if ('password' === $type) {
+        echo H::hiddenInput('settings[' . $key . '_field_is_password]', '1');
+    }
+    echo H::closeTag('div');
+};
+echo H::openTag('div', $row);
+ echo H::openTag('div', $colMd8);
+  echo H::openTag('div', $panel);
+   echo H::tag('div', $translator->translate('homecare.invite.sms.send'), $panelHead);
+   echo H::openTag('div', $panelBody);
+    echo H::hiddenInput('settings[enable_sms]', '0');
+    echo H::openTag('div', $checkbox);
+     echo H::checkbox('settings[enable_sms]', '1', ['class' => 'form-check-input', 'id' => 'enable_sms', 'checked' => '1' === $s->getSetting('enable_sms')]);
+     echo H::tag('label', $translator->translate('sms.settings.enable'), ['class' => 'form-check-label', 'for' => 'enable_sms']);
+    echo H::closeTag('div');
+    $smsField('sms_twilio_account_sid', 'sms.settings.account.sid', 'text');
+    $smsField('sms_twilio_auth_token', 'sms.settings.auth.token', 'password');
+    $smsField('sms_from', 'sms.settings.from', 'text');
+   echo H::closeTag('div');
+  echo H::closeTag('div');
+ echo H::closeTag('div');
+echo H::closeTag('div');

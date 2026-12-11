@@ -13,6 +13,7 @@ use Yiisoft\Html\Html as H;
  * @var string $title
  * @var string $alert
  * @var bool $canWhatsApp
+ * @var bool $canSms
  * @var string $csrf
  * @var Yiisoft\Router\UrlGeneratorInterface $urlGenerator
  * @var Yiisoft\Translator\TranslatorInterface $translator
@@ -36,6 +37,13 @@ if ($isOpen) {
     $sent = $invitation->getDateWhatsAppSent();
     if (null !== $sent) {
         echo H::tag('p', H::encode($translator->translate('homecare.invite.whatsapp.sent.at') . ' ' . $sent->format('d M Y H:i')));
+    }
+    $smsSent = $invitation->getDateSmsSent();
+    if (null !== $smsSent) {
+        echo H::tag('p', H::encode($translator->translate('homecare.invite.sms.sent.at') . ' ' . $smsSent->format('d M Y H:i')));
+    }
+    if ($canSms) {
+        echo $post('homecareinvite/sendSms', 'homecare.invite.sms.send', 'btn btn-outline-success btn-lg me-2');
     }
     if ($canWhatsApp) {
         echo $post('homecareinvite/send', 'homecare.invite.whatsapp.send', 'btn btn-success btn-lg me-2');

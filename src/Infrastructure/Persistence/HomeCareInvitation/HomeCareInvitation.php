@@ -51,6 +51,10 @@ class HomeCareInvitation
     #[Column(type: 'datetime', nullable: true)]
     private ?\DateTimeImmutable $date_whatsapp_sent = null;
 
+    // when the link was last sent as a text message (accepted by the SMS provider, not necessarily delivered)
+    #[Column(type: 'datetime', nullable: true)]
+    private ?\DateTimeImmutable $date_sms_sent = null;
+
     // the client made or joined when the invitation was confirmed
     #[Column(type: 'integer(11)', nullable: true)]
     private ?int $client_id = null;
@@ -192,6 +196,11 @@ class HomeCareInvitation
         return $this->date_whatsapp_sent;
     }
 
+    public function getDateSmsSent(): ?\DateTimeImmutable
+    {
+        return $this->date_sms_sent;
+    }
+
     public function getClientId(): ?int
     {
         return $this->client_id;
@@ -235,6 +244,11 @@ class HomeCareInvitation
         $this->date_whatsapp_sent = $now;
     }
 
+    public function markSmsSent(\DateTimeImmutable $now): void
+    {
+        $this->date_sms_sent = $now;
+    }
+
     public function cancel(\DateTimeImmutable $now): void
     {
         $this->date_cancelled = $now;
@@ -247,5 +261,6 @@ class HomeCareInvitation
         $this->date_expires = $now->modify('+14 days');
         $this->date_cancelled = null;
         $this->date_whatsapp_sent = null;
+        $this->date_sms_sent = null;
     }
 }

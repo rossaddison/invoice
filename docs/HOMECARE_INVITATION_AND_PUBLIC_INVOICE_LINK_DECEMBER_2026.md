@@ -1,0 +1,80 @@
+# HomeCare: the public invoice link, and inviting a customer to a house (December 2026)
+
+Window-cleaning-run customers are often elderly and not at ease with computers, but many have WhatsApp. They need to
+see and pay an invoice from one tap, with no account and no password, and be signed up with almost no typing. This is
+what was built for that, in the order a customer meets it. All examples use virtual data.
+
+## 1. The invoice link (no login)
+
+| Route | What it does |
+|---|---|
+| `GET /{lang}/invoice-link/{url_key}` | The invoice, read only. `{url_key}` is the invoice's existing 32-character random key. |
+| `GET /{lang}/invoice-link/{url_key}/pay` | Pay by Stripe (Pay by Bank worked live). Creates the payment only. |
+| `GET /{lang}/invoice-link/{url_key}/paid` | Where Stripe sends the customer back. Reads the state, writes nothing. |
+
+- The invoice is marked paid **only** by the signed Stripe webhook (`paymentinformation/stripeWebhook`), never by these pages.
+- The link shows the invoice masked: the name as first and last letter of each word (`Virtual Testerson` becomes
+  `V…L T…N`; a two-letter word becomes `L…`), the phone as its last four digits, and no VAT id or tax code.
+  Address and price stay visible. Masking applies **only** on the public link (`maskPersonalData`), not to a logged-in customer.
+- The responses send `Cache-Control: no-store`, `X-Robots-Tag: noindex, nofollow` and `Referrer-Policy: no-referrer`,
+  and the routes are rate limited (300 in total, 30 per IP per minute).
+- Not built: a masked public PDF. The PDF routes still need a login, and the PDF buttons are hidden on public pages.
+- Test Stripe pages with **test keys only**; the page shows the TEST or LIVE badge.
+
+## 2. Public HomeCare signup accepts only addresses staff already entered
+
+`HomeCareKnownAddress` looks the street and house number up among existing dwellings. An unknown address is refused
+(`homecare.signup.address.unknown`) and no placeholder street or area is created any more. This stops bot waves from
+filling the database with invented addresses. Switching public signup off entirely, now the invitation route exists, is
+still to do.
+
+## 3. The invitation route (staff side)
+
+Permission `invite.customer` (`Permissions::INVITE_CUSTOMER`), given to the `admin` and `worker` roles. The worker role
+is the cleaner's limited phone login. After changing `resources/rbac/items.php`, reload the RBAC items.
+
+| Route | Purpose |
+|---|---|
+| `/homecare-invite` | Recent invitations and a "New invitation" button |
+| `/homecare-invite/streets`, `/houses/{family_id}` | Big buttons: a street, then a house with its state (free, invited, customer, on the run list, ask the office) |
+| `/homecare-invite/new/{dwelling_id}` | Name, surname, WhatsApp mobile, optional relative, price, payment |
+| `/homecare-invite/view/{id}` | Status, the one-time link, send buttons, renew, cancel |
+| `/homecare-invite/in-person/{id}` | The cleaner hands the phone over: a big "Yes, this is my house" button |
+
+How it works:
+- The house must be an existing, active `Dwelling`, with no open or confirmed invitation, and at most one client.
+- The link token is 48 random hex characters. **Only its SHA-256 hash is stored**, so the link is shown once, on the
+  screen that made or renewed it. "Send a new link" gives a new token and the old link stops working. An invitation
+  lasts 14 days.
+- Mobile numbers are stored in international form (`01632 960123` becomes `+441632960123`; `MobileNumber`).
+- New Cycle table `HomeCareInvitation`: run your usual schema update.
+
+## 4. The customer's confirm link
+
+`/{lang}/homecare-invite/confirm/{token}`, no login. A GET shows only the house and one big button and changes
+nothing, so a WhatsApp link preview cannot confirm it. The POST confirms, and that tap is the customer's WhatsApp
+opt-in. Confirming creates a client on the dwelling, or adopts the single client already there without overwriting what
+staff entered. Cancelled, expired and already-confirmed links say so. No invoice is raised at this step yet.
+
+## 5. Sending the link
+
+- **WhatsApp:** a Meta-approved template named in the setting `whatsapp_invite_template_name` (WhatsApp settings page).
+  The body takes `{{1}}` the customer's first name and `{{2}}` the link. `WhatsAppService::sendTemplateMessage()` can
+  now send a named template and drops the leading `+` from the number.
+- **SMS fallback (Twilio):** `SmsService` posts to Twilio's REST API. Settings, on the same page: `enable_sms`,
+  `sms_twilio_account_sid`, `sms_twilio_auth_token` (stored encoded), `sms_from`. The wording is the message key
+  `homecare.invite.sms.body` (`{name}`, `{link}`).
+- Each button appears only when its service is configured, only while the invitation is open, and only straight after
+  the link was made or renewed. A send is recorded on the invitation only when the provider accepts it.
+
+## Still to do
+
+Relative contact (a relative receives copies only with the customer's consent); first-invoice creation on confirm;
+turning off public HomeCare signup; a masked public PDF; a copy-link button on the invoice screen; a menu link to
+`/homecare-invite`; translations of the new `homecare.invite.*` keys, which are English only for now.
+
+## Code
+
+`src/Invoice/HomeCareInvitation/`, `src/Infrastructure/Persistence/HomeCareInvitation/`, `src/Invoice/Helpers/Sms/`,
+`src/Invoice/Helpers/WhatsApp/`, `src/Invoice/PaymentInformation/PublicInvoicePayController.php`,
+`src/Auth/HomeCareKnownAddress.php`; tests under `Tests/Testo/Invoice/HomeCareInvitation/`.

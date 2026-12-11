@@ -44,6 +44,7 @@ final class HomeCareInvitationController extends BaseController
         private readonly FamilyRepository $families,
         private readonly dR $dwellings,
         private readonly HomeCareInvitationWhatsApp $whatsApp,
+        private readonly HomeCareInvitationSms $sms,
         private readonly CurrentUser $currentUser,
         private readonly UrlGeneratorInterface $urlGenerator,
         SessionInterface $session,
@@ -173,6 +174,7 @@ final class HomeCareInvitationController extends BaseController
         return $this->webViewRenderer->render('view', [
             'alert' => $this->alert(),
             'canWhatsApp' => '' !== $link && $this->whatsApp->canSend(),
+            'canSms' => '' !== $link && $this->sms->canSend(),
             'title' => $this->translator->translate('homecare.invite.title'),
             'invitation' => $invitation,
             'address' => $this->service->addressLabel($invitation->getDwellingId()),
@@ -234,6 +236,35 @@ final class HomeCareInvitationController extends BaseController
                     $result->sent
                         ? $this->translator->translate('homecare.invite.whatsapp.sent')
                         : $this->translator->translate('homecare.invite.whatsapp.failed') . ' ' . (string) $result->error,
+                );
+            }
+        }
+        return $this->webService->getRedirectResponse('homecareinvite/view', ['id' => $id]);
+    }
+
+    /** The fallback for a customer without WhatsApp: the same link as a text message. */
+    public function sendSms(Request $request, #[RouteArgument('id')] int $id): Response
+    {
+        $invitation = $this->invitations->repoByIdquery($id);
+        if (null === $invitation) {
+            return $this->webService->getNotFoundResponse();
+        }
+        if (Method::POST === $request->getMethod()) {
+            /** @var mixed $token */
+            $token = $this->session->get(self::TOKEN_SESSION_KEY . $id);
+            if (!is_string($token) || '' === $token) {
+                $this->flash->add('warning', $this->translator->translate('homecare.invite.whatsapp.no.link'));
+            } else {
+                $result = $this->sms->send(
+                    $invitation,
+                    $this->urlGenerator->generateAbsolute('homecareinvite/confirm', ['token' => $token]),
+                    new \DateTimeImmutable(),
+                );
+                $this->flash->add(
+                    $result->sent ? 'success' : 'danger',
+                    $result->sent
+                        ? $this->translator->translate('homecare.invite.sms.sent')
+                        : $this->translator->translate('homecare.invite.sms.failed') . ' ' . (string) $result->error,
                 );
             }
         }
