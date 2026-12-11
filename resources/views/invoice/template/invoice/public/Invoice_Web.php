@@ -108,6 +108,14 @@ echo H::openTag('html', ['lang' => $translator->translate('cldr')]); //0
         echo $translator->translate('download.pdf') . '=>' . $translator->translate('no') . ' ' . $translator->translate('custom.fields');
        echo H::closeTag('a'); //7
        endif;
+       // on the public invoice link the only way to pay is Stripe, through the link's own pay page
+       if ($maskPersonalData && $s->getSetting('enable_online_payments') == 1
+        && $s->getSetting('gateway_stripe_enabled') === '1' && $inv_amount->getBalance() > 0) :
+        echo H::openTag('a', ['href' => $urlGenerator->generate('inv/publicStripePay', ['url_key' => $inv_url_key]), 'class' => 'btn btn-success']);
+         echo H::tag('i', '', ['class' => 'bi bi-credit-card']);
+         echo $translator->translate('pay.now');
+        echo H::closeTag('a');
+       endif;
        if (!$maskPersonalData && $s->getSetting('enable_online_payments') == 1 && $inv_amount->getBalance() > 0) :
         echo H::openTag('a', ['href' => $urlGenerator->generate('paymentinformation/inform', ['url_key' => $inv_url_key, 'gateway' => $client_chosen_gateway]), 'class' => 'btn btn-success']); //7
          echo H::tag('i', '', ['class' => 'bi bi-credit-card']);

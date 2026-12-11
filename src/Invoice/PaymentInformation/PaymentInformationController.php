@@ -986,6 +986,8 @@ final class PaymentInformationController
 
         $stripe_pci_view_data = [
             'alert'                      => $this->alert(),
+            'return_route'               => 'paymentinformation/stripeComplete',
+            'maskPersonalData'           => false,
             'return_url'                 =>
                 ['paymentinformation/stripe_complete', ['url_key' => $ctx->url_key]],
             'balance'                    => $ctx->balance,

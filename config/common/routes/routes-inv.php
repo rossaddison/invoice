@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Auth\Permissions;
 use App\Invoice\Inv\InvController;
+use App\Invoice\PaymentInformation\PublicInvoicePayController;
 use App\Middleware\RateLimiter;
 use App\Middleware\RoutePermission;
 use Yiisoft\Http\Method;
@@ -18,6 +19,18 @@ return [
         ->middleware(RateLimiter::perIpAnyMethod(30, 'public_invoice_link'))
         ->action([InvController::class, 'publicUrlKey'])
         ->name('inv/publicUrlKey'),
+    // Pay that invoice by Stripe from the same link, and where Stripe sends the customer back. The invoice is only
+    // ever marked paid by the signed Stripe webhook, never by these two pages. Same throttling as above.
+    Route::get('/invoice-link/{url_key}/pay')
+        ->middleware(RateLimiter::globalAnyMethod(300))
+        ->middleware(RateLimiter::perIpAnyMethod(30, 'public_invoice_pay'))
+        ->action([PublicInvoicePayController::class, 'stripe'])
+        ->name('inv/publicStripePay'),
+    Route::get('/invoice-link/{url_key}/paid')
+        ->middleware(RateLimiter::globalAnyMethod(300))
+        ->middleware(RateLimiter::perIpAnyMethod(30, 'public_invoice_paid'))
+        ->action([PublicInvoicePayController::class, 'stripeDone'])
+        ->name('inv/publicStripeDone'),
     RoutePermission::invoiceGroup(
         Route::methods([Method::GET, Method::POST], '/inv/pdfDashboardIncludeCf/{id}')
                 ->middleware(RoutePermission::check(Permissions::VIEW_INV))
