@@ -147,4 +147,44 @@ final class WhatsAppServiceTest
         Assert::null($result->messageId);
         Assert::true($result->error !== null && str_contains($result->error, '401'));
     }
+
+    public function theInvitationTemplateHasItsOwnSettingAndNeedsItToBeConfigured(): void
+    {
+        Assert::false($this->makeService($this->configuredSettings())->isInviteConfigured());
+
+        $settings = $this->configuredSettings();
+        $settings['whatsapp_invite_template_name'] = 'homecare_invite';
+        $service = $this->makeService($settings);
+        Assert::true($service->isInviteConfigured());
+        Assert::same('homecare_invite', $service->inviteTemplateName());
+    }
+
+    public function aNamedTemplateIsSentInPlaceOfTheConfiguredOneAndThePlusIsDropped(): void
+    {
+        $factory = new Psr17Factory();
+        $sent = '';
+        /** @var ClientInterface&m\MockInterface $httpClient */
+        $httpClient = m::mock(ClientInterface::class);
+        $httpClient->shouldReceive('sendRequest')->once()->andReturnUsing(
+            function (RequestInterface $request) use (&$sent, $factory): ResponseInterface {
+                $sent = (string) $request->getBody();
+                return $factory->createResponse(200)->withBody($factory->createStream('{"messages":[{"id":"wamid.X"}]}'));
+            },
+        );
+
+        $result = $this->makeService($this->configuredSettings(), $httpClient)
+            ->sendTemplateMessage(self::TO, ['Virtual', 'https://example.test/x'], 'homecare_invite');
+
+        Assert::true($result->sent);
+        Assert::true(str_contains($sent, '"to":"447700900123"'));
+        Assert::true(str_contains($sent, '"name":"homecare_invite"'));
+    }
+
+    public function aNamedTemplateStillNeedsWhatsAppSwitchedOn(): void
+    {
+        $settings = $this->configuredSettings();
+        $settings['enable_whatsapp'] = '0';
+
+        Assert::false($this->makeService($settings)->sendTemplateMessage(self::TO, [], 'homecare_invite')->sent);
+    }
 }

@@ -36,10 +36,27 @@ final class WhatsAppService
 
     public function isConfigured(): bool
     {
+        return $this->canSend($this->templateName());
+    }
+
+    /** Whether the invitation template (setting whatsapp_invite_template_name) can be sent. */
+    public function isInviteConfigured(): bool
+    {
+        return $this->canSend($this->inviteTemplateName());
+    }
+
+    private function canSend(string $templateName): bool
+    {
         return $this->enabled()
             && $this->phoneNumberId() !== ''
             && $this->accessToken() !== ''
-            && $this->templateName() !== '';
+            && $templateName !== '';
+    }
+
+    /** The approved template that carries a HomeCare invitation link; its own setting, apart from the invoice one. */
+    public function inviteTemplateName(): string
+    {
+        return $this->settings->getSetting('whatsapp_invite_template_name');
     }
 
     private function enabled(): bool
@@ -77,19 +94,24 @@ final class WhatsAppService
      * step 5).
      *
      * @param list<string> $templateParameters Positional {{1}}, {{2}}... values for the template body.
+     * @param string|null $templateName another approved template than the configured one, e.g. the invitation's
      */
-    public function sendTemplateMessage(string $toPhoneNumber, array $templateParameters = []): WhatsAppSendResult
-    {
-        if (!$this->isConfigured()) {
+    public function sendTemplateMessage(
+        string $toPhoneNumber,
+        array $templateParameters = [],
+        ?string $templateName = null,
+    ): WhatsAppSendResult {
+        $templateName ??= $this->templateName();
+        if (!$this->canSend($templateName)) {
             return new WhatsAppSendResult(false, null, 'WhatsApp is not configured.');
         }
 
         $body = [
             'messaging_product' => 'whatsapp',
-            'to' => $toPhoneNumber,
+            'to' => ltrim($toPhoneNumber, '+'),
             'type' => 'template',
             'template' => [
-                'name' => $this->templateName(),
+                'name' => $templateName,
                 'language' => ['code' => $this->templateLanguage()],
                 'components' => $this->buildComponents($templateParameters),
             ],

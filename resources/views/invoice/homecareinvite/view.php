@@ -11,6 +11,8 @@ use Yiisoft\Html\Html as H;
  * @var bool $isOpen
  * @var string $link the confirm link, only on the screen that made or renewed it
  * @var string $title
+ * @var string $alert
+ * @var bool $canWhatsApp
  * @var string $csrf
  * @var Yiisoft\Router\UrlGeneratorInterface $urlGenerator
  * @var Yiisoft\Translator\TranslatorInterface $translator
@@ -22,6 +24,7 @@ $post = static fn (string $route, string $labelKey, string $class) => H::openTag
     . H::submitButton(H::encode($translator->translate($labelKey)), ['class' => $class])
     . H::closeTag('form');
 
+echo $alert;
 echo H::tag('h1', H::encode($title), ['class' => 'h3 my-3']);
 echo H::tag('p', H::encode($address . ' - ' . $invitation->getClientName() . ' ' . $invitation->getClientSurname()), ['class' => 'fs-5']);
 echo H::tag('p', H::encode($translator->translate($status)), ['class' => 'fw-bold']);
@@ -29,6 +32,13 @@ if ($isOpen) {
     if ('' !== $link) {
         echo H::tag('p', H::encode($translator->translate('homecare.invite.link.once')));
         echo H::input('text', 'link', $link, ['class' => 'form-control mb-3', 'readonly' => true, 'onfocus' => 'this.select()']);
+    }
+    $sent = $invitation->getDateWhatsAppSent();
+    if (null !== $sent) {
+        echo H::tag('p', H::encode($translator->translate('homecare.invite.whatsapp.sent.at') . ' ' . $sent->format('d M Y H:i')));
+    }
+    if ($canWhatsApp) {
+        echo $post('homecareinvite/send', 'homecare.invite.whatsapp.send', 'btn btn-success btn-lg me-2');
     }
     echo H::a(
         H::encode($translator->translate('homecare.invite.in.person')),

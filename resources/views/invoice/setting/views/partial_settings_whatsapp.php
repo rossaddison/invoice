@@ -206,6 +206,19 @@ echo H::openTag('div', $row); //1
         'value' => H::encode($body[$templateName])
        ]);
        echo H::openTag('br');
+       $inviteTemplateName = 'settings[whatsapp_invite_template_name]';
+       echo H::openTag('label', ['for' => $inviteTemplateName]);
+        echo $translator->translate('whatsapp.business.cloud.api.invite.template.name');
+       echo H::closeTag('label');
+       $body[$inviteTemplateName] = $s->getSetting('whatsapp_invite_template_name');
+       echo H::openTag('input', [
+        'type' => 'text',
+        'name' => $inviteTemplateName,
+        'id' => $inviteTemplateName,
+        'class' => 'form-select',
+        'value' => H::encode($body[$inviteTemplateName])
+       ]);
+       echo H::openTag('br');
        $templateLanguage = 'settings[whatsapp_template_language]';
        echo H::openTag('label', ['for' => $templateLanguage]);
         echo $translator->translate('whatsapp.business.cloud.api.template.language');

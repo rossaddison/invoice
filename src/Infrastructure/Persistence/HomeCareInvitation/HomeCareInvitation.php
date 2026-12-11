@@ -47,6 +47,10 @@ class HomeCareInvitation
     #[Column(type: 'integer(11)', nullable: true)]
     private ?int $confirmed_in_person_user_id = null;
 
+    // when the link was last handed to WhatsApp (accepted by Meta, not necessarily read)
+    #[Column(type: 'datetime', nullable: true)]
+    private ?\DateTimeImmutable $date_whatsapp_sent = null;
+
     // the client made or joined when the invitation was confirmed
     #[Column(type: 'integer(11)', nullable: true)]
     private ?int $client_id = null;
@@ -183,6 +187,11 @@ class HomeCareInvitation
         return $this->confirmed_in_person_user_id;
     }
 
+    public function getDateWhatsAppSent(): ?\DateTimeImmutable
+    {
+        return $this->date_whatsapp_sent;
+    }
+
     public function getClientId(): ?int
     {
         return $this->client_id;
@@ -221,6 +230,11 @@ class HomeCareInvitation
         $this->confirmed_in_person_user_id = self::CONFIRMED_IN_PERSON === $by ? $workerUserId : null;
     }
 
+    public function markWhatsAppSent(\DateTimeImmutable $now): void
+    {
+        $this->date_whatsapp_sent = $now;
+    }
+
     public function cancel(\DateTimeImmutable $now): void
     {
         $this->date_cancelled = $now;
@@ -232,5 +246,6 @@ class HomeCareInvitation
         $this->token_hash = $tokenHash;
         $this->date_expires = $now->modify('+14 days');
         $this->date_cancelled = null;
+        $this->date_whatsapp_sent = null;
     }
 }

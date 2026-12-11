@@ -66,6 +66,10 @@ return [
             ->middleware(RoutePermission::check(Permissions::INVITE_CUSTOMER))
             ->action([HomeCareInvitationController::class, 'inPerson'])
             ->name('homecareinvite/inPerson'),
+        Route::post('/homecare-invite/send/{id:\d+}')
+            ->middleware(RoutePermission::check(Permissions::INVITE_CUSTOMER))
+            ->action([HomeCareInvitationController::class, 'send'])
+            ->name('homecareinvite/send'),
         Route::post('/homecare-invite/renew/{id:\d+}')
             ->middleware(RoutePermission::check(Permissions::INVITE_CUSTOMER))
             ->action([HomeCareInvitationController::class, 'renew'])

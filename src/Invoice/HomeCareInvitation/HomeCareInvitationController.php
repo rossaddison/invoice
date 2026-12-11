@@ -43,6 +43,7 @@ final class HomeCareInvitationController extends BaseController
         private readonly HomeCareInvitationRepository $invitations,
         private readonly FamilyRepository $families,
         private readonly dR $dwellings,
+        private readonly HomeCareInvitationWhatsApp $whatsApp,
         private readonly CurrentUser $currentUser,
         private readonly UrlGeneratorInterface $urlGenerator,
         SessionInterface $session,
@@ -170,6 +171,8 @@ final class HomeCareInvitationController extends BaseController
             ? $this->urlGenerator->generateAbsolute('homecareinvite/confirm', ['token' => $token])
             : '';
         return $this->webViewRenderer->render('view', [
+            'alert' => $this->alert(),
+            'canWhatsApp' => '' !== $link && $this->whatsApp->canSend(),
             'title' => $this->translator->translate('homecare.invite.title'),
             'invitation' => $invitation,
             'address' => $this->service->addressLabel($invitation->getDwellingId()),
@@ -206,6 +209,35 @@ final class HomeCareInvitationController extends BaseController
             'address' => $address,
             'outcome' => $outcome,
         ]);
+    }
+
+    /** Sends the link by WhatsApp; the raw token is only in the session of whoever made or renewed the invitation. */
+    public function send(Request $request, #[RouteArgument('id')] int $id): Response
+    {
+        $invitation = $this->invitations->repoByIdquery($id);
+        if (null === $invitation) {
+            return $this->webService->getNotFoundResponse();
+        }
+        if (Method::POST === $request->getMethod()) {
+            /** @var mixed $token */
+            $token = $this->session->get(self::TOKEN_SESSION_KEY . $id);
+            if (!is_string($token) || '' === $token) {
+                $this->flash->add('warning', $this->translator->translate('homecare.invite.whatsapp.no.link'));
+            } else {
+                $result = $this->whatsApp->send(
+                    $invitation,
+                    $this->urlGenerator->generateAbsolute('homecareinvite/confirm', ['token' => $token]),
+                    new \DateTimeImmutable(),
+                );
+                $this->flash->add(
+                    $result->sent ? 'success' : 'danger',
+                    $result->sent
+                        ? $this->translator->translate('homecare.invite.whatsapp.sent')
+                        : $this->translator->translate('homecare.invite.whatsapp.failed') . ' ' . (string) $result->error,
+                );
+            }
+        }
+        return $this->webService->getRedirectResponse('homecareinvite/view', ['id' => $id]);
     }
 
     public function renew(Request $request, #[RouteArgument('id')] int $id): Response

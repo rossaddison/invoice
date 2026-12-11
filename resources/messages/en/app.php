@@ -4034,4 +4034,11 @@ prior to importing and no existing documents e.g. Invoices.',
   'homecare.invite.refused.house.has.several.clients' => 'This house has more than one customer. Ask the office.',
   'homecare.invite.refused.already.invited' => 'This house already has an invitation waiting.',
   'homecare.invite.refused.already.confirmed' => 'This house already has a confirmed customer.',
+
+  'homecare.invite.whatsapp.send' => 'Send on WhatsApp',
+  'homecare.invite.whatsapp.sent' => 'Sent on WhatsApp.',
+  'homecare.invite.whatsapp.failed' => 'WhatsApp did not send it.',
+  'homecare.invite.whatsapp.no.link' => 'The link is only available right after it is made. Use Send a new link, then send it.',
+  'homecare.invite.whatsapp.sent.at' => 'Sent on WhatsApp:',
+  'whatsapp.business.cloud.api.invite.template.name' => 'Invitation template name (HomeCare). Body: {{1}} first name, {{2}} link',
 ];
