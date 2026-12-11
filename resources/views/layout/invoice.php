@@ -1400,6 +1400,9 @@ if ((null !== $currentPath) && !$isGuest) {
             DropdownItem::link($t->translate('homecare.runimport.nav'),
                 $urlGenerator->generate('homecarerunimport/index'),
                 itemAttributes: $itemFontArray),
+            DropdownItem::link($t->translate('homecare.invite.nav'),
+                $urlGenerator->generate('homecareinvite/index'),
+                itemAttributes: $itemFontArray),
         ),
         // Payment
         Dropdown::widget()

@@ -4065,4 +4065,6 @@ prior to importing and no existing documents e.g. Invoices.',
   'homecare.invite.invoice.raise' => 'Make the first invoice',
   'homecare.invite.invoice.raised' => 'The first invoice was made.',
   'homecare.invite.invoice.not.raised' => 'The invoice could not be made. Check the default invoice group, tax rate and unit.',
+
+  'homecare.invite.nav' => 'Invite a customer',
 ];
