@@ -1,0 +1,240 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Invoice\HomeCareInvitation;
+
+use App\Auth\Form\HomeCareSignupForm;
+use App\Infrastructure\Persistence\Client\Client;
+use App\Infrastructure\Persistence\Dwelling\Dwelling;
+use App\Infrastructure\Persistence\HomeCareInvitation\HomeCareInvitation;
+use App\Invoice\Client\ClientDwellingRepository;
+use App\Invoice\Client\ClientRepository;
+use App\Invoice\Dwelling\DwellingRepository;
+use App\Invoice\Family\FamilyRepository;
+
+/**
+ * Makes, renews, cancels and confirms HomeCare invitations. An invitation is for an existing Dwelling only, so a made-up
+ * address can never get this far, and it makes nothing for the customer until they confirm: no client, no invoice, no account.
+ *
+ * @api
+ */
+final class HomeCareInvitationService
+{
+    public function __construct(
+        private readonly HomeCareInvitationRepository $invitations,
+        private readonly DwellingRepository $dwellings,
+        private readonly ClientDwellingRepository $clientsByDwelling,
+        private readonly ClientRepository $clients,
+        private readonly FamilyRepository $families,
+    ) {
+    }
+
+    public function create(InvitationRequest $request, int $userId, \DateTimeImmutable $now): InvitationCreated|InvitationRefusal
+    {
+        $refusal = $this->refusal($request, $now);
+        if (null !== $refusal) {
+            return $refusal;
+        }
+        $mobile = MobileNumber::toInternational($request->mobile);
+        // refusal() has checked both numbers; the null cannot happen here
+        $relativeMobile = '' === trim($request->relativeMobile) ? '' : (MobileNumber::toInternational($request->relativeMobile) ?? '');
+        $token = self::newToken();
+        $invitation = new HomeCareInvitation(
+            dwelling_id: $request->dwellingId,
+            token_hash: self::hash($token),
+            client_name: trim($request->clientName),
+            client_surname: trim($request->clientSurname),
+            mobile: (string) $mobile,
+            relative_name: trim($request->relativeName),
+            relative_mobile: $relativeMobile,
+            price: (float) $request->price,
+            payment_option: $request->paymentOption,
+            service: $request->service,
+            created_by_user_id: $userId,
+            date_expires: $now->modify('+14 days'),
+        );
+        $this->invitations->save($invitation);
+        return new InvitationCreated($invitation, $token);
+    }
+
+    /** "12 Virtual Road": the house for a list or a confirmation screen, or '' when the dwelling is gone. */
+    public function addressLabel(int $dwellingId): string
+    {
+        $dwelling = $this->dwellings->repoDwellingQuery($dwellingId);
+        if (null === $dwelling) {
+            return '';
+        }
+        $familyId = $dwelling->getFamilyId();
+        $street = null === $familyId ? null : $this->families->repoFamilyquery($familyId);
+        return trim($dwelling->getHouseNumberDisplay() . ' ' . (string) $street?->getFamilyName());
+    }
+
+    public function houseState(int $dwellingId, \DateTimeImmutable $now): HouseState
+    {
+        foreach ($this->invitations->repoByDwellingquery($dwellingId) as $invitation) {
+            if ($invitation->isConfirmed()) {
+                return HouseState::Customer;
+            }
+            if ($invitation->isOpen($now)) {
+                return HouseState::Invited;
+            }
+        }
+        $held = count($this->clientsByDwelling->repoClientsByDwelling($dwellingId));
+        return match (true) {
+            $held > 1 => HouseState::Several,
+            1 === $held => HouseState::Known,
+            default => HouseState::Free,
+        };
+    }
+
+    public function find(string $token): ?HomeCareInvitation
+    {
+        return '' === $token ? null : $this->invitations->repoByTokenHashquery(self::hash($token));
+    }
+
+    /**
+     * @param string $by HomeCareInvitation::CONFIRMED_BY_SELF or HomeCareInvitation::CONFIRMED_IN_PERSON
+     * @param int|null $workerUserId the signed-in worker whose phone the customer tapped, for an in-person confirmation
+     */
+    public function confirm(string $token, string $by, \DateTimeImmutable $now, ?int $workerUserId = null): ConfirmOutcome
+    {
+        $invitation = $this->find($token);
+        if (null === $invitation) {
+            return ConfirmOutcome::NotFound;
+        }
+        return $this->confirmInvitation($invitation, $by, $now, $workerUserId);
+    }
+
+    /**
+     * The same as confirm() for a worker who has the invitation open on their phone rather than its link.
+     */
+    public function confirmInvitation(
+        HomeCareInvitation $invitation,
+        string $by,
+        \DateTimeImmutable $now,
+        ?int $workerUserId = null,
+    ): ConfirmOutcome {
+        if ($invitation->isConfirmed()) {
+            return ConfirmOutcome::AlreadyConfirmed;
+        }
+        if ($invitation->isCancelled()) {
+            return ConfirmOutcome::Cancelled;
+        }
+        if ($invitation->isExpired($now)) {
+            return ConfirmOutcome::Expired;
+        }
+        $dwelling = $this->dwellings->repoDwellingQuery($invitation->getDwellingId());
+        $clients = $this->clientsByDwelling->repoClientsByDwelling($invitation->getDwellingId());
+        if (null === $dwelling || !$dwelling->isActive() || count($clients) > 1) {
+            return ConfirmOutcome::HouseTaken;
+        }
+        $client = [] === $clients ? $this->newClient($invitation, $dwelling) : $this->adopt($clients[0], $invitation);
+        $this->clients->save($client);
+        $invitation->confirm($by, $now, $client->reqId(), $workerUserId);
+        $this->invitations->save($invitation);
+        return ConfirmOutcome::Confirmed;
+    }
+
+    public function cancel(HomeCareInvitation $invitation, \DateTimeImmutable $now): void
+    {
+        if ($invitation->isConfirmed() || $invitation->isCancelled()) {
+            return;
+        }
+        $invitation->cancel($now);
+        $this->invitations->save($invitation);
+    }
+
+    /**
+     * A new link for an invitation still waiting, for when the customer lost the message or it ran out. The old link stops working.
+     */
+    public function renew(HomeCareInvitation $invitation, \DateTimeImmutable $now): ?InvitationCreated
+    {
+        if ($invitation->isConfirmed()) {
+            return null;
+        }
+        $token = self::newToken();
+        $invitation->renew(self::hash($token), $now);
+        $this->invitations->save($invitation);
+        return new InvitationCreated($invitation, $token);
+    }
+
+    private function refusal(InvitationRequest $request, \DateTimeImmutable $now): ?InvitationRefusal
+    {
+        return match (true) {
+            '' === trim($request->clientName) || '' === trim($request->clientSurname) => InvitationRefusal::NameMissing,
+            null === MobileNumber::toInternational($request->mobile) => InvitationRefusal::MobileInvalid,
+            '' !== trim($request->relativeMobile) && null === MobileNumber::toInternational($request->relativeMobile)
+                => InvitationRefusal::RelativeMobileInvalid,
+            !in_array($request->price, HomeCareSignupForm::ALLOWED_PRICES, true) => InvitationRefusal::PriceNotAllowed,
+            !in_array($request->paymentOption, [HomeCareSignupForm::PAYMENT_WILL_PAY_TODAY, HomeCareSignupForm::PAYMENT_HAVE_PAID_CASH], true)
+                => InvitationRefusal::PaymentOptionNotAllowed,
+            default => $this->houseRefusal($request->dwellingId, $now),
+        };
+    }
+
+    private function houseRefusal(int $dwellingId, \DateTimeImmutable $now): ?InvitationRefusal
+    {
+        $dwelling = $this->dwellings->repoDwellingQuery($dwellingId);
+        if (null === $dwelling || !$dwelling->isActive()) {
+            return InvitationRefusal::DwellingNotFound;
+        }
+        foreach ($this->invitations->repoByDwellingquery($dwellingId) as $earlier) {
+            if ($earlier->isConfirmed()) {
+                return InvitationRefusal::AlreadyConfirmed;
+            }
+            if ($earlier->isOpen($now)) {
+                return InvitationRefusal::AlreadyInvited;
+            }
+        }
+        // one client on the house is joined when it is confirmed; more than one is for staff to sort out
+        return count($this->clientsByDwelling->repoClientsByDwelling($dwellingId)) > 1
+            ? InvitationRefusal::HouseHasSeveralClients
+            : null;
+    }
+
+    private function newClient(HomeCareInvitation $invitation, Dwelling $dwelling): Client
+    {
+        $client = new Client();
+        $client->setClientActive(true);
+        $client->setClientName($invitation->getClientName());
+        $client->setClientSurname($invitation->getClientSurname());
+        $client->setClientMobile($invitation->getMobile());
+        $familyId = $dwelling->getFamilyId();
+        $street = null === $familyId ? null : $this->families->repoFamilyquery($familyId);
+        // the address text stays on the client as a snapshot for PDF and UBL bill-to, as the signup does
+        $client->setClientAddress1((string) $street?->getFamilyName());
+        $client->setClientBuildingNumber($dwelling->getHouseNumberDisplay());
+        $client->setDwellingId($dwelling->reqId());
+        return $client;
+    }
+
+    /**
+     * The house already has a client (the run import makes one for each house): fill in only what is missing, never replace
+     * what staff entered.
+     */
+    private function adopt(Client $client, HomeCareInvitation $invitation): Client
+    {
+        $client->setClientActive(true);
+        if ('' === trim((string) $client->getClientMobile())) {
+            $client->setClientMobile($invitation->getMobile());
+        }
+        if ('' === trim($client->getClientName())) {
+            $client->setClientName($invitation->getClientName());
+        }
+        if ('' === trim((string) $client->getClientSurname())) {
+            $client->setClientSurname($invitation->getClientSurname());
+        }
+        return $client;
+    }
+
+    private static function newToken(): string
+    {
+        return bin2hex(random_bytes(24));
+    }
+
+    private static function hash(string $token): string
+    {
+        return hash('sha256', $token);
+    }
+}

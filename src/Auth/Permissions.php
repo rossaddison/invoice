@@ -22,6 +22,12 @@ final class Permissions
 
     public const string EDIT_CLIENT_PEPPOL = 'edit.client.peppol';
 
+    /**
+     * Invite a HomeCare customer (pick a house, enter their WhatsApp number) and confirm the invitation in person.
+     * Given to the admin and to the field worker, who does it at the customer's door on their phone.
+     */
+    public const string INVITE_CUSTOMER = 'invite.customer';
+
     /** Admin-only: HMRC MTD VAT filing/backend endpoints (config/common/routes/routes-backend.php). */
     public const string MANAGE_HMRC = 'manage.hmrc';
 }

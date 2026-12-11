@@ -1,0 +1,42 @@
+<?php
+
+declare(strict_types=1);
+
+use Yiisoft\Html\Html as H;
+
+/**
+ * @var App\Infrastructure\Persistence\HomeCareInvitation\HomeCareInvitation $invitation
+ * @var string $address
+ * @var string $status
+ * @var bool $isOpen
+ * @var string $link the confirm link, only on the screen that made or renewed it
+ * @var string $title
+ * @var string $csrf
+ * @var Yiisoft\Router\UrlGeneratorInterface $urlGenerator
+ * @var Yiisoft\Translator\TranslatorInterface $translator
+ */
+
+$id = $invitation->reqId();
+$post = static fn (string $route, string $labelKey, string $class) => H::openTag('form', ['method' => 'post', 'action' => $urlGenerator->generate($route, ['id' => $id]), 'class' => 'd-inline'])
+    . H::hiddenInput('_csrf', $csrf)
+    . H::submitButton(H::encode($translator->translate($labelKey)), ['class' => $class])
+    . H::closeTag('form');
+
+echo H::tag('h1', H::encode($title), ['class' => 'h3 my-3']);
+echo H::tag('p', H::encode($address . ' - ' . $invitation->getClientName() . ' ' . $invitation->getClientSurname()), ['class' => 'fs-5']);
+echo H::tag('p', H::encode($translator->translate($status)), ['class' => 'fw-bold']);
+if ($isOpen) {
+    if ('' !== $link) {
+        echo H::tag('p', H::encode($translator->translate('homecare.invite.link.once')));
+        echo H::input('text', 'link', $link, ['class' => 'form-control mb-3', 'readonly' => true, 'onfocus' => 'this.select()']);
+    }
+    echo H::a(
+        H::encode($translator->translate('homecare.invite.in.person')),
+        $urlGenerator->generate('homecareinvite/inPerson', ['id' => $id]),
+        ['class' => 'btn btn-success btn-lg me-2'],
+    );
+    echo $post('homecareinvite/renew', 'homecare.invite.renew', 'btn btn-outline-secondary me-2');
+    echo $post('homecareinvite/cancel', 'homecare.invite.cancel', 'btn btn-outline-danger');
+} elseif (!$invitation->isConfirmed()) {
+    echo $post('homecareinvite/renew', 'homecare.invite.renew', 'btn btn-outline-secondary');
+}
