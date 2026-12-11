@@ -4051,4 +4051,12 @@ prior to importing and no existing documents e.g. Invoices.',
   'sms.settings.account.sid' => 'Twilio Account SID',
   'sms.settings.auth.token' => 'Twilio Auth Token',
   'sms.settings.from' => 'Send from (a Twilio number, or a sender name where allowed)',
+
+  'homecare.invite.relative.question' => 'Is this your house? May we also send copies of your invoices to {name}?',
+  'homecare.invite.relative.yes' => 'Yes, this is my house, and copy my relative',
+  'homecare.invite.relative.no' => 'Yes, this is my house, but only me',
+
+  'homecare.invite.relative.pending' => 'relative - copies only if the customer agrees',
+  'homecare.invite.relative.shared' => 'the customer agreed to copies',
+  'homecare.invite.relative.not.shared' => 'the customer chose no copies',
 ];

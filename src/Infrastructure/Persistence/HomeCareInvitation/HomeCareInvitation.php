@@ -55,6 +55,11 @@ class HomeCareInvitation
     #[Column(type: 'datetime', nullable: true)]
     private ?\DateTimeImmutable $date_sms_sent = null;
 
+    // the customer's own answer, given when confirming: may copies of their invoices go to the relative on this
+    // invitation? Never true unless there is a relative's mobile, and false until the customer says yes.
+    #[Column(type: 'boolean', nullable: false, default: false)]
+    private bool $share_with_relative = false;
+
     // the client made or joined when the invitation was confirmed
     #[Column(type: 'integer(11)', nullable: true)]
     private ?int $client_id = null;
@@ -201,6 +206,17 @@ class HomeCareInvitation
         return $this->date_sms_sent;
     }
 
+    public function hasRelative(): bool
+    {
+        return '' !== $this->relative_mobile;
+    }
+
+    /** The relative may be sent copies: they exist and the customer said yes when confirming. */
+    public function sharesWithRelative(): bool
+    {
+        return $this->share_with_relative && $this->hasRelative();
+    }
+
     public function getClientId(): ?int
     {
         return $this->client_id;
@@ -231,8 +247,14 @@ class HomeCareInvitation
      * @param string $by self::CONFIRMED_BY_SELF or self::CONFIRMED_IN_PERSON
      * @param int|null $workerUserId the signed-in user whose phone it was, for an in-person confirmation
      */
-    public function confirm(string $by, \DateTimeImmutable $now, int $clientId, ?int $workerUserId = null): void
-    {
+    public function confirm(
+        string $by,
+        \DateTimeImmutable $now,
+        int $clientId,
+        ?int $workerUserId = null,
+        bool $shareWithRelative = false,
+    ): void {
+        $this->share_with_relative = $shareWithRelative && $this->hasRelative();
         $this->date_confirmed = $now;
         $this->confirmed_by = $by;
         $this->client_id = $clientId;

@@ -410,4 +410,54 @@ final class HomeCareInvitationServiceTest
         Assert::same($this->service->houseState(self::DWELLING_ID, $this->now), HouseState::Customer);
         Assert::same($this->service->houseState(self::DWELLING_ID, $this->now), HouseState::Free);
     }
+
+    public function aRelativeIsSharedWithOnlyWhenTheCustomerSaidYesAndThereIsOne(): void
+    {
+        $this->fresh();
+        $this->houseIsFree();
+        $this->clients->shouldReceive('save')->andReturnUsing(static function (Client $c): void {
+            $c->setId(21);
+        });
+        $this->invitations->shouldReceive('save');
+        $withRelative = new HomeCareInvitation(
+            dwelling_id: self::DWELLING_ID,
+            token_hash: 'h',
+            client_name: 'Virtual',
+            client_surname: 'Testerson',
+            mobile: '+441632960123',
+            relative_name: 'Test Relative',
+            relative_mobile: '+441632960456',
+            date_expires: $this->now->modify('+14 days'),
+        );
+        Assert::false($withRelative->sharesWithRelative());
+        $this->service->confirmInvitation($withRelative, HomeCareInvitation::CONFIRMED_BY_SELF, $this->now, null, true);
+        Assert::true($withRelative->sharesWithRelative());
+    }
+
+    public function sayingNoOrHavingNoRelativeSharesNothing(): void
+    {
+        $this->fresh();
+        $this->houseIsFree();
+        $this->clients->shouldReceive('save')->andReturnUsing(static function (Client $c): void {
+            $c->setId(21);
+        });
+        $this->invitations->shouldReceive('save');
+        $withRelative = new HomeCareInvitation(
+            dwelling_id: self::DWELLING_ID,
+            token_hash: 'h',
+            client_name: 'Virtual',
+            client_surname: 'Testerson',
+            mobile: '+441632960123',
+            relative_name: 'Test Relative',
+            relative_mobile: '+441632960456',
+            date_expires: $this->now->modify('+14 days'),
+        );
+        $this->service->confirmInvitation($withRelative, HomeCareInvitation::CONFIRMED_BY_SELF, $this->now, null, false);
+        Assert::false($withRelative->sharesWithRelative());
+
+        $alone = $this->invitation();
+        $this->service->confirmInvitation($alone, HomeCareInvitation::CONFIRMED_BY_SELF, $this->now, null, true);
+        Assert::false($alone->sharesWithRelative());
+        Assert::false($alone->hasRelative());
+    }
 }

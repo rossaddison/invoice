@@ -200,6 +200,7 @@ final class HomeCareInvitationController extends BaseController
                 HomeCareInvitation::CONFIRMED_IN_PERSON,
                 $now,
                 (int) $this->currentUser->getId(),
+                $this->saidYes($request),
             );
             if (ConfirmOutcome::Confirmed === $outcome) {
                 $this->session->remove(self::TOKEN_SESSION_KEY . $id);
@@ -210,6 +211,7 @@ final class HomeCareInvitationController extends BaseController
             'invitation' => $invitation,
             'address' => $address,
             'outcome' => $outcome,
+            'relativeName' => $invitation->hasRelative() ? $invitation->getRelativeName() : '',
         ]);
     }
 
@@ -297,6 +299,12 @@ final class HomeCareInvitationController extends BaseController
             $this->session->remove(self::TOKEN_SESSION_KEY . $id);
         }
         return $this->webService->getRedirectResponse('homecareinvite/view', ['id' => $id]);
+    }
+
+    private function saidYes(Request $request): bool
+    {
+        $body = $request->getParsedBody();
+        return is_array($body) && '1' === ($body['share_with_relative'] ?? '');
     }
 
     private static function statusKey(HomeCareInvitation $invitation, \DateTimeImmutable $now): string

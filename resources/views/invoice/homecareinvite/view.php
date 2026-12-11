@@ -29,6 +29,11 @@ echo $alert;
 echo H::tag('h1', H::encode($title), ['class' => 'h3 my-3']);
 echo H::tag('p', H::encode($address . ' - ' . $invitation->getClientName() . ' ' . $invitation->getClientSurname()), ['class' => 'fs-5']);
 echo H::tag('p', H::encode($translator->translate($status)), ['class' => 'fw-bold']);
+if ($invitation->hasRelative()) {
+    $relativeKey = !$invitation->isConfirmed() ? 'homecare.invite.relative.pending'
+        : ($invitation->sharesWithRelative() ? 'homecare.invite.relative.shared' : 'homecare.invite.relative.not.shared');
+    echo H::tag('p', H::encode($invitation->getRelativeName() . ': ' . $translator->translate($relativeKey)));
+}
 if ($isOpen) {
     if ('' !== $link) {
         echo H::tag('p', H::encode($translator->translate('homecare.invite.link.once')));

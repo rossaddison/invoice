@@ -67,9 +67,18 @@ staff entered. Cancelled, expired and already-confirmed links say so. No invoice
 - Each button appears only when its service is configured, only while the invitation is open, and only straight after
   the link was made or renewed. A send is recorded on the invitation only when the provider accepts it.
 
+## 6. The relative
+
+An invitation can carry a relative's name and mobile. Nothing is sent to the relative on the strength of the staff
+member's entry. When the invitation has a relative, the customer's confirm page (their own link, or the cleaner's phone
+in person) asks "May we also send copies of your invoices to {name}?" and offers two buttons, each a complete
+confirmation: yes, or only me. The answer is stored on the invitation (`share_with_relative`, false unless the customer
+said yes and a relative exists; `sharesWithRelative()`), and the invitation screen shows it to staff. Sending copies to
+the relative is not built yet: it will read `sharesWithRelative()`. This needs the schema update again.
+
 ## Still to do
 
-Relative contact (a relative receives copies only with the customer's consent); first-invoice creation on confirm;
+First-invoice creation on confirm;
 turning off public HomeCare signup; a masked public PDF; a copy-link button on the invoice screen; a menu link to
 `/homecare-invite`; translations of the new `homecare.invite.*` keys, which are English only for now.
 

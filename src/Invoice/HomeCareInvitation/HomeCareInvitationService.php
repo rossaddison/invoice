@@ -96,14 +96,21 @@ final class HomeCareInvitationService
     /**
      * @param string $by HomeCareInvitation::CONFIRMED_BY_SELF or HomeCareInvitation::CONFIRMED_IN_PERSON
      * @param int|null $workerUserId the signed-in worker whose phone the customer tapped, for an in-person confirmation
+     * @param bool $shareWithRelative the customer's yes to copies going to the relative; ignored without a relative
      */
-    public function confirm(string $token, string $by, \DateTimeImmutable $now, ?int $workerUserId = null): ConfirmOutcome
+    public function confirm(
+        string $token,
+        string $by,
+        \DateTimeImmutable $now,
+        ?int $workerUserId = null,
+        bool $shareWithRelative = false,
+    ): ConfirmOutcome
     {
         $invitation = $this->find($token);
         if (null === $invitation) {
             return ConfirmOutcome::NotFound;
         }
-        return $this->confirmInvitation($invitation, $by, $now, $workerUserId);
+        return $this->confirmInvitation($invitation, $by, $now, $workerUserId, $shareWithRelative);
     }
 
     /**
@@ -114,6 +121,7 @@ final class HomeCareInvitationService
         string $by,
         \DateTimeImmutable $now,
         ?int $workerUserId = null,
+        bool $shareWithRelative = false,
     ): ConfirmOutcome {
         if ($invitation->isConfirmed()) {
             return ConfirmOutcome::AlreadyConfirmed;
@@ -131,7 +139,7 @@ final class HomeCareInvitationService
         }
         $client = [] === $clients ? $this->newClient($invitation, $dwelling) : $this->adopt($clients[0], $invitation);
         $this->clients->save($client);
-        $invitation->confirm($by, $now, $client->reqId(), $workerUserId);
+        $invitation->confirm($by, $now, $client->reqId(), $workerUserId, $shareWithRelative);
         $this->invitations->save($invitation);
         return ConfirmOutcome::Confirmed;
     }

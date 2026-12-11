@@ -46,7 +46,12 @@ final class HomeCareInviteConfirmController
         $now = new \DateTimeImmutable();
         $outcome = null;
         if (Method::POST === $request->getMethod()) {
-            $outcome = $this->service->confirm($token, HomeCareInvitation::CONFIRMED_BY_SELF, $now);
+            $outcome = $this->service->confirm(
+                $token,
+                HomeCareInvitation::CONFIRMED_BY_SELF,
+                $now,
+                shareWithRelative: self::saidYes($request),
+            );
         } elseif ($invitation->isConfirmed()) {
             $outcome = ConfirmOutcome::AlreadyConfirmed;
         } elseif ($invitation->isCancelled()) {
@@ -58,10 +63,18 @@ final class HomeCareInviteConfirmController
             'title' => $this->translator->translate('homecare.invite.confirm.title'),
             'address' => $this->service->addressLabel($invitation->getDwellingId()),
             'outcome' => $outcome,
+            'relativeName' => $invitation->hasRelative() ? $invitation->getRelativeName() : '',
         ]);
         return $view
             ->withHeader('Cache-Control', 'no-store')
             ->withHeader('X-Robots-Tag', 'noindex, nofollow')
             ->withHeader('Referrer-Policy', 'no-referrer');
+    }
+
+    /** The customer pressed the "yes, copies to my relative" button; anything else is no. */
+    private static function saidYes(Request $request): bool
+    {
+        $body = $request->getParsedBody();
+        return is_array($body) && '1' === ($body['share_with_relative'] ?? '');
     }
 }
