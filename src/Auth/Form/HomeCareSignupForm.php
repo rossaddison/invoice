@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Auth\Form;
 
 use App\Infrastructure\Persistence\User\User;
+use App\Auth\HomeCareKnownAddress;
 use App\Invoice\CategorySecondary\CategorySecondaryRepository;
 use App\Invoice\Enum\ServiceType;
 use App\Invoice\Setting\SettingRepository;
@@ -91,6 +92,7 @@ final class HomeCareSignupForm extends FormModel implements RulesProviderInterfa
         private readonly UserRepository $userRepository,
         private readonly CategorySecondaryRepository $categorySecondaryRepository,
         private readonly SettingRepository $settingRepository,
+        private readonly HomeCareKnownAddress $knownAddress,
     ) {
     }
 
@@ -291,6 +293,14 @@ final class HomeCareSignupForm extends FormModel implements RulesProviderInterfa
             'buildingNumber' => [
                 new Required(),
                 new Length(max: self::BUILDING_NUMBER_MAX_LENGTH, skipOnError: true),
+                // only an address staff have already entered: the signup no longer creates streets or dwellings
+                function (mixed $value): Result {
+                    $result = new Result();
+                    if (null === $this->knownAddress->find($this->street, (string) $value, $this->secondaryCategoryId)) {
+                        $result->addError($this->translator->translate('homecare.signup.address.unknown'));
+                    }
+                    return $result;
+                },
             ],
             'price' => [
                 new In(self::ALLOWED_PRICES),

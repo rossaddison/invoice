@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Testo\Auth;
 
 use App\Auth\Form\HomeCareSignupForm;
+use App\Auth\HomeCareKnownAddress;
+use App\Infrastructure\Persistence\Dwelling\Dwelling;
 use App\Infrastructure\Persistence\User\User;
 use App\Infrastructure\Persistence\Setting\Setting;
 use App\Invoice\CategorySecondary\CategorySecondaryRepository;
@@ -41,6 +43,7 @@ final class HomeCareSignupFormTest
         ?UserRepository $userR = null,
         ?CategorySecondaryRepository $csR = null,
         string $services = '',
+        ?HomeCareKnownAddress $knownAddress = null,
     ): HomeCareSignupForm {
         /** @var TranslatorInterface&m\MockInterface $translator */
         $translator = m::mock(TranslatorInterface::class);
@@ -67,7 +70,14 @@ final class HomeCareSignupFormTest
         $sR = m::mock(SettingRepository::class);
         $sR->shouldReceive('getSetting')->with('services_offered')->andReturn($services);
 
-        return new HomeCareSignupForm($translator, $userR, $csR, $sR);
+        if ($knownAddress === null) {
+            // the address is a house staff have entered, unless a test says otherwise
+            /** @var HomeCareKnownAddress&m\MockInterface $knownAddress */
+            $knownAddress = m::mock(HomeCareKnownAddress::class);
+            $knownAddress->shouldReceive('find')->andReturn(new Dwelling());
+        }
+
+        return new HomeCareSignupForm($translator, $userR, $csR, $sR, $knownAddress);
     }
 
     /** @param array<string, string|int> $values */
@@ -378,5 +388,30 @@ final class HomeCareSignupFormTest
         $this->hydrate($form, [...$this->validValues(), 'service' => 'tree_trimming']);
 
         Assert::false(new Validator()->validate($form)->isValid());
+    }
+
+    public function anAddressStaffHaveNotEnteredIsRefused(): void
+    {
+        /** @var HomeCareKnownAddress&m\MockInterface $known */
+        $known = m::mock(HomeCareKnownAddress::class);
+        $known->shouldReceive('find')->with('Madeup Road', '99', HomeCareSignupForm::NEW_AREA_SECONDARY_CATEGORY_ID)->andReturn(null);
+        $form = $this->makeForm(knownAddress: $known);
+        $this->hydrate($form, [...$this->validValues(), 'street' => 'Madeup Road', 'buildingNumber' => '99']);
+
+        $result = new Validator()->validate($form);
+
+        Assert::false($result->isValid());
+        Assert::same($result->getPropertyErrorMessages('buildingNumber'), ['homecare.signup.address.unknown']);
+    }
+
+    public function anAddressStaffHaveEnteredIsAccepted(): void
+    {
+        $form = $this->makeForm();
+        $this->hydrate($form, [...$this->validValues(), 'street' => 'Virtual Road', 'buildingNumber' => '12']);
+
+        Assert::same(
+            new Validator()->validate($form)->getPropertyErrorMessages('buildingNumber'),
+            [],
+        );
     }
 }

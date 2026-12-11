@@ -6,6 +6,7 @@ namespace App\Auth\Controller;
 
 use App\Auth\HomeCareAreaPlaceholder;
 use App\Auth\HomeCareHouseClient;
+use App\Auth\HomeCareKnownAddress;
 use App\Auth\TokenRepository as tR;
 use App\Invoice\CategoryPrimary\CategoryPrimaryRepository as cpR;
 use App\Invoice\CategorySecondary\CategorySecondaryService;
@@ -72,6 +73,7 @@ final class HomeCareSignupConfirmDeps
         public readonly HomeCareHouseClient $houseClient,
         public readonly RecordOwnerRepair $ownerRepair,
         public readonly HomeCareAreaPlaceholder $areaPlaceholder,
+        public readonly HomeCareKnownAddress $knownAddress,
     ) {
     }
 }
