@@ -273,6 +273,23 @@ final class HomeCareInvitationController extends BaseController
         return $this->webService->getRedirectResponse('homecareinvite/view', ['id' => $id]);
     }
 
+    /** Raises the first invoice again for a confirmed invitation that has none. */
+    public function retryInvoice(Request $request, #[RouteArgument('id')] int $id): Response
+    {
+        $invitation = $this->invitations->repoByIdquery($id);
+        if (null === $invitation) {
+            return $this->webService->getNotFoundResponse();
+        }
+        if (Method::POST === $request->getMethod()) {
+            $ok = $this->service->retryInvoice($invitation, new \DateTimeImmutable());
+            $this->flash->add(
+                $ok ? 'success' : 'danger',
+                $this->translator->translate($ok ? 'homecare.invite.invoice.raised' : 'homecare.invite.invoice.not.raised'),
+            );
+        }
+        return $this->webService->getRedirectResponse('homecareinvite/view', ['id' => $id]);
+    }
+
     public function renew(Request $request, #[RouteArgument('id')] int $id): Response
     {
         $invitation = $this->invitations->repoByIdquery($id);

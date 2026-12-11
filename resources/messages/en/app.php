@@ -4059,4 +4059,10 @@ prior to importing and no existing documents e.g. Invoices.',
   'homecare.invite.relative.pending' => 'relative - copies only if the customer agrees',
   'homecare.invite.relative.shared' => 'the customer agreed to copies',
   'homecare.invite.relative.not.shared' => 'the customer chose no copies',
+
+  'homecare.invite.invoice.open' => 'Open the first invoice',
+  'homecare.invite.invoice.missing' => 'No invoice has been made for this customer yet.',
+  'homecare.invite.invoice.raise' => 'Make the first invoice',
+  'homecare.invite.invoice.raised' => 'The first invoice was made.',
+  'homecare.invite.invoice.not.raised' => 'The invoice could not be made. Check the default invoice group, tax rate and unit.',
 ];

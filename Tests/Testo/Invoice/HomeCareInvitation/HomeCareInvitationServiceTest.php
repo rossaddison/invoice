@@ -14,6 +14,7 @@ use App\Invoice\Client\ClientRepository;
 use App\Invoice\Dwelling\DwellingRepository;
 use App\Invoice\Family\FamilyRepository;
 use App\Invoice\HomeCareInvitation\ConfirmOutcome;
+use App\Invoice\HomeCareInvitation\HomeCareFirstInvoice;
 use App\Invoice\HomeCareInvitation\HomeCareInvitationRepository;
 use App\Invoice\HomeCareInvitation\HouseState;
 use App\Invoice\HomeCareInvitation\HomeCareInvitationService;
@@ -21,6 +22,7 @@ use App\Invoice\HomeCareInvitation\InvitationCreated;
 use App\Invoice\HomeCareInvitation\InvitationRefusal;
 use App\Invoice\HomeCareInvitation\InvitationRequest;
 use Mockery as m;
+use Psr\Log\LoggerInterface;
 use Testo\Assert;
 use Testo\Test;
 
@@ -46,6 +48,8 @@ final class HomeCareInvitationServiceTest
 
     /** @var ClientRepository&m\MockInterface */
     private ClientRepository $clients;
+
+    private m\MockInterface $firstInvoice;
 
     private HomeCareInvitationService $service;
 
@@ -75,12 +79,18 @@ final class HomeCareInvitationServiceTest
         $street = new Family();
         $street->setFamilyName('Virtual Road');
         $families->shouldReceive('repoFamilyquery')->andReturn($street);
+        /** @var HomeCareFirstInvoice&m\MockInterface $firstInvoice */
+        $firstInvoice = m::mock(HomeCareFirstInvoice::class);
+        $firstInvoice->shouldReceive('raise')->andReturn(77)->byDefault();
+        $this->firstInvoice = $firstInvoice;
         $this->service = new HomeCareInvitationService(
             $invitations,
             $dwellings,
             $clientsByDwelling,
             $clients,
             $families,
+            $firstInvoice,
+            m::spy(LoggerInterface::class),
         );
     }
 
@@ -266,7 +276,7 @@ final class HomeCareInvitationServiceTest
             $c->setId(41);
             $saved = $c;
         });
-        $this->invitations->shouldReceive('save')->once();
+        $this->invitations->shouldReceive('save')->twice();
         $invitation = $this->invitation();
 
         $outcome = $this->service->confirmInvitation($invitation, HomeCareInvitation::CONFIRMED_BY_SELF, $this->now);
@@ -291,7 +301,7 @@ final class HomeCareInvitationServiceTest
         $this->clients->shouldReceive('save')->once()->andReturnUsing(static function (Client $c): void {
             $c->setId(41);
         });
-        $this->invitations->shouldReceive('save')->once();
+        $this->invitations->shouldReceive('save')->twice();
         $invitation = $this->invitation();
 
         $this->service->confirmInvitation($invitation, HomeCareInvitation::CONFIRMED_IN_PERSON, $this->now, 7);
@@ -309,7 +319,7 @@ final class HomeCareInvitationServiceTest
         $this->dwellings->shouldReceive('repoDwellingQuery')->andReturn($this->dwelling());
         $this->clientsByDwelling->shouldReceive('repoClientsByDwelling')->andReturn([$existing]);
         $this->clients->shouldReceive('save')->once()->with($existing);
-        $this->invitations->shouldReceive('save')->once();
+        $this->invitations->shouldReceive('save')->twice();
         $invitation = $this->invitation();
 
         $outcome = $this->service->confirmInvitation($invitation, HomeCareInvitation::CONFIRMED_BY_SELF, $this->now);
@@ -459,5 +469,67 @@ final class HomeCareInvitationServiceTest
         $this->service->confirmInvitation($alone, HomeCareInvitation::CONFIRMED_BY_SELF, $this->now, null, true);
         Assert::false($alone->sharesWithRelative());
         Assert::false($alone->hasRelative());
+    }
+
+    public function confirmingRaisesTheFirstInvoiceAndRemembersIt(): void
+    {
+        $this->fresh();
+        $this->houseIsFree();
+        $this->clients->shouldReceive('save')->andReturnUsing(static function (Client $c): void {
+            $c->setId(21);
+        });
+        $this->invitations->shouldReceive('save');
+        $invitation = $this->invitation();
+
+        $outcome = $this->service->confirmInvitation($invitation, HomeCareInvitation::CONFIRMED_BY_SELF, $this->now);
+
+        Assert::same($outcome, ConfirmOutcome::Confirmed);
+        Assert::same($invitation->getInvId(), 77);
+    }
+
+    public function anInvoiceThatCannotBeMadeLeavesTheConfirmationStandingAndCanBeRetried(): void
+    {
+        $this->fresh();
+        $this->houseIsFree();
+        $this->clients->shouldReceive('save')->andReturnUsing(static function (Client $c): void {
+            $c->setId(21);
+        });
+        $this->invitations->shouldReceive('save');
+        $this->firstInvoice->shouldReceive('raise')->andReturn(null, 78);
+        $invitation = $this->invitation();
+
+        $outcome = $this->service->confirmInvitation($invitation, HomeCareInvitation::CONFIRMED_BY_SELF, $this->now);
+        Assert::same($outcome, ConfirmOutcome::Confirmed);
+        Assert::null($invitation->getInvId());
+
+        $client = new Client();
+        $client->setId(21);
+        $this->clients->shouldReceive('repoClientqueryOrig')->with(21)->andReturn($client);
+        Assert::true($this->service->retryInvoice($invitation, $this->now));
+        Assert::same($invitation->getInvId(), 78);
+        // nothing left to raise
+        Assert::false($this->service->retryInvoice($invitation, $this->now));
+    }
+
+    public function anInvoiceThatThrowsIsLoggedAndTheConfirmationStands(): void
+    {
+        $this->fresh();
+        $this->houseIsFree();
+        $this->clients->shouldReceive('save')->andReturnUsing(static function (Client $c): void {
+            $c->setId(21);
+        });
+        $this->invitations->shouldReceive('save');
+        $this->firstInvoice->shouldReceive('raise')->andThrow(new \RuntimeException('no group'));
+        $invitation = $this->invitation();
+
+        Assert::same($this->service->confirmInvitation($invitation, HomeCareInvitation::CONFIRMED_BY_SELF, $this->now), ConfirmOutcome::Confirmed);
+        Assert::true($invitation->isConfirmed());
+        Assert::null($invitation->getInvId());
+    }
+
+    public function anUnconfirmedInvitationHasNoInvoiceToRetry(): void
+    {
+        $this->fresh();
+        Assert::false($this->service->retryInvoice($this->invitation(), $this->now));
     }
 }

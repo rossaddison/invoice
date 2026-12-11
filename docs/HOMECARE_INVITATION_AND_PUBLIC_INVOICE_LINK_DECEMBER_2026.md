@@ -54,7 +54,7 @@ How it works:
 `/{lang}/homecare-invite/confirm/{token}`, no login. A GET shows only the house and one big button and changes
 nothing, so a WhatsApp link preview cannot confirm it. The POST confirms, and that tap is the customer's WhatsApp
 opt-in. Confirming creates a client on the dwelling, or adopts the single client already there without overwriting what
-staff entered. Cancelled, expired and already-confirmed links say so. No invoice is raised at this step yet.
+staff entered, then raises the first invoice (section 7). Cancelled, expired and already-confirmed links say so.
 
 ## 5. Sending the link
 
@@ -76,10 +76,20 @@ confirmation: yes, or only me. The answer is stored on the invitation (`share_wi
 said yes and a relative exists; `sharesWithRelative()`), and the invitation screen shows it to staff. Sending copies to
 the relative is not built yet: it will read `sharesWithRelative()`. This needs the schema update again.
 
+## 7. The first invoice
+
+`HomeCareFirstInvoice` mirrors what the public signup raises: one line on the shared "HomeCare Service" product at the
+invitation's price (and chosen service), status sent, left unpaid, or recorded as a cash payment when the invitation
+said "has paid cash". The difference: the customer has no user account, so the invoice belongs to an admin, who
+follows it up (a cleaner who made the invitation is only there to clean): the admin who made the invitation, else the
+first admin by user id; with no admin at all it is not raised and staff retry. The customer reaches it through its
+`url_key` link. If the invoice cannot be made (no default invoice group, tax rate or unit), the confirmation stands, the
+error is logged, and the invitation screen shows "Make the first invoice" for staff to retry. The invitation stores the
+invoice id (`inv_id`), so it is never raised twice. This needs the schema update again.
+
 ## Still to do
 
-First-invoice creation on confirm;
-turning off public HomeCare signup; a masked public PDF; a copy-link button on the invoice screen; a menu link to
+Turning off public HomeCare signup; a masked public PDF; a copy-link button on the invoice screen; a menu link to
 `/homecare-invite`; translations of the new `homecare.invite.*` keys, which are English only for now.
 
 ## Code

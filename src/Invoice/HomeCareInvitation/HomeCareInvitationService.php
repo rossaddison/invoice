@@ -12,10 +12,12 @@ use App\Invoice\Client\ClientDwellingRepository;
 use App\Invoice\Client\ClientRepository;
 use App\Invoice\Dwelling\DwellingRepository;
 use App\Invoice\Family\FamilyRepository;
+use Psr\Log\LoggerInterface;
 
 /**
  * Makes, renews, cancels and confirms HomeCare invitations. An invitation is for an existing Dwelling only, so a made-up
- * address can never get this far, and it makes nothing for the customer until they confirm: no client, no invoice, no account.
+ * address can never get this far, and it makes nothing for the customer until they confirm: no client, no invoice, no account. Confirming makes the client and
+ * raises the first invoice; if that invoice cannot be made the confirmation stands and staff can raise it again.
  *
  * @api
  */
@@ -27,6 +29,8 @@ final class HomeCareInvitationService
         private readonly ClientDwellingRepository $clientsByDwelling,
         private readonly ClientRepository $clients,
         private readonly FamilyRepository $families,
+        private readonly HomeCareFirstInvoice $firstInvoice,
+        private readonly LoggerInterface $logger,
     ) {
     }
 
@@ -141,7 +145,42 @@ final class HomeCareInvitationService
         $this->clients->save($client);
         $invitation->confirm($by, $now, $client->reqId(), $workerUserId, $shareWithRelative);
         $this->invitations->save($invitation);
+        $this->raiseInvoice($invitation, $client, $dwelling, $now);
         return ConfirmOutcome::Confirmed;
+    }
+
+    /**
+     * Raises the first invoice of a confirmed invitation that has none, for staff to retry after a setup problem.
+     * Returns false when there is nothing to raise or it still cannot be made.
+     */
+    public function retryInvoice(HomeCareInvitation $invitation, \DateTimeImmutable $now): bool
+    {
+        $clientId = $invitation->getClientId();
+        if (!$invitation->isConfirmed() || null !== $invitation->getInvId() || null === $clientId) {
+            return false;
+        }
+        $client = $this->clients->repoClientqueryOrig($clientId);
+        $dwelling = $this->dwellings->repoDwellingQuery($invitation->getDwellingId());
+        if (null === $client || null === $dwelling) {
+            return false;
+        }
+        return $this->raiseInvoice($invitation, $client, $dwelling, $now);
+    }
+
+    private function raiseInvoice(HomeCareInvitation $invitation, Client $client, Dwelling $dwelling, \DateTimeImmutable $now): bool
+    {
+        try {
+            $invId = $this->firstInvoice->raise($invitation, $client, $dwelling, $now);
+        } catch (\Throwable $e) {
+            $this->logger->error('HomeCare invitation: the first invoice could not be raised.', ['exception' => $e]);
+            return false;
+        }
+        if (null === $invId) {
+            return false;
+        }
+        $invitation->markInvoiceRaised($invId);
+        $this->invitations->save($invitation);
+        return true;
     }
 
     public function cancel(HomeCareInvitation $invitation, \DateTimeImmutable $now): void

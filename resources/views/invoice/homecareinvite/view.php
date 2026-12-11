@@ -60,6 +60,17 @@ if ($isOpen) {
     );
     echo $post('homecareinvite/renew', 'homecare.invite.renew', 'btn btn-outline-secondary me-2');
     echo $post('homecareinvite/cancel', 'homecare.invite.cancel', 'btn btn-outline-danger');
-} elseif (!$invitation->isConfirmed()) {
+} elseif ($invitation->isConfirmed()) {
+    $invId = $invitation->getInvId();
+    if (null !== $invId) {
+        echo H::tag('p', H::a(
+            H::encode($translator->translate('homecare.invite.invoice.open')),
+            $urlGenerator->generate('inv/view', ['id' => $invId]),
+        ), ['class' => 'fs-5']);
+    } else {
+        echo H::tag('p', H::encode($translator->translate('homecare.invite.invoice.missing')), ['class' => 'text-danger']);
+        echo $post('homecareinvite/retryInvoice', 'homecare.invite.invoice.raise', 'btn btn-primary');
+    }
+} else {
     echo $post('homecareinvite/renew', 'homecare.invite.renew', 'btn btn-outline-secondary');
 }

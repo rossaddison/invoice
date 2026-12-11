@@ -60,6 +60,10 @@ class HomeCareInvitation
     #[Column(type: 'boolean', nullable: false, default: false)]
     private bool $share_with_relative = false;
 
+    // the first invoice raised when the invitation was confirmed; null until then, or when it could not be made
+    #[Column(type: 'integer(11)', nullable: true)]
+    private ?int $inv_id = null;
+
     // the client made or joined when the invitation was confirmed
     #[Column(type: 'integer(11)', nullable: true)]
     private ?int $client_id = null;
@@ -215,6 +219,16 @@ class HomeCareInvitation
     public function sharesWithRelative(): bool
     {
         return $this->share_with_relative && $this->hasRelative();
+    }
+
+    public function getInvId(): ?int
+    {
+        return $this->inv_id;
+    }
+
+    public function markInvoiceRaised(int $invId): void
+    {
+        $this->inv_id = $invId;
     }
 
     public function getClientId(): ?int
