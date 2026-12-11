@@ -598,7 +598,7 @@ trait SettingTooltipTrait
                 . ' away instead of accepting new signups, and the front page'
                 . ' hides its link. No (the default) leaves signup open. Use Yes'
                 . ' for a business that has stopped taking new home-care'
-                . ' customers through self-signup, without switching off Home'
+                . ' customers through self-signup, or that adds customers by invitation (/homecare-invite) instead, without switching off Home'
                 . ' Care for existing clients. This is NOT the Home Care master'
                 . ' switch (the HomeCare tab\'s auto-invoice setting) and has no'
                 . ' effect on QR scans or the Generate Dwellings button. For'
