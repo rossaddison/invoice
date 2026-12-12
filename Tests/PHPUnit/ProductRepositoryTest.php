@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\PHPUnit;
 
-use PHPUnit\Framework\TestCase;
+use App\Infrastructure\Persistence\Product\Product;
 use App\Invoice\Product\ProductRepository;
+use Cycle\ORM\Select;
+use PHPUnit\Framework\TestCase;
+use Yiisoft\Data\Cycle\Writer\EntityWriter;
 
 class ProductRepositoryTest extends TestCase
 {
@@ -16,7 +19,10 @@ class ProductRepositoryTest extends TestCase
 
     public function testProductRepositoryCanBeInstantiated(): void
     {
-        // The constructor needs the ORM collaborators, so only instantiability is checked here.
-        $this->assertTrue((new \ReflectionClass(ProductRepository::class))->isInstantiable());
+        /** @var Select<Product> $select */
+        $select = $this->createStub(Select::class);
+        $repository = new ProductRepository($select, $this->createStub(EntityWriter::class));
+
+        $this->assertInstanceOf(ProductRepository::class, $repository);
     }
 }
