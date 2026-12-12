@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Invoice\Inv\Trait;
 
-use App\Infrastructure\Persistence\{Inv\Inv, InvItem\InvItem};
+use App\Infrastructure\Persistence\{Inv\Inv, InvItem\InvItem, UserInv\UserInv};
 use App\Invoice\Helpers\PublicDocumentAssetHelper;
 use App\Invoice\{
     Inv\InvUrlKeyRepoDeps,
@@ -67,6 +67,43 @@ trait UrlKey
             ->withHeader('X-Robots-Tag', 'noindex, nofollow')
             ->withHeader('Referrer-Policy', 'no-referrer');
     }
+    /**
+     * The details shown on the public link are the business's, i.e. the user who issued the invoice. Signed in:
+     * the customer's own allocated user.
+     */
+    private function urlKeyUserId(Inv $inv, int $clientId, bool $public, InvUrlKeyUserDeps $ud): int
+    {
+        if ($public) {
+            return $inv->reqUserId();
+        }
+        return $this->activeUser($clientId, $ud->uR, $ud->ucR, $ud->uiR)?->reqId() ?? 0;
+    }
+
+    private function flashUnlessPublic(bool $public, string $type, string $translationKey): void
+    {
+        if (!$public) {
+            $this->flashMessage($type, $this->translator->translate($translationKey));
+        }
+    }
+
+    /**
+     * Mark the invoice as viewed and check whether it should be marked as read only according to the
+     * read only toggle setting, then save it.
+     */
+    private function recordCustomerView(
+        Inv $inv,
+        int $userId,
+        UserInv $userInv,
+        InvUrlKeyRepoDeps $repos,
+        InvUrlKeyUserDeps $ud,
+    ): void {
+        if ($ud->uiR->repoUserInvUserIdcount($userId) === 1
+                && $userInv->getType() !== 1 && $inv->reqStatusId() === 2) {
+            $this->sR->invoiceMarkViewed($inv->reqId(), $repos->iR);
+        }
+        $repos->iR->save($inv);
+    }
+
     private function renderUrlKey(
         Inv $inv,
         string $urlKey,
@@ -89,28 +126,14 @@ trait UrlKey
         $client_id = $inv->reqClientId();
         // Public link: the details shown are the business's, i.e. the user who issued the invoice. Signed in:
         // the customer's own allocated user, as before.
-        $user_id = $public
-            ? $inv->reqUserId()
-            : ($this->activeUser($client_id, $ud->uR, $ud->ucR, $ud->uiR)?->reqId() ?? 0);
+        $user_id = $this->urlKeyUserId($inv, $client_id, $public, $ud);
         $user_inv = $user_id > 0 ? $ud->uiR->repoUserInvUserIdquery($user_id) : null;
         if ($user_id <= 0 || $user_inv === null || !$user_inv->getActive()) {
-            if (!$public) {
-                $this->flashMessage(
-                    'danger',
-                    $this->translator->translate('client.not.allocated.to.user')
-                );
-            }
+            $this->flashUnlessPublic($public, 'danger', 'client.not.allocated.to.user');
             return $this->webService->getNotFoundResponse();
         }
-        if (!$public && $ud->uiR->repoUserInvUserIdcount($user_id) === 1
-                && $user_inv->getType() !== 1 && $inv->reqStatusId() === 2) {
-            // Mark the invoice as viewed and check whether
-            // it should be marked as read only according to the
-            // read only toggle setting.
-            $this->sR->invoiceMarkViewed($inv_id, $repos->iR);
-        }
         if (!$public) {
-            $repos->iR->save($inv);
+            $this->recordCustomerView($inv, $user_id, $user_inv, $repos, $ud);
         }
         $payment_method = $inv->getPaymentMethod() !== 0 ?
             $ud->pmR->repoPaymentMethodquery(
@@ -131,12 +154,7 @@ trait UrlKey
         ) ?
                 $repos->iaR->repoInvquery($inv_id) : null);
         if ($inv_amount === null) {
-            if (!$public) {
-                $this->flashMessage(
-                    'warning',
-                    $this->translator->translate('amount.no')
-                );
-            }
+            $this->flashUnlessPublic($public, 'warning', 'amount.no');
             return $this->webService->getNotFoundResponse();
         }
         $is_overdue = (

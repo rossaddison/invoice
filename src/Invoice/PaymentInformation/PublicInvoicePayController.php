@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Invoice\PaymentInformation;
 
+use App\Infrastructure\Persistence\Inv\Inv;
 use App\Infrastructure\Persistence\InvAmount\InvAmount;
 use App\Infrastructure\Persistence\InvItem\InvItem;
 use App\Invoice\Inv\InvRepository as iR;
@@ -66,6 +67,12 @@ final class PublicInvoicePayController
             // nothing to pay, so send them back to the invoice rather than create a payment for it
             return $this->webService->getRedirectResponse('inv/publicUrlKey', ['url_key' => $urlKey]);
         }
+        return $this->payPage($invoice, $amount, $urlKey);
+    }
+
+    private function payPage(Inv $invoice, InvAmount $amount, string $urlKey): Response
+    {
+        $invoiceId = $invoice->reqId();
         $client = $invoice->getClient();
         if (null === $client) {
             return $this->webService->getNotFoundResponse();

@@ -401,6 +401,7 @@ trait SettingTooltipTrait
         return array_merge(
             $this->tooltipArrayC1(),
             $this->tooltipArrayC1b(),
+            $this->tooltipArrayC1c(),
             $this->tooltipArrayC2(),
         );
     }
@@ -573,6 +574,12 @@ trait SettingTooltipTrait
                 'where' => 'src/Invoice/Enum/BusinessType.php, src/ViewInjection/LayoutViewInjection.php,'
                 . ' src/Invoice/WindowCleaning/WindowCleaningPreset.php and resources/views/layout/invoice.php.',
             ],
+        ];
+    }
+
+    private function tooltipArrayC1c(): array
+    {
+        return [
             'whatsapp_invite_template_name' => [
                 'why' => 'The Meta-approved WhatsApp message template that carries a HomeCare'
                 . ' invitation link. Its body takes {{1}} the customer\'s first name and {{2}} the'

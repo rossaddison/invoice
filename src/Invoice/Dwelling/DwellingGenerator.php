@@ -45,17 +45,12 @@ final readonly class DwellingGenerator
             if ('' === $entry) {
                 continue;
             }
-            [$numeric, $suffix] = DwellingService::parseHouseNumber($entry);
-            $isNumber = self::isHouseNumber($entry, $numeric);
-            if (!$isNumber && !self::isName($entry)) {
+            $parsed = self::parseEntry($entry);
+            if (null === $parsed) {
                 $invalid[] = $entry;
                 continue;
             }
-            if (!$isNumber) {
-                // a name: house number 0, the name itself kept as the flat/unit
-                $numeric = 0;
-                $suffix = null;
-            }
+            [$numeric, $suffix, $isNumber] = $parsed;
             $key = $isNumber ? $numeric . '|' . ($suffix ?? '') : 'name|' . mb_strtolower($entry);
             if (isset($seen[$key])) {
                 continue;
@@ -73,6 +68,21 @@ final readonly class DwellingGenerator
         }
 
         return new DwellingGeneration($created, $existing, $invalid);
+    }
+
+    /**
+     * A house number and its suffix, or a name (house number 0, the name itself kept as the flat/unit); null when the
+     * entry is neither.
+     *
+     * @return array{0: int, 1: ?string, 2: bool}|null
+     */
+    private static function parseEntry(string $entry): ?array
+    {
+        [$numeric, $suffix] = DwellingService::parseHouseNumber($entry);
+        if (self::isHouseNumber($entry, $numeric)) {
+            return [$numeric, $suffix, true];
+        }
+        return self::isName($entry) ? [0, null, false] : null;
     }
 
     /** A house number starts with digits, may end in a letter or two, and is above zero. */

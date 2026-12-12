@@ -127,14 +127,9 @@ final class HomeCareInvitationService
         ?int $workerUserId = null,
         bool $shareWithRelative = false,
     ): ConfirmOutcome {
-        if ($invitation->isConfirmed()) {
-            return ConfirmOutcome::AlreadyConfirmed;
-        }
-        if ($invitation->isCancelled()) {
-            return ConfirmOutcome::Cancelled;
-        }
-        if ($invitation->isExpired($now)) {
-            return ConfirmOutcome::Expired;
+        $blocked = $this->confirmBlocked($invitation, $now);
+        if (null !== $blocked) {
+            return $blocked;
         }
         $dwelling = $this->dwellings->repoDwellingQuery($invitation->getDwellingId());
         $clients = $this->clientsByDwelling->repoClientsByDwelling($invitation->getDwellingId());
@@ -149,22 +144,35 @@ final class HomeCareInvitationService
         return ConfirmOutcome::Confirmed;
     }
 
+    private function confirmBlocked(HomeCareInvitation $invitation, \DateTimeImmutable $now): ?ConfirmOutcome
+    {
+        return match (true) {
+            $invitation->isConfirmed() => ConfirmOutcome::AlreadyConfirmed,
+            $invitation->isCancelled() => ConfirmOutcome::Cancelled,
+            $invitation->isExpired($now) => ConfirmOutcome::Expired,
+            default => null,
+        };
+    }
+
     /**
      * Raises the first invoice of a confirmed invitation that has none, for staff to retry after a setup problem.
      * Returns false when there is nothing to raise or it still cannot be made.
      */
     public function retryInvoice(HomeCareInvitation $invitation, \DateTimeImmutable $now): bool
     {
+        $client = $this->clientAwaitingInvoice($invitation);
+        $dwelling = null === $client ? null : $this->dwellings->repoDwellingQuery($invitation->getDwellingId());
+        return null !== $client && null !== $dwelling && $this->raiseInvoice($invitation, $client, $dwelling, $now);
+    }
+
+    /** The client of a confirmed invitation that has no invoice yet; null when there is nothing to raise. */
+    private function clientAwaitingInvoice(HomeCareInvitation $invitation): ?Client
+    {
         $clientId = $invitation->getClientId();
         if (!$invitation->isConfirmed() || null !== $invitation->getInvId() || null === $clientId) {
-            return false;
+            return null;
         }
-        $client = $this->clients->repoClientqueryOrig($clientId);
-        $dwelling = $this->dwellings->repoDwellingQuery($invitation->getDwellingId());
-        if (null === $client || null === $dwelling) {
-            return false;
-        }
-        return $this->raiseInvoice($invitation, $client, $dwelling, $now);
+        return $this->clients->repoClientqueryOrig($clientId);
     }
 
     private function raiseInvoice(HomeCareInvitation $invitation, Client $client, Dwelling $dwelling, \DateTimeImmutable $now): bool
