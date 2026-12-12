@@ -8,7 +8,6 @@ use App\Infrastructure\Persistence\Trait\RequireId;
 use App\Invoice\HomeCareInvitation\HomeCareInvitationRepository;
 use Cycle\Annotated\Annotation\Column;
 use Cycle\Annotated\Annotation\Entity;
-use Cycle\Annotated\Annotation\Table\Index;
 
 /**
  * An invitation for one customer to start the HomeCare service at one house. Staff, or a field worker at the customer's
@@ -18,8 +17,6 @@ use Cycle\Annotated\Annotation\Table\Index;
  * The link carries a random token; only its SHA-256 hash is stored, so a copy of the table cannot be used to confirm.
  */
 #[Entity(repository: HomeCareInvitationRepository::class)]
-#[Index(columns: ['token_hash'], unique: true)]
-#[Index(columns: ['dwelling_id'])]
 class HomeCareInvitation
 {
     use RequireId;
