@@ -19,6 +19,9 @@ use App\Invoice\System\PhpVersionCheckService;
  */
 trait SettingTabPartialsTrait
 {
+    private const string GATEWAY_CURRENCY_CODES = 'gateway_currency_codes';
+    private const string PAYMENT_METHODS = 'payment_methods';
+
     /**
      * @return array<string, string> tab key => its rendered partial, for mpdf to backup
      */
@@ -37,7 +40,7 @@ trait SettingTabPartialsTrait
             'vat_registered' => $this->webViewRenderer->renderPartialAsString($p . 'vat_registered'),
             'peppol_electronic_invoicing' => $this->webViewRenderer->renderPartialAsString($p . 'peppol', [
                 'config_tax_currency' => $this->sR->getConfigPeppol()['TaxCurrencyCode'] ?: $this->sR->getConfigCompanyDetails()['tax_currency'],
-                'gateway_currency_codes' => CurrencyHelper::all(),
+                self::GATEWAY_CURRENCY_CODES => CurrencyHelper::all(),
                 // if delivery/invoice periods are used, a tax point date cannot be determined
                 // because goods have not been delivered ie. no date supplied, and no invoice has been issued ie. no date issued/created after the goods have been delivered
                 // A stand-in-code or description code 'stands in' or substitutes for how the tax point will be determined/calculated
@@ -59,7 +62,7 @@ trait SettingTabPartialsTrait
             'qrcode' => $this->webViewRenderer->renderPartialAsString($p . 'qr_code', [
             ]),
             'telegram' => $this->webViewRenderer->renderPartialAsString($p . 'telegram', [
-                'payment_methods' => $deps->pm->findAllPreloaded(),
+                self::PAYMENT_METHODS => $deps->pm->findAllPreloaded(),
             ]),
             'whatsapp' => $this->webViewRenderer->renderPartialAsString($p . 'whatsapp'),
             'location' => $this->webViewRenderer->renderPartialAsString($p . 'location'),

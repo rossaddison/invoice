@@ -178,14 +178,14 @@ final class SettingController extends BaseController
                 // Used in ClientForm
                 'time_zones' => DateTimeZone::listIdentifiers(),
                 'countries' => $countries->getCountryList((string) $this->session->get('_language')),
-                'gateway_currency_codes' => CurrencyHelper::all(),
+                self::GATEWAY_CURRENCY_CODES => CurrencyHelper::all(),
                 'number_formats' => $this->sR->numberFormats(),
                 'current_date' => new \DateTime(),
                 'icon' => $aliases->get('@icon'),
             ]),
             'invoices' => $this->webViewRenderer->renderPartialAsString($p . 'invoices', [
                 'invoice_groups' => $deps->gR->findAllPreloaded(),
-                'payment_methods' => $deps->pm->findAllPreloaded(),
+                self::PAYMENT_METHODS => $deps->pm->findAllPreloaded(),
                 'public_invoice_templates' => $this->sR->getInvoiceTemplates('public'),
                 'pdf_invoice_templates' => $this->sR->getInvoiceTemplates('pdf'),
                 'email_templates_invoice' => $deps->eR->repoEmailTemplateType('invoice'),
@@ -211,9 +211,9 @@ final class SettingController extends BaseController
             ]),
             'online_payment' => $this->webViewRenderer->renderPartialAsString($p . 'online_payment', [
                 'gateway_drivers' => $this->sR->activePaymentGateways(),
-                'gateway_currency_codes' => CurrencyHelper::all(),
+                self::GATEWAY_CURRENCY_CODES => CurrencyHelper::all(),
                 'openBankingProviders' => $this->openBankingProviderRegistry->getProviderNames(),
-                'payment_methods' => $deps->pm->findAllPreloaded(),
+                self::PAYMENT_METHODS => $deps->pm->findAllPreloaded(),
                 'gateway_credential_urls' => $this->sR->gatewayCredentialUrls(),
                 'gateway_field_urls' => $this->sR->gatewayFieldUrls(),
                 // The concrete FastRoute UrlGenerator (unlike the
