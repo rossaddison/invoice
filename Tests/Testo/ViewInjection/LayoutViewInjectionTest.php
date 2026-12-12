@@ -6,11 +6,13 @@ namespace Tests\Testo\ViewInjection;
 
 use App\Invoice\Company\CompanyRepository;
 use App\Invoice\CompanyPrivate\CompanyPrivateRepository;
+use App\Invoice\Setting\LocalePolicy;
 use App\Invoice\Setting\SettingRepository;
 use App\Invoice\UserInv\UserInvRepository;
 use App\ViewInjection\LayoutViewInjection;
 use Testo\Assert;
 use Testo\Test;
+use Yiisoft\Bootstrap5\DropdownItem;
 use Tests\Testo\Support\TypedMock;
 use Yiisoft\Data\Cycle\Reader\EntityReader;
 use Yiisoft\Rbac\Manager;
@@ -39,8 +41,11 @@ final class LayoutViewInjectionTest
         return $reader;
     }
 
-    /** @return array<string, mixed> */
-    private function parameters(): array
+    /**
+     * @param array<string, string> $settingValues
+     * @return array<string, mixed>
+     */
+    private function parameters(array $settingValues = []): array
     {
         $_ENV['YII_DEBUG'] = 'false';
         $_ENV['BUILD_DATABASE'] = 'false';
@@ -54,7 +59,9 @@ final class LayoutViewInjectionTest
         $companyPrivates->shouldReceive('findAllPreloaded')->andReturnUsing(fn (): EntityReader => $this->noRows());
 
         $settings = TypedMock::of(SettingRepository::class);
-        $settings->shouldReceive('getSetting')->andReturn('');
+        $settings->shouldReceive('getSetting')->andReturnUsing(
+            static fn (string $key): string => $settingValues[$key] ?? '',
+        );
         $settings->shouldReceive('getLocaleFlags')->andReturn([]);
         $settings->shouldReceive('getSchemaProvidersMode')->andReturn('0');
         $settings->shouldReceive('debugMode');
@@ -79,6 +86,7 @@ final class LayoutViewInjectionTest
             $currentRoute,
             $manager,
             $userInvs,
+            new LocalePolicy($settings, ['en', 'ru', 'pt-BR']),
         ))->getLayoutParameters();
     }
 
@@ -93,6 +101,33 @@ final class LayoutViewInjectionTest
         Assert::same($parameters['companyLogoWidth'], 80);
         Assert::same($parameters['companyLogoHeight'], 40);
         Assert::same($parameters['companyLogoMargin'], 10);
+    }
+
+    public function theLanguageLinksAreFollowedUnlessSecurityAsksForNofollow(): void
+    {
+        $plain = $this->parameters()['ru'];
+        $guarded = $this->parameters(['locale_links_nofollow' => '1'])['ru'];
+
+        Assert::true($plain instanceof DropdownItem && $guarded instanceof DropdownItem);
+        Assert::false(isset($plain->getItemAttributes()['rel']));
+        Assert::same($guarded->getItemAttributes()['rel'], 'nofollow');
+    }
+
+    public function aRestrictedInstallOffersOnlyTheTickedLanguagesAndEnglish(): void
+    {
+        $parameters = $this->parameters(['restrict_locales' => '1', 'enabled_locales' => 'ru']);
+
+        Assert::true($parameters['ru'] instanceof DropdownItem && $parameters['ru']->isVisible());
+        Assert::true($parameters['en'] instanceof DropdownItem && $parameters['en']->isVisible());
+        Assert::true($parameters['de'] instanceof DropdownItem && !$parameters['de']->isVisible());
+        Assert::true($parameters['ptBR'] instanceof DropdownItem && !$parameters['ptBR']->isVisible());
+    }
+
+    public function withNothingTickedEveryLanguageIsStillOffered(): void
+    {
+        $parameters = $this->parameters(['restrict_locales' => '1', 'enabled_locales' => '']);
+
+        Assert::true($parameters['de'] instanceof DropdownItem && $parameters['de']->isVisible());
     }
 
     public function aVisitorWhoIsNotSignedInIsAGuest(): void

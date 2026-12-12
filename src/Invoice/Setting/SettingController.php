@@ -129,6 +129,7 @@ final class SettingController extends BaseController
         SettingTabIndexDeps $deps,
         PhpVersionCheckService $phpVersionCheckService,
         FastRouteGenerator $urlFastRouteGenerator,
+        LocalePolicy $localePolicy,
         #[Query('active')]
         ?string $active = null,
     ): Response {
@@ -279,6 +280,10 @@ final class SettingController extends BaseController
             // two-factor-authentication
             'tfa' => $this->webViewRenderer->renderPartialAsString($p . 'two_factor_authentication'),
             'turnstile' => $this->webViewRenderer->renderPartialAsString($p . 'turnstile'),
+            'security' => $this->webViewRenderer->renderPartialAsString($p . 'security', [
+                'locale_keys' => $localePolicy->supported(),
+                'enabled_locales' => $localePolicy->enabled(),
+            ]),
             'system_updates' => $this->webViewRenderer->renderPartialAsString($p . 'system_updates', [
                 'phpVersionCheckResult' => $phpVersionCheckService->getCached(),
             ]),

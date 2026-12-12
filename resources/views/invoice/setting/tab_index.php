@@ -40,6 +40,7 @@ use Yiisoft\Html\Html as H;
  * @var string $homecare
  * @var string $tfa
  * @var string $turnstile
+ * @var string $security
  * @var string $system_updates
  * @var string $backup
  * @var int $fontSize
@@ -273,6 +274,14 @@ $tabs = [
      'aria'  => 'settings-turnstile',
      'role'  => true,
      'content' => $turnstile
+ ],
+ 'security' => [
+     'label' => $translator->translate('security'),
+     'icon'  => 'bi bi-shield-lock',
+     'color' => '#6f42c1',
+     'aria'  => 'settings-security',
+     'role'  => true,
+     'content' => $security
  ],
  'system-updates' => [
      'label' => $translator->translate('system.updates'),
