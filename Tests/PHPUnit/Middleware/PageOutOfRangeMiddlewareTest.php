@@ -142,9 +142,11 @@ final class PageOutOfRangeMiddlewareTest extends TestCase
         $handler = $this->createMock(RequestHandlerInterface::class);
         $handler->method('handle')->willThrowException(new RuntimeException('Unrelated error'));
 
-        $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Unrelated error');
-
-        $this->middleware->process($request, $handler);
+        try {
+            $this->middleware->process($request, $handler);
+            $this->fail('The unrelated exception was swallowed.');
+        } catch (RuntimeException $e) {
+            $this->assertSame('Unrelated error', $e->getMessage());
+        }
     }
 }

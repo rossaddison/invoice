@@ -957,9 +957,6 @@ trait MultipleCopy
             (string) $copyId,
             new IiAddProductDeps($d->pR, $d->trR, $d->iiaS, $d->iiaR, $this->sR, $d->unR)
         );
-        if (null === $newInvItemId) {
-            return;
-        }
         $this->inv_item_service->addInvItemAllowanceCharges(
             (string) $copyId,
             $originalInvItemId,

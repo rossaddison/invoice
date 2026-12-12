@@ -55,7 +55,7 @@ final readonly class InvItemService
         string $inv_id,
         IiAddProductDeps $deps,
         bool $mergeIfExists = false,
-    ): ?int {
+    ): int {
         $pr = $deps->pR;
         $trr = $deps->trR;
         $iias = $deps->iias;
