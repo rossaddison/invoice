@@ -79,6 +79,17 @@ trait UrlKey
         return $this->activeUser($clientId, $ud->uR, $ud->ucR, $ud->uiR)?->reqId() ?? 0;
     }
 
+    private function openForSignedInCustomer(int $invId, InvUrlKeyRepoDeps $repos): void
+    {
+        $this->session->set('inv_id', $invId);
+        if ($repos->itrR->repoCount($invId) == 0) {
+            $this->flashMessage(
+                'warning',
+                $this->translator->translate('tax.rate.active.not')
+            );
+        }
+    }
+
     private function flashUnlessPublic(bool $public, string $type, string $translationKey): void
     {
         if (!$public) {
@@ -115,13 +126,7 @@ trait UrlKey
     ): Response {
         $inv_id = $inv->reqId();
         if (!$public) {
-            $this->session->set('inv_id', $inv_id);
-        }
-        if (!$public && $repos->itrR->repoCount($inv_id) == 0) {
-            $this->flashMessage(
-                'warning',
-                $this->translator->translate('tax.rate.active.not')
-            );
+            $this->openForSignedInCustomer($inv_id, $repos);
         }
         $client_id = $inv->reqClientId();
         // Public link: the details shown are the business's, i.e. the user who issued the invoice. Signed in:

@@ -234,6 +234,18 @@ final class HomeCareInvitationService
         if (null === $dwelling || !$dwelling->isActive()) {
             return InvitationRefusal::DwellingNotFound;
         }
+        $earlierRefusal = $this->earlierInvitationRefusal($dwellingId, $now);
+        if (null !== $earlierRefusal) {
+            return $earlierRefusal;
+        }
+        // one client on the house is joined when it is confirmed; more than one is for staff to sort out
+        return count($this->clientsByDwelling->repoClientsByDwelling($dwellingId)) > 1
+            ? InvitationRefusal::HouseHasSeveralClients
+            : null;
+    }
+
+    private function earlierInvitationRefusal(int $dwellingId, \DateTimeImmutable $now): ?InvitationRefusal
+    {
         foreach ($this->invitations->repoByDwellingquery($dwellingId) as $earlier) {
             if ($earlier->isConfirmed()) {
                 return InvitationRefusal::AlreadyConfirmed;
@@ -242,10 +254,7 @@ final class HomeCareInvitationService
                 return InvitationRefusal::AlreadyInvited;
             }
         }
-        // one client on the house is joined when it is confirmed; more than one is for staff to sort out
-        return count($this->clientsByDwelling->repoClientsByDwelling($dwellingId)) > 1
-            ? InvitationRefusal::HouseHasSeveralClients
-            : null;
+        return null;
     }
 
     private function newClient(HomeCareInvitation $invitation, Dwelling $dwelling): Client
