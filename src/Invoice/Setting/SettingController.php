@@ -14,7 +14,6 @@ use App\Invoice\Helpers\CountryHelper;
 use App\Invoice\Helpers\CurrencyHelper;
 use App\Invoice\Helpers\NumberHelper;
 use App\Invoice\Helpers\Peppol\PeppolArrays;
-use App\Invoice\Helpers\StoreCove\StoreCoveArrays;
 use App\Invoice\Setting\SettingRepository as sR;
 use App\Invoice\System\PhpVersionCheckService;
 use RossAddison\OpenBankingClient\OpenBankingProviderRegistryInterface;
@@ -22,6 +21,7 @@ use App\Invoice\Setting\Trait\SettingBackupTrait;
 use App\Invoice\Setting\Trait\SettingCheckboxArrayTrait;
 use App\Invoice\Setting\Trait\SettingOptionsDataTrait;
 use App\Invoice\Setting\Trait\SettingStripeKeyTrait;
+use App\Invoice\Setting\Trait\SettingTabPartialsTrait;
 use App\Invoice\Setting\Trait\SettingsTabBootstrap5;
 use App\Service\WebControllerService;
 use App\User\UserService;
@@ -57,6 +57,7 @@ final class SettingController extends BaseController
     use SettingCheckboxArrayTrait;
     use SettingOptionsDataTrait;
     use SettingStripeKeyTrait;
+    use SettingTabPartialsTrait;
     use SettingsTabBootstrap5;
 
     protected string $controllerName = 'invoice/setting';
@@ -177,14 +178,14 @@ final class SettingController extends BaseController
                 // Used in ClientForm
                 'time_zones' => DateTimeZone::listIdentifiers(),
                 'countries' => $countries->getCountryList((string) $this->session->get('_language')),
-                'gateway_currency_codes' => CurrencyHelper::all(),
+                self::GATEWAY_CURRENCY_CODES => CurrencyHelper::all(),
                 'number_formats' => $this->sR->numberFormats(),
                 'current_date' => new \DateTime(),
                 'icon' => $aliases->get('@icon'),
             ]),
             'invoices' => $this->webViewRenderer->renderPartialAsString($p . 'invoices', [
                 'invoice_groups' => $deps->gR->findAllPreloaded(),
-                'payment_methods' => $deps->pm->findAllPreloaded(),
+                self::PAYMENT_METHODS => $deps->pm->findAllPreloaded(),
                 'public_invoice_templates' => $this->sR->getInvoiceTemplates('public'),
                 'pdf_invoice_templates' => $this->sR->getInvoiceTemplates('pdf'),
                 'email_templates_invoice' => $deps->eR->repoEmailTemplateType('invoice'),
@@ -210,9 +211,9 @@ final class SettingController extends BaseController
             ]),
             'online_payment' => $this->webViewRenderer->renderPartialAsString($p . 'online_payment', [
                 'gateway_drivers' => $this->sR->activePaymentGateways(),
-                'gateway_currency_codes' => CurrencyHelper::all(),
+                self::GATEWAY_CURRENCY_CODES => CurrencyHelper::all(),
                 'openBankingProviders' => $this->openBankingProviderRegistry->getProviderNames(),
-                'payment_methods' => $deps->pm->findAllPreloaded(),
+                self::PAYMENT_METHODS => $deps->pm->findAllPreloaded(),
                 'gateway_credential_urls' => $this->sR->gatewayCredentialUrls(),
                 'gateway_field_urls' => $this->sR->gatewayFieldUrls(),
                 // The concrete FastRoute UrlGenerator (unlike the
@@ -235,60 +236,7 @@ final class SettingController extends BaseController
                     ['_language' => (string) $this->session->get('_language')],
                 ),
             ]),
-            'mpdf' => $this->webViewRenderer->renderPartialAsString($p . 'mpdf'),
-            'mtd' => $this->webViewRenderer->renderPartialAsString($p . 'making_tax_digital'),
-            'projects_tasks' => $this->webViewRenderer->renderPartialAsString($p . 'projects_tasks'),
-            'vat_registered' => $this->webViewRenderer->renderPartialAsString($p . 'vat_registered'),
-            'peppol_electronic_invoicing' => $this->webViewRenderer->renderPartialAsString($p . 'peppol', [
-                'config_tax_currency' => $this->sR->getConfigPeppol()['TaxCurrencyCode'] ?: $this->sR->getConfigCompanyDetails()['tax_currency'],
-                'gateway_currency_codes' => CurrencyHelper::all(),
-                // if delivery/invoice periods are used, a tax point date cannot be determined
-                // because goods have not been delivered ie. no date supplied, and no invoice has been issued ie. no date issued/created after the goods have been delivered
-                // A stand-in-code or description code 'stands in' or substitutes for how the tax point will be determined/calculated
-                // If a stand-in-code exists, it is because a tax point cannot be determined
-                // Therefore they are mutually exclusive.
-                // They cannot both exist at the same time.
-                'stand_in_codes' => $peppol_arrays->getUncl2005subset(),
-            ]),
-            'peppol_access_point' => $this->webViewRenderer->renderPartialAsString($p . 'peppol_access_point', [
-                'countries' => $countries->getCountryList((string) $this->session->get('_language')),
-                'sender_identifier_array' => StoreCoveArrays::storeCoveSenderIdentifierArray(),
-            ]),
-            'invoiceplane' => $this->webViewRenderer->renderPartialAsString($p . 'invoiceplane', [
-                'actionTestConnectionName' => 'import/testconnection',
-                'actionTestConnectionArguments' => ['_language' => 'en'],
-                'actionImportName' => 'import/invoiceplane',
-                'actionImportArguments' => ['_language' => 'en'],
-            ]),
-            'qrcode' => $this->webViewRenderer->renderPartialAsString($p . 'qr_code', [
-            ]),
-            'telegram' => $this->webViewRenderer->renderPartialAsString($p . 'telegram', [
-                'payment_methods' => $deps->pm->findAllPreloaded(),
-            ]),
-            'whatsapp' => $this->webViewRenderer->renderPartialAsString($p . 'whatsapp'),
-            'location' => $this->webViewRenderer->renderPartialAsString($p . 'location'),
-            'homecare' => $this->webViewRenderer->renderPartialAsString($p . 'homecare', [
-                'hidden_inv_columns' => array_filter(
-                    explode(',', $this->sR->getSetting('homecare_hidden_inv_columns'))
-                ),
-                'hidden_inv_guest_columns' => array_filter(
-                    explode(',', $this->sR->getSetting('homecare_hidden_inv_guest_columns'))
-                ),
-                'category_secondaries' => $deps->csR->optionsDataCategorySecondaries(),
-                'workers' => $this->optionsDataWorkers($deps->wR),
-            ]),
-            // two-factor-authentication
-            'tfa' => $this->webViewRenderer->renderPartialAsString($p . 'two_factor_authentication'),
-            'turnstile' => $this->webViewRenderer->renderPartialAsString($p . 'turnstile'),
-            'security' => $this->webViewRenderer->renderPartialAsString($p . 'security', [
-                'locale_keys' => $localePolicy->supported(),
-                'enabled_locales' => $localePolicy->enabled(),
-            ]),
-            'system_updates' => $this->webViewRenderer->renderPartialAsString($p . 'system_updates', [
-                'phpVersionCheckResult' => $phpVersionCheckService->getCached(),
-            ]),
-            'backup' => $this->webViewRenderer->renderPartialAsString($p . 'backup'),
-            'bootstrap5' => $this->bootstrap5Partial(),
+            ...$this->laterTabPartials($p, $deps, $phpVersionCheckService, $localePolicy, $countries, $peppol_arrays),
         ];
         $settings = $request->getMethod() === Method::POST
             ? $this->postedSettingsWithCheckboxesJoined($request)
