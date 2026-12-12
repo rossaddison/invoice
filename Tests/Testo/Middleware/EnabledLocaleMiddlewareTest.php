@@ -38,7 +38,7 @@ final class EnabledLocaleMiddlewareTest
         $urlGenerator = m::mock(UrlGeneratorInterface::class);
 
         return new EnabledLocaleMiddleware(
-            new LocalePolicy($settings, ['en', 'ru', 'de']),
+            new LocalePolicy($settings, ['en' => 'en-US', 'ru' => 'ru-RU', 'de' => 'de-DE']),
             new WebControllerService($psr17, $psr17, $urlGenerator),
         );
     }
@@ -63,6 +63,17 @@ final class EnabledLocaleMiddlewareTest
 
         Assert::same($this->status($middleware, '/de/inv/guest'), Status::NOT_FOUND);
         Assert::same($this->status($middleware, '/de'), Status::NOT_FOUND);
+    }
+
+    public function aLanguageWrittenAsItsLocaleOrInAnotherCaseIsRefusedToo(): void
+    {
+        $middleware = $this->middleware(['restrict_locales' => '1', 'enabled_locales' => 'ru']);
+
+        Assert::same($this->status($middleware, '/de-DE/login'), Status::NOT_FOUND);
+        Assert::same($this->status($middleware, '/de-de/login'), Status::NOT_FOUND);
+        // not a language to the Locale middleware either (no word boundary after 'de'), so it passes this guard
+        Assert::same($this->status($middleware, '/de_DE/login'), Status::OK);
+        Assert::same($this->status($middleware, '/ru-RU/login'), Status::OK);
     }
 
     public function tickedLanguagesAndEnglishPass(): void

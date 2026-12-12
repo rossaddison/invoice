@@ -86,7 +86,7 @@ final class LayoutViewInjectionTest
             $currentRoute,
             $manager,
             $userInvs,
-            new LocalePolicy($settings, ['en', 'ru', 'pt-BR']),
+            new LocalePolicy($settings, ['en' => 'en-US', 'ru' => 'ru-RU', 'pt-BR' => 'pt-BR']),
         ))->getLayoutParameters();
     }
 

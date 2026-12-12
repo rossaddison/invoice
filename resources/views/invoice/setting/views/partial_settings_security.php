@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Invoice\Setting\LocalePolicy;
 use Yiisoft\Html\Html as H;
 use Yiisoft\Html\Tag\Option;
 
@@ -40,15 +41,15 @@ echo H::openTag('div', ['class' => 'row']); //1
    echo H::closeTag('div'); //4
    echo H::openTag('div', ['class' => 'card-body']); //4
     echo H::tag('p', $translator->translate('security.locales.description'), ['class' => 'text-muted']);
-    $switch('locale_links_nofollow', 'security.locale.links.nofollow');
-    $switch('restrict_locales', 'security.restrict.locales');
+    $switch(LocalePolicy::NOFOLLOW_SETTING, 'security.locale.links.nofollow');
+    $switch(LocalePolicy::RESTRICT_SETTING, 'security.restrict.locales');
 
     echo H::openTag('div', $formGroup); //5
      echo H::tag('label', $translator->translate('security.enabled.locales'), ['class' => 'form-label']);
-     echo $s->infoIcon('enabled_locales');
+     echo $s->infoIcon(LocalePolicy::ENABLED_SETTING);
      echo H::tag('p', $translator->translate('security.enabled.locales.description'), ['class' => 'text-muted']);
      // Fallback so unticking every box still submits the key: without it the saved list would stay as it was.
-     echo H::openTag('input', ['type' => 'hidden', 'name' => 'settings[enabled_locales][]', 'value' => '']);
+     echo H::openTag('input', ['type' => 'hidden', 'name' => 'settings[' . LocalePolicy::ENABLED_SETTING . '][]', 'value' => '']);
      echo H::openTag('div', ['class' => 'row']); //6
       foreach ($locale_keys as $localeKey) {
        $inputId = 'security-locale-' . $localeKey;
@@ -60,7 +61,7 @@ echo H::openTag('div', ['class' => 'row']); //1
           'type' => 'checkbox',
           'class' => 'form-check-input',
           'id' => $inputId,
-          'name' => 'settings[enabled_locales][]',
+          'name' => 'settings[' . LocalePolicy::ENABLED_SETTING . '][]',
           'value' => $localeKey,
           'checked' => in_array($localeKey, $enabled_locales, true) ? 'checked' : null,
          ]);

@@ -58,7 +58,7 @@ final class SettingRegistrationRatchetTest
     /** The value of a string class constant that a settings view names by its short class name, or null. */
     private function constantValue(string $shortClass, string $constant): ?string
     {
-        foreach (['App\\Invoice\\', 'App\\Invoice\\Enum\\'] as $namespace) {
+        foreach (['App\\Invoice\\', 'App\\Invoice\\Enum\\', 'App\\Invoice\\Setting\\'] as $namespace) {
             $name = $namespace . $shortClass . '::' . $constant;
             if (defined($name)) {
                 // the constants a settings view names are all strings (SETTING_KEY and friends)

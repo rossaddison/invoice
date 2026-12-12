@@ -13,8 +13,9 @@ use Psr\Http\Server\RequestHandlerInterface;
 
 /**
  * Settings > Security: answers 404 to a URL whose first segment is a language that is not ticked, when the
- * restriction is on, so a crawler cannot make a page for every language. It runs before the Locale middleware, which
- * is what writes a line to the log for each language URL it handles. A URL without a language segment, and every
+ * restriction is on, so a crawler cannot make a page for every language. It resolves the path to a language the same
+ * way the Locale middleware does, so the aliases (/de-DE, /de-de) are refused too. It runs before the Locale middleware,
+ * which is what writes a line to the log for each language URL it handles. A URL without a language segment, and every
  * language when the restriction is off, passes through untouched.
  */
 final class EnabledLocaleMiddleware implements MiddlewareInterface
@@ -30,8 +31,9 @@ final class EnabledLocaleMiddleware implements MiddlewareInterface
         ServerRequestInterface $request,
         RequestHandlerInterface $handler,
     ): ResponseInterface {
-        $segment = strtok(ltrim($request->getUri()->getPath(), '/'), '/');
-        if (false !== $segment && $this->policy->isSupported($segment) && !$this->policy->allows($segment)) {
+        // the key the Locale middleware will select, so /de, /de-DE and /de-de are all 'de'
+        $localeKey = $this->policy->localeKeyInPath($request->getUri()->getPath());
+        if (null !== $localeKey && !$this->policy->allows($localeKey)) {
             return $this->webService->getNotFoundResponse();
         }
         return $handler->handle($request);

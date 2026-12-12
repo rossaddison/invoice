@@ -39,7 +39,7 @@ return [
     ],
     LocalePolicy::class => [
         $construct => [
-            'supportedLocaleKeys' => array_keys($params['locale']['locales']),
+            'supportedLocales' => $params['locale']['locales'],
         ],
     ],
     Subfolder::class => [

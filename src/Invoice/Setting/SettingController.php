@@ -299,7 +299,11 @@ final class SettingController extends BaseController
                 return $errorResponse;
             }
             $this->flashMessage('info', $this->translator->translate('settings.successfully.saved'));
-            return $this->webService->getRedirectResponse('setting/tabIndex');
+            // back to the same language, unless the Security tab has just switched it off
+            return $this->webService->getRedirectResponse(
+                'setting/tabIndex',
+                LocalePolicy::redirectArguments($settings, (string) $this->session->get('_language')),
+            );
         }
         return $this->webViewRenderer->render('//invoice/setting/tab_index', $parameters);
     }

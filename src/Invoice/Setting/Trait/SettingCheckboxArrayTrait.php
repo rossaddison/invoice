@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Invoice\Setting\Trait;
 
 use App\Invoice\Enum\ServiceType;
+use App\Invoice\Setting\LocalePolicy;
 use Psr\Http\Message\ServerRequestInterface as Request;
 
 /**
@@ -43,7 +44,7 @@ trait SettingCheckboxArrayTrait
         }
         /** @var array<string, string|list<string>> $settings */
         $settings = (array) $body['settings'];
-        foreach (['homecare_hidden_inv_columns', 'homecare_hidden_inv_guest_columns', 'enabled_locales', ServiceType::SETTING_KEY] as $key) {
+        foreach (['homecare_hidden_inv_columns', 'homecare_hidden_inv_guest_columns', LocalePolicy::ENABLED_SETTING, ServiceType::SETTING_KEY] as $key) {
             $this->joinCheckboxArraySetting($settings, $key);
         }
         /** @var array<string, string> $settings */
