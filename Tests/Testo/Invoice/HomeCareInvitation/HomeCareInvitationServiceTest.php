@@ -532,4 +532,39 @@ final class HomeCareInvitationServiceTest
         $this->fresh();
         Assert::false($this->service->retryInvoice($this->invitation(), $this->now));
     }
+
+    public function joiningAClientWithNoNameGivesItTheNameFromTheInvitation(): void
+    {
+        $this->fresh();
+        $existing = new Client();
+        $existing->setId(30);
+        $existing->setClientName('');
+        $this->dwellings->shouldReceive('repoDwellingQuery')->andReturn($this->dwelling());
+        $this->clientsByDwelling->shouldReceive('repoClientsByDwelling')->andReturn([$existing]);
+        $this->clients->shouldReceive('save')->once();
+        $this->invitations->shouldReceive('save')->twice();
+
+        $this->service->confirmInvitation($this->invitation(), HomeCareInvitation::CONFIRMED_BY_SELF, $this->now);
+
+        Assert::same($existing->getClientName(), 'Virtual');
+        Assert::same($existing->getClientSurname(), 'Testerson');
+    }
+
+    public function anInvoiceCannotBeRetriedWhenTheClientOrTheHouseIsGone(): void
+    {
+        $this->fresh();
+        $invitation = $this->invitation(HomeCareInvitation::CONFIRMED_BY_SELF);
+        $this->clients->shouldReceive('repoClientqueryOrig')->andReturn(null);
+        $this->dwellings->shouldReceive('repoDwellingQuery')->andReturn($this->dwelling());
+
+        Assert::false($this->service->retryInvoice($invitation, $this->now));
+    }
+
+    public function confirmingWithAnUnknownTokenFindsNothingToConfirm(): void
+    {
+        $this->fresh();
+        $this->invitations->shouldReceive('repoByTokenHashquery')->with(hash('sha256', 'unknown-token'))->andReturn(null);
+
+        Assert::same($this->service->confirm('unknown-token', HomeCareInvitation::CONFIRMED_BY_SELF, $this->now), ConfirmOutcome::NotFound);
+    }
 }
