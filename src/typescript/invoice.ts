@@ -1,5 +1,6 @@
 import { parsedata, getJson, ApiResponse, RequestParams, closestSafe } from './utils.js';
 import { getSelectedDates } from './multi-date-picker.js';
+import { BatchEmailPreviewRow, renderBatchEmailPreviewRows } from './batch-email-preview-rows.js';
 
 // Invoice-specific interfaces
 interface RecurringInvoiceData extends RequestParams {
@@ -1076,13 +1077,10 @@ export class InvoiceHandler {
 
         try {
             const url = `${location.origin}/invoice/inv/batchEmailPreview`;
-            type PreviewRow = { client: string; email: string; source: string; invoice_count: number };
             const raw = await getJson<unknown>(url, { keylist: selected });
-            const rows = this.decodePreviewRows<PreviewRow>(raw);
+            const rows = this.decodePreviewRows<BatchEmailPreviewRow>(raw);
             if (bodyEl) {
-                bodyEl.innerHTML = rows.map(r =>
-                    `<tr><td>${r.client}</td><td>${r.email}</td><td>${r.source}</td><td>${String(r.invoice_count)}</td></tr>`
-                ).join('');
+                renderBatchEmailPreviewRows(bodyEl, rows);
             }
             loadingEl?.classList.add('d-none');
             previewEl?.classList.remove('d-none');
