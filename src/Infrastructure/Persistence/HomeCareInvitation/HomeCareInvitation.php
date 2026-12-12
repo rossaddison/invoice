@@ -64,6 +64,13 @@ class HomeCareInvitation
     #[Column(type: 'integer(11)', nullable: true)]
     private ?int $inv_id = null;
 
+    // when the first invoice's link was last handed to WhatsApp for the customer, and for their relative
+    #[Column(type: 'datetime', nullable: true)]
+    private ?\DateTimeImmutable $date_invoice_sent = null;
+
+    #[Column(type: 'datetime', nullable: true)]
+    private ?\DateTimeImmutable $date_relative_copy_sent = null;
+
     // the client made or joined when the invitation was confirmed
     #[Column(type: 'integer(11)', nullable: true)]
     private ?int $client_id = null;
@@ -229,6 +236,26 @@ class HomeCareInvitation
     public function markInvoiceRaised(int $invId): void
     {
         $this->inv_id = $invId;
+    }
+
+    public function getDateInvoiceSent(): ?\DateTimeImmutable
+    {
+        return $this->date_invoice_sent;
+    }
+
+    public function getDateRelativeCopySent(): ?\DateTimeImmutable
+    {
+        return $this->date_relative_copy_sent;
+    }
+
+    public function markInvoiceSent(\DateTimeImmutable $now): void
+    {
+        $this->date_invoice_sent = $now;
+    }
+
+    public function markRelativeCopySent(\DateTimeImmutable $now): void
+    {
+        $this->date_relative_copy_sent = $now;
     }
 
     public function getClientId(): ?int

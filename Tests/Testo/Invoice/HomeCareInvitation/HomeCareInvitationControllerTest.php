@@ -18,6 +18,8 @@ use App\Invoice\HomeCareInvitation\HomeCareInvitationController;
 use App\Invoice\HomeCareInvitation\HomeCareInvitationRepository;
 use App\Invoice\HomeCareInvitation\HomeCareInvitationService;
 use App\Invoice\HomeCareInvitation\HomeCareInvitationSms;
+use App\Invoice\HomeCareInvitation\HomeCareInvoiceNotice;
+use App\Invoice\HomeCareInvitation\InvoiceNoticeResult;
 use App\Invoice\HomeCareInvitation\HomeCareInvitationWhatsApp;
 use App\Invoice\HomeCareInvitation\HouseState;
 use App\Invoice\HomeCareInvitation\InvitationCreated;
@@ -75,6 +77,8 @@ final class HomeCareInvitationControllerTest
     private m\MockInterface $whatsApp;
 
     private m\MockInterface $sms;
+
+    private m\MockInterface $invoiceNotice;
 
     private Response $notFound;
 
@@ -164,6 +168,9 @@ final class HomeCareInvitationControllerTest
         $this->dwellings = m::mock(DwellingRepository::class);
         $this->whatsApp = m::mock(HomeCareInvitationWhatsApp::class);
         $this->sms = m::mock(HomeCareInvitationSms::class);
+        $this->invoiceNotice = m::mock(HomeCareInvoiceNotice::class);
+        $this->invoiceNotice->shouldReceive('canSend')->andReturn(true)->byDefault();
+        $this->invoiceNotice->shouldReceive('copyDue')->andReturn(false)->byDefault();
         /** @var CurrentUser&m\MockInterface $currentUser */
         $currentUser = m::mock(CurrentUser::class);
         $currentUser->shouldReceive('getId')->andReturn('7');
@@ -185,6 +192,8 @@ final class HomeCareInvitationControllerTest
         $whatsApp = $this->whatsApp;
         /** @var HomeCareInvitationSms&m\MockInterface $sms */
         $sms = $this->sms;
+        /** @var HomeCareInvoiceNotice&m\MockInterface $invoiceNotice */
+        $invoiceNotice = $this->invoiceNotice;
 
         return new HomeCareInvitationController(
             $service,
@@ -193,6 +202,7 @@ final class HomeCareInvitationControllerTest
             $dwellings,
             $whatsApp,
             $sms,
+            $invoiceNotice,
             $currentUser,
             $urlGenerator,
             $session,
@@ -473,6 +483,36 @@ final class HomeCareInvitationControllerTest
         Assert::same($this->flashes[1], ['success', 'homecare.invite.sms.sent']);
         Assert::same($this->flashes[2][0], 'danger');
         Assert::same(count($this->flashes), 3);
+    }
+
+    public function sendingTheInvoiceReportsWhoWasTold(): void
+    {
+        $controller = $this->fresh();
+        $this->found($this->invitation());
+        $this->invoiceNotice->shouldReceive('send')->andReturn(
+            new InvoiceNoticeResult(true, true, null),
+            new InvoiceNoticeResult(true, null, null),
+            new InvoiceNoticeResult(false, null, 'HTTP 401'),
+        );
+
+        $controller->sendInvoice($this->post(), self::ID);
+        $controller->sendInvoice($this->post(), self::ID);
+        $controller->sendInvoice($this->post(), self::ID);
+        $controller->sendInvoice($this->get(), self::ID);
+
+        Assert::same($this->flashes[0], ['success', 'homecare.invite.invoice.send.both']);
+        Assert::same($this->flashes[1], ['success', 'homecare.invite.invoice.send.customer']);
+        Assert::same($this->flashes[2][0], 'danger');
+        Assert::true(str_contains($this->flashes[2][1], 'HTTP 401'));
+        Assert::same(count($this->flashes), 3);
+    }
+
+    public function sendingTheInvoiceForAnUnknownInvitationIsNotFound(): void
+    {
+        $controller = $this->fresh();
+        $this->invitations->shouldReceive('repoByIdquery')->andReturn(null);
+
+        Assert::same($controller->sendInvoice($this->post(), self::ID), $this->notFound);
     }
 
     public function renewingKeepsTheNewLinkAndCancellingDropsIt(): void

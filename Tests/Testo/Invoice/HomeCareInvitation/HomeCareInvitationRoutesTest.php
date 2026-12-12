@@ -18,7 +18,7 @@ final class HomeCareInvitationRoutesTest
 {
     private const array STAFF = [
         'homecareinvite/index', 'homecareinvite/streets', 'homecareinvite/houses', 'homecareinvite/invite',
-        'homecareinvite/view', 'homecareinvite/inPerson', 'homecareinvite/send', 'homecareinvite/sendSms',
+        'homecareinvite/view', 'homecareinvite/inPerson', 'homecareinvite/send', 'homecareinvite/sendSms', 'homecareinvite/sendInvoice',
         'homecareinvite/retryInvoice', 'homecareinvite/renew', 'homecareinvite/cancel',
     ];
 
@@ -81,7 +81,7 @@ final class HomeCareInvitationRoutesTest
             // the action plus the permission check
             Assert::same(count($route->getData('enabledMiddlewares')), 2, $name);
         }
-        foreach (['homecareinvite/send', 'homecareinvite/sendSms', 'homecareinvite/retryInvoice', 'homecareinvite/renew', 'homecareinvite/cancel'] as $name) {
+        foreach (['homecareinvite/send', 'homecareinvite/sendSms', 'homecareinvite/sendInvoice', 'homecareinvite/retryInvoice', 'homecareinvite/renew', 'homecareinvite/cancel'] as $name) {
             Assert::same($this->staffRoutes()[$name]->getData('methods'), ['POST'], $name);
         }
     }

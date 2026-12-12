@@ -580,6 +580,19 @@ trait SettingTooltipTrait
                 'where' => 'src/Invoice/HomeCareInvitation/HomeCareInvitationWhatsApp.php and'
                 . ' src/Invoice/Helpers/WhatsApp/WhatsAppService.php.',
             ],
+            'whatsapp_invoice_template_name' => [
+                'why' => 'The Meta-approved WhatsApp template that sends a HomeCare customer\'s first invoice'
+                . ' link. Its body takes {{1}} the customer\'s first name and {{2}} the invoice link. Leave'
+                . ' blank to hide the Send the invoice on WhatsApp button on the invitation screen.',
+                'where' => 'src/Invoice/HomeCareInvitation/HomeCareInvoiceNotice.php.',
+            ],
+            'whatsapp_invoice_copy_template_name' => [
+                'why' => 'The Meta-approved WhatsApp template that sends a copy of that invoice link to the'
+                . ' customer\'s relative, only when the customer agreed on the confirm page. Its body takes'
+                . ' {{1}} the relative\'s name, {{2}} the customer\'s first name and {{3}} the invoice link.'
+                . ' Leave blank and no copies are sent.',
+                'where' => 'src/Invoice/HomeCareInvitation/HomeCareInvoiceNotice.php.',
+            ],
             'enable_sms' => [
                 'why' => 'Switches on sending a HomeCare invitation link as a text message (Twilio),'
                 . ' the fallback for a customer without WhatsApp. It also needs the Twilio Account SID,'

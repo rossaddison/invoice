@@ -45,6 +45,7 @@ final class HomeCareInvitationController extends BaseController
         private readonly dR $dwellings,
         private readonly HomeCareInvitationWhatsApp $whatsApp,
         private readonly HomeCareInvitationSms $sms,
+        private readonly HomeCareInvoiceNotice $invoiceNotice,
         private readonly CurrentUser $currentUser,
         private readonly UrlGeneratorInterface $urlGenerator,
         SessionInterface $session,
@@ -175,6 +176,8 @@ final class HomeCareInvitationController extends BaseController
             'alert' => $this->alert(),
             'canWhatsApp' => '' !== $link && $this->whatsApp->canSend(),
             'canSms' => '' !== $link && $this->sms->canSend(),
+            'canSendInvoice' => $invitation->isConfirmed() && null !== $invitation->getInvId() && $this->invoiceNotice->canSend(),
+            'copyDue' => $this->invoiceNotice->copyDue($invitation),
             'title' => $this->translator->translate('homecare.invite.title'),
             'invitation' => $invitation,
             'address' => $this->service->addressLabel($invitation->getDwellingId()),
@@ -285,6 +288,25 @@ final class HomeCareInvitationController extends BaseController
             $this->flash->add(
                 $ok ? 'success' : 'danger',
                 $this->translator->translate($ok ? 'homecare.invite.invoice.raised' : 'homecare.invite.invoice.not.raised'),
+            );
+        }
+        return $this->webService->getRedirectResponse('homecareinvite/view', ['id' => $id]);
+    }
+
+    /** Sends the customer's first invoice link on WhatsApp, and a copy to the relative if the customer agreed. */
+    public function sendInvoice(Request $request, #[RouteArgument('id')] int $id): Response
+    {
+        $invitation = $this->invitations->repoByIdquery($id);
+        if (null === $invitation) {
+            return $this->webService->getNotFoundResponse();
+        }
+        if (Method::POST === $request->getMethod()) {
+            $result = $this->invoiceNotice->send($invitation, new \DateTimeImmutable());
+            $this->flash->add(
+                $result->failed() ? 'danger' : 'success',
+                $result->failed()
+                    ? $this->translator->translate('homecare.invite.invoice.send.failed') . ' ' . (string) $result->error
+                    : $this->translator->translate(true === $result->relativeSent ? 'homecare.invite.invoice.send.both' : 'homecare.invite.invoice.send.customer'),
             );
         }
         return $this->webService->getRedirectResponse('homecareinvite/view', ['id' => $id]);

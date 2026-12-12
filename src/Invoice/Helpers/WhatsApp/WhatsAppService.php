@@ -45,6 +45,28 @@ final class WhatsAppService
         return $this->canSend($this->inviteTemplateName());
     }
 
+    /** Whether the customer's invoice-link template (setting whatsapp_invoice_template_name) can be sent. */
+    public function isInvoiceConfigured(): bool
+    {
+        return $this->canSend($this->invoiceTemplateName());
+    }
+
+    /** Whether the relative's copy template (setting whatsapp_invoice_copy_template_name) can be sent. */
+    public function isInvoiceCopyConfigured(): bool
+    {
+        return $this->canSend($this->invoiceCopyTemplateName());
+    }
+
+    public function invoiceTemplateName(): string
+    {
+        return $this->settings->getSetting('whatsapp_invoice_template_name');
+    }
+
+    public function invoiceCopyTemplateName(): string
+    {
+        return $this->settings->getSetting('whatsapp_invoice_copy_template_name');
+    }
+
     private function canSend(string $templateName): bool
     {
         return $this->enabled()

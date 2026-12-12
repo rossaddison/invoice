@@ -14,6 +14,8 @@ use Yiisoft\Html\Html as H;
  * @var string $alert
  * @var bool $canWhatsApp
  * @var bool $canSms
+ * @var bool $canSendInvoice
+ * @var bool $copyDue
  * @var string $csrf
  * @var Yiisoft\Router\UrlGeneratorInterface $urlGenerator
  * @var Yiisoft\Translator\TranslatorInterface $translator
@@ -67,6 +69,17 @@ if ($isOpen) {
             H::encode($translator->translate('homecare.invite.invoice.open')),
             $urlGenerator->generate('inv/view', ['id' => $invId]),
         ), ['class' => 'fs-5']);
+        $invoiceSent = $invitation->getDateInvoiceSent();
+        if (null !== $invoiceSent) {
+            echo H::tag('p', H::encode($translator->translate('homecare.invite.invoice.sent.at') . ' ' . $invoiceSent->format('d M Y H:i')));
+        }
+        $copySent = $invitation->getDateRelativeCopySent();
+        if (null !== $copySent) {
+            echo H::tag('p', H::encode($translator->translate('homecare.invite.invoice.copy.sent.at') . ' ' . $copySent->format('d M Y H:i')));
+        }
+        if ($canSendInvoice) {
+            echo $post('homecareinvite/sendInvoice', $copyDue ? 'homecare.invite.invoice.send.with.copy' : 'homecare.invite.invoice.send', 'btn btn-success btn-lg');
+        }
     } else {
         echo H::tag('p', H::encode($translator->translate('homecare.invite.invoice.missing')), ['class' => 'text-danger']);
         echo $post('homecareinvite/retryInvoice', 'homecare.invite.invoice.raise', 'btn btn-primary');

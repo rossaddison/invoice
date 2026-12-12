@@ -357,6 +357,8 @@ trait InvoiceInstallTrait
             'tax_rate_decimal_places' => 2,
             'telegram_chat_id' => '',
             'whatsapp_invite_template_name' => '',
+            'whatsapp_invoice_copy_template_name' => '',
+            'whatsapp_invoice_template_name' => '',
             'telegram_payment_method_id' => 1,
             'telegram_payment_notifications' => 0,
             'telegram_provider_token' => '',

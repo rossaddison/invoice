@@ -4067,4 +4067,14 @@ prior to importing and no existing documents e.g. Invoices.',
   'homecare.invite.invoice.not.raised' => 'The invoice could not be made. Check the default invoice group, tax rate and unit.',
 
   'homecare.invite.nav' => 'Invite a customer',
+
+  'homecare.invite.invoice.send' => 'Send the invoice on WhatsApp',
+  'homecare.invite.invoice.send.with.copy' => 'Send the invoice on WhatsApp, with a copy to the relative',
+  'homecare.invite.invoice.send.customer' => 'The invoice was sent on WhatsApp.',
+  'homecare.invite.invoice.send.both' => 'The invoice was sent on WhatsApp, with a copy to the relative.',
+  'homecare.invite.invoice.send.failed' => 'WhatsApp did not send it.',
+  'homecare.invite.invoice.sent.at' => 'Invoice sent on WhatsApp:',
+  'homecare.invite.invoice.copy.sent.at' => 'Copy sent to the relative:',
+  'whatsapp.business.cloud.api.invoice.template.name' => 'Invoice template name (HomeCare). Body: {{1}} first name, {{2}} link',
+  'whatsapp.business.cloud.api.invoice.copy.template.name' => 'Relative copy template name (HomeCare). Body: {{1}} relative, {{2}} customer first name, {{3}} link',
 ];

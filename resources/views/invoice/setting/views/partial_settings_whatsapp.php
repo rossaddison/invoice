@@ -219,6 +219,14 @@ echo H::openTag('div', $row); //1
         'value' => H::encode($body[$inviteTemplateName])
        ]);
        echo H::openTag('br');
+       foreach (['whatsapp_invoice_template_name' => 'whatsapp.business.cloud.api.invoice.template.name', 'whatsapp_invoice_copy_template_name' => 'whatsapp.business.cloud.api.invoice.copy.template.name'] as $invoiceKey => $invoiceLabel) {
+        $invoiceField = 'settings[' . $invoiceKey . ']';
+        echo H::openTag('label', ['for' => $invoiceField]);
+         echo $translator->translate($invoiceLabel);
+        echo H::closeTag('label');
+        echo H::input('text', $invoiceField, $s->getSetting($invoiceKey), ['id' => $invoiceField, 'class' => 'form-select']);
+        echo H::openTag('br');
+       }
        $templateLanguage = 'settings[whatsapp_template_language]';
        echo H::openTag('label', ['for' => $templateLanguage]);
         echo $translator->translate('whatsapp.business.cloud.api.template.language');
