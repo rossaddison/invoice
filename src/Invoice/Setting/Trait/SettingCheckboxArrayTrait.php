@@ -30,7 +30,7 @@ trait SettingCheckboxArrayTrait
     }
 
     /**
-     * The settings posted from the settings form, with the checkboxes[] ones (hidden HomeCare columns
+     * The settings posted from the settings form, with the checkboxes[] ones (hidden HomeCare columns, the enabled languages
      * and the services offered) joined into plain strings; null when the post carried no settings.
      *
      * @return array<string, string>|null
@@ -43,7 +43,7 @@ trait SettingCheckboxArrayTrait
         }
         /** @var array<string, string|list<string>> $settings */
         $settings = (array) $body['settings'];
-        foreach (['homecare_hidden_inv_columns', 'homecare_hidden_inv_guest_columns', ServiceType::SETTING_KEY] as $key) {
+        foreach (['homecare_hidden_inv_columns', 'homecare_hidden_inv_guest_columns', 'enabled_locales', ServiceType::SETTING_KEY] as $key) {
             $this->joinCheckboxArraySetting($settings, $key);
         }
         /** @var array<string, string> $settings */

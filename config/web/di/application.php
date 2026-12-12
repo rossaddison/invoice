@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Handler\NotFoundHandler;
+use App\Invoice\Setting\LocalePolicy;
 use Yiisoft\Definitions\DynamicReference;
 use Yiisoft\Definitions\Reference;
 use Yiisoft\Middleware\Dispatcher\MiddlewareDispatcher;
@@ -34,6 +35,11 @@ return [
         $construct => [
             'supportedLocales' => $params['locale']['locales'],
             'ignoredRequestUrlPatterns' => $params['locale']['ignoredRequests'],
+        ],
+    ],
+    LocalePolicy::class => [
+        $construct => [
+            'supportedLocaleKeys' => array_keys($params['locale']['locales']),
         ],
     ],
     Subfolder::class => [
