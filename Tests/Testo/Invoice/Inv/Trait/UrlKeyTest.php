@@ -78,8 +78,10 @@ final class UrlKeyTest
 
     private function makeHarness(
         WebViewRenderer&m\MockInterface $webViewRenderer,
-        User $activeUser,
+        ?User $activeUser,
         ?SessionInterface $sessionOverride = null,
+        ?Flash $flashOverride = null,
+        ?SettingRepository $settingsOverride = null,
     ): InvUrlKeyHarness {
         /** @var WebControllerService&m\MockInterface $webService */
         $webService = m::mock(WebControllerService::class);
@@ -105,7 +107,7 @@ final class UrlKeyTest
         }
 
         /** @var SettingRepository&m\MockInterface $sR */
-        $sR = m::mock(SettingRepository::class);
+        $sR = $settingsOverride ?? m::mock(SettingRepository::class);
         $sR->shouldReceive('getSetting')->with('public_invoice_template')->andReturn('');
         $sR->shouldReceive('getPaymentTermArray')->with($translator)->andReturn([]);
         // Unrelated to this test's own AssetManager/Aliases wiring -- an
@@ -116,7 +118,7 @@ final class UrlKeyTest
         $sR->shouldReceive('getImg')->andReturn(m::mock(Aliases::class));
 
         /** @var Flash&m\MockInterface $flash */
-        $flash = m::mock(Flash::class);
+        $flash = $flashOverride ?? m::mock(Flash::class);
 
         // BaseController::initializeViewRenderer() -- viewInv=editInv=true,
         // tfa_verified=true takes the EDIT_INV branch.
@@ -255,6 +257,102 @@ final class UrlKeyTest
         $result = $this->makeHarness($webViewRenderer, $activeUser)
             ->urlKey($urlKey, $gateway, $language, $currentUser, $repos, $ud);
         Assert::same($result, $response);
+    }
+
+    public function aSignedInVisitorIsWarnedAboutNoTaxRatesAndThenRefusedWithoutAnAllocatedUser(): void
+    {
+        $urlKey = 'test-url-key';
+        $invId = 7;
+
+        /** @var Inv&m\MockInterface $inv */
+        $inv = m::mock(Inv::class);
+        $inv->shouldReceive('reqId')->andReturn($invId);
+        $inv->shouldReceive('reqClientId')->andReturn(3);
+
+        /** @var InvRepo&m\MockInterface $iR */
+        $iR = m::mock(InvRepo::class);
+        $iR->shouldReceive('repoUrlKeyGuestCount')->with($urlKey)->andReturn(1);
+        $iR->shouldReceive('repoUrlKeyGuestLoaded')->with($urlKey)->andReturn($inv);
+        $iR->shouldNotReceive('save');
+
+        /** @var ITRR&m\MockInterface $itrR */
+        $itrR = m::mock(ITRR::class);
+        $itrR->shouldReceive('repoCount')->with($invId)->andReturn(0);
+
+        $repos = new InvUrlKeyRepoDeps($iR, m::mock(IAR::class), m::mock(IIAR::class), m::mock(IIR::class), $itrR, m::mock(CFR::class));
+        $ud = new InvUrlKeyUserDeps(
+            m::mock(UR::class),
+            m::mock(UCR::class),
+            m::mock(UIR::class),
+            m::mock(PMR::class),
+            m::mock(UPR::class),
+            m::mock(ACIIR::class),
+            m::mock(AssetManager::class),
+            m::mock(Aliases::class),
+        );
+
+        /** @var Flash&m\MockInterface $flash */
+        $flash = m::mock(Flash::class);
+        $flash->shouldReceive('has')->andReturn(false);
+        $flash->shouldReceive('add')->once()->with('warning', 'tax.rate.active.not', true);
+        $flash->shouldReceive('add')->once()->with('danger', 'client.not.allocated.to.user', true);
+
+        /** @var CurrentUser&m\MockInterface $currentUser */
+        $currentUser = m::mock(CurrentUser::class);
+        $currentUser->shouldReceive('isGuest')->andReturn(false);
+        /** @var WebViewRenderer&m\MockInterface $webViewRenderer */
+        $webViewRenderer = m::mock(WebViewRenderer::class);
+        $webViewRenderer->shouldNotReceive('render');
+
+        // no user is allocated to the client, so nothing is rendered
+        $harness = $this->makeHarness($webViewRenderer, null, null, $flash);
+        $harness->urlKey($urlKey, 'stripe', 'en', $currentUser, $repos, $ud);
+
+        Assert::same(count($harness->activeUserCalls), 1);
+    }
+
+    public function aSentInvoiceIsMarkedViewedWhenItsOnlyUserIsACustomerAndThenSaved(): void
+    {
+        $invId = 7;
+        /** @var Inv&m\MockInterface $inv */
+        $inv = m::mock(Inv::class);
+        $inv->shouldReceive('reqId')->andReturn($invId);
+        // sent
+        $inv->shouldReceive('reqStatusId')->andReturn(2);
+
+        /** @var InvRepo&m\MockInterface $iR */
+        $iR = m::mock(InvRepo::class);
+        $iR->shouldReceive('save')->once()->with($inv);
+
+        /** @var SettingRepository&m\MockInterface $sR */
+        $sR = m::mock(SettingRepository::class);
+        $sR->shouldReceive('invoiceMarkViewed')->once()->with($invId, $iR);
+
+        $repos = new InvUrlKeyRepoDeps($iR, m::mock(IAR::class), m::mock(IIAR::class), m::mock(IIR::class), m::mock(ITRR::class), m::mock(CFR::class));
+        /** @var UIR&m\MockInterface $uiR */
+        $uiR = m::mock(UIR::class);
+        $uiR->shouldReceive('repoUserInvUserIdcount')->with(9)->andReturn(1);
+        $ud = new InvUrlKeyUserDeps(
+            m::mock(UR::class),
+            m::mock(UCR::class),
+            $uiR,
+            m::mock(PMR::class),
+            m::mock(UPR::class),
+            m::mock(ACIIR::class),
+            m::mock(AssetManager::class),
+            m::mock(Aliases::class),
+        );
+        /** @var UserInv&m\MockInterface $userInv */
+        $userInv = m::mock(UserInv::class);
+        // a customer's own user, not an administrator's
+        $userInv->shouldReceive('getType')->andReturn(2);
+
+        /** @var WebViewRenderer&m\MockInterface $webViewRenderer */
+        $webViewRenderer = m::mock(WebViewRenderer::class);
+        $harness = $this->makeHarness($webViewRenderer, null, null, null, $sR);
+        $harness->recordView($inv, 9, $userInv, $repos, $ud);
+
+        Assert::same($harness->activeUserCalls, []);
     }
 
     public function publicUrlKeyIsNotFoundForAnUnknownKey(): void
@@ -423,6 +521,12 @@ final class InvUrlKeyHarness extends BaseController
         private readonly ?User $activeUserStub,
     ) {
         parent::__construct($webService, $userService, $translator, $webViewRenderer, $session, $sR, $flash);
+    }
+
+    /** Reaches the trait's private recordCustomerView(), which the routes only call after the whole page is loaded. */
+    public function recordView(Inv $inv, int $userId, UserInv $userInv, InvUrlKeyRepoDeps $repos, InvUrlKeyUserDeps $ud): void
+    {
+        $this->recordCustomerView($inv, $userId, $userInv, $repos, $ud);
     }
 
     // Stub -- InvController's real activeUser() isn't reachable from a
