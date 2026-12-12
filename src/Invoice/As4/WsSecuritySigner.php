@@ -8,8 +8,6 @@ use DOMDocument;
 use DOMElement;
 use DOMNode;
 use DOMXPath;
-use RobRichards\XMLSecLibs\XMLSecurityDSig;
-use RobRichards\XMLSecLibs\XMLSecurityKey;
 
 /**
  * Signs a SOAP envelope with WS-Security (X.509 token profile, RSA-SHA256, EXC-C14N).
@@ -38,6 +36,10 @@ final class WsSecuritySigner implements As4EnvelopeSignerInterface
         'http://www.w3.org/2003/05/soap-envelope'; // NOSONAR
     private const string NS_EB =
         'http://docs.oasis-open.org/ebxml-msg/ebms/v3.0/ns/core/200704/'; // NOSONAR
+
+    private const string ALGORITHM_EXC_C14N   = 'http://www.w3.org/2001/10/xml-exc-c14n#'; // NOSONAR
+    private const string ALGORITHM_SHA256     = 'http://www.w3.org/2001/04/xmlenc#sha256'; // NOSONAR
+    private const string ALGORITHM_RSA_SHA256 = 'http://www.w3.org/2001/04/xmldsig-more#rsa-sha256'; // NOSONAR
 
     private const string ENCODING_BASE64 =
         'http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-soap-message-' // NOSONAR
@@ -96,17 +98,30 @@ final class WsSecuritySigner implements As4EnvelopeSignerInterface
 
         $c14n = $this->excC14n($signedInfo);
 
-        $key = new XMLSecurityKey(XMLSecurityKey::RSA_SHA256, ['type' => 'private']);
-        $key->loadKey($this->privateKeyPem, false);
-        /** @psalm-suppress MixedAssignment */
-        $rawSig = $key->signData($c14n);
+        $rawSig = $this->rsaSha256Sign($c14n);
 
         $sigValueEl = $doc->createElementNS(self::NS_DS, 'ds:SignatureValue');
-        $sigValueEl->appendChild($doc->createTextNode(base64_encode((string) $rawSig)));
+        $sigValueEl->appendChild($doc->createTextNode(base64_encode($rawSig)));
         $signature->appendChild($sigValueEl);
         $signature->appendChild($this->buildKeyInfo($doc, $tokenId));
 
         return $doc;
+    }
+
+    /**
+     * RSASSA-PKCS1-v1_5 with SHA-256 over the canonicalised SignedInfo, using the private key.
+     */
+    private function rsaSha256Sign(string $data): string
+    {
+        $key = openssl_pkey_get_private($this->privateKeyPem);
+        if ($key === false) {
+            throw new \UnexpectedValueException('The AS4 signing private key could not be read');
+        }
+        $signature = '';
+        if (!openssl_sign($data, $signature, $key, OPENSSL_ALGO_SHA256)) {
+            throw new \UnexpectedValueException('The AS4 envelope could not be signed');
+        }
+        return $signature;
     }
 
     private function makeXPath(DOMDocument $doc): DOMXPath
@@ -179,11 +194,11 @@ final class WsSecuritySigner implements As4EnvelopeSignerInterface
         $signedInfo = $doc->createElementNS(self::NS_DS, 'ds:SignedInfo');
 
         $c14nMethod = $doc->createElementNS(self::NS_DS, 'ds:CanonicalizationMethod');
-        $c14nMethod->setAttribute('Algorithm', XMLSecurityDSig::EXC_C14N);
+        $c14nMethod->setAttribute('Algorithm', self::ALGORITHM_EXC_C14N);
         $signedInfo->appendChild($c14nMethod);
 
         $sigMethod = $doc->createElementNS(self::NS_DS, 'ds:SignatureMethod');
-        $sigMethod->setAttribute('Algorithm', XMLSecurityKey::RSA_SHA256);
+        $sigMethod->setAttribute('Algorithm', self::ALGORITHM_RSA_SHA256);
         $signedInfo->appendChild($sigMethod);
 
         $signedInfo->appendChild($this->buildReference($doc, $bodyId, $this->elementDigest($body)));
@@ -216,12 +231,12 @@ final class WsSecuritySigner implements As4EnvelopeSignerInterface
 
         $transforms = $doc->createElementNS(self::NS_DS, 'ds:Transforms');
         $transform  = $doc->createElementNS(self::NS_DS, 'ds:Transform');
-        $transform->setAttribute('Algorithm', XMLSecurityDSig::EXC_C14N);
+        $transform->setAttribute('Algorithm', self::ALGORITHM_EXC_C14N);
         $transforms->appendChild($transform);
         $ref->appendChild($transforms);
 
         $digestMethod = $doc->createElementNS(self::NS_DS, 'ds:DigestMethod');
-        $digestMethod->setAttribute('Algorithm', XMLSecurityDSig::SHA256);
+        $digestMethod->setAttribute('Algorithm', self::ALGORITHM_SHA256);
         $ref->appendChild($digestMethod);
 
         $digestEl = $doc->createElementNS(self::NS_DS, 'ds:DigestValue');

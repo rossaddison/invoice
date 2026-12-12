@@ -78,7 +78,6 @@
         "psr/http-server-middleware": "^1.0.2",
         "psr/log": "^3.0.2",
         "ramsey/uuid": ">=4.10.0",
-        "robrichards/xmlseclibs": "^3.1.5",
         "rossaddison/bitpay-client": "dev-master",
         "rossaddison/openbanking-client": "dev-main",
         "rossaddison/requirements": "dev-master",
