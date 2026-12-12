@@ -303,6 +303,16 @@ $CMDS = [
     'sonar_all_grp'     => ['cmd' => 'php sonar-issues.php --grouped',                   'env' => ['SONAR_TOKEN']],
     'sonar_lang'        => ['cmd' => 'php sonar-issues.php --language={lang}',            'env' => ['SONAR_TOKEN'], 'params' => ['lang' => 'typescript / php / javascript / css / xml']],
 
+    // Codacy (public API, no token; files go to runtime/codacy/)
+    'codacy_all'        => ['cmd' => 'php codacy-issues.php'],
+    'codacy_everything' => ['cmd' => 'php codacy-issues.php --all'],
+    'codacy_security'   => ['cmd' => 'php codacy-issues.php --category=Security'],
+    'codacy_category'   => ['cmd' => 'php codacy-issues.php --category={category}', 'params' => ['category' => 'Security / ErrorProne / CodeStyle / BestPractice / Performance / UnusedCode / Compatibility']],
+    'codacy_level'      => ['cmd' => 'php codacy-issues.php --level={level}', 'params' => ['level' => 'Error / Warning / Info']],
+    'codacy_tool'       => ['cmd' => 'php codacy-issues.php --tool={tool}', 'params' => ['tool' => 'ESLint / Opengrep / PHP_CodeSniffer / Hadolint / ShellCheck / PHP Mess Detector']],
+    'codacy_pattern'    => ['cmd' => 'php codacy-issues.php --pattern={pattern}', 'params' => ['pattern' => 'Pattern id (e.g. ESLint8_xss_no-mixed-html)']],
+    'codacy_file'       => ['cmd' => 'php codacy-issues.php --file={file}', 'params' => ['file' => 'File path (e.g. m.php)']],
+
     // Yii
     'yii_serve'         => ['cmd' => 'start cmd /k php yii serve', 'bg' => true, 'open' => 'http://localhost:8080'],
     'yii_user'          => ['cmd' => 'php yii user/create {user} {pass}',
@@ -471,6 +481,19 @@ $MENUS = [
             ['Reliability Grouped by Rule',  'sonar_rely_grp'],
             ['All Issues Grouped by Rule',   'sonar_all_grp'],
             ['Filter by Language',           'sonar_lang'],
+        ],
+    ],
+    'codacy' => [
+        'title' => 'Codacy — rossaddison/invoice (CSV + JSON to runtime/codacy/)',
+        'items' => [
+            ['All Issues (line-length rule left out)', 'codacy_all'],
+            ['All Issues incl. Line Length',          'codacy_everything'],
+            ['Security Issues',                       'codacy_security'],
+            ['Filter by Category',                    'codacy_category'],
+            ['Filter by Severity Level',              'codacy_level'],
+            ['Filter by Tool',                        'codacy_tool'],
+            ['Filter by Pattern',                     'codacy_pattern'],
+            ['Filter by File Path',                   'codacy_file'],
         ],
     ],
     'yii' => [
@@ -930,6 +953,7 @@ body.panel-open{padding-bottom:55vh}
     ['phpcs',      'PHPCS',        'Code style checker'],
     ['rector',     'Rector',       'Automated refactoring'],
     ['sonar',      'SonarCloud',   'Cloud code quality'],
+    ['codacy',     'Codacy',       'Issues to CSV / JSON'],
     ['yii',        'Yii',          'Console commands'],
     ['github',     'GitHub',       'GitHub CLI'],
     ['peppol',     'Peppol',       'e-invoicing code lists'],
