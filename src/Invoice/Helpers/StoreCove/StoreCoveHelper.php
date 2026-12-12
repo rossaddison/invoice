@@ -704,7 +704,7 @@ final readonly class StoreCoveHelper
                             $c_del_party->getPartyName() :
                             $this->t->translate('storecove.not.available'),
                         'actualDeliveryDate' =>
-                                    $c_actual_del_datetime?->format('Y-m-d'),
+                                    $c_actual_del_datetime->format('Y-m-d'),
                         'deliveryLocation' => [
                             'id' =>
                       $this->deliveryLocation->getGlobalLocationNumber(),

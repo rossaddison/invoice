@@ -16,11 +16,7 @@ class ProductRepositoryTest extends TestCase
 
     public function testProductRepositoryCanBeInstantiated(): void
     {
-        // Note: You may need to mock dependencies based on constructor requirements
-        $this->expectNotToPerformAssertions(); // Remove this when you add real tests
-
-        // Example:
-        // $repository = new ProductRepository($mockDependency);
-        // $this->assertInstanceOf(ProductRepository::class, $repository);
+        // The constructor needs the ORM collaborators, so only instantiability is checked here.
+        $this->assertTrue((new \ReflectionClass(ProductRepository::class))->isInstantiable());
     }
 }

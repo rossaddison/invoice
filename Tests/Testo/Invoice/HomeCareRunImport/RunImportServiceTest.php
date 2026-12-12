@@ -152,8 +152,10 @@ final class RunImportServiceTest
         });
         $items = $this->mock(InvItemService::class);
         $items->shouldReceive('addInvItemProduct')->andReturnUsing(
-            static function (InvItem $_item, array $body) use (&$log): void {
+            static function (InvItem $_item, array $body) use (&$log): int {
                 $log[] = 'item:product' . (string) $body['product_id'] . ':price' . (string) $body['price'];
+
+                return 1;
             }
         );
         $recalc = $this->mock(InvRecalculator::class);

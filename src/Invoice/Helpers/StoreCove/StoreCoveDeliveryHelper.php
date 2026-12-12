@@ -152,9 +152,9 @@ final readonly class StoreCoveDeliveryHelper
     /**
      * @param Inv $invoice
      * @param DelRepo $delRepo
-     * @return DateTime|null
+     * @return DateTime
      */
-    public function actualDeliveryDate(Inv $invoice, DelRepo $delRepo): ?DateTime
+    public function actualDeliveryDate(Inv $invoice, DelRepo $delRepo): DateTime
     {
         $invoice_id = $invoice->reqId();
         $dateSupplied = DateTime::createFromImmutable($invoice->getDateSupplied());
