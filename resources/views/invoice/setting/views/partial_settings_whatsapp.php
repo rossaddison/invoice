@@ -206,6 +206,27 @@ echo H::openTag('div', $row); //1
         'value' => H::encode($body[$templateName])
        ]);
        echo H::openTag('br');
+       $inviteTemplateName = 'settings[whatsapp_invite_template_name]';
+       echo H::openTag('label', ['for' => $inviteTemplateName]);
+        echo $translator->translate('whatsapp.business.cloud.api.invite.template.name');
+       echo H::closeTag('label');
+       $body[$inviteTemplateName] = $s->getSetting('whatsapp_invite_template_name');
+       echo H::openTag('input', [
+        'type' => 'text',
+        'name' => $inviteTemplateName,
+        'id' => $inviteTemplateName,
+        'class' => 'form-select',
+        'value' => H::encode($body[$inviteTemplateName])
+       ]);
+       echo H::openTag('br');
+       foreach (['whatsapp_invoice_template_name' => 'whatsapp.business.cloud.api.invoice.template.name', 'whatsapp_invoice_copy_template_name' => 'whatsapp.business.cloud.api.invoice.copy.template.name'] as $invoiceKey => $invoiceLabel) {
+        $invoiceField = 'settings[' . $invoiceKey . ']';
+        echo H::openTag('label', ['for' => $invoiceField]);
+         echo $translator->translate($invoiceLabel);
+        echo H::closeTag('label');
+        echo H::input('text', $invoiceField, $s->getSetting($invoiceKey), ['id' => $invoiceField, 'class' => 'form-select']);
+        echo H::openTag('br');
+       }
        $templateLanguage = 'settings[whatsapp_template_language]';
        echo H::openTag('label', ['for' => $templateLanguage]);
         echo $translator->translate('whatsapp.business.cloud.api.template.language');
@@ -321,3 +342,35 @@ echo H::openTag('div', $row); //1
   echo H::closeTag('div'); //3
  echo H::closeTag('div'); //2
 echo H::closeTag('div'); //1
+
+$smsField = static function (string $key, string $labelKey, string $type) use ($s, $translator): void {
+    $name = 'settings[' . $key . ']';
+    $value = $s->getSetting($key);
+    if ('password' === $type && '' !== $value) {
+        $value = (string) $s->decode($value);
+    }
+    echo H::openTag('div', ['class' => 'mb-3']);
+    echo H::tag('label', $translator->translate($labelKey), ['for' => $name]);
+    echo H::input($type, $name, $value, ['id' => $name, 'class' => 'form-select']);
+    if ('password' === $type) {
+        echo H::hiddenInput('settings[' . $key . '_field_is_password]', '1');
+    }
+    echo H::closeTag('div');
+};
+echo H::openTag('div', $row);
+ echo H::openTag('div', $colMd8);
+  echo H::openTag('div', $panel);
+   echo H::tag('div', $translator->translate('homecare.invite.sms.send'), $panelHead);
+   echo H::openTag('div', $panelBody);
+    echo H::hiddenInput('settings[enable_sms]', '0');
+    echo H::openTag('div', $checkbox);
+     echo H::checkbox('settings[enable_sms]', '1', ['class' => 'form-check-input', 'id' => 'enable_sms', 'checked' => '1' === $s->getSetting('enable_sms')]);
+     echo H::tag('label', $translator->translate('sms.settings.enable'), ['class' => 'form-check-label', 'for' => 'enable_sms']);
+    echo H::closeTag('div');
+    $smsField('sms_twilio_account_sid', 'sms.settings.account.sid', 'text');
+    $smsField('sms_twilio_auth_token', 'sms.settings.auth.token', 'password');
+    $smsField('sms_from', 'sms.settings.from', 'text');
+   echo H::closeTag('div');
+  echo H::closeTag('div');
+ echo H::closeTag('div');
+echo H::closeTag('div');

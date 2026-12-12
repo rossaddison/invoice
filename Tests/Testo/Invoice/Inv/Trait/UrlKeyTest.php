@@ -76,8 +76,11 @@ final class UrlKeyTest
         return $reader;
     }
 
-    private function makeHarness(WebViewRenderer&m\MockInterface $webViewRenderer, User $activeUser): InvUrlKeyHarness
-    {
+    private function makeHarness(
+        WebViewRenderer&m\MockInterface $webViewRenderer,
+        User $activeUser,
+        ?SessionInterface $sessionOverride = null,
+    ): InvUrlKeyHarness {
         /** @var WebControllerService&m\MockInterface $webService */
         $webService = m::mock(WebControllerService::class);
         $webService->shouldReceive('getNotFoundResponse')->andReturn(m::mock(Response::class));
@@ -91,11 +94,15 @@ final class UrlKeyTest
         $translator = m::mock(TranslatorInterface::class);
         $translator->shouldReceive('translate')->andReturnUsing(static fn (string $key) => $key);
 
-        /** @var SessionInterface&m\MockInterface $session */
-        $session = m::mock(SessionInterface::class);
-        $session->shouldReceive('getId')->andReturn('test-session-id');
-        $session->shouldReceive('get')->with('tfa_verified')->andReturn(true);
-        $session->shouldReceive('set')->with('inv_id', m::type('int'));
+        if ($sessionOverride === null) {
+            /** @var SessionInterface&m\MockInterface $session */
+            $session = m::mock(SessionInterface::class);
+            $session->shouldReceive('getId')->andReturn('test-session-id');
+            $session->shouldReceive('get')->with('tfa_verified')->andReturn(true);
+            $session->shouldReceive('set')->with('inv_id', m::type('int'));
+        } else {
+            $session = $sessionOverride;
+        }
 
         /** @var SettingRepository&m\MockInterface $sR */
         $sR = m::mock(SettingRepository::class);
@@ -248,6 +255,143 @@ final class UrlKeyTest
         $result = $this->makeHarness($webViewRenderer, $activeUser)
             ->urlKey($urlKey, $gateway, $language, $currentUser, $repos, $ud);
         Assert::same($result, $response);
+    }
+
+    public function publicUrlKeyIsNotFoundForAnUnknownKey(): void
+    {
+        /** @var InvRepo&m\MockInterface $iR */
+        $iR = m::mock(InvRepo::class);
+        $iR->shouldReceive('repoUrlKeyGuestLoaded')->once()->with('no-such-key')->andReturn(null);
+        $iR->shouldNotReceive('save');
+
+        $repos = new InvUrlKeyRepoDeps(
+            $iR,
+            m::mock(IAR::class),
+            m::mock(IIAR::class),
+            m::mock(IIR::class),
+            m::mock(ITRR::class),
+            m::mock(CFR::class),
+        );
+        $ud = new InvUrlKeyUserDeps(
+            m::mock(UR::class),
+            m::mock(UCR::class),
+            m::mock(UIR::class),
+            m::mock(PMR::class),
+            m::mock(UPR::class),
+            m::mock(ACIIR::class),
+            m::mock(AssetManager::class),
+            m::mock(Aliases::class),
+        );
+        /** @var WebViewRenderer&m\MockInterface $webViewRenderer */
+        $webViewRenderer = m::mock(WebViewRenderer::class);
+        $webViewRenderer->shouldNotReceive('render');
+
+        $harness = $this->makeHarness($webViewRenderer, m::mock(User::class));
+        $harness->publicUrlKey('no-such-key', 'en', $repos, $ud);
+
+        Assert::same($harness->activeUserCalls, []);
+    }
+
+    public function publicUrlKeyRendersMaskedAndWritesNothing(): void
+    {
+        $urlKey = 'test-url-key';
+        $invId = 7;
+        $clientId = 3;
+        $issuerId = 9;
+
+        /** @var Inv&m\MockInterface $inv */
+        $inv = m::mock(Inv::class);
+        $inv->shouldReceive('reqId')->andReturn($invId);
+        $inv->shouldReceive('reqClientId')->andReturn($clientId);
+        $inv->shouldReceive('reqUserId')->andReturn($issuerId);
+        // sent: the logged-in route would mark it viewed here, the public link must not
+        $inv->shouldReceive('reqStatusId')->andReturn(2);
+        $inv->shouldReceive('getPaymentMethod')->andReturn(0);
+        $inv->shouldReceive('getDateDue')->andReturn(new \DateTimeImmutable('+30 days'));
+        $inv->shouldReceive('getClient')->andReturn(null);
+
+        /** @var InvRepo&m\MockInterface $iR */
+        $iR = m::mock(InvRepo::class);
+        $iR->shouldReceive('repoUrlKeyGuestLoaded')->once()->with($urlKey)->andReturn($inv);
+        $iR->shouldNotReceive('save');
+
+        /** @var IAR&m\MockInterface $iaR */
+        $iaR = m::mock(IAR::class);
+        $iaR->shouldReceive('repoInvAmountCount')->with($invId)->andReturn(1);
+        /** @var InvAmount&m\MockInterface $invAmount */
+        $invAmount = m::mock(InvAmount::class);
+        $invAmount->shouldReceive('getBalance')->andReturn(25.0);
+        $invAmount->shouldReceive('getTotal')->andReturn(100.0);
+        $invAmount->shouldReceive('getPaid')->andReturn(75.0);
+        $iaR->shouldReceive('repoInvquery')->with($invId)->andReturn($invAmount);
+
+        /** @var IIR&m\MockInterface $iiR */
+        $iiR = m::mock(IIR::class);
+        $iiR->shouldReceive('repoInvquery')->with($invId)->andReturn($this->entityReaderOf([]));
+        /** @var ITRR&m\MockInterface $itrR */
+        $itrR = m::mock(ITRR::class);
+        $itrR->shouldReceive('repoCount')->with($invId)->andReturn(1);
+        $itrR->shouldReceive('repoInvquery')->with($invId)->andReturn($this->entityReaderOf([]));
+        /** @var CFR&m\MockInterface $cfR */
+        $cfR = m::mock(CFR::class);
+        $cfR->shouldReceive('repoTablequery')->with('inv_custom')->andReturn($this->entityReaderOf([]));
+        $cfR->shouldReceive('repoTablequery')->with('client_custom')->andReturn($this->entityReaderOf([]));
+        $repos = new InvUrlKeyRepoDeps($iR, $iaR, m::mock(IIAR::class), $iiR, $itrR, $cfR);
+
+        /** @var UIR&m\MockInterface $uiR */
+        $uiR = m::mock(UIR::class);
+        /** @var UserInv&m\MockInterface $userInv */
+        $userInv = m::mock(UserInv::class);
+        $userInv->shouldReceive('getActive')->andReturn(true);
+        // asked for the invoice's issuer, never the customer's own user
+        $uiR->shouldReceive('repoUserInvUserIdquery')->with($issuerId)->andReturn($userInv);
+        $uiR->shouldReceive('repoUserInvUserIdcount')->with($issuerId)->andReturn(1);
+
+        /** @var AssetManager&m\MockInterface $assetManager */
+        $assetManager = m::mock(AssetManager::class);
+        $assetManager->shouldReceive('getUrl')->twice()->andReturn('https://example.test/bootstrap.min.css');
+        /** @var Aliases&m\MockInterface $aliases */
+        $aliases = m::mock(Aliases::class);
+        $aliases->shouldReceive('get')->once()->with('@root')->andReturn(dirname(__DIR__, 5));
+
+        $ud = new InvUrlKeyUserDeps(
+            m::mock(UR::class),
+            m::mock(UCR::class),
+            $uiR,
+            m::mock(PMR::class),
+            m::mock(UPR::class),
+            m::mock(ACIIR::class),
+            $assetManager,
+            $aliases,
+        );
+
+        /** @var WebViewRenderer&m\MockInterface $webViewRenderer */
+        $webViewRenderer = m::mock(WebViewRenderer::class);
+        $webViewRenderer->shouldReceive('renderPartialAsString')->once()
+            ->with(
+                '//invoice/template/invoice/public/Invoice_Web',
+                m::on(static fn (array $p): bool => ($p['maskPersonalData'] ?? null) === true
+                    && ($p['userInv'] ?? null) === $userInv),
+            )
+            ->andReturn('<html></html>');
+        /** @var Response&m\MockInterface $response */
+        $response = m::mock(Response::class);
+        $response->shouldReceive('withHeader')->once()->with('Cache-Control', 'no-store')->andReturnSelf();
+        $response->shouldReceive('withHeader')->once()->with('X-Robots-Tag', 'noindex, nofollow')->andReturnSelf();
+        $response->shouldReceive('withHeader')->once()->with('Referrer-Policy', 'no-referrer')->andReturnSelf();
+        $webViewRenderer->shouldReceive('render')->once()->with('url_key', m::type('array'))->andReturn($response);
+
+        // no expectations at all: any session write or read by the public route fails the test
+        /** @var SessionInterface&m\MockInterface $session */
+        $session = m::mock(SessionInterface::class);
+        $session->shouldReceive('getId')->andReturn('test-session-id');
+        $session->shouldReceive('get')->with('tfa_verified')->andReturn(true);
+
+        $harness = $this->makeHarness($webViewRenderer, m::mock(User::class), $session);
+        $result = $harness->publicUrlKey($urlKey, 'en', $repos, $ud);
+
+        Assert::same($result, $response);
+        Assert::same($harness->activeUserCalls, []);
     }
 }
 

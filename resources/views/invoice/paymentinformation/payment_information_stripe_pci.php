@@ -39,6 +39,8 @@ use Yiisoft\Html\Html as H;
  * @var string $companyLogo
  * @var string $json_encoded_items
  * @var string $inv_url_key
+ * @var string $return_route route Stripe returns the customer to
+ * @var bool $maskPersonalData true on the page opened from a sent invoice link, which has no login
  * @var string $partial_client_address
  * @var string $payment_method
  * @var string $pci_client_publishable_key
@@ -66,12 +68,15 @@ if ($disable_form === false) {
            echo H::openTag('div', ['class' => 'col-8']);
             echo $translator->translate('online.payment.for.invoice') . ' # ';
             echo H::encode($invoice->getNumber() ?? '') . ' => '
-             . H::encode($invoice->getClient()?->getClientName() ?? '') . ' '
-             . H::encode($invoice->getClient()?->getClientSurname() ?? '') . ' '
+             . H::encode($maskPersonalData
+                 ? $clientHelper->formatClientMasked($invoice->getClient())
+                 : $clientHelper->formatClient($invoice->getClient())) . ' '
              . $numberHelper->formatCurrency($balance);
            echo H::closeTag('div');
           echo H::closeTag('div');
          echo H::closeTag('h2');
+         // the PDF routes need a login: not offered on the page opened from an invoice link
+         if (!$maskPersonalData) {
          echo H::openTag('a', [
              'href' => $urlGenerator->generate('inv/pdfDownloadIncludeCf',
                      ['url_key' => $inv_url_key]),
@@ -94,6 +99,7 @@ if ($disable_form === false) {
                   . '=>' . $translator->translate('no')
                   . ' ' . $translator->translate('custom.fields');
          echo H::closeTag('a');
+         }
         echo H::closeTag('div');
         echo H::tag('br');
         echo H::tag('Div', H::tag('H4', $title));
@@ -126,7 +132,9 @@ if ($disable_form === false) {
                     . ': ' . $numberHelper->formatCurrency($balance);
            echo H::closeTag('span');
           echo H::closeTag('button');
-          echo H::encode($clientHelper->formatClient($client_on_invoice));
+          echo H::encode($maskPersonalData
+              ? $clientHelper->formatClientMasked($client_on_invoice)
+              : $clientHelper->formatClient($client_on_invoice));
           echo $partial_client_address;
           echo H::tag('br');
           echo H::openTag('div', ['class' => 'table-responsive']);
@@ -211,7 +219,7 @@ echo H::tag('div', '', [
     'data-publishable-key' => $pci_client_publishable_key,
     'data-client-secret'   => $client_secret,
     'data-return-url'      => $urlGenerator->generateAbsolute(
-        'paymentinformation/stripeComplete',
+        $return_route,
         ['url_key' => $inv_url_key],
     ),
     'class' => 'd-none',

@@ -573,6 +573,46 @@ trait SettingTooltipTrait
                 'where' => 'src/Invoice/Enum/BusinessType.php, src/ViewInjection/LayoutViewInjection.php,'
                 . ' src/Invoice/WindowCleaning/WindowCleaningPreset.php and resources/views/layout/invoice.php.',
             ],
+            'whatsapp_invite_template_name' => [
+                'why' => 'The Meta-approved WhatsApp message template that carries a HomeCare'
+                . ' invitation link. Its body takes {{1}} the customer\'s first name and {{2}} the'
+                . ' link. Leave blank to hide the Send on WhatsApp button on the invitation screen.',
+                'where' => 'src/Invoice/HomeCareInvitation/HomeCareInvitationWhatsApp.php and'
+                . ' src/Invoice/Helpers/WhatsApp/WhatsAppService.php.',
+            ],
+            'whatsapp_invoice_template_name' => [
+                'why' => 'The Meta-approved WhatsApp template that sends a HomeCare customer\'s first invoice'
+                . ' link. Its body takes {{1}} the customer\'s first name and {{2}} the invoice link. Leave'
+                . ' blank to hide the Send the invoice on WhatsApp button on the invitation screen.',
+                'where' => 'src/Invoice/HomeCareInvitation/HomeCareInvoiceNotice.php.',
+            ],
+            'whatsapp_invoice_copy_template_name' => [
+                'why' => 'The Meta-approved WhatsApp template that sends a copy of that invoice link to the'
+                . ' customer\'s relative, only when the customer agreed on the confirm page. Its body takes'
+                . ' {{1}} the relative\'s name, {{2}} the customer\'s first name and {{3}} the invoice link.'
+                . ' Leave blank and no copies are sent.',
+                'where' => 'src/Invoice/HomeCareInvitation/HomeCareInvoiceNotice.php.',
+            ],
+            'enable_sms' => [
+                'why' => 'Switches on sending a HomeCare invitation link as a text message (Twilio),'
+                . ' the fallback for a customer without WhatsApp. It also needs the Twilio Account SID,'
+                . ' Auth Token and a Send from number or sender name.',
+                'where' => 'src/Invoice/Helpers/Sms/SmsService.php and'
+                . ' src/Invoice/HomeCareInvitation/HomeCareInvitationSms.php.',
+            ],
+            'sms_twilio_account_sid' => [
+                'why' => 'The Twilio Account SID (starts AC) used to send HomeCare invitation text messages.',
+                'where' => 'src/Invoice/Helpers/Sms/SmsService.php.',
+            ],
+            'sms_twilio_auth_token' => [
+                'why' => 'The Twilio Auth Token for that account. Stored encoded.',
+                'where' => 'src/Invoice/Helpers/Sms/SmsService.php.',
+            ],
+            'sms_from' => [
+                'why' => 'Who the text message is sent from: a Twilio number in international form, or an'
+                . ' alphanumeric sender name where the destination country allows one.',
+                'where' => 'src/Invoice/Helpers/Sms/SmsService.php.',
+            ],
             'services_offered' => [
                 'why' => 'The services the business offers (window cleaning, bin'
                 . ' cleaning, hedge cutting ...), as a comma-separated list of'
@@ -598,7 +638,7 @@ trait SettingTooltipTrait
                 . ' away instead of accepting new signups, and the front page'
                 . ' hides its link. No (the default) leaves signup open. Use Yes'
                 . ' for a business that has stopped taking new home-care'
-                . ' customers through self-signup, without switching off Home'
+                . ' customers through self-signup, or that adds customers by invitation (/homecare-invite) instead, without switching off Home'
                 . ' Care for existing clients. This is NOT the Home Care master'
                 . ' switch (the HomeCare tab\'s auto-invoice setting) and has no'
                 . ' effect on QR scans or the Generate Dwellings button. For'

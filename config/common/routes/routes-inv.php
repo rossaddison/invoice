@@ -3,12 +3,94 @@
 declare(strict_types=1);
 
 use App\Auth\Permissions;
+use App\Invoice\HomeCareInvitation\HomeCareInvitationController;
+use App\Invoice\HomeCareInvitation\HomeCareInviteConfirmController;
 use App\Invoice\Inv\InvController;
+use App\Invoice\PaymentInformation\PublicInvoicePayController;
+use App\Middleware\RateLimiter;
 use App\Middleware\RoutePermission;
 use Yiisoft\Http\Method;
 use Yiisoft\Router\Route;
 
 return [
+    // The invoice link sent by WhatsApp or SMS. Not under RoutePermission::invoiceGroup(): the person it is sent
+    // to has no account or password. Secured by the 32-character random url_key in the address, not RBAC, and it
+    // shows the customer's name and phone masked. Throttled on GET: 30 per 60 s per real IP, 300 across everyone.
+    Route::get('/invoice-link/{url_key}')
+        ->middleware(RateLimiter::globalAnyMethod(300))
+        ->middleware(RateLimiter::perIpAnyMethod(30, 'public_invoice_link'))
+        ->action([InvController::class, 'publicUrlKey'])
+        ->name('inv/publicUrlKey'),
+    // Pay that invoice by Stripe from the same link, and where Stripe sends the customer back. The invoice is only
+    // ever marked paid by the signed Stripe webhook, never by these two pages. Same throttling as above.
+    Route::get('/invoice-link/{url_key}/pay')
+        ->middleware(RateLimiter::globalAnyMethod(300))
+        ->middleware(RateLimiter::perIpAnyMethod(30, 'public_invoice_pay'))
+        ->action([PublicInvoicePayController::class, 'stripe'])
+        ->name('inv/publicStripePay'),
+    Route::get('/invoice-link/{url_key}/paid')
+        ->middleware(RateLimiter::globalAnyMethod(300))
+        ->middleware(RateLimiter::perIpAnyMethod(30, 'public_invoice_paid'))
+        ->action([PublicInvoicePayController::class, 'stripeDone'])
+        ->name('inv/publicStripeDone'),
+    // The customer taps the link sent by WhatsApp to confirm the house: no account. Secured by the random token in the
+    // address. A GET only shows the house and a button; the POST confirms.
+    Route::methods([Method::GET, Method::POST], '/homecare-invite/confirm/{token}')
+        ->middleware(RateLimiter::globalAnyMethod(300))
+        ->middleware(RateLimiter::perIpAnyMethod(30, 'homecare_invite_confirm'))
+        ->action([HomeCareInviteConfirmController::class, 'confirm'])
+        ->name('homecareinvite/confirm'),
+    // Staff side, for admin and the cleaner's phone.
+    RoutePermission::invoiceGroup(
+        Route::get('/homecare-invite')
+            ->middleware(RoutePermission::check(Permissions::INVITE_CUSTOMER))
+            ->action([HomeCareInvitationController::class, 'index'])
+            ->name('homecareinvite/index'),
+        Route::get('/homecare-invite/streets')
+            ->middleware(RoutePermission::check(Permissions::INVITE_CUSTOMER))
+            ->action([HomeCareInvitationController::class, 'streets'])
+            ->name('homecareinvite/streets'),
+        Route::get('/homecare-invite/houses/{family_id:\d+}')
+            ->middleware(RoutePermission::check(Permissions::INVITE_CUSTOMER))
+            ->action([HomeCareInvitationController::class, 'houses'])
+            ->name('homecareinvite/houses'),
+        Route::methods([Method::GET, Method::POST], '/homecare-invite/new/{dwelling_id:\d+}')
+            ->middleware(RoutePermission::check(Permissions::INVITE_CUSTOMER))
+            ->action([HomeCareInvitationController::class, 'invite'])
+            ->name('homecareinvite/invite'),
+        Route::get('/homecare-invite/view/{id:\d+}')
+            ->middleware(RoutePermission::check(Permissions::INVITE_CUSTOMER))
+            ->action([HomeCareInvitationController::class, 'view'])
+            ->name('homecareinvite/view'),
+        Route::methods([Method::GET, Method::POST], '/homecare-invite/in-person/{id:\d+}')
+            ->middleware(RoutePermission::check(Permissions::INVITE_CUSTOMER))
+            ->action([HomeCareInvitationController::class, 'inPerson'])
+            ->name('homecareinvite/inPerson'),
+        Route::post('/homecare-invite/send/{id:\d+}')
+            ->middleware(RoutePermission::check(Permissions::INVITE_CUSTOMER))
+            ->action([HomeCareInvitationController::class, 'send'])
+            ->name('homecareinvite/send'),
+        Route::post('/homecare-invite/send-sms/{id:\d+}')
+            ->middleware(RoutePermission::check(Permissions::INVITE_CUSTOMER))
+            ->action([HomeCareInvitationController::class, 'sendSms'])
+            ->name('homecareinvite/sendSms'),
+        Route::post('/homecare-invite/invoice/{id:\d+}')
+            ->middleware(RoutePermission::check(Permissions::INVITE_CUSTOMER))
+            ->action([HomeCareInvitationController::class, 'retryInvoice'])
+            ->name('homecareinvite/retryInvoice'),
+        Route::post('/homecare-invite/send-invoice/{id:\d+}')
+            ->middleware(RoutePermission::check(Permissions::INVITE_CUSTOMER))
+            ->action([HomeCareInvitationController::class, 'sendInvoice'])
+            ->name('homecareinvite/sendInvoice'),
+        Route::post('/homecare-invite/renew/{id:\d+}')
+            ->middleware(RoutePermission::check(Permissions::INVITE_CUSTOMER))
+            ->action([HomeCareInvitationController::class, 'renew'])
+            ->name('homecareinvite/renew'),
+        Route::post('/homecare-invite/cancel/{id:\d+}')
+            ->middleware(RoutePermission::check(Permissions::INVITE_CUSTOMER))
+            ->action([HomeCareInvitationController::class, 'cancel'])
+            ->name('homecareinvite/cancel'),
+    ),
     RoutePermission::invoiceGroup(
         Route::methods([Method::GET, Method::POST], '/inv/pdfDashboardIncludeCf/{id}')
                 ->middleware(RoutePermission::check(Permissions::VIEW_INV))

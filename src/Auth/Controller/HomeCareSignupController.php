@@ -6,13 +6,11 @@ namespace App\Auth\Controller;
 
 use App\Auth\AuthService;
 use App\Auth\Form\HomeCareSignupForm;
-use App\Auth\HomeCareAreaPlaceholder;
 use App\Auth\HomeCareHouseDecision;
 use App\Auth\HomeCareSignupEmailService;
 use App\Auth\SignupLanguage;
 use App\Auth\Trait\ClassList;
 use App\Auth\Trait\TurnstileVerification;
-use App\Infrastructure\Persistence\CategorySecondary\CategorySecondary;
 use App\Infrastructure\Persistence\Client\Client;
 use App\Infrastructure\Persistence\Dwelling\Dwelling;
 use App\Infrastructure\Persistence\HomeCarePendingSignup\HomeCarePendingSignup;
@@ -326,31 +324,22 @@ final class HomeCareSignupController
     }
 
     /**
-     * Resolves (and possibly creates) the CategorySecondary, then the
-     * Family, then the Dwelling (house number under that street), then the
-     * TaxRate/Unit — in that exact order, since resolveSecondaryCategoryId()
-     * may create a new CategorySecondary row as a side effect that must
-     * happen regardless of whether TaxRate/Unit later turn out to be
-     * missing (mirrors the original unsplit ordering).
-     *
-     * HomeCareSignupForm's street/building-number fields stay free text —
-     * this resolves them against existing Family/Dwelling rows (or creates
-     * new ones) rather than requiring the customer to pick from a
-     * pre-populated list. Called before createClient() (unlike the old
-     * single-Product flow, which ran this from inside provisionInvoice(),
-     * after the Client already existed) so the resolved Dwelling can be set
-     * on the Client at creation time via Client::setDwellingId().
+     * Finds the Dwelling the signup names among the ones staff have already entered, then the TaxRate/Unit. It no longer creates a
+     * street or a dwelling: the form refuses an unknown address, and an address deleted since then ends here, on 'address_unknown'.
+     * Called before createClient() so the Dwelling can be set on the Client at creation time via Client::setDwellingId().
      *
      * @return Response|array{dwelling: Dwelling, taxRate: TaxRate, unit: Unit}
      */
     private function resolveDwellingForSignup(HomeCarePendingSignup $pending, HomeCareSignupConfirmDeps $d): Response|array
     {
-        $categorySecondaryId = $this->resolveSecondaryCategoryId($pending, $d);
-        if ($categorySecondaryId === null) {
-            return $this->renderConfirmed('setup_incomplete');
+        $dwelling = $d->knownAddress->find(
+            $pending->getStreet(),
+            $pending->getBuildingNumber(),
+            $pending->getSecondaryCategoryId(),
+        );
+        if ($dwelling === null) {
+            return $this->renderConfirmed('address_unknown');
         }
-        $family = $d->familyService->findOrCreateByStreetName($pending->getStreet(), $categorySecondaryId);
-        $dwelling = $d->dwellingService->findOrCreateDwelling($family->reqId(), $pending->getBuildingNumber());
         $taxRate = $d->trR->repoFirstByIdQuery();
         $unit = $d->unR->repoFirstByIdQuery();
         if ($taxRate === null || $unit === null) {
@@ -463,45 +452,6 @@ final class HomeCareSignupController
         $d->invRecalculator->recalculate($invId);
 
         return $invId;
-    }
-
-    /**
-     * Resolves the pending signup's chosen secondary category to a concrete
-     * CategorySecondary id. When the customer picked
-     * `NEW_AREA_SECONDARY_CATEGORY_ID` (no existing option matched their
-     * area), uses the placeholder CategorySecondary that already holds a street
-     * of that name (so a second resident of the same house meets the first), or
-     * else auto-creates one — named `not_set_yet_<timestamp>` so it's
-     * unmistakably a placeholder — under the lowest-id CategoryPrimary, for
-     * staff to file and rename later.
-     * Returns null only if there is no CategoryPrimary at all to file it
-     * under (unconfigured install), signalling the caller to bail out.
-     */
-    private function resolveSecondaryCategoryId(HomeCarePendingSignup $pending, HomeCareSignupConfirmDeps $d): ?int
-    {
-        $categorySecondaryId = $pending->getSecondaryCategoryId();
-        if ($categorySecondaryId !== HomeCareSignupForm::NEW_AREA_SECONDARY_CATEGORY_ID) {
-            return $categorySecondaryId;
-        }
-        return $d->areaPlaceholder->existingFor($pending->getStreet()) ?? $this->createPlaceholderArea($d);
-    }
-
-    /**
-     * A new "not set yet" placeholder area under the lowest-id CategoryPrimary, or null when there is no CategoryPrimary at all
-     * to file it under (an unconfigured install).
-     */
-    private function createPlaceholderArea(HomeCareSignupConfirmDeps $d): ?int
-    {
-        $categoryPrimary = $d->cpR->repoFirstByIdQuery();
-        if ($categoryPrimary === null) {
-            return null;
-        }
-        $categorySecondary = new CategorySecondary();
-        $d->categorySecondaryService->saveCategorySecondary($categorySecondary, [
-            'category_primary_id' => (string) $categoryPrimary->reqId(),
-            'name' => HomeCareAreaPlaceholder::NAME_PREFIX . time(),
-        ]);
-        return $categorySecondary->reqId();
     }
 
     /**

@@ -51,6 +51,14 @@
             <!-- Same reason as src/Bookkeeping above: covered only by the Testo test
                  Tests/Testo/Config/PurchaseEntryDiConfigTest.php, never by PHPUnit. -->
             <file>./src/Invoice/PurchaseEntry/PurchaseEntryRepositoryFactory.php</file>
+            <!-- The HomeCare invitation route, its Cycle entity, the SMS sender, the public invoice pay controller and
+                 the known-address lookup are covered only by Testo tests (Tests/Testo), never PHPUnit, so PHPUnit's
+                 coverage.xml lists their method lines as 0 and SonarCloud counts those as uncovered. Same reason as above. -->
+            <directory>./src/Invoice/HomeCareInvitation</directory>
+            <directory>./src/Infrastructure/Persistence/HomeCareInvitation</directory>
+            <directory>./src/Invoice/Helpers/Sms</directory>
+            <file>./src/Invoice/PaymentInformation/PublicInvoicePayController.php</file>
+            <file>./src/Auth/HomeCareKnownAddress.php</file>
         </exclude>
     </source>
 </phpunit>

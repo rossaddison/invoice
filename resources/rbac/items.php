@@ -15,6 +15,7 @@ return [
             'edit.client.peppol',
             'entry.to.base.controller',
             'manage.hmrc',
+            'invite.customer',
         ],
     ],
     [
@@ -49,7 +50,8 @@ return [
         // inv/guest. Deliberately narrower than observer: no view.payment
         // (payment info isn't relevant to the worker) and no
         // edit.user.inv/edit.client.peppol (edit-type permissions, not
-        // relevant to a read-only field role).
+        // relevant to a read-only field role). invite.customer lets them invite a customer and confirm it in
+        // person at the door.
         'name' => 'worker',
         'type' => 'role',
         'updated_at' => 1784151222,
@@ -57,6 +59,7 @@ return [
         'children' => [
             'view.inv',
             'entry.to.base.controller',
+            'invite.customer',
         ],
     ],
     [
@@ -106,5 +109,11 @@ return [
         'type' => 'permission',
         'updated_at' => 1784151222,
         'created_at' => 1784151222,
+    ],
+    [
+        'name' => 'invite.customer',
+        'type' => 'permission',
+        'updated_at' => 1797000000,
+        'created_at' => 1797000000,
     ],
 ];
