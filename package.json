@@ -15,7 +15,7 @@
     "libphonenumber-js": "^1.13.18"
   },
   "devDependencies": {
-    "@babel/core": "8.1.5",
+    "@babel/core": "8.1.7",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.65.2",
     "@types/node": "^26.6.11",
