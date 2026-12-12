@@ -129,6 +129,7 @@ final class SettingController extends BaseController
         SettingTabIndexDeps $deps,
         PhpVersionCheckService $phpVersionCheckService,
         FastRouteGenerator $urlFastRouteGenerator,
+        LocalePolicy $localePolicy,
         #[Query('active')]
         ?string $active = null,
     ): Response {
@@ -279,6 +280,10 @@ final class SettingController extends BaseController
             // two-factor-authentication
             'tfa' => $this->webViewRenderer->renderPartialAsString($p . 'two_factor_authentication'),
             'turnstile' => $this->webViewRenderer->renderPartialAsString($p . 'turnstile'),
+            'security' => $this->webViewRenderer->renderPartialAsString($p . 'security', [
+                'locale_keys' => $localePolicy->supported(),
+                'enabled_locales' => $localePolicy->enabled(),
+            ]),
             'system_updates' => $this->webViewRenderer->renderPartialAsString($p . 'system_updates', [
                 'phpVersionCheckResult' => $phpVersionCheckService->getCached(),
             ]),
@@ -294,7 +299,11 @@ final class SettingController extends BaseController
                 return $errorResponse;
             }
             $this->flashMessage('info', $this->translator->translate('settings.successfully.saved'));
-            return $this->webService->getRedirectResponse('setting/tabIndex');
+            // back to the same language, unless the Security tab has just switched it off
+            return $this->webService->getRedirectResponse(
+                'setting/tabIndex',
+                LocalePolicy::redirectArguments($settings, (string) $this->session->get('_language')),
+            );
         }
         return $this->webViewRenderer->render('//invoice/setting/tab_index', $parameters);
     }

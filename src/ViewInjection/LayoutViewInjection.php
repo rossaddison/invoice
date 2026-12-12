@@ -13,6 +13,7 @@ use App\Invoice\Company\CompanyRepository;
 use App\Invoice\CompanyPrivate\CompanyPrivateRepository;
 use App\Invoice\AppConstants;
 use App\Invoice\Enum\BusinessType;
+use App\Invoice\Setting\LocalePolicy;
 use App\Invoice\Setting\SettingRepository;
 use App\Invoice\UserInv\UserInvRepository;
 // Yiisoft
@@ -43,6 +44,7 @@ final readonly class LayoutViewInjection implements LayoutParametersInjectionInt
         private CurrentRoute $currentRoute,
         private Manager $manager,
         private UserInvRepository $userInvRepository,
+        private LocalePolicy $localePolicy,
     ) {
     }
 
@@ -76,6 +78,10 @@ final readonly class LayoutViewInjection implements LayoutParametersInjectionInt
             . 'px;'
             . ' color: black;',
         ];
+        if ($this->localePolicy->linksNofollow()) {
+            // Settings > Security: a crawler that follows every language link reaches each page once per language
+            $itemFontArray['rel'] = 'nofollow';
+        }
 
         $flags = $this->settingRepository->getLocaleFlags();
         $flagImg = static fn (string $code): string
@@ -182,9 +188,28 @@ final readonly class LayoutViewInjection implements LayoutParametersInjectionInt
             'splitterRegion' => $localeSplitter->region(),
             'localeFlags'       => $flags,
             'currentLocaleFlag' => $currentLocaleFlag,
-            ...$this->buildLocaleDropdownItemsAtoO($argLang, $siteIndex, $itemFontArray, $fl),
-            ...$this->buildLocaleDropdownItemsPtoZ($argLang, $siteIndex, $itemFontArray, $fl),
+            ...$this->onlyAllowedLocaleItems([
+                ...$this->buildLocaleDropdownItemsAtoO($argLang, $siteIndex, $itemFontArray, $fl),
+                ...$this->buildLocaleDropdownItemsPtoZ($argLang, $siteIndex, $itemFontArray, $fl),
+            ]),
         ];
+    }
+
+    /**
+     * Settings > Security: with the restriction on, a language that is not ticked is not offered, so the link is
+     * not there to follow.
+     *
+     * @param array<string, DropdownItem> $items
+     * @return array<string, DropdownItem>
+     */
+    private function onlyAllowedLocaleItems(array $items): array
+    {
+        foreach (array_keys($items) as $name) {
+            if (!$this->localePolicy->allows(LocalePolicy::localeKeyOf($name))) {
+                $items[$name] = DropdownItem::link('', visible: false);
+            }
+        }
+        return $items;
     }
 
     /**

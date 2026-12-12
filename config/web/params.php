@@ -12,6 +12,7 @@ use Yiisoft\Session\SessionMiddleware;
 use Yiisoft\User\Login\Cookie\CookieLoginMiddleware;
 use App\Middleware\ContentSecurityPolicyMiddleware;
 use App\Middleware\CsrfExemptMiddleware;
+use App\Middleware\EnabledLocaleMiddleware;
 use App\Middleware\PageOutOfRangeMiddleware;
 use App\Middleware\SecurityHeadersMiddleware;
 use App\Middleware\SessionIdleTimeout;
@@ -93,6 +94,7 @@ return [
         CsrfExemptMiddleware::class,
         CookieMiddleware::class,
         CookieLoginMiddleware::class,
+        EnabledLocaleMiddleware::class,
         Locale::class,
         PageOutOfRangeMiddleware::class,
         Router::class,

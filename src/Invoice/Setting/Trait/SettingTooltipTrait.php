@@ -682,6 +682,27 @@ trait SettingTooltipTrait
                 . ' invoice can be transferred to an ERP system. ',
                 'where' => 'src/Invoice/Libraries and src/Invoice/Helpers/ZugFerdHelper',
             ],
+            'locale_links_nofollow' => [
+                'why' => 'Yes adds rel="nofollow" to every language link in the navbar\'s language dropdown. A crawler'
+                . ' that follows each of those links reaches every page once per language, and each visit is logged,'
+                . ' so a bot wave multiplies. Well-behaved crawlers stop following them; a badly-behaved bot ignores'
+                . ' the hint, which is what the restriction below is for. No (the default) leaves the links as they'
+                . ' were.',
+                'where' => 'src/ViewInjection/LayoutViewInjection.php and src/Invoice/Setting/LocalePolicy.php.',
+            ],
+            'restrict_locales' => [
+                'why' => 'Yes serves only the languages ticked below, plus English which is always served: a URL in'
+                . ' any other language, such as /de/inv/guest, answers 404, and its link is taken out of the'
+                . ' dropdown. Nothing ticked serves every language, so switching this on cannot lock the site out.'
+                . ' No (the default) serves every language.',
+                'where' => 'src/Middleware/EnabledLocaleMiddleware.php, src/ViewInjection/LayoutViewInjection.php'
+                . ' and src/Invoice/Setting/LocalePolicy.php.',
+            ],
+            'enabled_locales' => [
+                'why' => 'The languages served when the restriction above is on. Saved as a comma-separated list of'
+                . ' the codes used in the URL, for example ru,pt-BR. English is always served whatever is ticked.',
+                'where' => 'src/Invoice/Setting/LocalePolicy.php and partial_settings_security.php.',
+            ],
         ];
     }
 
