@@ -15,6 +15,30 @@ final readonly class CompanyPrivateService
     ) {
     }
 
+    /** Request key => setter on the model, for the values that are written only when they are in the request. */
+    private const array INT_SETTERS = [
+        'company_id' => 'setCompanyId',
+        'logo_width' => 'setLogoWidth',
+        'logo_height' => 'setLogoHeight',
+        'logo_margin' => 'setLogoMargin',
+    ];
+
+    private const array STRING_SETTERS = [
+        'vat_id' => 'setVatId',
+        'tax_code' => 'setTaxCode',
+        'iban' => 'setIban',
+        'bacs_sort_code' => 'setBacsSortCode',
+        'bacs_account_number' => 'setBacsAccountNumber',
+        'gln' => 'setGln',
+        'rcc' => 'setRcc',
+        'logo_filename' => 'setLogoFilename',
+    ];
+
+    private const array DATE_SETTERS = [
+        'start_date' => 'setStartDate',
+        'end_date' => 'setEndDate',
+    ];
+
     /**
      * @param CompanyPrivate $model
      * @param array $array
@@ -24,48 +48,21 @@ final readonly class CompanyPrivateService
         array $array
     ): void {
         $this->persist($model, $array);
-        isset($array['company_id']) ?
-            $model->setCompanyId((int) $array['company_id']) : '';
-        isset($array['vat_id']) ?
-            $model->setVatId((string) $array['vat_id']) : '';
-        isset($array['tax_code']) ?
-            $model->setTaxCode((string) $array['tax_code']) : '';
-        isset($array['iban']) ?
-            $model->setIban((string) $array['iban']) : '';
-        isset($array['bacs_sort_code']) ?
-            $model->setBacsSortCode((string) $array['bacs_sort_code']) : '';
-        isset($array['bacs_account_number']) ?
-            $model->setBacsAccountNumber((string) $array['bacs_account_number']) : '';
-        isset($array['gln']) ?
-            $model->setGln((string) $array['gln']) : '';
-        isset($array['rcc']) ?
-            $model->setRcc((string) $array['rcc']) : '';
-        isset($array['logo_filename']) ?
-            $model->setLogoFilename(
-                (string) $array['logo_filename']
-            ) : '';
-        isset($array['logo_width']) ?
-            $model->setLogoWidth((int) $array['logo_width']) : '';
-        isset($array['logo_height']) ?
-            $model->setLogoHeight((int) $array['logo_height']) : '';
-        isset($array['logo_margin']) ?
-            $model->setLogoMargin((int) $array['logo_margin']) : '';
-        $datetime_start_date = new \DateTime();
-        isset($array['start_date']) ?
-            $model->setStartDate(
-                $datetime_start_date::createFromFormat(
-                    'Y-m-d',
-                    (string) $array['start_date']
-                ) ?: null
-            ) : '';
-        $datetime_end_date = new \DateTime();
-        isset($array['end_date']) ?
-            $model->setEndDate(
-                $datetime_end_date::createFromFormat(
-                    'Y-m-d',
-                    (string) $array['end_date']
-                ) ?: null
-            ) : '';
+        foreach (self::INT_SETTERS as $key => $setter) {
+            if (isset($array[$key])) {
+                $model->$setter((int) $array[$key]);
+            }
+        }
+        foreach (self::STRING_SETTERS as $key => $setter) {
+            if (isset($array[$key])) {
+                $model->$setter((string) $array[$key]);
+            }
+        }
+        foreach (self::DATE_SETTERS as $key => $setter) {
+            if (isset($array[$key])) {
+                $model->$setter(\DateTime::createFromFormat('Y-m-d', (string) $array[$key]) ?: null);
+            }
+        }
         $this->repository->save($model);
     }
 

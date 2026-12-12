@@ -75,11 +75,8 @@ final class HomeCareFirstInvoice
     {
         $taxRate = $this->taxRates->repoFirstByIdQuery();
         $unit = $this->units->repoFirstByIdQuery();
-        if (null === $taxRate || null === $unit) {
-            return null;
-        }
         $ownerId = $this->ownerId($invitation->getCreatedByUserId());
-        if (null === $ownerId) {
+        if (null === $taxRate || null === $unit || null === $ownerId) {
             return null;
         }
         $user = $this->users->findById($ownerId);
@@ -88,12 +85,17 @@ final class HomeCareFirstInvoice
         if ($invId <= 0) {
             return null;
         }
-        $this->productClients->syncFromInvItems($client->reqId(), [$product->reqId()]);
+        $this->finish($invId, $client->reqId(), $product->reqId(), $invitation, $now);
+        return $invId;
+    }
+
+    private function finish(int $invId, int $clientId, int $productId, HomeCareInvitation $invitation, \DateTimeImmutable $now): void
+    {
+        $this->productClients->syncFromInvItems($clientId, [$productId]);
         $this->recalculator->recalculate($invId);
         if (HomeCareSignupForm::PAYMENT_HAVE_PAID_CASH === $invitation->getPaymentOption()) {
             $this->recordCashPayment($invId, $now);
         }
-        return $invId;
     }
 
     /** The admin who made the invitation, else the lowest-numbered admin; null when there is no admin at all. */

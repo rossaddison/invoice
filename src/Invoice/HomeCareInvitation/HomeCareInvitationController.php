@@ -302,12 +302,12 @@ final class HomeCareInvitationController extends BaseController
         }
         if (Method::POST === $request->getMethod()) {
             $result = $this->invoiceNotice->send($invitation, new \DateTimeImmutable());
-            $this->flash->add(
-                $result->failed() ? 'danger' : 'success',
-                $result->failed()
-                    ? $this->translator->translate('homecare.invite.invoice.send.failed') . ' ' . (string) $result->error
-                    : $this->translator->translate(true === $result->relativeSent ? 'homecare.invite.invoice.send.both' : 'homecare.invite.invoice.send.customer'),
-            );
+            if ($result->failed()) {
+                $this->flash->add('danger', $this->translator->translate('homecare.invite.invoice.send.failed') . ' ' . (string) $result->error);
+            } else {
+                $key = true === $result->relativeSent ? 'homecare.invite.invoice.send.both' : 'homecare.invite.invoice.send.customer';
+                $this->flash->add('success', $this->translator->translate($key));
+            }
         }
         return $this->webService->getRedirectResponse('homecareinvite/view', ['id' => $id]);
     }

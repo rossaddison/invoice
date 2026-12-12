@@ -38,8 +38,7 @@ return [
     ),
     IdentityRepositoryInterface::class => static function (ContainerInterface $container): RepositoryInterface {
         $orm = $container->get(ORMInterface::class);
-        $repository = $orm->getRepository(Identity::class);
-        return $repository;
+        return $orm->getRepository(Identity::class);
     },
     CookieMiddleware::class => static fn (
         CookieLogin $cookieLogin,
