@@ -92,13 +92,24 @@ return [
     'yiisoft/log-target-file' => [
         'fileTarget' => [
             'file' => '@runtime/logs/app.log',
-            'levels' => [
-                LogLevel::EMERGENCY,
-                LogLevel::ERROR,
-                LogLevel::WARNING,
-                LogLevel::INFO,
-                LogLevel::DEBUG,
-            ],
+            /**
+             * INFO and DEBUG only while YII_DEBUG is 'true': the framework writes debug lines on every request
+             * (e.g. the Locale middleware's "Locale 'ru' found in URL."), so a bot wave floods the log and
+             * makes the rotator rename its files over and over. Warnings and above are always kept.
+             */
+            'levels' => ($_ENV['YII_DEBUG'] ?? '') === 'true'
+                ? [
+                    LogLevel::EMERGENCY,
+                    LogLevel::ERROR,
+                    LogLevel::WARNING,
+                    LogLevel::INFO,
+                    LogLevel::DEBUG,
+                ]
+                : [
+                    LogLevel::EMERGENCY,
+                    LogLevel::ERROR,
+                    LogLevel::WARNING,
+                ],
             'dirMode' => 0o755,
             'fileMode' => null,
         ],
