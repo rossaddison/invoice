@@ -13,6 +13,7 @@ use App\Service\WebControllerService;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Yiisoft\Data\Paginator\OffsetPaginator;
+use Yiisoft\Input\Http\Attribute\Parameter\Query;
 use Yiisoft\Http\Method;
 use Yiisoft\Router\CurrentRoute;
 use Yiisoft\Session\Flash\Flash;
@@ -50,10 +51,15 @@ final class ItemLookupController extends BaseController
     /**
      * @param ItemLookupRepository $itemlookupRepository
      */
-    public function index(ItemLookupRepository $itemlookupRepository): \Psr\Http\Message\ResponseInterface
-    {
+    public function index(
+        ItemLookupRepository $itemlookupRepository,
+        #[Query('page')]
+        ?string $queryPage = null,
+    ): \Psr\Http\Message\ResponseInterface {
         $itemLookups = $this->itemlookups($itemlookupRepository);
-        $paginator = (new OffsetPaginator($itemLookups));
+        $paginator = (new OffsetPaginator($itemLookups))
+            ->withPageSize($this->sR->positiveListLimit())
+            ->withCurrentPage(max(1, (int) $queryPage));
         $parameters = [
             'paginator' => $paginator,
             'alert' => $this->alert(),

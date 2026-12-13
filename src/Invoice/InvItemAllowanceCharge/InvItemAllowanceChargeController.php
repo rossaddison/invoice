@@ -16,6 +16,7 @@ use App\Service\WebControllerService;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Yiisoft\Data\Paginator\OffsetPaginator;
+use Yiisoft\Input\Http\Attribute\Parameter\Query;
 use Yiisoft\Http\Method;
 use Yiisoft\Router\CurrentRoute;
 use Yiisoft\Session\Flash\Flash;
@@ -95,15 +96,23 @@ final class InvItemAllowanceChargeController extends BaseController
     /**
      * Related logic: see ...www\invoice\resources\views\invoice\inv\partial_item_table.php search ... Make sure to fill
      */
-    public function index(Request $request, InvItemAllowanceChargeRepository $iiacR): Response
-    {
+    public function index(
+        Request $request,
+        InvItemAllowanceChargeRepository $iiacR,
+        #[Query('page')]
+        ?string $queryPage = null,
+    ): Response {
         /** @var array{inv_item_id?: string} $params */
         $params = $request->getQueryParams();
         $inv_item_id = $params['inv_item_id'] ?? '';
         $this->flashMessage('info', $this->translator->translate('peppol.allowance.or.charge.inherit.inv'));
         // retrieve all the allowances or charges associated with the inv_item_id
         $invoice_item_allowances_or_charges = $iiacR->repoInvItemquery((int) $inv_item_id);
-        $paginator = (new OffsetPaginator($invoice_item_allowances_or_charges));
+        $paginator = (new OffsetPaginator(
+            $invoice_item_allowances_or_charges,
+        ))
+            ->withPageSize($this->sR->positiveListLimit())
+            ->withCurrentPage(max(1, (int) $queryPage));
         $parameters = [
             'alert' => $this->alert(),
             'inv_item_id' => $inv_item_id,

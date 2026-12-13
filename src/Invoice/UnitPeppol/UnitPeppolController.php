@@ -15,6 +15,7 @@ use App\Service\WebControllerService;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Yiisoft\Data\Paginator\OffsetPaginator;
+use Yiisoft\Input\Http\Attribute\Parameter\Query;
 use Yiisoft\Http\Method;
 use Yiisoft\Router\CurrentRoute;
 use Yiisoft\Session\Flash\Flash;
@@ -100,9 +101,16 @@ final class UnitPeppolController extends BaseController
      * @param UnitPeppolRepository $unitpeppolRepository
      * @return Response
      */
-    public function index(UnitPeppolRepository $unitpeppolRepository): Response
-    {
-        $paginator = new OffsetPaginator($this->unitpeppols($unitpeppolRepository));
+    public function index(
+        UnitPeppolRepository $unitpeppolRepository,
+        #[Query('page')]
+        ?string $queryPage = null,
+    ): Response {
+        $paginator = (new OffsetPaginator(
+            $this->unitpeppols($unitpeppolRepository),
+        ))
+            ->withPageSize($this->sR->positiveListLimit())
+            ->withCurrentPage(max(1, (int) $queryPage));
         $parameters = [
             'alert' => $this->alert(),
             'unitpeppols' => $this->unitpeppols($unitpeppolRepository),

@@ -20,6 +20,7 @@ use Yiisoft\Session\SessionInterface;
 use Yiisoft\Translator\TranslatorInterface;
 use Yiisoft\FormModel\FormHydrator;
 use Yiisoft\Data\Paginator\OffsetPaginator;
+use Yiisoft\Input\Http\Attribute\Parameter\Query;
 use Yiisoft\Yii\View\Renderer\WebViewRenderer;
 
 final class MerchantController extends BaseController
@@ -43,11 +44,16 @@ final class MerchantController extends BaseController
     /**
      * @param MerchantRepository $merchantRepository
      */
-    public function index(MerchantRepository $merchantRepository): \Psr\Http\Message\ResponseInterface
-    {
+    public function index(
+        MerchantRepository $merchantRepository,
+        #[Query('page')]
+        ?string $queryPage = null,
+    ): \Psr\Http\Message\ResponseInterface {
         $canEdit = $this->rbac();
         $merchants = $this->merchants($merchantRepository);
-        $paginator = (new OffsetPaginator($merchants));
+        $paginator = (new OffsetPaginator($merchants))
+            ->withPageSize($this->sR->positiveListLimit())
+            ->withCurrentPage(max(1, (int) $queryPage));
         $parameters = [
             'canEdit' => $canEdit,
             'paginator' => $paginator,

@@ -15,6 +15,7 @@ use App\Service\WebControllerService;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Yiisoft\Data\Paginator\OffsetPaginator;
+use Yiisoft\Input\Http\Attribute\Parameter\Query;
 use Yiisoft\FormModel\FormHydrator;
 use Yiisoft\Http\Method;
 use Yiisoft\Router\CurrentRoute;
@@ -163,10 +164,15 @@ final class AllowanceChargeController extends BaseController
      * @param AllowanceChargeRepository $allowanceChargeRepository
      * @return Response
      */
-    public function index(AllowanceChargeRepository $allowanceChargeRepository): Response
-    {
+    public function index(
+        AllowanceChargeRepository $allowanceChargeRepository,
+        #[Query('page')]
+        ?string $queryPage = null,
+    ): Response {
         $allowanceCharges = $allowanceChargeRepository->findAllPreloaded();
-        $paginator = (new OffsetPaginator($allowanceCharges));
+        $paginator = (new OffsetPaginator($allowanceCharges))
+            ->withPageSize($this->sR->positiveListLimit())
+            ->withCurrentPage(max(1, (int) $queryPage));
         $parameters = [
             'canEdit' => $this->userService->hasPermission(Permissions::EDIT_INV) ?
                 true : false,

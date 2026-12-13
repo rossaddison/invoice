@@ -11,6 +11,7 @@ use Yiisoft\Html\Tag\Form;
 use Yiisoft\Html\Tag\I;
 use Yiisoft\Yii\DataView\GridView\Column\DataColumn;
 use Yiisoft\Yii\DataView\GridView\GridView;
+use Yiisoft\Yii\DataView\YiiRouter\UrlCreator;
 
 /**
  * @var App\Infrastructure\Persistence\Upload\Upload $upload
@@ -112,7 +113,9 @@ $toolbarString =  new Form()->post($urlGenerator->generate('upload/index'))->csr
     .  new Div()->addClass('float-end m-3')->content($toolbarReset)->encode(false)->render()
     .  new Form()->close();
 
+// No URL creator: page links would be "#page=N".
 echo GridView::widget()
+    ->urlCreator(new UrlCreator($urlGenerator))
 ->accessibility(true)
 ->bodyRowAttributes(['class' => 'align-middle'])
 ->columns(...$columns)

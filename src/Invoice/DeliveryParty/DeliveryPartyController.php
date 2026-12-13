@@ -13,6 +13,7 @@ use App\Service\WebControllerService;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Yiisoft\Data\Paginator\OffsetPaginator;
+use Yiisoft\Input\Http\Attribute\Parameter\Query;
 use Yiisoft\FormModel\FormHydrator;
 use Yiisoft\Http\Method;
 use Yiisoft\Router\CurrentRoute;
@@ -74,10 +75,15 @@ final class DeliveryPartyController extends BaseController
      * @param DeliveryPartyRepository $deliverypartyRepository
      * @return Response
      */
-    public function index(DeliveryPartyRepository $deliverypartyRepository): Response
-    {
+    public function index(
+        DeliveryPartyRepository $deliverypartyRepository,
+        #[Query('page')]
+        ?string $queryPage = null,
+    ): Response {
         $deliveryparties = $this->deliveryparties($deliverypartyRepository);
-        $paginator = (new OffsetPaginator($deliveryparties));
+        $paginator = (new OffsetPaginator($deliveryparties))
+            ->withPageSize($this->sR->positiveListLimit())
+            ->withCurrentPage(max(1, (int) $queryPage));
         $parameters = [
             'canEdit' => $this->rbac(),
             'paginator' => $paginator,

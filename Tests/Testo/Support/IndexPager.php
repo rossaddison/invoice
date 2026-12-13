@@ -77,6 +77,7 @@ final class IndexPager
         $settings = TypedMock::of(SettingRepository::class);
         $settings->shouldReceive('positiveListLimit')->andReturn(self::SETTING_LIST_LIMIT);
         $settings->shouldReceive('getSetting')->andReturn((string) self::SETTING_LIST_LIMIT);
+        $settings->shouldReceive('gridSummary')->andReturn('');
         $this->settings = $settings;
 
         $page = TypedMock::of(Response::class);
@@ -145,9 +146,12 @@ final class IndexPager
         }
         if (ServerRequestInterface::class === $typeName) {
             $request = (new Psr17Factory())->createServerRequest('GET', '/');
+            // the item lists are opened for one invoice or quote item
+            $query = ['inv_item_id' => '1', 'quote_item_id' => '1'];
             if (null !== $queryPage) {
-                $request = $request->withQueryParams(['page' => $queryPage]);
+                $query['page'] = $queryPage;
             }
+            $request = $request->withQueryParams($query);
             return null === $routePage ? $request : $request->withAttribute('page', $routePage);
         }
         if (SettingRepository::class === $typeName) {
@@ -166,8 +170,13 @@ final class IndexPager
     {
         $reader = TypedMock::of(EntityReader::class);
         $reader->shouldReceive('read')->andReturn([]);
+        $reader->shouldReceive('withSort')->andReturnSelf();
         $repository = TypedMock::of($class);
-        $repository->shouldReceive('findAllPreloaded')->andReturn($reader);
+        // the readers the list controllers ask their repository for
+        $methods = ['findAllPreloaded', 'repoInvItemquery', 'repoQuoteItemquery'];
+        foreach ($methods as $method) {
+            $repository->shouldReceive($method)->andReturn($reader);
+        }
         return $repository;
     }
 }

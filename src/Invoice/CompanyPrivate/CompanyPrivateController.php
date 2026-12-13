@@ -17,6 +17,7 @@ use Psr\Http\Message\ServerRequestInterface as Request;
 use Psr\Http\Message\UploadedFileInterface;
 use RuntimeException;
 use Yiisoft\Data\Paginator\OffsetPaginator;
+use Yiisoft\Input\Http\Attribute\Parameter\Query;
 use Yiisoft\FormModel\FormHydrator;
 use Yiisoft\Http\Method;
 use Yiisoft\Router\CurrentRoute;
@@ -57,10 +58,17 @@ final class CompanyPrivateController extends BaseController
     /**
      * @param CompanyPrivateRepository $companyprivateRepository
      */
-    public function index(CompanyPrivateRepository $companyprivateRepository): \Psr\Http\Message\ResponseInterface
-    {
+    public function index(
+        CompanyPrivateRepository $companyprivateRepository,
+        #[Query('page')]
+        ?string $queryPage = null,
+    ): \Psr\Http\Message\ResponseInterface {
         $canEdit = $this->rbac();
-        $paginator = new OffsetPaginator($this->companyprivates($companyprivateRepository));
+        $paginator = (new OffsetPaginator(
+            $this->companyprivates($companyprivateRepository),
+        ))
+            ->withPageSize($this->sR->positiveListLimit())
+            ->withCurrentPage(max(1, (int) $queryPage));
         $parameters = [
             'canEdit' => $canEdit,
             'paginator' => $paginator,
