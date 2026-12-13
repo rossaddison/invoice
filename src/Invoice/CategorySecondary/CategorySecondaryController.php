@@ -75,12 +75,16 @@ final class CategorySecondaryController extends BaseController
     }
 
     public function index(
+        Request $request,
         CategorySecondaryRepository $categorySecondaryRepository,
         sR $settingRepository,
         #[RouteArgument('page')]
         int $page = 1,
     ): Response {
         $categorySecondary = $categorySecondaryRepository->findAllPreloaded();
+        // Page links are ?page=N: the query wins over the route.
+        $query = $request->getQueryParams();
+        $page = isset($query['page']) ? (int) $query['page'] : $page;
         $currentPageNeverZero = $page > 0 ? $page : 1;
         $paginator = (new OffsetPaginator($categorySecondary))
             ->withPageSize($settingRepository->positiveListLimit())

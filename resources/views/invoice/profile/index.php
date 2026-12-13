@@ -13,6 +13,7 @@ use Yiisoft\Yii\DataView\GridView\Column\ActionButton;
 use Yiisoft\Yii\DataView\GridView\Column\ActionColumn;
 use Yiisoft\Yii\DataView\GridView\Column\DataColumn;
 use Yiisoft\Yii\DataView\GridView\GridView;
+use Yiisoft\Yii\DataView\YiiRouter\UrlCreator;
 use Yiisoft\Router\CurrentRoute;
 
 /**
@@ -105,7 +106,9 @@ $toolbarString =  new Form()->post($urlGenerator->generate('profile/index'))->cs
         .  new Div()->addClass('float-end m-3')->content($toolbarReset)->encode(false)->render()
         .  new Form()->close();
 
+// No URL creator: page links would be "#page=N".
 echo GridView::widget()
+  ->urlCreator(new UrlCreator($urlGenerator))
 ->accessibility(true)
 ->bodyRowAttributes(['class' => 'align-middle'])
 ->tableAttributes(['class' => 'table table-striped text-center h-75','id' => 'table-profile'])

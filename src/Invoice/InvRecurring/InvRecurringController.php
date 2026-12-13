@@ -32,6 +32,7 @@ use Yiisoft\DataResponse\ResponseFactory\DataResponseFactoryInterface;
 use Yiisoft\Http\Method;
 use Yiisoft\Json\Json;
 use Yiisoft\Mailer\MailerInterface;
+use Yiisoft\Input\Http\Attribute\Parameter\Query;
 use Yiisoft\Router\CurrentRoute;
 use Yiisoft\Session\Flash\Flash;
 use Yiisoft\Session\SessionInterface;
@@ -73,9 +74,13 @@ final class InvRecurringController extends BaseController
      * @param CurrentRoute $currentRoute
      * @param IRR $irR
      */
-    public function index(CurrentRoute $currentRoute, IRR $irR): \Psr\Http\Message\ResponseInterface
-    {
-        $pageNum = (int) $currentRoute->getArgument('page', '1');
+    public function index(
+        CurrentRoute $currentRoute,
+        IRR $irR,
+        #[Query('page')]
+        ?string $queryPage = null,
+    ): \Psr\Http\Message\ResponseInterface {
+        $pageNum = (int) ($queryPage ?? $currentRoute->getArgument('page', '1'));
         $currentPageNeverZero = $pageNum > 0 ? $pageNum : 1;
         $paginator = (new OffsetPaginator($irR->findAllPreloaded()))
         ->withPageSize($this->sR->positiveListLimit())

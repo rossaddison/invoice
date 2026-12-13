@@ -1,0 +1,71 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\PHPUnit\Invoice;
+
+use App\Invoice\CategoryPrimary\CategoryPrimaryController;
+use App\Invoice\CategorySecondary\CategorySecondaryController;
+use App\Invoice\FromDropDown\FromDropDownController;
+use App\Invoice\Group\GroupController;
+use App\Invoice\InvRecurring\InvRecurringController;
+use App\Invoice\PaymentPeppol\PaymentPeppolController;
+use App\Invoice\PostalAddress\PostalAddressController;
+use App\Invoice\ProductProperty\ProductPropertyController;
+use App\Invoice\Profile\ProfileController;
+use App\Invoice\Unit\UnitController;
+use App\Invoice\Worker\WorkerController;
+use Mockery as m;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+use Tests\Testo\Support\IndexPager;
+
+/**
+ * The index pagers: the grid links to ?page=N, so each list must show the page the query names,
+ * the route's page when the query names none, and page 1 when neither does.
+ *
+ * The same checks run under Testo (Tests/Testo/Invoice/IndexPagingTest.php); this copy exists because
+ * SonarCloud counts a method's declaration lines from PHPUnit coverage only.
+ */
+final class IndexPagingTest extends TestCase
+{
+    #[\Override]
+    protected function tearDown(): void
+    {
+        m::close();
+        parent::tearDown();
+    }
+
+    /**
+     * @return array<string, array{class-string}>
+     */
+    public static function controllers(): array
+    {
+        return [
+            'CategoryPrimary' => [CategoryPrimaryController::class],
+            'CategorySecondary' => [CategorySecondaryController::class],
+            'FromDropDown' => [FromDropDownController::class],
+            'Group' => [GroupController::class],
+            'InvRecurring' => [InvRecurringController::class],
+            'PaymentPeppol' => [PaymentPeppolController::class],
+            'PostalAddress' => [PostalAddressController::class],
+            'ProductProperty' => [ProductPropertyController::class],
+            'Profile' => [ProfileController::class],
+            'Unit' => [UnitController::class],
+            'Worker' => [WorkerController::class],
+        ];
+    }
+
+    /**
+     * @param class-string $controllerClass
+     */
+    #[DataProvider('controllers')]
+    public function testTheListShowsThePageTheQueryNames(string $controllerClass): void
+    {
+        $pager = new IndexPager();
+        $this->assertSame(3, $pager->pageShown($controllerClass, '3', null), 'the query page');
+        $this->assertSame(2, $pager->pageShown($controllerClass, null, '2'), 'the route page');
+        $this->assertSame(3, $pager->pageShown($controllerClass, '3', '2'), 'the query beats the route');
+        $this->assertSame(1, $pager->pageShown($controllerClass, null, null), 'page 1 by default');
+    }
+}

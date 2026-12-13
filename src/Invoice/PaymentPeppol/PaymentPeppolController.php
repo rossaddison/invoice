@@ -19,6 +19,7 @@ use Psr\Http\Message\ServerRequestInterface as Request;
 use Yiisoft\Data\Paginator\OffsetPaginator;
 use Yiisoft\Data\Paginator\PageToken;
 use Yiisoft\Http\Method;
+use Yiisoft\Input\Http\Attribute\Parameter\Query;
 use Yiisoft\Router\CurrentRoute;
 use Yiisoft\Router\HydratorAttribute\RouteArgument;
 use Yiisoft\Session\Flash\Flash;
@@ -110,9 +111,11 @@ final class PaymentPeppolController extends BaseController
      */
     public function index(
         CurrentRoute $routeCurrent,
-        PaymentPeppolRepository $paymentpeppolRepository
+        PaymentPeppolRepository $paymentpeppolRepository,
+        #[Query('page')]
+        ?string $queryPage = null,
     ): Response {
-        $page = (int) $routeCurrent->getArgument('page', '1');
+        $page = (int) ($queryPage ?? $routeCurrent->getArgument('page', '1'));
         $currentPageNeverZero = $page > 0 ? $page : 1;
         $paymentpeppols = $paymentpeppolRepository->findAllPreloaded();
         $paginator = (new OffsetPaginator($paymentpeppols))

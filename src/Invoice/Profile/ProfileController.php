@@ -15,6 +15,7 @@ use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Yiisoft\Data\Paginator\OffsetPaginator;
 use Yiisoft\Http\Method;
+use Yiisoft\Input\Http\Attribute\Parameter\Query;
 use Yiisoft\Router\CurrentRoute;
 use Yiisoft\Session\Flash\Flash;
 use Yiisoft\Session\SessionInterface;
@@ -43,9 +44,13 @@ final class ProfileController extends BaseController
     /**
      * @param ProfileRepository $profileRepository
      */
-    public function index(CurrentRoute $currentRoute, ProfileRepository $profileRepository): \Psr\Http\Message\ResponseInterface
-    {
-        $page = (int) $currentRoute->getArgument('page', '1');
+    public function index(
+        CurrentRoute $currentRoute,
+        ProfileRepository $profileRepository,
+        #[Query('page')]
+        ?string $queryPage = null,
+    ): \Psr\Http\Message\ResponseInterface {
+        $page = (int) ($queryPage ?? $currentRoute->getArgument('page', '1'));
         $currentPageNeverZero = $page > 0 ? $page : 1;
         $canEdit = $this->rbac();
         $this->flashMessage('info', $this->translator->translate('profile.new'));

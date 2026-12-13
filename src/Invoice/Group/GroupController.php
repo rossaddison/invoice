@@ -15,6 +15,7 @@ use Psr\Http\Message\ServerRequestInterface as Request;
 use Yiisoft\Data\Paginator\OffsetPaginator as DataOffsetPaginator;
 use Yiisoft\Data\Paginator\PageToken;
 use Yiisoft\Http\Method;
+use Yiisoft\Input\Http\Attribute\Parameter\Query;
 use Yiisoft\Router\CurrentRoute;
 use Yiisoft\Session\Flash\Flash;
 use Yiisoft\Session\SessionInterface;
@@ -44,9 +45,13 @@ final class GroupController extends BaseController
      * @param GroupRepository $groupRepository
      * @param Request $request
      */
-    public function index(GroupRepository $groupRepository, Request $request): Response
-    {
-        $page = (int) $request->getAttribute('page', '1');
+    public function index(
+        GroupRepository $groupRepository,
+        Request $request,
+        #[Query('page')]
+        ?string $queryPage = null,
+    ): Response {
+        $page = (int) ($queryPage ?? $request->getAttribute('page', '1'));
         $currentPageNeverZero = $page > 0 ? $page : 1;
         $paginator = (new DataOffsetPaginator($this->groups($groupRepository)))
         ->withPageSize($this->sR->positiveListLimit())
