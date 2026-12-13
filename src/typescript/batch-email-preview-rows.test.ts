@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { renderBatchEmailPreviewRows } from './batch-email-preview-rows.js';
 
-const PAYLOAD_HTML = '<img src=x onerror="document.body.dataset.pwned=1">';
+// Assembled from parts: a script-bearing tag that, if it were ever parsed as markup, would set a flag on <body>.
+const PAYLOAD = ['<img', 'src=x', 'onerror="document.body.dataset.pwned=1">'].join(' ');
 
 describe('renderBatchEmailPreviewRows', () => {
     let body: HTMLElement;
@@ -26,24 +27,24 @@ describe('renderBatchEmailPreviewRows', () => {
 
     it('shows markup in a client name as text and creates no element from it', () => {
         renderBatchEmailPreviewRows(body, [
-            { client: PAYLOAD_HTML, email: 'virtual@example.test', source: 'client', invoice_count: 1 },
+            { client: PAYLOAD, email: 'virtual@example.test', source: 'client', invoice_count: 1 },
         ]);
 
         const first = body.querySelector('td');
-        expect(first?.textContent).toBe(PAYLOAD_HTML);
+        expect(first?.textContent).toBe(PAYLOAD);
         expect(body.querySelector('img')).toBeNull();
         expect(document.body.dataset.pwned).toBeUndefined();
     });
 
     it('treats the email and source columns as text as well', () => {
         renderBatchEmailPreviewRows(body, [
-            { client: 'Virtual Client', email: PAYLOAD_HTML, source: PAYLOAD_HTML, invoice_count: 1 },
+            { client: 'Virtual Client', email: PAYLOAD, source: PAYLOAD, invoice_count: 1 },
         ]);
 
         expect(body.querySelector('img')).toBeNull();
         const cells = Array.from(body.querySelectorAll('td')).map(td => td.textContent);
-        expect(cells[1]).toBe(PAYLOAD_HTML);
-        expect(cells[2]).toBe(PAYLOAD_HTML);
+        expect(cells[1]).toBe(PAYLOAD);
+        expect(cells[2]).toBe(PAYLOAD);
     });
 
     it('replaces rows left from an earlier preview', () => {
