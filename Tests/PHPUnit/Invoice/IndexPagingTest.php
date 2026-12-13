@@ -7,6 +7,7 @@ namespace Tests\PHPUnit\Invoice;
 use App\Invoice\AllowanceCharge\AllowanceChargeController;
 use App\Invoice\Company\CompanyController;
 use App\Invoice\CompanyPrivate\CompanyPrivateController;
+use App\Invoice\CustomField\CustomFieldController;
 use App\Invoice\DeliveryParty\DeliveryPartyController;
 use App\Invoice\GeneratorRelation\GeneratorRelationController;
 use App\Invoice\InvItemAllowanceCharge\InvItemAllowanceChargeController;
@@ -88,6 +89,7 @@ final class IndexPagingTest extends TestCase
             'AllowanceCharge' => [AllowanceChargeController::class],
             'Company' => [CompanyController::class],
             'CompanyPrivate' => [CompanyPrivateController::class],
+            'CustomField' => [CustomFieldController::class],
             'DeliveryParty' => [DeliveryPartyController::class],
             'GeneratorRelation' => [GeneratorRelationController::class],
             'InvItemAllowanceCharge' => [InvItemAllowanceChargeController::class],
