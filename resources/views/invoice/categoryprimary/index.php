@@ -105,7 +105,6 @@ $toolbarString =  new Form()->post($urlGenerator->generate('categoryprimary/inde
 
 $gridSummary = $s->gridSummary($paginator, $translator, (int) $s->getSetting('default.list.limit'), $translator->translate('plural'), '');
 
-// No URL creator: page links would be "#page=N".
 echo GridView::widget()
   ->urlCreator(new UrlCreator($urlGenerator))
   ->accessibility(true)

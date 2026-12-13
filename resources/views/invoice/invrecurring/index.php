@@ -145,7 +145,6 @@ $gridSummary = $s->gridSummary(
     $translator->translate('invoices'),
     '',
 );
-// No URL creator: page links would be "#page=N".
 echo GridView::widget()
   ->urlCreator(new UrlCreator($urlGenerator))
 ->accessibility(true)
