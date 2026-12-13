@@ -13,6 +13,7 @@ use Yiisoft\Yii\DataView\GridView\Column\ActionButton;
 use Yiisoft\Yii\DataView\GridView\Column\ActionColumn;
 use Yiisoft\Yii\DataView\GridView\Column\DataColumn;
 use Yiisoft\Yii\DataView\GridView\GridView;
+use Yiisoft\Yii\DataView\YiiRouter\UrlCreator;
 
 /**
  * @var App\Infrastructure\Persistence\CategorySecondary\CategorySecondary $categorysecondary
@@ -122,7 +123,9 @@ $toolbarString =  new Form()->post($urlGenerator->generate('categorysecondary/in
 
 $gridSummary = $s->gridSummary($paginator, $translator, (int) $s->getSetting('default_list_limit'), $translator->translate('plural'), '');
 
+// Without a URL creator the grid makes every page link "#page=N", which goes nowhere.
 echo GridView::widget()
+  ->urlCreator(new UrlCreator($urlGenerator))
   ->accessibility(true)
   ->bodyRowAttributes(['class' => 'align-middle'])
   ->tableAttributes(['class' => 'table table-striped text-center', 'id' => 'table-categorysecondary'])

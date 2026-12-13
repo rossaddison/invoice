@@ -16,6 +16,7 @@ use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Yiisoft\Data\Paginator\OffsetPaginator;
 use Yiisoft\Http\Method;
+use Yiisoft\Input\Http\Attribute\Parameter\Query;
 use Yiisoft\Router\CurrentRoute;
 use Yiisoft\Router\HydratorAttribute\RouteArgument;
 use Yiisoft\Session\Flash\Flash;
@@ -47,9 +48,11 @@ final class WorkerController extends BaseController
         CurrentRoute $currentRoute,
         WorkerRepository $workerRepository,
         CompanyRepository $companyRepository,
+        #[Query('page')]
+        ?string $queryPage = null,
     ): Response {
         $workers = $this->workers($workerRepository);
-        $pageNum = (int) $currentRoute->getArgument('page', '1');
+        $pageNum = (int) ($queryPage ?? $currentRoute->getArgument('page', '1'));
         $currentPageNeverZero = $pageNum > 0 ? $pageNum : 1;
         $paginator = (new OffsetPaginator($workers))
             ->withPageSize($this->sR->positiveListLimit())

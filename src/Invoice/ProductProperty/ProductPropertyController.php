@@ -15,6 +15,7 @@ use Psr\Http\Message\ServerRequestInterface as Request;
 use Yiisoft\Data\Paginator\OffsetPaginator;
 use Yiisoft\Data\Paginator\PageToken;
 use Yiisoft\Http\Method;
+use Yiisoft\Input\Http\Attribute\Parameter\Query;
 use Yiisoft\Router\CurrentRoute;
 use Yiisoft\Session\Flash\Flash;
 use Yiisoft\Session\SessionInterface;
@@ -85,9 +86,13 @@ final class ProductPropertyController extends BaseController
      * @param ProductPropertyRepository $productpropertyRepository
      * @return Response
      */
-    public function index(CurrentRoute $currentRoute, ProductPropertyRepository $productpropertyRepository): Response
-    {
-        $page = (int) $currentRoute->getArgument('page', '1');
+    public function index(
+        CurrentRoute $currentRoute,
+        ProductPropertyRepository $productpropertyRepository,
+        #[Query('page')]
+        ?string $queryPage = null,
+    ): Response {
+        $page = (int) ($queryPage ?? $currentRoute->getArgument('page', '1'));
         $currentPageNeverZero = $page > 0 ? $page : 1;
         $productproperty = $productpropertyRepository->findAllPreloaded();
         $paginator = (new OffsetPaginator($productproperty))

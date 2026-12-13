@@ -17,6 +17,7 @@ use Yiisoft\Data\Cycle\Reader\EntityReader;
 use Yiisoft\Data\Paginator\OffsetPaginator;
 use Yiisoft\Data\Paginator\PageToken;
 use Yiisoft\Http\Method;
+use Yiisoft\Input\Http\Attribute\Parameter\Query;
 use Yiisoft\Router\CurrentRoute;
 use Yiisoft\Router\FastRoute\UrlGenerator as FastRouteGenerator;
 use Yiisoft\Router\HydratorAttribute\RouteArgument;
@@ -125,7 +126,10 @@ final class PostalAddressController extends BaseController
         ClientRepository $cR,
         #[RouteArgument('page')]
         string $page = '1',
+        #[Query('page')]
+        ?string $queryPage = null,
     ): Response {
+        $page = $queryPage ?? $page;
         /** @psalm-var positive-int $currentPageNeverZero */
         $currentPageNeverZero = (int) $page > 0 ? (int) $page : 1;
         $postaladdresses = $this->postaladdresses($paR);

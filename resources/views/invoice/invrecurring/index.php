@@ -13,6 +13,7 @@ use Yiisoft\Yii\DataView\GridView\Column\ActionColumn;
 use Yiisoft\Yii\DataView\GridView\Column\ColumnInterface;
 use Yiisoft\Yii\DataView\GridView\Column\DataColumn;
 use Yiisoft\Yii\DataView\GridView\GridView;
+use Yiisoft\Yii\DataView\YiiRouter\UrlCreator;
 
 /**
  * @var App\Infrastructure\Persistence\InvRecurring\InvRecurring $invRecurring
@@ -144,7 +145,9 @@ $gridSummary = $s->gridSummary(
     $translator->translate('invoices'),
     '',
 );
+// Without a URL creator the grid makes every page link "#page=N", which goes nowhere.
 echo GridView::widget()
+  ->urlCreator(new UrlCreator($urlGenerator))
 ->accessibility(true)
 ->bodyRowAttributes(['class' => 'align-left'])
 ->tableAttributes(['class' => 'table table-striped table-responsive h-75', 'id' => 'table-invoice'])

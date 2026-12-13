@@ -84,12 +84,16 @@ final class CategoryPrimaryController extends BaseController
     }
 
     public function index(
+        Request $request,
         CategoryPrimaryRepository $categoryPrimaryRepository,
         sR $settingRepository,
         #[RouteArgument('page')]
         int $page = 1,
     ): Response {
         $categoryPrimary = $categoryPrimaryRepository->findAllPreloaded();
+        // The grid's page links are query-style (?page=N), so the query wins over the route argument.
+        $query = $request->getQueryParams();
+        $page = isset($query['page']) ? (int) $query['page'] : $page;
         $currentPageNeverZero = $page > 0 ? $page : 1;
         $paginator = (new OffsetPaginator($categoryPrimary))
         ->withPageSize($settingRepository->positiveListLimit())

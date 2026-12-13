@@ -10,6 +10,7 @@ use Yiisoft\Html\Tag\Form;
 use Yiisoft\Html\Tag\I;
 use Yiisoft\Yii\DataView\GridView\Column\DataColumn;
 use Yiisoft\Yii\DataView\GridView\GridView;
+use Yiisoft\Yii\DataView\YiiRouter\UrlCreator;
 
 /**
  * @var App\Invoice\Setting\SettingRepository $s
@@ -98,7 +99,9 @@ $toolbarString =  new Form()->post($urlGenerator->generate('productproperty/inde
         .  new Div()->addClass('float-end m-3')->content($toolbarReset)->encode(false)->render()
         .  new Form()->close();
 
+// Without a URL creator the grid makes every page link "#page=N", which goes nowhere.
 echo GridView::widget()
+  ->urlCreator(new UrlCreator($urlGenerator))
 ->accessibility(true)
 ->bodyRowAttributes(['class' => 'align-middle'])
 ->tableAttributes(['class' => 'table table-striped text-center h-99999999999999999', 'id' => 'table-productproperty'])
