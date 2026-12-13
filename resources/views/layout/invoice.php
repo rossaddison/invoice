@@ -792,10 +792,15 @@ if ((null !== $currentPath) && !$isGuest) {
                     . ((ini_get('max_execution_time')  == 400 ?
                     '✅' : '❌')), itemAttributes: $itemFontArray),
                 DropdownItem::text(
-                    'php.ini: (line 1788): opcache.jit (pref see nothing) = '
+                    'php.ini: (line 1788): opcache.jit (tracing) = '
                     . ((string) ini_get('opcache.jit') ?: 'unknown')
-                    . (((string) ini_get('opcache.jit')  == '' ?
+                    . (((string) ini_get('opcache.jit')  == 'tracing' ?
                     '✅' : '❌')), itemAttributes: $itemFontArray),
+                DropdownItem::text(
+                    'php.ini: (line 1789): opcache.jit_buffer_size (128M) = '
+                    . ((string) ini_get('opcache.jit_buffer_size') ?: 'unknown')
+                    . (((string) ini_get('opcache.jit_buffer_size')  == '128M' ?
+                    '✅' : '❌')), itemAttributes: $itemFontArray),    
                 DropdownItem::text(
                     'php.ini: (line 1791): opcache.enable (pref 1) = '
                     . ((string) ini_get('opcache.enable') ?: 'unknown')
