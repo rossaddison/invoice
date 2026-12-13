@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Tests\Testo\Invoice\HomeCareSchedule;
 
 use App\Infrastructure\Persistence\HomeCareAlias\HomeCareAlias;
+use App\Infrastructure\Persistence\CategorySecondary\CategorySecondary;
 use App\Infrastructure\Persistence\HomeCareRunDay\HomeCareRunDay;
+use App\Invoice\CategorySecondary\CategorySecondaryRepository;
 use App\Invoice\HomeCareSchedule\HomeCareAliasRepositoryInterface;
 use App\Invoice\HomeCareSchedule\HomeCareRunDayRepositoryInterface;
 use App\Invoice\HomeCareSchedule\RunCalendarService;
@@ -42,7 +44,12 @@ final class ScheduleImporterTest
         $dayRepo->shouldReceive('save')->andReturnUsing(static function (HomeCareRunDay $d) use (&$saved): void {
             $saved[] = $d;
         });
-        return new ScheduleImporter(new ScheduleNameMatcher($aliasRepo), new RunCalendarService($dayRepo));
+        /** @var CategorySecondaryRepository&m\MockInterface $subAreas */
+        $subAreas = m::mock(CategorySecondaryRepository::class);
+        $subAreas->shouldReceive('repoCategorySecondaryQuery')->andReturnUsing(
+            static fn (int $id): CategorySecondary => new CategorySecondary($id, 3, 'Sub area ' . $id),
+        );
+        return new ScheduleImporter(new ScheduleNameMatcher($aliasRepo), new RunCalendarService($dayRepo, $subAreas));
     }
 
     public function suggestMatchesWhatItIsCertainOfAndLeavesTheRestNull(): void
@@ -81,6 +88,7 @@ final class ScheduleImporterTest
         Assert::same(count($saved), 2);
         Assert::same($saved[0]->getRunDate(), '2026-11-02');
         Assert::same($saved[0]->getCategorySecondaryId(), 5);
+        Assert::same($saved[0]->getCategoryPrimaryId(), 3);
         Assert::same($saved[0]->getCrewWorkerIds(), [11, 12]);
         Assert::same($saved[1]->getCrewWorkerIds(), [11, 12]);
         Assert::same(count($aliases), 4);
