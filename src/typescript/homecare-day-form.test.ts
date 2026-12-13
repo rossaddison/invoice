@@ -121,7 +121,7 @@ describe('initHomeCareDayForm', () => {
         await vi.waitFor(() => expect(vi.mocked(fetch)).toHaveBeenCalledTimes(1));
         expect(runLabels()).toEqual(['—']);
 
-        answer({ success: 0 });
+        answer({ success: 0, secondary_categories: { 7: 'North 1' } });
         choose('4');
         await vi.waitFor(() => expect(vi.mocked(fetch)).toHaveBeenCalledTimes(1));
         expect(runLabels()).toEqual(['—']);
@@ -152,6 +152,32 @@ describe('initHomeCareDayForm', () => {
         await Promise.resolve();
 
         expect(runLabels()).toEqual(['—', 'South 1']);
+    });
+
+    it('ignores an earlier request for an area chosen again later', async () => {
+        let releaseFirst: (value: unknown) => void = () => undefined;
+        const first = new Promise(resolve => {
+            releaseFirst = resolve;
+        });
+        const fetchMock = vi.fn()
+            .mockReturnValueOnce(first) // North, answered last
+            .mockResolvedValueOnce(reply({ success: 1, secondary_categories: { 9: 'South 1' } }))
+            .mockResolvedValueOnce(reply({ success: 1, secondary_categories: { 7: 'North 1' } }));
+        vi.stubGlobal('fetch', fetchMock);
+        initHomeCareDayForm();
+        choose('3');
+        choose('4');
+        choose('3');
+        await vi.waitFor(() => expect(runLabels()).toEqual(['—', 'North 1']));
+        run().value = '7';
+
+        releaseFirst(reply({ success: 1, secondary_categories: { 7: 'North 1', 8: 'North 2' } }));
+        await Promise.resolve();
+        await Promise.resolve();
+        await Promise.resolve();
+
+        expect(runLabels()).toEqual(['—', 'North 1']);
+        expect(run().value).toBe('7');
     });
 
     it('does not attach a second listener when initialised twice', async () => {

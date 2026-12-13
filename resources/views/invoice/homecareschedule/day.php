@@ -25,6 +25,8 @@ use Yiisoft\Html\Tag\Form;
  * @var bool $replaces
  * @var string|null $error
  * @var int $maxCrew
+ * @var string $minDate
+ * @var string $maxDate
  * @var string $alert
  */
 
@@ -82,7 +84,12 @@ echo H::openTag('div', ['class' => 'row justify-content-center']);
      );
      echo H::input('date', 'date', $date)
          ->id('homecare-day-date')
-         ->addAttributes(['class' => 'form-control', 'required' => true])
+         ->addAttributes([
+             'class' => 'form-control',
+             'required' => true,
+             'min' => $minDate,
+             'max' => $maxDate,
+         ])
          ->render();
     echo H::closeTag('div');
 

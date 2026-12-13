@@ -511,4 +511,199 @@ final class HomeCareScheduleControllerTest
         Assert::same($this->rendered[0][1]['error'], 'homecare.schedule.day.crew.invalid');
         Assert::same($this->rendered[0][1]['crewIds'], [11]);
     }
+
+    /**
+     * A calendar that has no day on any date and must never be written to.
+     */
+    private function untouchedCalendar(): RunCalendarService&m\MockInterface
+    {
+        /** @var RunCalendarService&m\MockInterface $calendar */
+        $calendar = m::mock(RunCalendarService::class);
+        $calendar->shouldReceive('forDate')->andReturn(null);
+        $calendar->shouldReceive('schedule')->never();
+        return $calendar;
+    }
+
+    public function aDateWithANulByteIsRefusedAndAQueryWithOneOpensOnToday(): void
+    {
+        [$controller] = $this->controller(
+            null,
+            $this->untouchedCalendar(),
+            $this->dayRuns(),
+            $this->dayWorkers()
+        );
+
+        $controller->day($this->post(['date' => "2026-11-02\0", 'area' => '3', 'run' => '7']));
+        $controller->day($this->dayPage(['date' => "2026-11-02\0"]));
+
+        Assert::same($this->rendered[0][1]['error'], 'homecare.schedule.day.invalid');
+        Assert::null($this->rendered[1][1]['error']);
+        Assert::same($this->rendered[1][1]['date'], date('Y-m-d'));
+        Assert::same(0, $this->redirects->count());
+    }
+
+    public function aPostWithNoDateIsRefusedNotTakenToMeanToday(): void
+    {
+        [$controller] = $this->controller(
+            null,
+            $this->untouchedCalendar(),
+            $this->dayRuns(),
+            $this->dayWorkers()
+        );
+
+        $controller->day($this->post(['area' => '3', 'run' => '7']));
+        $controller->day($this->post(['date' => ['2026-11-02'], 'area' => '3', 'run' => '7']));
+
+        Assert::same($this->rendered[0][1]['error'], 'homecare.schedule.day.invalid');
+        Assert::same($this->rendered[1][1]['error'], 'homecare.schedule.day.invalid');
+        Assert::same(0, $this->redirects->count());
+    }
+
+    public function aDateOutsideTheCalendarsYearsIsRefused(): void
+    {
+        [$controller] = $this->controller(
+            null,
+            $this->untouchedCalendar(),
+            $this->dayRuns(),
+            $this->dayWorkers()
+        );
+
+        $controller->day($this->post(['date' => '1999-12-31', 'area' => '3', 'run' => '7']));
+        $controller->day($this->post(['date' => '2101-01-01', 'area' => '3', 'run' => '7']));
+        $controller->day($this->dayPage(['date' => '2026-11-02']));
+
+        Assert::same($this->rendered[0][1]['error'], 'homecare.schedule.day.invalid');
+        Assert::same($this->rendered[1][1]['error'], 'homecare.schedule.day.invalid');
+        Assert::same($this->rendered[2][1]['minDate'], '2000-01-01');
+        Assert::same($this->rendered[2][1]['maxDate'], '2100-12-31');
+    }
+
+    public function aWorkerChoiceThatIsNotASingleValueIsRefused(): void
+    {
+        [$controller] = $this->controller(
+            null,
+            $this->untouchedCalendar(),
+            $this->dayRuns(),
+            $this->dayWorkers()
+        );
+
+        $controller->day($this->post([
+            'date' => '2026-11-02',
+            'area' => '3',
+            'run' => '7',
+            'worker' => ['0' => ['11']],
+        ]));
+
+        Assert::same($this->rendered[0][1]['error'], 'homecare.schedule.day.crew.invalid');
+        Assert::same($this->rendered[0][1]['crewIds'], []);
+    }
+
+    public function moreThanThreeCrewAreRefusedButARepeatedWorkerCountsOnce(): void
+    {
+        $four = $this->workers([
+            $this->worker(11, 'Andy'),
+            $this->worker(12, 'Dan'),
+            $this->worker(13, 'Eve'),
+            $this->worker(14, 'Fay'),
+        ]);
+        /** @var RunCalendarService&m\MockInterface $calendar */
+        $calendar = m::mock(RunCalendarService::class);
+        $calendar->shouldReceive('forDate')->andReturn(null);
+        $calendar->shouldReceive('schedule')->once()->with('2026-11-02', 7, [11, 12], null)->andReturn(true);
+        [$controller] = $this->controller(null, $calendar, $this->dayRuns(), $four);
+
+        $controller->day($this->post([
+            'date' => '2026-11-02',
+            'area' => '3',
+            'run' => '7',
+            'worker' => ['0' => '11', '1' => '12', '2' => '13', '3' => '14'],
+        ]));
+        $controller->day($this->post([
+            'date' => '2026-11-02',
+            'area' => '3',
+            'run' => '7',
+            'worker' => ['0' => '11', '1' => '11', '2' => '12'],
+        ]));
+
+        Assert::same($this->rendered[0][1]['error'], 'homecare.schedule.day.crew.too.many');
+        Assert::same(1, $this->redirects->count());
+    }
+
+    /**
+     * Worker 50 is on the saved day but no longer active.
+     */
+    private function workersWithOneGone(): WorkerRepository&m\MockInterface
+    {
+        /** @var WorkerRepository&m\MockInterface $wR */
+        $wR = m::mock(WorkerRepository::class);
+        $wR->shouldReceive('findAllActive')
+            ->andReturn([$this->worker(11, 'Andy'), $this->worker(12, 'Dan')]);
+        $wR->shouldReceive('repoWorkerquery')->andReturnUsing(
+            fn (int $id): ?Worker => 50 === $id ? $this->worker(50, 'Old') : null
+        );
+        return $wR;
+    }
+
+    public function aSavedCrewMemberWhoIsNoLongerActiveStaysOnTheFormAndIsKept(): void
+    {
+        /** @var RunCalendarService&m\MockInterface $calendar */
+        $calendar = m::mock(RunCalendarService::class);
+        $calendar->shouldReceive('forDate')
+            ->andReturn(new HomeCareRunDay('2026-11-02', 7, '11,50', null, 3));
+        $calendar->shouldReceive('schedule')
+            ->once()
+            ->with('2026-11-02', 7, [11, 50], 'new note')
+            ->andReturn(false);
+        [$controller] = $this->controller(null, $calendar, $this->dayRuns(), $this->workersWithOneGone());
+
+        $controller->day($this->dayPage(['date' => '2026-11-02']));
+        $controller->day($this->post([
+            'date' => '2026-11-02',
+            'area' => '3',
+            'run' => '7',
+            'worker' => ['0' => '11', '1' => '50'],
+            'notes' => 'new note',
+        ]));
+
+        Assert::same(
+            $this->rendered[0][1]['workers'],
+            [11 => 'Andy', 12 => 'Dan', 50 => 'Old homecare.schedule.day.worker.inactive']
+        );
+        Assert::same(1, $this->redirects->count());
+    }
+
+    public function anInactiveWorkerNotAlreadyOnTheDayIsStillRefused(): void
+    {
+        /** @var RunCalendarService&m\MockInterface $calendar */
+        $calendar = m::mock(RunCalendarService::class);
+        $calendar->shouldReceive('forDate')
+            ->andReturn(new HomeCareRunDay('2026-11-02', 7, '11', null, 3));
+        $calendar->shouldReceive('schedule')->never();
+        [$controller] = $this->controller(null, $calendar, $this->dayRuns(), $this->workersWithOneGone());
+
+        $controller->day($this->post([
+            'date' => '2026-11-02',
+            'area' => '3',
+            'run' => '7',
+            'worker' => ['0' => '11', '1' => '50'],
+        ]));
+
+        Assert::same($this->rendered[0][1]['error'], 'homecare.schedule.day.crew.invalid');
+    }
+
+    public function aSavedDayWithNoAreaOffersItsRunsAreaAndRuns(): void
+    {
+        /** @var RunCalendarService&m\MockInterface $calendar */
+        $calendar = m::mock(RunCalendarService::class);
+        $calendar->shouldReceive('forDate')
+            ->andReturn(new HomeCareRunDay('2026-11-02', 7, '11', null, null));
+        [$controller] = $this->controller(null, $calendar, $this->dayRuns(), $this->dayWorkers());
+
+        $controller->day($this->dayPage(['date' => '2026-11-02']));
+
+        $parameters = $this->rendered[0][1];
+        Assert::same($parameters['areaId'], 3);
+        Assert::same($parameters['runId'], 7);
+        Assert::same($parameters['runs'], [7 => 'North 1']);
+    }
 }

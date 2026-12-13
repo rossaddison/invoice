@@ -25,6 +25,12 @@ use Yiisoft\Yii\View\Renderer\WebViewRenderer;
 /**
  * The run calendar page: paste the monthly schedule as it was sent round (WhatsApp text), check how
  * each run and worker name was read, then save it. Nothing is written until the second step.
+ *
+ * A posted value is a string, or an array when the form is tampered with
+ * (worker[0][]=x), so the posted body is typed as such.
+ *
+ * @psalm-type Field = string|array<array-key, string>
+ * @psalm-type Posted = array<string, Field|array<array-key, Field>>
  */
 final class HomeCareScheduleController extends BaseController
 {
@@ -33,6 +39,15 @@ final class HomeCareScheduleController extends BaseController
     private const string YEAR = 'year';
 
     private const string MONTH = 'month';
+
+    /** The years the calendar shows; the one-day form accepts the same. */
+    private const int FIRST_YEAR = 2000;
+
+    private const int LAST_YEAR = 2100;
+
+    private const int MAX_CREW = 3;
+
+    private const string BAD_CHOICE = 'invalid';
 
     protected string $controllerName = 'invoice/homecareschedule';
 
@@ -71,7 +86,8 @@ final class HomeCareScheduleController extends BaseController
         $query = $request->getQueryParams();
         $year = (int) ($query[self::YEAR] ?? $now->format('Y'));
         $month = (int) ($query[self::MONTH] ?? $now->format('n'));
-        if ($month < 1 || $month > 12 || $year < 2000 || $year > 2100) {
+        $outOfRange = $year < self::FIRST_YEAR || $year > self::LAST_YEAR;
+        if ($month < 1 || $month > 12 || $outOfRange) {
             $year = (int) $now->format('Y');
             $month = (int) $now->format('n');
         }
@@ -192,11 +208,18 @@ final class HomeCareScheduleController extends BaseController
     public function day(Request $request): Response
     {
         $posted = Method::POST === $request->getMethod();
-        /** @var array<string, string|array<array-key, string>> $source */
+        /** @var Posted $source */
         $source = $posted ? $this->body($request) : $request->getQueryParams();
-        $date = $this->field($source, 'date', date('Y-m-d'));
-        $when = DateTimeImmutable::createFromFormat('!Y-m-d', $date);
-        $validDate = false !== $when && $when->format('Y-m-d') === $date;
+        // a form that posts no date is refused, not taken to mean today
+        $date = $this->field($source, 'date', $posted ? '' : date('Y-m-d'));
+        // a NUL byte makes createFromFormat() throw instead of failing
+        $when = str_contains($date, "\0")
+            ? false
+            : DateTimeImmutable::createFromFormat('!Y-m-d', $date);
+        $validDate = false !== $when
+            && $when->format('Y-m-d') === $date
+            && (int) $when->format('Y') >= self::FIRST_YEAR
+            && (int) $when->format('Y') <= self::LAST_YEAR;
         if (!$validDate && !$posted) {
             $date = date('Y-m-d');
             $validDate = true;
@@ -208,6 +231,24 @@ final class HomeCareScheduleController extends BaseController
         $crewIds = $existing?->getCrewWorkerIds() ?? [];
         $notes = $existing?->getNotes() ?? '';
         $error = null;
+        if (!$posted && $runId > 0) {
+            // the run's own area now: it may have moved since the day was saved
+            $runNow = $this->csR->repoCategorySecondaryQuery($runId);
+            $areaId = $runNow?->getCategoryPrimaryId() ?? $areaId;
+        }
+        // a saved crew member who is no longer active stays on the form, so an
+        // edit that does not touch the crew does not drop them
+        foreach ($crewIds as $savedId) {
+            $gone = isset($workers[$savedId])
+                ? null
+                : $this->wR->repoWorkerquery($savedId);
+            if (null !== $gone) {
+                $workers[$savedId] = $gone->getFirstname() . ' '
+                    . $this->translator->translate(
+                        'homecare.schedule.day.worker.inactive'
+                    );
+            }
+        }
 
         if ($posted) {
             $areaId = (int) $this->field($source, 'area', '0');
@@ -226,6 +267,7 @@ final class HomeCareScheduleController extends BaseController
                     $unknownWorker = true;
                 }
             }
+            $crewIds = array_values(array_unique($crewIds));
             $run = $runId > 0
                 ? $this->csR->repoCategorySecondaryQuery($runId)
                 : null;
@@ -235,6 +277,8 @@ final class HomeCareScheduleController extends BaseController
                 $error = 'homecare.schedule.day.run.not.in.area';
             } elseif ($unknownWorker) {
                 $error = 'homecare.schedule.day.crew.invalid';
+            } elseif (count($crewIds) > self::MAX_CREW) {
+                $error = 'homecare.schedule.day.crew.too.many';
             } else {
                 $this->calendar->schedule(
                     $date,
@@ -272,7 +316,9 @@ final class HomeCareScheduleController extends BaseController
             'workers' => $workers,
             'replaces' => null !== $existing,
             'error' => null === $error ? null : $this->translator->translate($error),
-            'maxCrew' => 3,
+            'maxCrew' => self::MAX_CREW,
+            'minDate' => self::FIRST_YEAR . '-01-01',
+            'maxDate' => self::LAST_YEAR . '-12-31',
             'alert' => $this->alert(),
         ]);
     }
@@ -292,17 +338,17 @@ final class HomeCareScheduleController extends BaseController
     }
 
     /**
-     * @return array<string, string|array<array-key, string>>
+     * @return Posted
      */
     private function body(Request $request): array
     {
-        /** @var array<string, string|array<array-key, string>>|null|object $body */
+        /** @var Posted|null|object $body */
         $body = $request->getParsedBody();
         return is_array($body) ? $body : [];
     }
 
     /**
-     * @param array<string, string|array<array-key, string>> $body
+     * @param Posted $body
      */
     private function field(array $body, string $key, string $default = ''): string
     {
@@ -313,7 +359,10 @@ final class HomeCareScheduleController extends BaseController
     /**
      * The select values posted as "key[i]", by position.
      *
-     * @param array<string, string|array<array-key, string>> $body
+     * A choice that is not a plain string is kept as a marker no worker or run
+     * can match, so the caller refuses it.
+     *
+     * @param Posted $body
      * @return array<int, string>
      */
     private function choices(array $body, string $key): array
@@ -322,7 +371,7 @@ final class HomeCareScheduleController extends BaseController
         $out = [];
         if (is_array($posted)) {
             foreach ($posted as $i => $value) {
-                $out[(int) $i] = $value;
+                $out[(int) $i] = is_string($value) ? $value : self::BAD_CHOICE;
             }
         }
         return $out;

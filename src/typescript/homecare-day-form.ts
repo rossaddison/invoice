@@ -20,6 +20,10 @@ function setOptions(select: HTMLSelectElement, options: Record<string, string>):
 
 async function loadRuns(form: HTMLFormElement, area: HTMLSelectElement, run: HTMLSelectElement): Promise<void> {
     const template = form.dataset.secondariesUrl ?? '';
+    // only the latest request may fill the list: area 3, 4, 3 again leaves two
+    // requests for area 3, and the first must not reset the user's run choice
+    const ticket = String(Number(form.dataset.runRequest ?? '0') + 1);
+    form.dataset.runRequest = ticket;
     setOptions(run, {});
     if (area.value === '' || !template.includes(ID_PLACEHOLDER)) {
         return;
@@ -32,7 +36,7 @@ async function loadRuns(form: HTMLFormElement, area: HTMLSelectElement, run: HTM
         const reply = await getJson<unknown>(url, { category_primary_id: asked });
         const body = parsedata(reply) as { success?: number; secondary_categories?: Record<string, unknown> };
         // the user may have picked another area while the answer was in flight
-        if (body.success !== 1 || area.value !== asked) {
+        if (body.success !== 1 || area.value !== asked || form.dataset.runRequest !== ticket) {
             return;
         }
         const options: Record<string, string> = {};
