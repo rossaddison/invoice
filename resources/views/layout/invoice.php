@@ -800,7 +800,7 @@ if ((null !== $currentPath) && !$isGuest) {
                     'php.ini: (line 1789): opcache.jit_buffer_size (128M) = '
                     . ((string) ini_get('opcache.jit_buffer_size') ?: 'unknown')
                     . (((string) ini_get('opcache.jit_buffer_size')  == '128M' ?
-                    '✅' : '❌')), itemAttributes: $itemFontArray),    
+                    '✅' : '❌')), itemAttributes: $itemFontArray),
                 DropdownItem::text(
                     'php.ini: (line 1791): opcache.enable (pref 1) = '
                     . ((string) ini_get('opcache.enable') ?: 'unknown')
