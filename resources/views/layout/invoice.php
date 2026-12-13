@@ -428,6 +428,31 @@ $displaySubmenu = '<span class="dropdown-item dropdown-submenu-toggle" tabindex=
 // naturally.
 $flyoutLiClass = 'dropdown-submenu' . ($debugMode ? ' dropdown-submenu-start' : '');
 
+// Performance of the invoice index (inv/index), where most of the data entry happens. The page size decides how many
+// rows are queried and rendered on every load. The timing row is only there on that page, so it measures the index
+// itself: the time since the request began and the peak memory, up to the point the layout is built.
+$invIndexListLimit = (int) ($s->getSetting('default_list_limit') ?: 0);
+$invIndexPerformanceItems = [
+    DropdownItem::divider(),
+    DropdownItem::text(
+        'Invoice index (inv/index): where most data entry happens',
+        itemAttributes: $itemFontArray),
+    DropdownItem::text(
+        'Settings: default list limit (pref 25 or fewer rows per page) = '
+        . ($invIndexListLimit > 0 ? (string) $invIndexListLimit : 'unknown')
+        . (($invIndexListLimit > 0 && $invIndexListLimit <= 25) ? '✅' : '❌'),
+        itemAttributes: $itemFontArray),
+];
+if ($currentRoute->getName() === 'inv/index') {
+    $invIndexSeconds = microtime(true) - ($_SERVER['REQUEST_TIME_FLOAT'] ?? microtime(true));
+    $invIndexPerformanceItems[] = DropdownItem::text(
+        'This page load (pref under 1 s) = '
+        . round($invIndexSeconds, 3) . ' s, peak memory '
+        . round(memory_get_peak_usage() / (1024 * 1024), 1) . ' mb'
+        . ($invIndexSeconds < 1.0 ? '✅' : '❌'),
+        itemAttributes: $itemFontArray);
+}
+
 $currentPath = $currentRoute->getUri()?->getPath();
 if ((null !== $currentPath) && !$isGuest) {
     // nav items available in debugMode
@@ -903,6 +928,7 @@ if ((null !== $currentPath) && !$isGuest) {
                     'config.params: yiisoft/yii-debug-api: enabled,'
                     . ' disable for improved performance',
                     itemAttributes: $itemFontArray),
+                ...$invIndexPerformanceItems,
             ),
             // Platform
             Dropdown::widget()
