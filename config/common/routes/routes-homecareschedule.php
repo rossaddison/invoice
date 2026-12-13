@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Auth\Permissions;
 use App\Invoice\HomeCareSchedule\HomeCareScheduleController;
+use App\Invoice\HomeCareSchedule\RunCodesAction;
 use App\Middleware\RoutePermission;
 use Yiisoft\Router\Route;
 
@@ -25,5 +26,9 @@ return [
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([HomeCareScheduleController::class, 'clear'])
                 ->name('homecareschedule/clear'),
+        Route::get('/homecareschedule/codes')
+                ->middleware(RoutePermission::check(Permissions::EDIT_INV))
+                ->action(RunCodesAction::class)
+                ->name('homecareschedule/codes'),
     ), // invoice
 ];
