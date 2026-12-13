@@ -97,6 +97,9 @@ class HomeCareRunDay
      */
     public function reschedule(int $categorySecondaryId, array $crewWorkerIds, ?string $notes = null): void
     {
+        if ($this->category_secondary_id !== $categorySecondaryId) {
+            $this->category_primary_id = null;
+        }
         $this->category_secondary_id = $categorySecondaryId;
         $this->crew_worker_ids = implode(',', array_values(array_unique(array_filter($crewWorkerIds, static fn (int $id): bool => $id > 0))));
         $this->notes = $notes;

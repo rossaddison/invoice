@@ -72,7 +72,7 @@ final class CategoryPrimaryController extends BaseController
                         $this->categoryPrimaryService->saveCategoryPrimary($categoryPrimary, $body);
                         return $this->webService->getRedirectResponse('categoryprimary/index');
                     }
-                    $parameters['errors'] = ['abbreviated_name_code' => [$codeError]];
+                    $parameters['codeError'] = $codeError;
                 } else {
                     $parameters['errors'] = $form->getValidationResult()->getErrorMessagesIndexedByProperty();
                 }
@@ -162,7 +162,7 @@ final class CategoryPrimaryController extends BaseController
                                 $this->categoryPrimaryService->saveCategoryPrimary($categoryprimary, $body);
                                 return $this->webService->getRedirectResponse('categoryprimary/index');
                             }
-                            $parameters['errors'] = ['abbreviated_name_code' => [$codeError]];
+                            $parameters['codeError'] = $codeError;
                         } else {
                             $parameters['errors'] = $form->getValidationResult()->getErrorMessagesIndexedByProperty();
                         }

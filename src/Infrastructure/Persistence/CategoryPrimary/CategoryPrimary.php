@@ -8,8 +8,10 @@ use App\Infrastructure\Persistence\{Trait\RequireId};
 use App\Invoice\CategoryPrimary\CategoryPrimaryRepository as CPR;
 use Cycle\Annotated\Annotation\Column;
 use Cycle\Annotated\Annotation\Entity;
+use Cycle\Annotated\Annotation\Table\Index;
 
 #[Entity(repository: CPR::class)]
+#[Index(columns: ['abbreviated_name_code'], name: 'category_primary_code_idx', unique: true)]
 class CategoryPrimary
 {
     use RequireId;
@@ -28,8 +30,8 @@ class CategoryPrimary
         private ?string $postcode = null,
         /**
          * Two upper-case letters that mark the area's run dates in the Copy Invoice calendar (e.g. "NE"). Null
-         * when not set. Kept unique by the form's check, not by a database index, because an index added in the
-         * same schema sync as its column fails (see the note in docs/HOMECARE_SCHEDULER_DECEMBER_2026.md).
+         * when not set. Unique in the database (category_primary_code_idx); the form checks it first so the user
+         * sees a message. Several nulls are allowed.
          */
         #[Column(type: 'string(2)', nullable: true)]
         private ?string $abbreviated_name_code = null,

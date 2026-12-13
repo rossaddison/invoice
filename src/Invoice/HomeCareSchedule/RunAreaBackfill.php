@@ -9,7 +9,7 @@ use App\Invoice\CategorySecondary\CategorySecondaryRepository;
 /**
  * Gives every scheduled day that has no run area yet its category_primary_id, taken from the category_primary its
  * sub-area (category_secondary) belongs to. Idempotent: a day that already has an area is not looked at again, so it
- * is safe to run more than once. A day whose sub-area no longer exists is left as it is and counted.
+ * is safe to run more than once. A day whose sub-area no longer exists, or has no area, is left as it is and counted.
  */
 final readonly class RunAreaBackfill
 {
@@ -28,11 +28,12 @@ final readonly class RunAreaBackfill
         $orphaned = 0;
         foreach ($this->runDays->repoWithoutAreaquery() as $day) {
             $subArea = $this->categorySecondaries->repoCategorySecondaryQuery($day->getCategorySecondaryId());
-            if (null === $subArea) {
+            $areaId = $subArea?->getCategoryPrimaryId();
+            if (null === $areaId) {
                 $orphaned++;
                 continue;
             }
-            $day->setCategoryPrimaryId($subArea->reqCategoryPrimaryId());
+            $day->setCategoryPrimaryId($areaId);
             $this->runDays->save($day);
             $filled++;
         }

@@ -49,6 +49,33 @@ final class RunAreaBackfillTest
         Assert::same(['filled' => 0, 'orphaned' => 1], $result);
     }
 
+    public function aSubAreaWithoutAnAreaIsCountedNotThrown(): void
+    {
+        $day = new HomeCareRunDay('2026-11-05', 6);
+        $runDays = m::mock(HomeCareRunDayRepositoryInterface::class);
+        $runDays->shouldReceive('repoWithoutAreaquery')->andReturn([$day]);
+        $runDays->shouldReceive('save')->never();
+        $secondaries = m::mock(CategorySecondaryRepository::class);
+        $secondaries->shouldReceive('repoCategorySecondaryQuery')->with(6)->andReturn(new CategorySecondary(6, null, 'Loose sub area'));
+
+        $result = (new RunAreaBackfill($runDays, $secondaries))->run();
+
+        Assert::null($day->getCategoryPrimaryId());
+        Assert::same(['filled' => 0, 'orphaned' => 1], $result);
+    }
+
+    public function reschedulingToAnotherSubAreaClearsTheStaleRunArea(): void
+    {
+        $day = new HomeCareRunDay('2026-11-06', 5);
+        $day->setCategoryPrimaryId(3);
+
+        $day->reschedule(5, [1]);
+        Assert::same(3, $day->getCategoryPrimaryId());
+
+        $day->reschedule(8, [1]);
+        Assert::null($day->getCategoryPrimaryId());
+    }
+
     public function nothingToDoWhenEveryDayAlreadyHasAnArea(): void
     {
         $runDays = m::mock(HomeCareRunDayRepositoryInterface::class);

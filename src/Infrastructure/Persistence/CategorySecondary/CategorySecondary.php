@@ -50,6 +50,11 @@ class CategorySecondary
         $this->id = $id;
     }
 
+    public function getCategoryPrimaryId(): ?int
+    {
+        return $this->category_primary_id;
+    }
+
     public function reqCategoryPrimaryId(): int
     {
         return $this->requireId($this->category_primary_id, 'CategoryPrimary');

@@ -30,13 +30,16 @@ schedule screens and the Copy Invoice calendar are the next steps (see "Still to
 
 The Category Primary form, view and index show the two new fields.
 
-## Why the code's uniqueness is a check, not an index
+## Uniqueness of the code
 
-Each area needs its own calendar code, otherwise two areas could not be told apart on the calendar. The rule is
-enforced by `CategoryPrimaryRepository::repoCodeInUse()`, called from the controller before it saves, and not by a
-unique index. In this project an `#[Index]` that sits in the same schema sync as the column it indexes fails with
-"Undefined column" (the fork's `MergeIndexes` runs before `RenderTables`; the same thing stopped the HomeCare invitation
-table). A unique index can be added in a later change, once the column exists in every database.
+Each area needs its own calendar code, otherwise two areas could not be told apart on the calendar. The rule is checked
+by `CategoryPrimaryRepository::repoCodeInUse()`, called from the controller before it saves, so the user sees a message,
+and is enforced by the unique index `category_primary_code_idx`, so two simultaneous saves cannot both succeed. Several
+areas without a code are allowed.
+
+The index relies on the fork `rossaddison/yii-cycle-1` merging indexes in two passes: primary keys early, every other
+index after `RenderTables`. With the old single early pass an `#[Index]` in the same schema sync as its column failed
+with "Undefined column". The live site needs the fork version with that change before its first sync.
 
 ## Running it on an existing database
 
