@@ -13,6 +13,7 @@ use App\Invoice\CategoryPrimary\CategoryPrimaryService;
 use App\Invoice\Setting\SettingRepository;
 use App\Service\WebControllerService;
 use App\User\UserService;
+use Cycle\Database\Exception\StatementException\ConstrainException;
 use Mockery as m;
 use Nyholm\Psr7\Factory\Psr17Factory;
 use Psr\Http\Message\ResponseInterface as Response;
@@ -193,6 +194,28 @@ final class CategoryPrimaryControllerTest
         $service->shouldReceive('saveCategoryPrimary')->never();
 
         $controller->add($this->post(['name' => 'Run area', 'abbreviated_name_code' => 'NE']), $this->hydrator(true), $this->repository(true));
+
+        Assert::same('category.primary.code.in.use', $this->lastParameters()['codeError']);
+        Assert::same(0, $this->redirects->count());
+    }
+
+    public function addTellsTheUserWhenTheDatabaseRefusesADuplicateCode(): void
+    {
+        [$controller, $service] = $this->controller();
+        $service->shouldReceive('saveCategoryPrimary')->once()->andThrow(new ConstrainException(new \PDOException('duplicate'), 'INSERT'));
+
+        $controller->add($this->post(['name' => 'Run area', 'abbreviated_name_code' => 'NE']), $this->hydrator(true), $this->repository(false));
+
+        Assert::same('category.primary.code.in.use', $this->lastParameters()['codeError']);
+        Assert::same(0, $this->redirects->count());
+    }
+
+    public function editTellsTheUserWhenTheDatabaseRefusesADuplicateCode(): void
+    {
+        [$controller, $service] = $this->controller();
+        $service->shouldReceive('saveCategoryPrimary')->once()->andThrow(new ConstrainException(new \PDOException('duplicate'), 'UPDATE'));
+
+        $controller->edit($this->post(['name' => 'Run area', 'abbreviated_name_code' => 'NE']), $this->hydrator(true), $this->repository(false, 8), 8);
 
         Assert::same('category.primary.code.in.use', $this->lastParameters()['codeError']);
         Assert::same(0, $this->redirects->count());

@@ -21,6 +21,7 @@ use Yiisoft\Session\Flash\Flash;
 use Yiisoft\Session\SessionInterface;
 use Yiisoft\Translator\TranslatorInterface;
 use Yiisoft\Yii\View\Renderer\WebViewRenderer;
+use Cycle\Database\Exception\StatementException\ConstrainException;
 use Exception;
 
 final class CategoryPrimaryController extends BaseController
@@ -54,7 +55,7 @@ final class CategoryPrimaryController extends BaseController
         CategoryPrimaryRepository $categoryPrimaryRepository,
     ): Response {
         $categoryPrimary = new CategoryPrimary();
-        $form = new CategoryPrimaryForm();
+        $form = new CategoryPrimaryForm($this->translator);
         $parameters = [
             'title' => $this->translator->translate('add'),
             'actionName' => 'categoryprimary/add',
@@ -67,9 +68,9 @@ final class CategoryPrimaryController extends BaseController
             $body = $request->getParsedBody() ?? [];
             if (is_array($body)) {
                 if ($formHydrator->populateFromPostAndValidate($form, $request)) {
-                    $codeError = $this->codeInUseError($categoryPrimaryRepository, $body, null);
+                    $codeError = $this->codeInUseError($categoryPrimaryRepository, $body, null)
+                        ?? $this->saveUnlessCodeTaken($categoryPrimary, $body);
                     if (null === $codeError) {
-                        $this->categoryPrimaryService->saveCategoryPrimary($categoryPrimary, $body);
                         return $this->webService->getRedirectResponse('categoryprimary/index');
                     }
                     $parameters['codeError'] = $codeError;
@@ -144,7 +145,7 @@ final class CategoryPrimaryController extends BaseController
         if ($id) {
             $categoryprimary = $this->categoryprimary($categoryPrimaryRepository, $id);
             if ($categoryprimary) {
-                $form = CategoryPrimaryForm::show($categoryprimary);
+                $form = CategoryPrimaryForm::show($categoryprimary, $this->translator);
                 $parameters = [
                     'title' => $this->translator->translate('edit'),
                     'actionName' => 'categoryprimary/edit',
@@ -157,9 +158,9 @@ final class CategoryPrimaryController extends BaseController
                     $body = $request->getParsedBody() ?? [];
                     if (is_array($body)) {
                         if ($formHydrator->populateFromPostAndValidate($form, $request)) {
-                            $codeError = $this->codeInUseError($categoryPrimaryRepository, $body, $id);
+                            $codeError = $this->codeInUseError($categoryPrimaryRepository, $body, $id)
+                                ?? $this->saveUnlessCodeTaken($categoryprimary, $body);
                             if (null === $codeError) {
-                                $this->categoryPrimaryService->saveCategoryPrimary($categoryprimary, $body);
                                 return $this->webService->getRedirectResponse('categoryprimary/index');
                             }
                             $parameters['codeError'] = $codeError;
@@ -173,6 +174,22 @@ final class CategoryPrimaryController extends BaseController
             }
         }
         return $this->webService->getRedirectResponse('categoryprimary/index');
+    }
+
+    /**
+     * Saves the area. A unique-index violation, which is what two simultaneous saves of the same calendar code
+     * produce once the pre-check has passed for both, is returned as the message to show, not thrown.
+     *
+     * @param array<array-key, mixed> $body
+     */
+    private function saveUnlessCodeTaken(CategoryPrimary $categoryPrimary, array $body): ?string
+    {
+        try {
+            $this->categoryPrimaryService->saveCategoryPrimary($categoryPrimary, $body);
+        } catch (ConstrainException) {
+            return $this->translator->translate('category.primary.code.in.use');
+        }
+        return null;
     }
 
     /**
@@ -219,7 +236,7 @@ final class CategoryPrimaryController extends BaseController
         if ($id) {
             $category_primary = $this->categoryprimary($categoryPrimaryRepository, $id);
             if ($category_primary) {
-                $form = CategoryPrimaryForm::show($category_primary);
+                $form = CategoryPrimaryForm::show($category_primary, $this->translator);
                 $parameters = [
                     'title' => $this->translator->translate('view'),
                     'actionName' => 'categoryprimary/view',

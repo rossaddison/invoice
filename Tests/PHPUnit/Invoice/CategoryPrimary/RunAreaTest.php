@@ -19,6 +19,7 @@ use Cycle\ORM\Select;
 use Cycle\ORM\Select\Repository;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Tester\CommandTester;
+use Yiisoft\Translator\TranslatorInterface;
 
 /**
  * The run area's meeting point and calendar code, the run day's area, the back-fill and its command, and the two
@@ -43,7 +44,7 @@ final class RunAreaTest extends TestCase
     {
         $area = new CategoryPrimary('Run area', 'ZZ1 1AA', 'NE');
 
-        $form = CategoryPrimaryForm::show($area);
+        $form = CategoryPrimaryForm::show($area, $this->createStub(TranslatorInterface::class));
 
         $this->assertSame('Run area', $form->getName());
         $this->assertSame('ZZ1 1AA', $form->getPostcode());
