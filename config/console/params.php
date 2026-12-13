@@ -11,6 +11,7 @@ use App\Command\Invoice\ItemsCommand;
 use App\Command\Invoice\NonUserRelatedTruncate4Command;
 use App\Command\Invoice\HomeCareSeedDemoCommand;
 use App\Command\Invoice\InvRepairPaidBalancesCommand;
+use App\Command\Invoice\HomeCareRunAreaBackfillCommand;
 use App\Command\Invoice\InvWorkerAllocationBackfillCommand;
 use App\Command\Invoice\ProductSeedDemoCommand;
 use App\Command\Invoice\QuoteTruncate2Command;
@@ -81,6 +82,7 @@ return [
             'invoice/items' => ItemsCommand::class,
             'product/seed-demo' => ProductSeedDemoCommand::class,
             'homecare/backfill-allocations' => InvWorkerAllocationBackfillCommand::class,
+            'homecare/backfill-run-areas' => HomeCareRunAreaBackfillCommand::class,
             'invoice/repair-paid-balances' => InvRepairPaidBalancesCommand::class,
             'homecare/seed-demo' => HomeCareSeedDemoCommand::class,
             'invoice/render-pdf' => RenderInvoicePdfCommand::class,

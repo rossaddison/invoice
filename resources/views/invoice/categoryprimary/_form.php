@@ -49,6 +49,22 @@ use Yiisoft\Html\Tag\Form;
                                                 ->value(Html::encode($form->getname()))
                                                 ->placeholder($translator->translate('name')); ?>
                                         <?= Html::closeTag('div'); ?>
+                                        <?= Html::openTag('div'); ?>
+                                            <?= Field::text($form, 'postcode')
+                                                ->label($translator->translate('category.primary.postcode'))
+                                                ->addInputAttributes(['class' => 'form-control form-control-lg'])
+                                                ->value(Html::encode($form->getPostcode() ?? ''))
+                                                ->placeholder('AB1 2CD')
+                                                ->hint($translator->translate('category.primary.postcode.hint')); ?>
+                                        <?= Html::closeTag('div'); ?>
+                                        <?= Html::openTag('div'); ?>
+                                            <?= Field::text($form, 'abbreviated_name_code')
+                                                ->label($translator->translate('category.primary.code'))
+                                                ->addInputAttributes(['class' => 'form-control form-control-lg', 'maxlength' => 2])
+                                                ->value(Html::encode($form->getAbbreviatedNameCode() ?? ''))
+                                                ->placeholder('NE')
+                                                ->hint($translator->translate('category.primary.code.hint')); ?>
+                                        <?= Html::closeTag('div'); ?>
                                    <?= Html::closeTag('div'); ?>
                                 <?= Html::closeTag('div'); ?>
                             <?= Html::closeTag('div'); ?>

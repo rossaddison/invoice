@@ -51,6 +51,7 @@ final class CategoryPrimaryController extends BaseController
     public function add(
         Request $request,
         FormHydrator $formHydrator,
+        CategoryPrimaryRepository $categoryPrimaryRepository,
     ): Response {
         $categoryPrimary = new CategoryPrimary();
         $form = new CategoryPrimaryForm();
@@ -66,10 +67,15 @@ final class CategoryPrimaryController extends BaseController
             $body = $request->getParsedBody() ?? [];
             if (is_array($body)) {
                 if ($formHydrator->populateFromPostAndValidate($form, $request)) {
-                    $this->categoryPrimaryService->saveCategoryPrimary($categoryPrimary, $body);
-                    return $this->webService->getRedirectResponse('categoryprimary/index');
+                    $codeError = $this->codeInUseError($categoryPrimaryRepository, $body, null);
+                    if (null === $codeError) {
+                        $this->categoryPrimaryService->saveCategoryPrimary($categoryPrimary, $body);
+                        return $this->webService->getRedirectResponse('categoryprimary/index');
+                    }
+                    $parameters['errors'] = ['abbreviated_name_code' => [$codeError]];
+                } else {
+                    $parameters['errors'] = $form->getValidationResult()->getErrorMessagesIndexedByProperty();
                 }
-                $parameters['errors'] = $form->getValidationResult()->getErrorMessagesIndexedByProperty();
                 $parameters['form'] = $form;
             } // is_array($body)
         }
@@ -151,10 +157,15 @@ final class CategoryPrimaryController extends BaseController
                     $body = $request->getParsedBody() ?? [];
                     if (is_array($body)) {
                         if ($formHydrator->populateFromPostAndValidate($form, $request)) {
-                            $this->categoryPrimaryService->saveCategoryPrimary($categoryprimary, $body);
-                            return $this->webService->getRedirectResponse('categoryprimary/index');
+                            $codeError = $this->codeInUseError($categoryPrimaryRepository, $body, $id);
+                            if (null === $codeError) {
+                                $this->categoryPrimaryService->saveCategoryPrimary($categoryprimary, $body);
+                                return $this->webService->getRedirectResponse('categoryprimary/index');
+                            }
+                            $parameters['errors'] = ['abbreviated_name_code' => [$codeError]];
+                        } else {
+                            $parameters['errors'] = $form->getValidationResult()->getErrorMessagesIndexedByProperty();
                         }
-                        $parameters['errors'] = $form->getValidationResult()->getErrorMessagesIndexedByProperty();
                         $parameters['form'] = $form;
                     }
                 }
@@ -162,6 +173,20 @@ final class CategoryPrimaryController extends BaseController
             }
         }
         return $this->webService->getRedirectResponse('categoryprimary/index');
+    }
+
+    /**
+     * The message to show when the posted calendar code belongs to another category primary, else null.
+     *
+     * @param array<array-key, mixed> $body
+     */
+    private function codeInUseError(CategoryPrimaryRepository $categoryPrimaryRepository, array $body, ?int $exceptId): ?string
+    {
+        $code = CategoryPrimaryService::normaliseCode((string) ($body['abbreviated_name_code'] ?? ''));
+        if (null !== $code && $categoryPrimaryRepository->repoCodeInUse($code, $exceptId)) {
+            return $this->translator->translate('category.primary.code.in.use');
+        }
+        return null;
     }
 
     /**

@@ -49,6 +49,16 @@ $columns = [
         header: $translator->translate('name'),
         content: static fn (CategoryPrimary $model) => Html::encode($model->getName() ?? ''),
     ),
+    new DataColumn(
+        'abbreviated_name_code',
+        header: $translator->translate('category.primary.code'),
+        content: static fn (CategoryPrimary $model) => Html::encode($model->getAbbreviatedNameCode() ?? ''),
+    ),
+    new DataColumn(
+        'postcode',
+        header: $translator->translate('category.primary.postcode'),
+        content: static fn (CategoryPrimary $model) => Html::encode($model->getPostcode() ?? ''),
+    ),
     new ActionColumn(buttons: [
         new ActionButton(
             content: '🔎',
