@@ -185,8 +185,9 @@ final class HomeCareScheduleController extends BaseController
     }
 
     /**
-     * Adds or edits one day: pick the run area, then a sub-area inside it (the sub-area list follows the area),
-     * the crew and any notes. Saving a date that already has a run replaces it, as the paste does.
+     * Adds or edits one day: pick the run area, then a sub-area inside it
+     * (the sub-area list follows the area), the crew and any notes. Saving a
+     * date that already has a run replaces it, as the paste does.
      */
     public function day(Request $request): Response
     {
@@ -225,7 +226,9 @@ final class HomeCareScheduleController extends BaseController
                     $unknownWorker = true;
                 }
             }
-            $run = $runId > 0 ? $this->csR->repoCategorySecondaryQuery($runId) : null;
+            $run = $runId > 0
+                ? $this->csR->repoCategorySecondaryQuery($runId)
+                : null;
             if (!$validDate || false === $when || null === $run) {
                 $error = 'homecare.schedule.day.invalid';
             } elseif ($areaId !== $run->getCategoryPrimaryId()) {
@@ -233,9 +236,24 @@ final class HomeCareScheduleController extends BaseController
             } elseif ($unknownWorker) {
                 $error = 'homecare.schedule.day.crew.invalid';
             } else {
-                $this->calendar->schedule($date, $runId, $crewIds, '' === $notes ? null : $notes);
-                $this->flashMessage('success', $this->translator->translate('homecare.schedule.day.saved'));
-                return $this->webService->getRedirectResponse(self::ROUTE_INDEX, [], [self::YEAR => $when->format('Y'), self::MONTH => $when->format('n')]);
+                $this->calendar->schedule(
+                    $date,
+                    $runId,
+                    $crewIds,
+                    '' === $notes ? null : $notes
+                );
+                $this->flashMessage(
+                    'success',
+                    $this->translator->translate('homecare.schedule.day.saved')
+                );
+                return $this->webService->getRedirectResponse(
+                    self::ROUTE_INDEX,
+                    [],
+                    [
+                        self::YEAR => $when->format('Y'),
+                        self::MONTH => $when->format('n'),
+                    ]
+                );
             }
         }
 
@@ -246,7 +264,11 @@ final class HomeCareScheduleController extends BaseController
             'crewIds' => $crewIds,
             'notes' => $notes,
             'areas' => $this->cpR->optionsDataCategoryPrimaries(),
-            'runs' => $areaId > 0 ? $this->csR->optionsDataCategorySecondariesWithCategoryPrimaryId($areaId) : [],
+            'runs' => $areaId > 0
+                ? $this->csR->optionsDataCategorySecondariesWithCategoryPrimaryId(
+                    $areaId
+                )
+                : [],
             'workers' => $workers,
             'replaces' => null !== $existing,
             'error' => null === $error ? null : $this->translator->translate($error),

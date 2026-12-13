@@ -6,8 +6,9 @@ use Yiisoft\Html\Html as H;
 use Yiisoft\Html\Tag\Form;
 
 /**
- * Add or edit one day of the run calendar: the area, then a sub-area inside it (the sub-area list is reloaded when
- * the area changes, see typescript/homecare-day-form.ts), the crew and notes.
+ * Add or edit one day of the run calendar: the area, then a sub-area inside
+ * it (the sub-area list is reloaded when the area changes, see
+ * typescript/homecare-day-form.ts), the crew and notes.
  *
  * @var App\Invoice\Setting\SettingRepository $s
  * @var Yiisoft\Translator\TranslatorInterface $translator
@@ -34,29 +35,62 @@ $back = $urlGenerator->generate('homecareschedule/index', [], [
     'month' => (string) (int) substr($date, 5, 2),
 ]);
 
+$label = static fn (string $text, string $for): string
+    => H::tag('label', $text, ['class' => 'form-label', 'for' => $for])
+        ->render();
+
+$title = $translator->translate(
+    $replaces ? 'homecare.schedule.day.edit' : 'homecare.schedule.day.add'
+);
+// "__ID__" is replaced by the chosen area's id: the same sub-area list as
+// the family form
+$secondariesUrl = $urlGenerator->generate(
+    'family/secondaries',
+    ['category_primary_id' => '__ID__']
+);
+
 echo H::openTag('div', ['class' => 'row justify-content-center']);
  echo H::openTag('div', ['class' => 'col-12 col-lg-6']);
   echo H::openTag('div', ['class' => 'card']);
-   echo H::tag('div', $translator->translate($replaces ? 'homecare.schedule.day.edit' : 'homecare.schedule.day.add'), ['class' => 'card-header']);
+   echo H::tag('div', $title, ['class' => 'card-header']);
    echo H::openTag('div', ['class' => 'card-body']);
     if (null !== $error) {
-        echo H::tag('div', $error, ['class' => 'alert alert-danger', 'role' => 'alert']);
+        echo H::tag(
+            'div',
+            $error,
+            ['class' => 'alert alert-danger', 'role' => 'alert']
+        );
     }
     if ($replaces) {
-        echo H::tag('div', $translator->translate('homecare.schedule.day.replaces'), ['class' => 'alert alert-warning']);
+        echo H::tag(
+            'div',
+            $translator->translate('homecare.schedule.day.replaces'),
+            ['class' => 'alert alert-warning']
+        );
     }
-    echo new Form()->post($urlGenerator->generate('homecareschedule/day'))->csrf($csrf)->id('homecare-day-form')
-        // "__ID__" is replaced by the chosen area's id: the same sub-area list the family form uses
-        ->addAttributes(['data-secondaries-url' => $urlGenerator->generate('family/secondaries', ['category_primary_id' => '__ID__'])])
+    echo new Form()
+        ->post($urlGenerator->generate('homecareschedule/day'))
+        ->csrf($csrf)
+        ->id('homecare-day-form')
+        ->addAttributes(['data-secondaries-url' => $secondariesUrl])
         ->open();
 
     echo H::openTag('div', ['class' => 'mb-3']);
-     echo H::tag('label', $translator->translate('homecare.schedule.date'), ['class' => 'form-label', 'for' => 'homecare-day-date']);
-     echo H::input('date', 'date', $date)->id('homecare-day-date')->addAttributes(['class' => 'form-control', 'required' => true])->render();
+     echo $label(
+         $translator->translate('homecare.schedule.date'),
+         'homecare-day-date'
+     );
+     echo H::input('date', 'date', $date)
+         ->id('homecare-day-date')
+         ->addAttributes(['class' => 'form-control', 'required' => true])
+         ->render();
     echo H::closeTag('div');
 
     echo H::openTag('div', ['class' => 'mb-3']);
-     echo H::tag('label', $translator->translate('homecare.schedule.area'), ['class' => 'form-label', 'for' => 'homecare-day-area']);
+     echo $label(
+         $translator->translate('homecare.schedule.area'),
+         'homecare-day-area'
+     );
      echo H::select('area')
          ->id('homecare-day-area')
          ->optionsData($areas)
@@ -67,7 +101,10 @@ echo H::openTag('div', ['class' => 'row justify-content-center']);
     echo H::closeTag('div');
 
     echo H::openTag('div', ['class' => 'mb-3']);
-     echo H::tag('label', $translator->translate('homecare.schedule.run'), ['class' => 'form-label', 'for' => 'homecare-day-run']);
+     echo $label(
+         $translator->translate('homecare.schedule.run'),
+         'homecare-day-run'
+     );
      echo H::select('run')
          ->id('homecare-day-run')
          ->optionsData($runs)
@@ -79,7 +116,10 @@ echo H::openTag('div', ['class' => 'row justify-content-center']);
 
     for ($i = 0; $i < $maxCrew; $i++) {
         echo H::openTag('div', ['class' => 'mb-2']);
-         echo H::tag('label', $translator->translate('homecare.schedule.crew') . ' ' . ($i + 1), ['class' => 'form-label', 'for' => 'homecare-day-worker-' . $i]);
+         echo $label(
+             $translator->translate('homecare.schedule.crew') . ' ' . ($i + 1),
+             'homecare-day-worker-' . $i
+         );
          echo H::select('worker[' . $i . ']')
              ->id('homecare-day-worker-' . $i)
              ->optionsData($workers)
@@ -91,12 +131,24 @@ echo H::openTag('div', ['class' => 'row justify-content-center']);
     }
 
     echo H::openTag('div', ['class' => 'mb-3 mt-3']);
-     echo H::tag('label', $translator->translate('homecare.schedule.notes'), ['class' => 'form-label', 'for' => 'homecare-day-notes']);
-     echo H::input('text', 'notes', $notes)->id('homecare-day-notes')->addAttributes(['class' => 'form-control', 'maxlength' => '255'])->render();
+     echo $label(
+         $translator->translate('homecare.schedule.notes'),
+         'homecare-day-notes'
+     );
+     echo H::input('text', 'notes', $notes)
+         ->id('homecare-day-notes')
+         ->addAttributes(['class' => 'form-control', 'maxlength' => '255'])
+         ->render();
     echo H::closeTag('div');
 
-    echo H::submitButton($translator->translate('save'))->addAttributes(['class' => 'btn btn-success me-2'])->render();
-    echo H::a($translator->translate('cancel'), $back, ['class' => 'btn btn-outline-secondary'])->render();
+    echo H::submitButton($translator->translate('save'))
+        ->addAttributes(['class' => 'btn btn-success me-2'])
+        ->render();
+    echo H::a(
+        $translator->translate('cancel'),
+        $back,
+        ['class' => 'btn btn-outline-secondary']
+    )->render();
     echo new Form()->close();
    echo H::closeTag('div');
   echo H::closeTag('div');

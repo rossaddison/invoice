@@ -3,13 +3,24 @@ import { initHomeCareDayForm } from './homecare-day-form.js';
 
 const URL_TEMPLATE = '/invoice/family/secondaries/__ID__';
 
+function selectOf(id: string, options: Array<[string, string]>): HTMLSelectElement {
+    const select = document.createElement('select');
+    select.id = id;
+    for (const [value, label] of options) {
+        select.append(new Option(label, value));
+    }
+    return select;
+}
+
 function page(): void {
-    document.body.innerHTML =
-        `<form id="homecare-day-form" data-secondaries-url="${URL_TEMPLATE}">`
-        + '<select id="homecare-day-area"><option value="">—</option><option value="3">North</option>'
-        + '<option value="4">South</option></select>'
-        + '<select id="homecare-day-run"><option value="">—</option><option value="7">Saved run</option></select>'
-        + '</form>';
+    const form = document.createElement('form');
+    form.id = 'homecare-day-form';
+    form.dataset.secondariesUrl = URL_TEMPLATE;
+    form.append(
+        selectOf('homecare-day-area', [['', '—'], ['3', 'North'], ['4', 'South']]),
+        selectOf('homecare-day-run', [['', '—'], ['7', 'Saved run']]),
+    );
+    document.body.replaceChildren(form);
 }
 
 function area(): HTMLSelectElement {
@@ -37,7 +48,7 @@ function answer(body: unknown, ok = true): ReturnType<typeof vi.fn> {
 }
 
 function runLabels(): string[] {
-    return Array.from(run().options).map(o => o.textContent ?? '');
+    return Array.from(run().options).map(o => o.textContent);
 }
 
 describe('initHomeCareDayForm', () => {
@@ -51,7 +62,9 @@ describe('initHomeCareDayForm', () => {
 
     it('does nothing when the form is absent', () => {
         document.body.innerHTML = '';
-        expect(() => initHomeCareDayForm()).not.toThrow();
+        expect(() => {
+            initHomeCareDayForm();
+        }).not.toThrow();
     });
 
     it('leaves the list the server rendered until the area changes', () => {
