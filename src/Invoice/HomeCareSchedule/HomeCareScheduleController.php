@@ -16,6 +16,7 @@ use App\User\UserService;
 use DateTimeImmutable;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
+use Yiisoft\Http\Method;
 use Yiisoft\Session\Flash\Flash;
 use Yiisoft\Session\SessionInterface;
 use Yiisoft\Translator\TranslatorInterface;
@@ -181,6 +182,77 @@ final class HomeCareScheduleController extends BaseController
             $this->flashMessage('warning', $this->translator->translate('homecare.schedule.dropped') . ' ' . implode(', ', $result->droppedCrewNames));
         }
         return $this->webService->getRedirectResponse(self::ROUTE_INDEX, [], [self::YEAR => (string) $schedule->year, self::MONTH => (string) $schedule->month]);
+    }
+
+    /**
+     * Adds or edits one day: pick the run area, then a sub-area inside it (the sub-area list follows the area),
+     * the crew and any notes. Saving a date that already has a run replaces it, as the paste does.
+     */
+    public function day(Request $request): Response
+    {
+        $posted = Method::POST === $request->getMethod();
+        /** @var array<string, string|array<array-key, string>> $source */
+        $source = $posted ? $this->body($request) : $request->getQueryParams();
+        $date = $this->field($source, 'date', date('Y-m-d'));
+        $when = DateTimeImmutable::createFromFormat('!Y-m-d', $date);
+        $validDate = false !== $when && $when->format('Y-m-d') === $date;
+        if (!$validDate && !$posted) {
+            $date = date('Y-m-d');
+            $validDate = true;
+        }
+        $workers = $this->workerNames();
+        $existing = $validDate ? $this->calendar->forDate($date) : null;
+        $runId = $existing?->getCategorySecondaryId() ?? 0;
+        $areaId = $existing?->getCategoryPrimaryId() ?? 0;
+        $crewIds = $existing?->getCrewWorkerIds() ?? [];
+        $notes = $existing?->getNotes() ?? '';
+        $error = null;
+
+        if ($posted) {
+            $areaId = (int) $this->field($source, 'area', '0');
+            $runId = (int) $this->field($source, 'run', '0');
+            $notes = mb_substr(trim($this->field($source, 'notes')), 0, 255);
+            $crewIds = [];
+            $unknownWorker = false;
+            foreach ($this->choices($source, 'worker') as $choice) {
+                if ('' === $choice) {
+                    continue;
+                }
+                $workerId = (int) $choice;
+                if (isset($workers[$workerId])) {
+                    $crewIds[] = $workerId;
+                } else {
+                    $unknownWorker = true;
+                }
+            }
+            $run = $runId > 0 ? $this->csR->repoCategorySecondaryQuery($runId) : null;
+            if (!$validDate || false === $when || null === $run) {
+                $error = 'homecare.schedule.day.invalid';
+            } elseif ($areaId !== $run->getCategoryPrimaryId()) {
+                $error = 'homecare.schedule.day.run.not.in.area';
+            } elseif ($unknownWorker) {
+                $error = 'homecare.schedule.day.crew.invalid';
+            } else {
+                $this->calendar->schedule($date, $runId, $crewIds, '' === $notes ? null : $notes);
+                $this->flashMessage('success', $this->translator->translate('homecare.schedule.day.saved'));
+                return $this->webService->getRedirectResponse(self::ROUTE_INDEX, [], [self::YEAR => $when->format('Y'), self::MONTH => $when->format('n')]);
+            }
+        }
+
+        return $this->webViewRenderer->render('day', [
+            'date' => $date,
+            'areaId' => $areaId,
+            'runId' => $runId,
+            'crewIds' => $crewIds,
+            'notes' => $notes,
+            'areas' => $this->cpR->optionsDataCategoryPrimaries(),
+            'runs' => $areaId > 0 ? $this->csR->optionsDataCategorySecondariesWithCategoryPrimaryId($areaId) : [],
+            'workers' => $workers,
+            'replaces' => null !== $existing,
+            'error' => null === $error ? null : $this->translator->translate($error),
+            'maxCrew' => 3,
+            'alert' => $this->alert(),
+        ]);
     }
 
     /**

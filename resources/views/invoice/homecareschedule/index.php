@@ -52,6 +52,7 @@ echo H::openTag('div', ['class' => 'row']);
    echo H::openTag('div', ['class' => 'card-header d-flex justify-content-between align-items-center']);
     echo H::a('‹', $urlGenerator->generate('homecareschedule/index', [], ['year' => $previous->format('Y'), 'month' => $previous->format('n')]), ['class' => 'btn btn-sm btn-outline-secondary', 'aria-label' => $translator->translate('homecare.schedule.previous.month')])->render();
     echo H::tag('strong', new DateTimeImmutable(sprintf('%04d-%02d-01', $year, $month))->format('F Y'));
+    echo H::a('＋ ' . $translator->translate('homecare.schedule.day.add'), $urlGenerator->generate('homecareschedule/day', [], ['date' => sprintf('%04d-%02d-01', $year, $month)]), ['class' => 'btn btn-sm btn-outline-primary'])->render();
     echo H::a('›', $urlGenerator->generate('homecareschedule/index', [], ['year' => $next->format('Y'), 'month' => $next->format('n')]), ['class' => 'btn btn-sm btn-outline-secondary', 'aria-label' => $translator->translate('homecare.schedule.next.month')])->render();
    echo H::closeTag('div');
    echo H::openTag('div', ['class' => 'card-body']);
@@ -82,8 +83,9 @@ echo H::openTag('div', ['class' => 'row']);
                        'rel' => 'noopener noreferrer',
                        'title' => $translator->translate('run.start.navigate'),
                    ])->render())->encode(false);
-               echo H::openTag('td');
-                echo new Form()->post($urlGenerator->generate('homecareschedule/clear'))->csrf($csrf)->open();
+               echo H::openTag('td', ['class' => 'text-nowrap']);
+                echo H::a('✎', $urlGenerator->generate('homecareschedule/day', [], ['date' => $day['date']]), ['class' => 'btn btn-sm btn-outline-secondary me-1', 'aria-label' => $translator->translate('homecare.schedule.day.edit'), 'title' => $translator->translate('homecare.schedule.day.edit')])->render();
+                echo new Form()->post($urlGenerator->generate('homecareschedule/clear'))->csrf($csrf)->addAttributes(['class' => 'd-inline'])->open();
                 echo H::hiddenInput('date', $day['date'])->render();
                 echo H::submitButton('✕')->addAttributes(['class' => 'btn btn-sm btn-outline-danger', 'aria-label' => $translator->translate('homecare.schedule.clear'), 'title' => $translator->translate('homecare.schedule.clear')])->render();
                 echo new Form()->close();
