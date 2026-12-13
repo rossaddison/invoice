@@ -103,7 +103,6 @@ $toolbarString =  new Form()->post($urlGenerator->generate('upload/index'))->csr
         .  new Div()->addClass('float-end m-3')->content($toolbarReset)->encode(false)->render()
         .  new Form()->close();
 
-// No URL creator: page links would be "#page=N".
 echo GridView::widget()
     ->urlCreator(new UrlCreator($urlGenerator))
 ->accessibility(true)

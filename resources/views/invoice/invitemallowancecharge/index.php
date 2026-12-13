@@ -142,7 +142,6 @@ $toolbarString
     .  new Div()->addClass('float-end m-3')->content($backButton)->encode(false)->render()
     .  new Form()->close();
 
-// No URL creator: page links would be "#page=N".
 echo GridView::widget()
     ->urlCreator(new UrlCreator($urlGenerator))
     ->accessibility(true)

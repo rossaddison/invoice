@@ -99,7 +99,6 @@ $gridSummary = $s->gridSummary(
     '',
 );
 
-// No URL creator: page links would be "#page=N".
 echo GridView::widget()
     ->urlCreator(new UrlCreator($urlGenerator))
 ->accessibility(true)
