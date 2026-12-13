@@ -52,8 +52,7 @@ final class CustomFieldController extends BaseController
     {
         /** @var array{page?: string, sort?: string} $query_params */
         $query_params = $request->getQueryParams();
-        $page = $query_params['page'] ?? 1;
-        /** @psalm-var positive-int $currentPageNeverZero */
+        $page = (int) ($query_params['page'] ?? 1);
         $currentPageNeverZero = $page > 0 ? $page : 1;
         $sort = Sort::only(['id'])
                 ->withOrderString($query_params['sort'] ?? '-id');
@@ -61,7 +60,7 @@ final class CustomFieldController extends BaseController
         $paginator = (new DataOffsetPaginator($customFields))
         ->withPageSize($this->sR->positiveListLimit())
         ->withCurrentPage($currentPageNeverZero)
-        ->withToken(PageToken::next((string) $page));
+        ->withToken(PageToken::next((string) $currentPageNeverZero));
         $this->rbac();
         $this->flashMessage('info', $this->webViewRenderer->renderPartialAsString('//invoice/info/custom_field'));
         $parameters = [

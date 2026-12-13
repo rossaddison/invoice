@@ -10,6 +10,7 @@ use Yiisoft\Html\Tag\Form;
 use Yiisoft\Html\Tag\I;
 use Yiisoft\Yii\DataView\GridView\Column\DataColumn;
 use Yiisoft\Yii\DataView\GridView\GridView;
+use Yiisoft\Yii\DataView\YiiRouter\UrlCreator;
 
 /**
  * @var App\Invoice\Setting\SettingRepository $s
@@ -187,6 +188,7 @@ $toolbarString
     .  new Form()->close();
 
 echo GridView::widget()
+    ->urlCreator(new UrlCreator($urlGenerator))
     ->accessibility(true)
     ->columns(...$columns)
     ->dataReader($paginator)

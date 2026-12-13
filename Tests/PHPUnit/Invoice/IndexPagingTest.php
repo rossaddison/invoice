@@ -4,6 +4,18 @@ declare(strict_types=1);
 
 namespace Tests\PHPUnit\Invoice;
 
+use App\Invoice\AllowanceCharge\AllowanceChargeController;
+use App\Invoice\Company\CompanyController;
+use App\Invoice\CompanyPrivate\CompanyPrivateController;
+use App\Invoice\CustomField\CustomFieldController;
+use App\Invoice\DeliveryParty\DeliveryPartyController;
+use App\Invoice\GeneratorRelation\GeneratorRelationController;
+use App\Invoice\InvItemAllowanceCharge\InvItemAllowanceChargeController;
+use App\Invoice\ItemLookup\ItemLookupController;
+use App\Invoice\Merchant\MerchantController;
+use App\Invoice\ProductImage\ProductImageController;
+use App\Invoice\QuoteItemAllowanceCharge\QuoteItemAllowanceChargeController;
+use App\Invoice\UnitPeppol\UnitPeppolController;
 use App\Invoice\CategoryPrimary\CategoryPrimaryController;
 use App\Invoice\CategorySecondary\CategorySecondaryController;
 use App\Invoice\FromDropDown\FromDropDownController;
@@ -67,5 +79,40 @@ final class IndexPagingTest extends TestCase
         $this->assertSame(2, $pager->pageShown($controllerClass, null, '2'), 'the route page');
         $this->assertSame(3, $pager->pageShown($controllerClass, '3', '2'), 'the query beats the route');
         $this->assertSame(1, $pager->pageShown($controllerClass, null, null), 'page 1 by default');
+    }
+    /**
+     * @return array<string, array{class-string}>
+     */
+    public static function queryOnlyControllers(): array
+    {
+        return [
+            'AllowanceCharge' => [AllowanceChargeController::class],
+            'Company' => [CompanyController::class],
+            'CompanyPrivate' => [CompanyPrivateController::class],
+            'CustomField' => [CustomFieldController::class],
+            'DeliveryParty' => [DeliveryPartyController::class],
+            'GeneratorRelation' => [GeneratorRelationController::class],
+            'InvItemAllowanceCharge' => [InvItemAllowanceChargeController::class],
+            'ItemLookup' => [ItemLookupController::class],
+            'Merchant' => [MerchantController::class],
+            'ProductImage' => [ProductImageController::class],
+            'QuoteItemAllowanceCharge' => [
+                QuoteItemAllowanceChargeController::class,
+            ],
+            'UnitPeppol' => [UnitPeppolController::class],
+        ];
+    }
+
+    /**
+     * @param class-string $controllerClass
+     */
+    #[DataProvider('queryOnlyControllers')]
+    public function testTheListShowsThePageTheQueryNamesAndNoOther(
+        string $controllerClass,
+    ): void {
+        $pager = new IndexPager();
+        $this->assertSame(3, $pager->pageShown($controllerClass, '3', null));
+        $this->assertSame(1, $pager->pageShown($controllerClass, null, null));
+        $this->assertSame(1, $pager->pageShown($controllerClass, '0', null));
     }
 }

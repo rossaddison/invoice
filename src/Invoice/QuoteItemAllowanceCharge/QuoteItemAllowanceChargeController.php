@@ -15,6 +15,7 @@ use App\Service\WebControllerService;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Yiisoft\Data\Paginator\OffsetPaginator;
+use Yiisoft\Input\Http\Attribute\Parameter\Query;
 use Yiisoft\Http\Method;
 use Yiisoft\Router\CurrentRoute;
 use Yiisoft\Session\Flash\Flash;
@@ -90,14 +91,22 @@ final class QuoteItemAllowanceChargeController extends BaseController
         return $this->webViewRenderer->render('_form', $parameters);
     }
 
-    public function index(Request $request, QuoteItemAllowanceChargeRepository $qiacR): Response
-    {
+    public function index(
+        Request $request,
+        QuoteItemAllowanceChargeRepository $qiacR,
+        #[Query('page')]
+        ?string $queryPage = null,
+    ): Response {
         $params = $request->getQueryParams();
         $quote_item_id = (int) ($params['quote_item_id']);
         $this->flashMessage('info', $this->translator->translate('peppol.allowance.or.charge.inherit.quote'));
         // retrieve all the allowances or charges associated with the quote_item_id
         $quote_item_allowances_or_charges = $qiacR->repoQuoteItemquery($quote_item_id);
-        $paginator = (new OffsetPaginator($quote_item_allowances_or_charges));
+        $paginator = (new OffsetPaginator(
+            $quote_item_allowances_or_charges,
+        ))
+            ->withPageSize($this->sR->positiveListLimit())
+            ->withCurrentPage(max(1, (int) $queryPage));
         $parameters = [
             'alert' => $this->alert(),
             'quote_item_id' => $quote_item_id,

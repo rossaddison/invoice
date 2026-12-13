@@ -14,6 +14,7 @@ use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Yiisoft\Data\Reader\Sort;
 use Yiisoft\Data\Paginator\OffsetPaginator;
+use Yiisoft\Input\Http\Attribute\Parameter\Query;
 use Yiisoft\Http\Method;
 use Yiisoft\Router\CurrentRoute;
 use Yiisoft\Session\Flash\Flash;
@@ -58,8 +59,12 @@ final class ProductImageController extends BaseController
      * @param ProductImageRepository $productimageRepository
      * @return \Psr\Http\Message\ResponseInterface
      */
-    public function index(Request $request, ProductImageRepository $productimageRepository): \Psr\Http\Message\ResponseInterface
-    {
+    public function index(
+        Request $request,
+        ProductImageRepository $productimageRepository,
+        #[Query('page')]
+        ?string $queryPage = null,
+    ): \Psr\Http\Message\ResponseInterface {
         /** @var array{sort?: string} $query_params */
         $query_params = $request->getQueryParams();
         $sort = Sort::only(['id', 'product_id', 'file_name_original'])
@@ -69,7 +74,8 @@ final class ProductImageController extends BaseController
                 ->withOrderString($query_params['sort'] ?? '-id');
         $productimages = $this->productimagesWithSort($productimageRepository, $sort);
         $paginator = (new OffsetPaginator($productimages))
-                ->withPageSize($this->sR->positiveListLimit());
+            ->withPageSize($this->sR->positiveListLimit())
+            ->withCurrentPage(max(1, (int) $queryPage));
 
         $parameters = [
             'paginator' => $paginator,

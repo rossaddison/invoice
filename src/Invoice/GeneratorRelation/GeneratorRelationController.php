@@ -12,6 +12,7 @@ use App\Invoice\Setting\SettingRepository as sR;
 use App\Service\WebControllerService;
 use App\User\UserService;
 use Yiisoft\Data\Paginator\OffsetPaginator;
+use Yiisoft\Input\Http\Attribute\Parameter\Query;
 use Yiisoft\FormModel\FormHydrator;
 use Yiisoft\Http\Method;
 use Yiisoft\Router\CurrentRoute;
@@ -43,11 +44,16 @@ final class GeneratorRelationController extends BaseController
     /**
      * @param GeneratorRelationRepository $generatorrelationRepository
      */
-    public function index(GeneratorRelationRepository $generatorrelationRepository): \Psr\Http\Message\ResponseInterface
-    {
+    public function index(
+        GeneratorRelationRepository $generatorrelationRepository,
+        #[Query('page')]
+        ?string $queryPage = null,
+    ): \Psr\Http\Message\ResponseInterface {
         $this->rbac();
         $generatorrelations = $this->generatorrelations($generatorrelationRepository);
-        $paginator = (new OffsetPaginator($generatorrelations));
+        $paginator = (new OffsetPaginator($generatorrelations))
+            ->withPageSize($this->sR->positiveListLimit())
+            ->withCurrentPage(max(1, (int) $queryPage));
         $parameters = [
             'alert' => $this->alert(),
             'paginator' => $paginator,

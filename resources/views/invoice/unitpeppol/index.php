@@ -13,6 +13,7 @@ use Yiisoft\Html\Tag\Form;
 use Yiisoft\Html\Tag\I;
 use Yiisoft\Yii\DataView\GridView\Column\DataColumn;
 use Yiisoft\Yii\DataView\GridView\GridView;
+use Yiisoft\Yii\DataView\YiiRouter\UrlCreator;
 use Yiisoft\Router\CurrentRoute;
 
 /**
@@ -122,6 +123,7 @@ $toolbarString =  new Form()->post($urlGenerator->generate('unitpeppol/index'))-
     .  new Form()->close();
 
 echo GridView::widget()
+    ->urlCreator(new UrlCreator($urlGenerator))
 ->accessibility(true)
 ->columns(...$columns)
 ->dataReader($paginator)
