@@ -43,16 +43,19 @@ final readonly class RunCalendarService
     }
 
     /**
-     * Schedules the run (and crew) on the date, replacing whatever was there. The day's run area is the one its
-     * sub-area belongs to, read each time so a rescheduled day never keeps the area of its old sub-area. Returns
-     * whether the day is new (false: an existing entry was changed). The crew is cut to three distinct workers.
+     * Schedules the run (and crew) on the date, replacing whatever was there.
+     * The day's run area is the one its sub-area belongs to, read each time so
+     * a rescheduled day never keeps the area of its old sub-area. Returns
+     * whether the day is new (false: an existing entry was changed). The crew
+     * is cut to three distinct workers.
      *
      * @param list<int> $crewWorkerIds
      */
     public function schedule(string $date, int $categorySecondaryId, array $crewWorkerIds, ?string $notes = null): bool
     {
         $crew = array_slice(array_values(array_unique(array_filter($crewWorkerIds, static fn (int $id): bool => $id > 0))), 0, self::MAX_CREW);
-        $areaId = $this->subAreas->repoCategorySecondaryQuery($categorySecondaryId)?->getCategoryPrimaryId();
+        $subArea = $this->subAreas->repoCategorySecondaryQuery($categorySecondaryId);
+        $areaId = $subArea?->getCategoryPrimaryId();
         $existing = $this->repository->repoDatequery($date);
         if (null === $existing) {
             $day = new HomeCareRunDay($date, $categorySecondaryId);
