@@ -60,4 +60,13 @@ final class HomeCareRunDayRepository extends Select\Repository implements HomeCa
             ->orderBy('run_date', 'ASC')
             ->fetchAll();
     }
+
+    #[\Override]
+    public function repoWithoutAreaquery(): array
+    {
+        return $this->select()
+            ->where(['category_primary_id' => null])
+            ->orderBy('run_date', 'ASC')
+            ->fetchAll();
+    }
 }

@@ -34,6 +34,13 @@ class HomeCareRunDay
         private string $crew_worker_ids = '',
         #[Column(type: 'string(255)', nullable: true)]
         private ?string $notes = null,
+        /**
+         * The run area (a category_primary) the day belongs to; the category_secondary above is the sub-area inside
+         * it. Optional in the database so the column can be added to a table that already has rows; the
+         * homecare/backfill-run-areas command fills it from each row's sub-area, and a null here means not yet filled.
+         */
+        #[Column(type: 'integer(11)', nullable: true)]
+        private ?int $category_primary_id = null,
     ) {
     }
 
@@ -71,12 +78,28 @@ class HomeCareRunDay
     }
 
     /**
+     * @return int|null the run area, or null while the row has not been given one yet
+     */
+    public function getCategoryPrimaryId(): ?int
+    {
+        return $this->category_primary_id;
+    }
+
+    public function setCategoryPrimaryId(?int $categoryPrimaryId): void
+    {
+        $this->category_primary_id = $categoryPrimaryId;
+    }
+
+    /**
      * Changes the day's run and crew in place (the date, being the key, never changes).
      *
      * @param list<int> $crewWorkerIds
      */
     public function reschedule(int $categorySecondaryId, array $crewWorkerIds, ?string $notes = null): void
     {
+        if ($this->category_secondary_id !== $categorySecondaryId) {
+            $this->category_primary_id = null;
+        }
         $this->category_secondary_id = $categorySecondaryId;
         $this->crew_worker_ids = implode(',', array_values(array_unique(array_filter($crewWorkerIds, static fn (int $id): bool => $id > 0))));
         $this->notes = $notes;

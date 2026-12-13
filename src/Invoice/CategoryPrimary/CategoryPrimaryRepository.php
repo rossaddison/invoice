@@ -97,6 +97,21 @@ final class CategoryPrimaryRepository extends Select\Repository
     }
 
     /**
+     * Whether another category primary already uses this calendar code (the check that stands in for a unique
+     * index, see CategoryPrimary::$abbreviated_name_code).
+     *
+     * @param int|null $exceptId the category primary being saved, which may keep its own code
+     */
+    public function repoCodeInUse(string $code, ?int $exceptId = null): bool
+    {
+        $query = $this->select()->where(['abbreviated_name_code' => $code]);
+        if (null !== $exceptId) {
+            $query = $query->where('id', '!=', $exceptId);
+        }
+        return null !== ($query->fetchOne() ?: null);
+    }
+
+    /**
      * @return array<array-key, string> category primary id => name
      */
     public function optionsDataCategoryPrimaries(): array

@@ -17,6 +17,7 @@ use Yiisoft\Html\Tag\Form;
  * @var string $title
  * @psalm-var array<string, Stringable|null|scalar> $actionArguments
  * @psalm-var array<string, list<string>> $errors
+ * @var string|null $codeError
  * @psalm-var array<array-key, array<array-key, string>|string> $category_primaries
  */
 
@@ -48,6 +49,25 @@ use Yiisoft\Html\Tag\Form;
                                                 ])
                                                 ->value(Html::encode($form->getname()))
                                                 ->placeholder($translator->translate('name')); ?>
+                                        <?= Html::closeTag('div'); ?>
+                                        <?= Html::openTag('div'); ?>
+                                            <?= Field::text($form, 'postcode')
+                                                ->label($translator->translate('category.primary.postcode'))
+                                                ->addInputAttributes(['class' => 'form-control form-control-lg'])
+                                                ->value(Html::encode($form->getPostcode() ?? ''))
+                                                ->placeholder('AB1 2CD')
+                                                ->hint($translator->translate('category.primary.postcode.hint')); ?>
+                                        <?= Html::closeTag('div'); ?>
+                                        <?= Html::openTag('div'); ?>
+                                            <?= Field::text($form, 'abbreviated_name_code')
+                                                ->label($translator->translate('category.primary.code'))
+                                                ->addInputAttributes(['class' => 'form-control form-control-lg', 'maxlength' => 2])
+                                                ->value(Html::encode($form->getAbbreviatedNameCode() ?? ''))
+                                                ->placeholder('NE')
+                                                ->hint($translator->translate('category.primary.code.hint')); ?>
+                                            <?php if (isset($codeError)) : ?>
+                                                <?= Html::div($codeError, ['class' => 'alert alert-danger mt-2', 'role' => 'alert']); ?>
+                                            <?php endif; ?>
                                         <?= Html::closeTag('div'); ?>
                                    <?= Html::closeTag('div'); ?>
                                 <?= Html::closeTag('div'); ?>

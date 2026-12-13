@@ -30,6 +30,8 @@ use Yiisoft\Html\Html;
 <?= $button::back(); ?>
 <?= Html::openTag('div'); ?>
     <?php ReadOnlyField::render($translator->translate('name'), $form->getName()); ?>
+    <?php ReadOnlyField::render($translator->translate('category.primary.postcode'), $form->getPostcode()); ?>
+    <?php ReadOnlyField::render($translator->translate('category.primary.code'), $form->getAbbreviatedNameCode()); ?>
 <?= Html::closeTag('div'); ?>
 <?= Html::closeTag('div'); ?>
 <?= Html::closeTag('div'); ?>

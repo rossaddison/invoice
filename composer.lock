@@ -9665,12 +9665,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/rossaddison/yii-cycle-1.git",
-                "reference": "9957a6dacd36f3d18e54b37f97d7060834727b38"
+                "reference": "e7efe7064a47235487d5491b2ffb0bd7624918dd"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/rossaddison/yii-cycle-1/zipball/9957a6dacd36f3d18e54b37f97d7060834727b38",
-                "reference": "9957a6dacd36f3d18e54b37f97d7060834727b38",
+                "url": "https://api.github.com/repos/rossaddison/yii-cycle-1/zipball/e7efe7064a47235487d5491b2ffb0bd7624918dd",
+                "reference": "e7efe7064a47235487d5491b2ffb0bd7624918dd",
                 "shasum": ""
             },
             "require": {
@@ -9698,10 +9698,10 @@
             "require-dev": {
                 "cycle/entity-behavior": "^1.0",
                 "friendsofphp/php-cs-fixer": "^3.64",
+                "infection/infection": "^0.29.8 || ^0.35.8",
                 "jetbrains/phpstorm-attributes": "^1.0",
                 "phpunit/phpunit": "^10.5",
                 "rector/rector": "^2.0.15",
-                "roave/infection-static-analysis-plugin": "^1.25",
                 "shipmonk/composer-dependency-analyser": "^1.8",
                 "spatie/phpunit-watcher": "^1.23",
                 "vimeo/psalm": "^5.26.1 || ^6.8.9",
@@ -9765,8 +9765,8 @@
                     "type": "opencollective"
                 }
             ],
-            "time": "2026-11-01T11:16:31+00:00",
-            "published-time": "2026-11-01T11:16:35+00:00"
+            "time": "2026-12-13T11:37:39+00:00",
+            "published-time": "2026-12-13T11:43:41+00:00"
         },
         {
             "name": "rossaddison/yii-gii",

@@ -23,4 +23,11 @@ interface HomeCareRunDayRepositoryInterface
      * @return list<HomeCareRunDay>
      */
     public function repoRangequery(string $from, string $toExclusive): array;
+
+    /**
+     * The days that have no run area yet (category_primary_id still null), earliest first.
+     *
+     * @return list<HomeCareRunDay>
+     */
+    public function repoWithoutAreaquery(): array;
 }
