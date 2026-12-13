@@ -787,6 +787,11 @@ if ((null !== $currentPath) && !$isGuest) {
                     . '... Wampserver Icon ... Restart All Services',
                     itemAttributes: $itemFontArray),
                 DropdownItem::text(
+                    'php.ini (line 360): realpath_cache_ttl (pref 600) = '
+                    . ((string) ini_get('realpath_cache_ttl') ?: 'unknown')
+                    . (((string) ini_get('realpath_cache_ttl') == 600 ?
+                    '✅' : '❌')), itemAttributes: $itemFontArray),
+                DropdownItem::text(
                     'php.ini (line 425): max_execution_time (pref 400) = '
                     . (ini_get('max_execution_time') ?: 'unknown')
                     . ((ini_get('max_execution_time')  == 400 ?
