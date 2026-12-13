@@ -91,7 +91,7 @@ $toolbarString
 
 $gridSummary = $s->gridSummary($paginator, $translator, (int) $s->getSetting('default_list_limit'), $translator->translate('plural'), '');
 
-// Without a URL creator the grid makes every page link "#page=N", which goes nowhere.
+// No URL creator: page links would be "#page=N".
 echo GridView::widget()
   ->urlCreator(new UrlCreator($urlGenerator))
   ->accessibility(true)

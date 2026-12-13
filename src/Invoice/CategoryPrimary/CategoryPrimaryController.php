@@ -91,7 +91,7 @@ final class CategoryPrimaryController extends BaseController
         int $page = 1,
     ): Response {
         $categoryPrimary = $categoryPrimaryRepository->findAllPreloaded();
-        // The grid's page links are query-style (?page=N), so the query wins over the route argument.
+        // Page links are ?page=N: the query wins over the route.
         $query = $request->getQueryParams();
         $page = isset($query['page']) ? (int) $query['page'] : $page;
         $currentPageNeverZero = $page > 0 ? $page : 1;
