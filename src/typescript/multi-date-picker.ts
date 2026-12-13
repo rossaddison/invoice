@@ -87,8 +87,15 @@ function monthKey(year: number, month: number): string {
 
 async function fetchRunCodes(url: string, year: number, month: number): Promise<RunCodes> {
     const codes = new Map<string, string>();
+    // only a path of this site is fetched: the host is always our own origin
+    const target = new URL(url, globalThis.location.href);
+    if (target.origin !== globalThis.location.origin) {
+        return codes;
+    }
     try {
-        const response = await fetch(`${url}?year=${year}&month=${month + 1}`, {
+        const query = `?year=${year}&month=${month + 1}`;
+        const address = `${globalThis.location.origin}${target.pathname}${query}`;
+        const response = await fetch(address, {
             headers: { Accept: 'application/json' },
             credentials: 'same-origin',
         });

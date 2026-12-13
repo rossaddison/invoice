@@ -3,6 +3,14 @@ import { getSelectedDates, initMultiDatePicker } from './multi-date-picker.js';
 
 const ID = 'modal_created_dates_calendar';
 
+function container(): HTMLElement {
+    const element = document.getElementById(ID);
+    if (element === null) {
+        throw new Error('The calendar container is missing.');
+    }
+    return element;
+}
+
 function dayButton(iso: string): HTMLElement {
     return document.querySelector<HTMLElement>(`[data-mdp-date="${iso}"]`)!;
 }
@@ -72,6 +80,7 @@ describe('initMultiDatePicker', () => {
 
 describe('run codes on the calendar', () => {
     const URL = '/homecareschedule/codes';
+    const origin = globalThis.location.origin;
 
     function answer(days: Record<string, unknown>, ok = true): ReturnType<typeof vi.fn> {
         const fetchMock = vi.fn().mockResolvedValue({ ok, json: () => Promise.resolve({ days }) });
@@ -95,7 +104,10 @@ describe('run codes on the calendar', () => {
         initMultiDatePicker();
         await vi.advanceTimersByTimeAsync(0);
 
-        expect(fetchMock).toHaveBeenCalledWith('/homecareschedule/codes?year=2026&month=11', expect.anything());
+        expect(fetchMock).toHaveBeenCalledWith(
+            `${origin}/homecareschedule/codes?year=2026&month=11`,
+            expect.anything(),
+        );
         expect(dayButton('2026-11-03').dataset.mdpRun).toBe('NE');
         expect(dayButton('2026-11-03').textContent).toBe('3NE');
         expect(dayButton('2026-11-04').dataset.mdpRun).toBe('•');
@@ -119,7 +131,7 @@ describe('run codes on the calendar', () => {
 
         dayButton('2026-11-03').click();
         dayButton('2026-11-04').click();
-        expect(getSelectedDates(document.getElementById(ID)!)).toEqual(['2026-11-03', '2026-11-04']);
+        expect(getSelectedDates(container())).toEqual(['2026-11-03', '2026-11-04']);
         expect(dayButton('2026-11-03').dataset.mdpRun).toBe('NE');
     });
 
@@ -132,7 +144,10 @@ describe('run codes on the calendar', () => {
         await vi.advanceTimersByTimeAsync(0);
 
         expect(fetchMock).toHaveBeenCalledTimes(2);
-        expect(fetchMock).toHaveBeenLastCalledWith('/homecareschedule/codes?year=2026&month=12', expect.anything());
+        expect(fetchMock).toHaveBeenLastCalledWith(
+            `${origin}/homecareschedule/codes?year=2026&month=12`,
+            expect.anything(),
+        );
     });
 
     it('leaves the calendar unmarked when the answer is an error or the request fails', async () => {
@@ -150,9 +165,26 @@ describe('run codes on the calendar', () => {
         expect(dayButton('2026-11-03').dataset.mdpRun).toBeUndefined();
     });
 
+    it('does not fetch a run codes url on another site', async () => {
+        const fetchMock = answer({});
+        const other = document.createElement('div');
+        other.id = ID;
+        other.dataset.runCodesUrl = 'https://other.example.test/codes';
+        document.body.replaceChildren(other);
+        initMultiDatePicker();
+        await vi.advanceTimersByTimeAsync(0);
+
+        expect(fetchMock).not.toHaveBeenCalled();
+    });
+
     it('does not fetch when the container has no run codes url', async () => {
         const fetchMock = answer({});
-        document.body.innerHTML = `<div id="${ID}" data-summary-id="summary"></div><small id="summary"></small>`;
+        const bare = document.createElement('div');
+        bare.id = ID;
+        bare.dataset.summaryId = 'summary';
+        const summary = document.createElement('small');
+        summary.id = 'summary';
+        document.body.replaceChildren(bare, summary);
         initMultiDatePicker();
         await vi.advanceTimersByTimeAsync(0);
 

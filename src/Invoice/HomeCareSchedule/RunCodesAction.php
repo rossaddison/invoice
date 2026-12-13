@@ -10,12 +10,13 @@ use Psr\Http\Message\ServerRequestInterface as Request;
 use Yiisoft\DataResponse\ResponseFactory\DataResponseFactoryInterface;
 
 /**
- * The scheduled run days of one month with their run area's two-letter calendar code, as JSON, for the Copy Invoice
- * calendar (see typescript/multi-date-picker.ts). Display only: it changes nothing and the calendar does not restrict
- * which days can be chosen.
+ * The scheduled run days of one month with their run area's two-letter
+ * calendar code, as JSON, for the Copy Invoice calendar (see
+ * typescript/multi-date-picker.ts). Display only: it changes nothing and the
+ * calendar does not restrict which days can be chosen.
  *
- * Shape: `{"days": {"2026-12-02": "NE", "2026-12-03": ""}}`. The code is empty when the day has no area yet or the
- * area has no code.
+ * Shape: `{"days": {"2026-12-02": "NE", "2026-12-03": ""}}`. The code is
+ * empty when the day has no area yet or the area has no code.
  */
 final readonly class RunCodesAction
 {
@@ -35,7 +36,7 @@ final readonly class RunCodesAction
             return $this->factory->createResponse(['days' => []]);
         }
 
-        /** @var array<int, string> $codes area id => code, looked up once per area */
+        /** @var array<int, string> $codes area id => code, once per area */
         $codes = [];
         $days = [];
         foreach ($this->calendar->forMonth($year, $month) as $day) {
@@ -44,7 +45,10 @@ final readonly class RunCodesAction
                 $days[$day->getRunDate()] = '';
                 continue;
             }
-            $codes[$areaId] ??= $this->areas->repoCategoryPrimaryQuery($areaId)?->getAbbreviatedNameCode() ?? '';
+            if (!isset($codes[$areaId])) {
+                $area = $this->areas->repoCategoryPrimaryQuery($areaId);
+                $codes[$areaId] = $area?->getAbbreviatedNameCode() ?? '';
+            }
             $days[$day->getRunDate()] = $codes[$areaId];
         }
 

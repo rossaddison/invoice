@@ -43,10 +43,10 @@ echo H::openTag('div', ['id' => 'modal-copy-inv-multiple', 'class' => 'modal',
        'id'         => 'modal_created_dates_calendar',
        'role'       => 'group',
        'aria-labelledby' => 'modal_created_dates_label',
-       // rounded-3, not rounded: .rounded is a 50% radius in this app's utilities.css, which drew an ellipse
+       // rounded-3, not rounded: .rounded is a 50% radius in utilities.css
        'class'      => 'border rounded-3 p-2',
        'data-summary-id' => 'modal_created_dates_summary',
-       // the scheduled HomeCare run days and their two-letter area codes, shown on the days (display only)
+       // scheduled HomeCare run days and their area codes (display only)
        'data-run-codes-url' => $urlGenerator->generate('homecareschedule/codes'),
       ]);
       echo H::tag('small', '', [
