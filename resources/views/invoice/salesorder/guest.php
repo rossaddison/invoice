@@ -13,6 +13,7 @@ use Yiisoft\Html\Tag\I;
 use Yiisoft\Router\CurrentRoute;
 use Yiisoft\Yii\DataView\GridView\Column\DataColumn;
 use Yiisoft\Yii\DataView\GridView\GridView;
+use Yiisoft\Yii\DataView\YiiRouter\UrlCreator;
 
 /**
  * @var App\Infrastructure\Persistence\SalesOrder\SalesOrder $so
@@ -249,6 +250,7 @@ $toolbarString
     .  new Form()->close();
 
 echo GridView::widget()
+  ->urlCreator(new UrlCreator($urlGenerator))
 ->bodyRowAttributes(['class' => 'align-middle'])
 ->tableAttributes(['class' => 'table table-striped text-center h-75 resizable-grid', 'id' =>
     'table-salesorder-guest'])
