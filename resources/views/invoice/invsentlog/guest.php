@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Infrastructure\Persistence\InvSentLog\InvSentLog;
+use App\Widget\NoOpFilterFactory;
 use Yiisoft\Html\Html;
 use Yiisoft\Html\Tag\A;
 use Yiisoft\Html\Tag\Div;
@@ -11,6 +12,7 @@ use Yiisoft\Html\Tag\I;
 use Yiisoft\Yii\DataView\GridView\Column\DataColumn;
 use Yiisoft\Yii\DataView\GridView\GridView;
 use Yiisoft\Yii\DataView\YiiRouter\UrlCreator;
+use Yiisoft\Yii\DataView\YiiRouter\UrlParameterProvider;
 
 /**
  * @var App\Infrastructure\Persistence\UserInv\UserInv $userInv
@@ -60,6 +62,7 @@ $columns = [
         },
         encodeContent: false,
         filter: $optionsDataGuestInvNumberDropDownFilter,
+        filterFactory: new NoOpFilterFactory(),
         withSorting: false,
     ),
     new DataColumn(
@@ -97,6 +100,7 @@ $toolbarString =  new Form()->post($urlGenerator->generate('invsentlog/guest'))-
 
 echo GridView::widget()
   ->urlCreator(new UrlCreator($urlGenerator))
+  ->urlParameterProvider(new UrlParameterProvider($currentRoute))
   ->accessibility(true)
   ->bodyRowAttributes(['class' => 'align-middle'])
   ->tableAttributes(['class' => 'table table-striped text-center h-10463', 'id' => 'table-invsentlog'])
