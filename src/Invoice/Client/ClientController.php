@@ -668,12 +668,47 @@ final class ClientController extends BaseController
         SessionInterface $session,
         CurrentRoute $currentRoute,
         ClientViewDeps $d,
+        Request $request,
     ): Response {
         $client = $this->client($currentRoute, $d->cR);
         if (!($client instanceof Client)) {
             return $this->webService->getRedirectResponse(self::ROUTE_INDEX);
         }
         $cId = $client->reqId();
+        $tables = new ClientTableData(
+            $d->iR,
+            $d->qR,
+            $this->sR,
+            $this->translator,
+        );
+        /** @var array<array-key, array|string> $query */
+        $query = $request->getQueryParams();
+
+        // A pager click on one table asks for that table alone.
+        $target = ClientTables::keyFromTarget(
+            $request->getHeaderLine('HX-Target'),
+        );
+        if (null !== $target && $request->hasHeader('HX-Request')) {
+            // The other tables keep the pages the address bar has: the
+            // clicked link was made before they last moved.
+            $address = $request->getHeaderLine('HX-Current-URL');
+            $pages = ClientTables::clickedPages(
+                ClientTables::queryOf($address),
+                $query,
+                $target,
+            );
+            $path = ClientTables::pathOf(
+                $address,
+                $request->getUri()->getPath(),
+            );
+            return $this->webViewRenderer->renderPartial(
+                ClientTables::view($target),
+                $tables->for($target, $cId, $pages, $session),
+            )->withHeader(
+                'HX-Push-Url',
+                $path . ([] === $pages ? '' : '?' . http_build_query($pages)),
+            );
+        }
 
         $clientCustomForm = new ClientCustomForm();
 
@@ -738,107 +773,14 @@ final class ClientController extends BaseController
             ),
         ];
 
-        // Quote tables — "all" plus one per status (1 draft … 6 cancelled)
-        $parameters['quote_table'] = $this->renderQuoteTablePartial($d->qR, $cId);
-        $quoteStatusKeys = [
-            1 => 'quote_draft_table',
-            2 => 'quote_sent_table',
-            3 => 'quote_viewed_table',
-            4 => 'quote_approved_table',
-            5 => 'quote_rejected_table',
-            6 => 'quote_cancelled_table',
-        ];
-        foreach ($quoteStatusKeys as $status => $key) {
-            $parameters[$key] = $this->renderQuoteTablePartial($d->qR, $cId, $status);
-        }
-
-        // Invoice tables — "all" (with session) plus one per status
-        //  (1 draft … 13 written-off)
-        $parameters['invoice_table'] = $this->renderInvTablePartial(
-            $d->iR,
-            $cId,
-            null,
-            $session
-        );
-        $invStatusKeys = [
-            1  => 'invoice_draft_table',
-            2  => 'invoice_sent_table',
-            3  => 'invoice_viewed_table',
-            4  => 'invoice_paid_table',
-            5  => 'invoice_overdue_table',
-            6  => 'invoice_unpaid_table',
-            7  => 'invoice_reminder_sent_table',
-            8  => 'invoice_seven_day_table',
-            9  => 'invoice_legal_claim_table',
-            10 => 'invoice_judgement_table',
-            11 => 'invoice_officer_table',
-            12 => 'invoice_credit_table',
-            13 => 'invoice_written_off_table',
-        ];
-        foreach ($invStatusKeys as $status => $key) {
-            $parameters[$key] = $this->renderInvTablePartial($d->iR, $cId, $status);
+        // Every table pages on its own: see ClientTables
+        foreach (ClientTables::keys() as $key) {
+            $parameters[$key] = $this->webViewRenderer->renderPartialAsString(
+                ClientTables::view($key),
+                $tables->for($key, $cId, $query, $session),
+            );
         }
 
         return $this->webViewRenderer->render('view', $parameters);
-    }
-
-    /**
-     * Render the quote partial table for a client, optionally filtered by status.
-     *
-     * @param qR $qR
-     * @param int|string $cId
-     * @param int|null $status  null = all quotes; 1–6 = specific status
-     * @return string
-     */
-    private function renderQuoteTablePartial(
-        qR $qR,
-        int|string $cId,
-        ?int $status = null
-    ): string {
-        $id = (int) $cId;
-        $data = $status === null
-            ? ['quote_count' => $qR->repoCountByClient($id),
-                'quotes' => $qR->repoClient($id)]
-            : ['quote_count' => $qR->byClientQuoteStatusCount($id, $status),
-                'quotes' => $qR->byClientQuoteStatus($id, $status)];
-
-        return $this->webViewRenderer->renderPartialAsString(
-            '//invoice/quote/partial_quote_table',
-            $data
-        );
-    }
-
-    /**
-     * Render the invoice partial table for a client,
-     *  optionally filtered by status.
-     *
-     * @param iR $iR
-     * @param int|string $cId
-     * @param int|null $status  null = all invoices; 1–13 = specific status
-     * @param SessionInterface|null $session  only needed for
-     *  the "all invoices" table
-     * @return string
-     */
-    private function renderInvTablePartial(
-        iR $iR,
-        int|string $cId,
-        ?int $status = null,
-        ?SessionInterface $session = null,
-    ): string {
-        $id = (int) $cId;
-        $data = $status === null
-            ? ['invoice_count' => $iR->repoCountByClient($id),
-                'invoices' => $iR->repoClient($id)]
-            : ['invoice_count' => $iR->byClientInvStatusCount($id, $status),
-                'invoices' => $iR->byClientInvStatus($id, $status)];
-
-        $data['inv_statuses'] = $iR->getStatuses($this->translator);
-        if ($session !== null) {
-            $data['session'] = $session;
-        }
-
-        return $this->webViewRenderer->renderPartialAsString(
-            '//invoice/inv/partial_inv_table', $data
-        );
     }
 }

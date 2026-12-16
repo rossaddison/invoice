@@ -44,6 +44,7 @@ import { initStickyNavbarOffset } from './sticky-navbar-offset.js';
 import { initCalendar } from './calendar.js';
 import { initMultiDatePicker } from './multi-date-picker.js';
 import { initHomeCareDayForm } from './homecare-day-form.js';
+import { initClientTablePagers } from './client-table-pagers.js';
 import { initClientAddresses } from './client-addresses.js';
 import { initNavFlyoutSubmenu } from './nav-flyout-submenu.js';
 
@@ -107,6 +108,7 @@ class InvoiceApp {
         initCalendar();
         initMultiDatePicker();
         initHomeCareDayForm(); // no-ops unless the run calendar's one-day form is on the page
+        initClientTablePagers(); // no-ops unless the client page's tables have pagers
         initClientAddresses();
         initNavFlyoutSubmenu();
         initDwellingGps(); // delegated click: no-ops unless a pull point card's GPS button is on the page

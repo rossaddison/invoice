@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Infrastructure\Persistence\Quote\Quote;
+use App\Invoice\Client\ClientTables;
 use Yiisoft\Data\Cycle\Reader\EntityReader;
 use Yiisoft\Data\Paginator\OffsetPaginator;
 use Yiisoft\Html\Html;
@@ -32,6 +33,9 @@ use Yiisoft\Yii\DataView\GridView\GridView;
  * @var Yiisoft\Session\SessionInterface $session
  * @var Yiisoft\Translator\TranslatorInterface $translator
  * @var int $quote_count
+ * @var string $table_key a key of App\Invoice\Client\ClientTables
+ * @var positive-int $page this table's page, already within its last page
+ * @var array<string, string|null> $carried the other tables' pages
  */
 
 $columns = [
@@ -174,17 +178,19 @@ $columns = [
 ];
 
 $paginator = (new OffsetPaginator($quotes))
- ->withPageSize(max(1, (int) $s->getSetting('default_list_limit')))
- ->withCurrentPage(1);
+ ->withPageSize($s->positiveListLimit())
+ ->withCurrentPage($page);
 
 $gridSummary = $s->gridSummary(
  $paginator,
  $translator,
- (int) $s->getSetting('default_list_limit'),
+ $s->positiveListLimit(),
  $translator->translate('quotes'),
  '',
 );
 
+$containerId = ClientTables::containerId($table_key);
+echo Html::openTag('div', ['id' => $containerId]);
 echo GridView::widget()
  ->accessibility(true)
  ->bodyRowAttributes(['class' => 'align-middle'])
@@ -192,8 +198,16 @@ echo GridView::widget()
  ->columns(...$columns)
  ->dataReader($paginator)
  ->id('w-quote-table-' . $quote_count)
+ ->pageParameterName(ClientTables::pageParameter($table_key))
+ ->urlCreator(
+  static fn (array $arguments, array $query): string => $urlGenerator
+   ->generateFromCurrent($arguments, $query + $carried),
+ )
  ->noResultsCellAttributes(['class' => 'card-header bg-warning text-black'])
  ->noResultsText($translator->translate('no.records'))
- ->paginationWidget($gridComponents->offsetPaginationWidget($paginator))
+ ->paginationWidget(
+  $gridComponents->tablePaginationWidget($paginator, $containerId),
+ )
  ->summaryAttributes(['class' => 'mt-3 me-3 summary d-flex justify-content-between align-items-center'])
  ->summaryTemplate('<div class="d-flex align-items-center">' . $gridSummary . '</div>');
+echo Html::closeTag('div');
