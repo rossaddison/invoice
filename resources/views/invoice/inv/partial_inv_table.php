@@ -234,13 +234,13 @@ $columns = [
 ];
 
 $paginator = (new OffsetPaginator($invoices))
- ->withPageSize(max(1, (int) $s->getSetting('default_list_limit')))
+ ->withPageSize($s->positiveListLimit())
  ->withCurrentPage($page);
 
 $gridSummary = $s->gridSummary(
  $paginator,
  $translator,
- (int) $s->getSetting('default_list_limit'),
+ $s->positiveListLimit(),
  $translator->translate('invoices'),
  '',
 );
