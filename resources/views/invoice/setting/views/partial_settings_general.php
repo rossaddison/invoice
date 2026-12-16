@@ -145,8 +145,9 @@ echo H::openTag('div', $row); //1
      // unknown value also behaves as Standard, and shows as Standard here.
      echo H::openTag('div', $colMd6); //6
       echo H::openTag('div', $formGroup); //7
+       // The id is the anchor the navbar's Quote and Sales Order links land on.
        echo H::openTag('label', [
-        'for' => $kBusinessType
+        'for' => 'settings-business-type'
        ]);
         echo $translator->translate('business.type');
         echo $s->infoIcon('business_type');
@@ -155,7 +156,7 @@ echo H::openTag('div', $row); //1
        $s->getSetting('business_type');
        echo H::openTag('select', [
         'name' => $kBusinessType,
-        'id' => $kBusinessType,
+        'id' => 'settings-business-type',
         'class' => 'form-select',
        ]);
         echo  new Option()

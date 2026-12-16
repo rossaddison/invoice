@@ -113,6 +113,25 @@ describe('initTabHashRestore', () => {
         expect(scrollIntoView).toHaveBeenCalledTimes(1);
     });
 
+    it('focuses a form field nested inside the pane so it is highlighted', () => {
+        setHash('#settings-business-type');
+        const show = vi.fn();
+        vi.stubGlobal('bootstrap', {
+            Tab: { getOrCreateInstance: vi.fn().mockReturnValue({ show }) },
+        });
+        document.body.innerHTML = `
+            <button data-bs-toggle="tab" data-bs-target="#pane-general"></button>
+            <div class="tab-pane" id="pane-general">
+                <select id="settings-business-type"></select>
+            </div>`;
+        const field = document.getElementById('settings-business-type') as HTMLElement;
+        field.scrollIntoView = vi.fn();
+
+        initTabHashRestore();
+
+        expect(document.activeElement).toBe(field);
+    });
+
     it('returns early when the hash matches no element and no trigger', () => {
         setHash('#nowhere');
         const getOrCreateInstance = vi.fn();
