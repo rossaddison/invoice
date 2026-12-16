@@ -117,34 +117,53 @@ final class IndexPagingTest extends TestCase
     }
 
     /**
-     * @return array<string, array{class-string}>
+     * @return array<string, array{class-string, string}>
      */
     public static function itemControllers(): array
     {
         return [
             'InvItemAllowanceCharge' => [
                 InvItemAllowanceChargeController::class,
+                'repoInvItemquery',
             ],
             'QuoteItemAllowanceCharge' => [
                 QuoteItemAllowanceChargeController::class,
+                'repoQuoteItemquery',
             ],
         ];
     }
 
     /**
      * Opened without an item (the list's own links used to drop it), the
-     * list is empty on page 1 instead of failing on a missing query key.
+     * list is empty on page 1 instead of failing on a missing query key,
+     * and the repository is asked for item 0, which no record has.
      *
      * @param class-string $controllerClass
      */
     #[DataProvider('itemControllers')]
     public function testTheItemListOpensWithoutAnItem(
         string $controllerClass,
+        string $method,
     ): void {
         $pager = new IndexPager();
         $pager->itemIds = false;
         $this->assertSame(1, $pager->pageShown($controllerClass, null, null));
+        $this->assertSame([$method => [0]], $pager->itemQueries);
         $this->assertSame(2, $pager->pageShown($controllerClass, '2', null));
+        $this->assertSame([$method => [0]], $pager->itemQueries);
+    }
+
+    /**
+     * @param class-string $controllerClass
+     */
+    #[DataProvider('itemControllers')]
+    public function testTheItemListAsksForTheItemTheQueryNames(
+        string $controllerClass,
+        string $method,
+    ): void {
+        $pager = new IndexPager();
+        $pager->pageShown($controllerClass, null, null);
+        $this->assertSame([$method => [1]], $pager->itemQueries);
     }
 
     /**
