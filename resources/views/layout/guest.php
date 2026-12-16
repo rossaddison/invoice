@@ -203,7 +203,7 @@ $this->beginBody();
 $navBar = NavBar::widget()
     ->addAttributes([])
     //->addClass('navbar navbar-light bg-light navbar-expand-sm text-white')
-    ->addClass('navbar bg-body-tertiary')
+    ->addClass('navbar bg-body-tertiary guest-navbar')
     ->brandImage($logoPath)
     ->brandImageAttributes(['margin' => $companyLogoMargin,
         'width' => $companyLogoWidth,
@@ -359,14 +359,16 @@ if ((null !== $currentPath) && !$isGuest) {
         ),
         DropdownItem::listContent(
             '<div class="px-3 py-1">'
-            . '<div id="page-size-btn-group" class="btn-group btn-group-sm" role="group" aria-label="'
+            . '<div id="page-size-btn-group" class="guest-page-size"'
+            . ' role="group" aria-label="'
             . Html::encode($t->translate('default.list.limit')) . '">'
             . implode('', array_map(
                 static fn(int $size): string =>
                     '<a hx-get="' . Html::encode(str_replace('__SIZE__', (string) $size, $guestPageSizeUrlTemplate)) . '"'
                     . ' hx-swap="none"'
                     . ' href="' . Html::encode(str_replace('__SIZE__', (string) $size, $guestPageSizeUrlTemplate)) . '"'
-                    . ' class="btn btn-outline-secondary' . ($size === $guestCurrentPageSize ? ' active' : '') . '">'
+                    . ' class="btn btn-sm btn-outline-secondary'
+                    . ($size === $guestCurrentPageSize ? ' active' : '') . '">'
                     . $size . '</a>',
                 [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 25, 50, 100, 200]
             ))
@@ -488,19 +490,13 @@ if (!$isGuest) {
     ->post($urlGenerator->generate('auth/logout'))
     ->csrf($csrf)
     ->open()
-    . Html::openTag('div')
+    . Html::openTag('div', ['class' => 'guest-logout'])
     . Button::submit(
         (new I())->addClass('bi bi-box-arrow-right me-1')->render()
         . Html::encode((preg_replace('/\d+/', '', $user->getLogin()) ?? '')
         . ' ' . $t->translate('logout')))
         ->encode(false)
-        ->addClass('btn btn-outline-danger')
-        ->addStyle('font-size: '
-                . $bootstrap5LayoutGuestNavbarFontSize
-                . 'px; padding: '
-                . ((int) $bootstrap5LayoutGuestNavbarFontSize * 0.15)
-                . 'px '
-                . ((int) $bootstrap5LayoutGuestNavbarFontSize * 0.4) . 'px;')
+        ->addClass('btn btn-outline-danger guest-logout-btn')
     . Html::closeTag('div')
     . new Form()->close();
 }

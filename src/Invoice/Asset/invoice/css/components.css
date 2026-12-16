@@ -784,6 +784,55 @@ tbody tr:not(.group-header):hover {
     }
 }
 
+/* Guest layout (resources/views/layout/guest.php) on a phone.
+ * The navbar can be sticky, so an open menu taller than the screen would
+ * pin its lower items (Settings, Logout) out of reach: cap the open menu to
+ * what is left of the screen and let it scroll. */
+@media (max-width: 991.98px) {
+  .guest-navbar .navbar-collapse {
+    max-height: calc(100vh - var(--navbar-height));
+    max-height: calc(100dvh - var(--navbar-height));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .guest-navbar .guest-logout,
+  .guest-navbar .guest-logout .btn {
+    width: 100%;
+  }
+
+  .guest-navbar .guest-logout {
+    margin-top: var(--spacing-xs);
+  }
+
+  .guest-navbar .guest-logout-btn {
+    min-height: 44px;
+    padding: 0.6rem 1rem;
+  }
+}
+
+/* The page-size choices (1..10, 25..200) wrap instead of running off the
+ * edge of a narrow dropdown. The links keep the .btn class and the
+ * #page-size-btn-group id that htmx-hooks.ts marks the active one with. */
+.guest-page-size {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  min-width: 12rem;
+  max-width: 100%;
+}
+
+/* The compact logout button of the desktop menu, sized from the navbar font. */
+.guest-navbar .guest-logout-btn {
+  font-size: var(--guest-nav-fs);
+}
+
+@media (min-width: 992px) {
+  .guest-navbar .guest-logout-btn {
+    padding: calc(var(--guest-nav-fs) * 0.15) calc(var(--guest-nav-fs) * 0.4);
+  }
+}
+
 /* TODO: Additional components to migrate from style.css:
  * - Complete button variations and sizes
  * - Form input variations (input-sm, input-lg)
