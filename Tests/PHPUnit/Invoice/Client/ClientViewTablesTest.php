@@ -72,8 +72,7 @@ final class ClientViewTablesTest extends TestCase
             },
         );
         $settings = TypedMock::of(SettingRepository::class);
-        $settings->shouldReceive('getSetting')
-            ->with('default_list_limit')->andReturn('4');
+        $settings->shouldReceive('positiveListLimit')->andReturn(4);
         return TypedMock::build(ClientController::class, [
             'flash' => $flash,
             'translator' => $translator,
