@@ -61,6 +61,10 @@ export function initTabHashRestore(): void {
     try {
         bs.Tab.getOrCreateInstance(trigger).show();
         scrollTarget?.scrollIntoView();
+        // A form field is also focused, so it is highlighted by its focus ring.
+        if (scrollTarget instanceof HTMLElement && scrollTarget.matches('input, select, textarea')) {
+            scrollTarget.focus({ preventScroll: true });
+        }
     } catch (error) {
         console.warn('Tab restore from hash failed:', error);
     }

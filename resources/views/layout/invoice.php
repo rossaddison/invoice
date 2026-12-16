@@ -1118,6 +1118,31 @@ if ((null !== $currentPath) && !$isGuest) {
         );
     }
 
+    // Quote and Sales Order are left out of a window-cleaning install; their
+    // place in the menu links to the Business type field that brings them back.
+    $businessTypeLink = static function (string $icon, string $label) use (
+        $urlGenerator, $t, $isGuest, $windowCleaning,
+        $bootstrap5LayoutInvoiceNavbarFont,
+        $bootstrap5LayoutInvoiceNavbarFontSize,
+    ): NavLink {
+        return NavLink::to(
+            new I()->addClass($icon) . ' ' . $label,
+            $urlGenerator->generate('setting/tabIndex') . '#settings-business-type',
+            false,
+            $isGuest,
+            false,
+            [],
+            [
+                'title' => $t->translate('business.type'),
+                'style' => 'font-size:'
+                    . $bootstrap5LayoutInvoiceNavbarFontSize . 'px;'
+                    . 'font-family:' . $bootstrap5LayoutInvoiceNavbarFont . ';'
+                    . 'color:#adb5bd;',
+            ],
+            $windowCleaning,
+        );
+    };
+
     echo Nav::widget()
     ->class('inv-nav')
     ->items(
@@ -1344,6 +1369,7 @@ if ((null !== $currentPath) && !$isGuest) {
                 $urlGenerator->generate('quote/index'),
                 itemAttributes: $itemFontArray),
         ),
+        $businessTypeLink('bi bi-chat-square-text', $t->translate('quote')),
         // SalesOrder
         Dropdown::widget()
         ->visible(!$windowCleaning)
@@ -1361,6 +1387,7 @@ if ((null !== $currentPath) && !$isGuest) {
                 $urlGenerator->generate('salesorder/index'),
                 itemAttributes: $itemFontArray),
         ),
+        $businessTypeLink('bi bi-bag', $t->translate('salesorder')),
         // Invoice
         Dropdown::widget()
         ->addClass('inv-cornflower')
