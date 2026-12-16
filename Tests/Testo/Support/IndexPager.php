@@ -38,6 +38,16 @@ final class IndexPager
 
     private SettingRepository $settings;
 
+    /** Whether the request names an invoice item and a quote item. */
+    public bool $itemIds = true;
+
+    /**
+     * The item id each item query was asked for, by repository method.
+     *
+     * @var array<string, list<int>>
+     */
+    public array $itemQueries = [];
+
     public function __construct()
     {
         $this->rendered = new \ArrayObject();
@@ -56,6 +66,7 @@ final class IndexPager
         array $given = [],
     ): int {
         $this->rendered = new \ArrayObject();
+        $this->itemQueries = [];
         $rendered = $this->rendered;
         if (WorkerController::class === $controllerClass && !isset($given['workerCompanyService'])) {
             $companies = TypedMock::of(WorkerCompanyService::class);
@@ -147,7 +158,9 @@ final class IndexPager
         if (ServerRequestInterface::class === $typeName) {
             $request = (new Psr17Factory())->createServerRequest('GET', '/');
             // the item lists are opened for one invoice or quote item
-            $query = ['inv_item_id' => '1', 'quote_item_id' => '1'];
+            $query = $this->itemIds
+                ? ['inv_item_id' => '1', 'quote_item_id' => '1']
+                : [];
             if (null !== $queryPage) {
                 $query['page'] = $queryPage;
             }
@@ -175,7 +188,14 @@ final class IndexPager
         // the readers the list controllers ask their repository for
         $methods = ['findAllPreloaded', 'repoInvItemquery', 'repoQuoteItemquery'];
         foreach ($methods as $method) {
-            $repository->shouldReceive($method)->andReturn($reader);
+            $repository->shouldReceive($method)->andReturnUsing(
+                function (int ...$arguments) use ($method, $reader): object {
+                    foreach ($arguments as $itemId) {
+                        $this->itemQueries[$method][] = $itemId;
+                    }
+                    return $reader;
+                },
+            );
         }
         return $repository;
     }
