@@ -82,6 +82,11 @@ final class ListPagingTest extends TestCase
         );
         $this->assertStringNotContainsString('YII-DATAVIEW', $html);
         $this->assertStringContainsString('class="page-link"', $html);
+        $links = preg_match_all('/href="([^"]*)"/', $html, $found);
+        $this->assertGreaterThan(1, $links);
+        foreach ($found[1] as $href) {
+            $this->assertStringContainsString('status=SENT', $href);
+        }
     }
 
     public function testThePagerIsEmptyWhenEverythingFitsOnOnePage(): void
