@@ -16,6 +16,8 @@ use Yiisoft\Translator\TranslatorInterface;
  * @var array<array-key, array|string> $queryParams
  */
 
+$route = 'peppol/messages/index';
+
 $q = static function (string $key) use ($queryParams): string {
     return isset($queryParams[$key]) && is_string($queryParams[$key]) ? $queryParams[$key] : '';
 };
@@ -38,7 +40,7 @@ echo H::openTag('div', ['class' => 'container-fluid py-3']);
   echo H::tag('h4', H::encode('Peppol Message Log'), ['class' => 'mb-0']);
   echo H::a(
    H::tag('i', '', ['class' => 'bi bi-arrow-clockwise me-1']) . H::encode('Refresh'),
-   $urlGenerator->generate('peppol/messages/index'),
+   $urlGenerator->generate($route),
    ['class' => 'btn btn-outline-secondary btn-sm']
   )->encode(false)->render();
  echo H::closeTag('div');
@@ -49,7 +51,7 @@ echo H::openTag('div', ['class' => 'container-fluid py-3']);
  // uses. No GridView/DataColumn filter machinery here since this is a
  // hand-rolled table, not a GridView grid.
  echo H::openTag('form', ['method' => 'get',
-  'action' => $urlGenerator->generate('peppol/messages/index'),
+  'action' => $urlGenerator->generate($route),
   'class' => 'row row-cols-lg-auto g-2 align-items-center mb-3']);
   foreach ([
    'status' => 'Search Status',
@@ -72,7 +74,7 @@ echo H::openTag('div', ['class' => 'container-fluid py-3']);
     ['type' => 'submit', 'class' => 'btn btn-primary btn-sm']);
   echo H::closeTag('div');
   echo H::openTag('div', ['class' => 'col-12']);
-   echo H::a('Clear', $urlGenerator->generate('peppol/messages/index'),
+   echo H::a('Clear', $urlGenerator->generate($route),
     ['class' => 'btn btn-outline-secondary btn-sm'])->render();
   echo H::closeTag('div');
  echo H::closeTag('form');
@@ -142,7 +144,7 @@ echo H::openTag('div', ['class' => 'container-fluid py-3']);
  echo ListPaging::pager(
   $paginator,
   $urlGenerator,
-  'peppol/messages/index',
+  $route,
   $queryParams,
  );
 
