@@ -31,7 +31,11 @@ $toolbarReset =  new A()
     ->addAttributes(['type' => 'reset'])
     ->addClass('btn btn-danger me-1 ajax-loader')
     ->content( new I()->addClass('bi bi-bootstrap-reboot'))
-    ->href($urlGenerator->generate($currentRoute->getName() ?? 'invitemallowancecharge/index'))
+    ->href($urlGenerator->generate(
+        $currentRoute->getName() ?? 'invitemallowancecharge/index',
+        [],
+        ['inv_item_id' => $inv_item_id],
+    ))
     ->id('btn-reset')
     ->render();
 

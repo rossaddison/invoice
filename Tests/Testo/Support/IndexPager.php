@@ -38,6 +38,9 @@ final class IndexPager
 
     private SettingRepository $settings;
 
+    /** Whether the request names an invoice item and a quote item. */
+    public bool $itemIds = true;
+
     public function __construct()
     {
         $this->rendered = new \ArrayObject();
@@ -147,7 +150,9 @@ final class IndexPager
         if (ServerRequestInterface::class === $typeName) {
             $request = (new Psr17Factory())->createServerRequest('GET', '/');
             // the item lists are opened for one invoice or quote item
-            $query = ['inv_item_id' => '1', 'quote_item_id' => '1'];
+            $query = $this->itemIds
+                ? ['inv_item_id' => '1', 'quote_item_id' => '1']
+                : [];
             if (null !== $queryPage) {
                 $query['page'] = $queryPage;
             }

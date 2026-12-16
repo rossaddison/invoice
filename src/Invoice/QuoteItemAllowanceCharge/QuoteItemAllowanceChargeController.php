@@ -97,8 +97,9 @@ final class QuoteItemAllowanceChargeController extends BaseController
         #[Query('page')]
         ?string $queryPage = null,
     ): Response {
+        /** @var array{quote_item_id?: string} $params */
         $params = $request->getQueryParams();
-        $quote_item_id = (int) ($params['quote_item_id']);
+        $quote_item_id = (int) ($params['quote_item_id'] ?? 0);
         $this->flashMessage('info', $this->translator->translate('peppol.allowance.or.charge.inherit.quote'));
         // retrieve all the allowances or charges associated with the quote_item_id
         $quote_item_allowances_or_charges = $qiacR->repoQuoteItemquery($quote_item_id);

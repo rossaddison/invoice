@@ -115,4 +115,67 @@ final class IndexPagingTest extends TestCase
         $this->assertSame(1, $pager->pageShown($controllerClass, null, null));
         $this->assertSame(1, $pager->pageShown($controllerClass, '0', null));
     }
-}
+
+    /**
+     * @return array<string, array{class-string}>
+     */
+    public static function itemControllers(): array
+    {
+        return [
+            'InvItemAllowanceCharge' => [
+                InvItemAllowanceChargeController::class,
+            ],
+            'QuoteItemAllowanceCharge' => [
+                QuoteItemAllowanceChargeController::class,
+            ],
+        ];
+    }
+
+    /**
+     * Opened without an item (the list's own links used to drop it), the
+     * list is empty on page 1 instead of failing on a missing query key.
+     *
+     * @param class-string $controllerClass
+     */
+    #[DataProvider('itemControllers')]
+    public function testTheItemListOpensWithoutAnItem(
+        string $controllerClass,
+    ): void {
+        $pager = new IndexPager();
+        $pager->itemIds = false;
+        $this->assertSame(1, $pager->pageShown($controllerClass, null, null));
+        $this->assertSame(2, $pager->pageShown($controllerClass, '2', null));
+    }
+
+    /**
+     * @return array<string, array{string, string}>
+     */
+    public static function resetViews(): array
+    {
+        return [
+            'invoice item' => [
+                'invitemallowancecharge',
+                'inv_item_id',
+            ],
+            'quote item' => [
+                'quoteitemallowancecharge',
+                'quote_item_id',
+            ],
+        ];
+    }
+
+    #[DataProvider('resetViews')]
+    public function testTheResetLinkKeepsTheItem(
+        string $folder,
+        string $key,
+    ): void {
+        $view = file_get_contents(
+            dirname(__DIR__, 3) . '/resources/views/invoice/'
+            . $folder . '/index.php',
+        );
+        $this->assertIsString($view);
+        $this->assertStringContainsString(
+            "['" . $key . "' => $" . $key . '],',
+            $view,
+        );
+    }}
