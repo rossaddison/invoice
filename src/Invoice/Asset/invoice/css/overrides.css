@@ -139,7 +139,9 @@
 .invs-paging {
     position: sticky;
     bottom: 0;
-    z-index: 1020;
+    /* Below Bootstrap's dropdown menus (1000), the sticky navbar (1020) and modals (1055): an open menu, such as
+       the language list, must paint over this bar, not under it. Above the grid, whose sticky parts stay under 50. */
+    z-index: 900;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
