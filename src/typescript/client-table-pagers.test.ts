@@ -64,7 +64,9 @@ describe('syncClientTablePagers', () => {
 
     it('does nothing on a page without client tables', () => {
         document.body.replaceChildren();
-        expect(() => syncClientTablePagers()).not.toThrow();
+        expect(() => {
+            syncClientTablePagers();
+        }).not.toThrow();
     });
 });
 
