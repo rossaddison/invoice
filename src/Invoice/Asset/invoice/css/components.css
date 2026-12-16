@@ -786,12 +786,13 @@ tbody tr:not(.group-header):hover {
 
 /* Guest layout (resources/views/layout/guest.php) on a phone.
  * The navbar can be sticky, so an open menu taller than the screen would
- * pin its lower items (Settings, Logout) out of reach: cap the open menu to
- * what is left of the screen and let it scroll. */
+ * pin its lower items (Settings, Logout) out of reach. The navbar itself is
+ * capped to the screen and scrolls, which holds however tall its top row
+ * renders (no fixed height to subtract). */
 @media (max-width: 991.98px) {
-  .guest-navbar .navbar-collapse {
-    max-height: calc(100vh - var(--navbar-height));
-    max-height: calc(100dvh - var(--navbar-height));
+  .guest-navbar {
+    max-height: 100vh;
+    max-height: 100dvh;
     overflow-y: auto;
     overscroll-behavior: contain;
   }
