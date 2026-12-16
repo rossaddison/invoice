@@ -4,16 +4,17 @@ declare(strict_types=1);
 
 use App\Infrastructure\Persistence\As4Message\As4Message;
 use App\Invoice\As4\As4MessageState;
-use Yiisoft\Data\Cycle\Reader\EntityReader;
+use App\Widget\ListPaging;
+use Yiisoft\Data\Paginator\OffsetPaginator;
 use Yiisoft\Html\Html as H;
 use Yiisoft\Router\UrlGeneratorInterface;
 use Yiisoft\Translator\TranslatorInterface;
 
 /**
- * @var EntityReader $messages
+ * @var OffsetPaginator<array-key, array<array-key, mixed>|object> $paginator
  * @var TranslatorInterface $translator
  * @var UrlGeneratorInterface $urlGenerator
- * @var array<array-key, mixed> $queryParams
+ * @var array<array-key, array|string> $queryParams
  */
 
 $q = static function (string $key) use ($queryParams): string {
@@ -88,7 +89,7 @@ echo H::openTag('div', ['class' => 'container-fluid py-3']);
    echo H::openTag('tbody');
 
    /** @var As4Message $message */
-   foreach ($messages as $message) {
+   foreach ($paginator->read() as $message) {
     $routing     = $message->getRouting();
     $retryState  = $message->getRetryState();
     $timestamps  = $message->getTimestamps();
@@ -130,5 +131,12 @@ echo H::openTag('div', ['class' => 'container-fluid py-3']);
    echo H::closeTag('tbody');
   echo H::closeTag('table');
  echo H::closeTag('div');
+
+ echo ListPaging::pager(
+  $paginator,
+  $urlGenerator,
+  'as4message/index',
+  $queryParams,
+ );
 
 echo H::closeTag('div');

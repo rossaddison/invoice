@@ -8,6 +8,7 @@ use App\Invoice\BaseController;
 use App\Invoice\Setting\SettingRepository as sR;
 use App\Service\WebControllerService;
 use App\User\UserService;
+use App\Widget\ListPaging;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Yiisoft\Router\CurrentRoute;
@@ -59,14 +60,16 @@ final class PeppolMessageController extends BaseController
 
     public function index(Request $request): Response
     {
-        // filterCombined() returns an EntityReader — IteratorAggregate, so
-        // index.php's plain foreach works directly. See
-        // As4MessageController::index()'s comment for why this isn't
-        // wrapped in an OffsetPaginator (not itself iterable — a direct
-        // foreach over one throws); real pagination is a known follow-up.
+        /** @var array<array-key, array|string> $query */
+        $query = $request->getQueryParams();
+        // The search filters narrow the rows; the page (?page=) pages them.
         return $this->webViewRenderer->render('index', [
-            'messages' => $this->peppolMessageRepository->filterCombined($request->getQueryParams()),
-            'queryParams' => $request->getQueryParams(),
+            'paginator' => ListPaging::paginator(
+                $this->peppolMessageRepository->filterCombined($query),
+                $this->sR->positiveListLimit(),
+                $query,
+            ),
+            'queryParams' => $query,
         ]);
     }
 
