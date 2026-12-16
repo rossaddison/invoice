@@ -62,6 +62,31 @@ final readonly class GridComponents
         ->disabledItemClass('disabled');
     }
 
+    /**
+     * The pager of one table among several on a page: a click asks for that
+     * table alone and swaps it in place, so the other tables and the open tab
+     * stay as they are.
+     */
+    public function tablePaginationWidget(
+        OffsetPaginator $paginator,
+        string $containerId,
+    ): \Yiisoft\Yii\DataView\Pagination\PaginationWidgetInterface {
+        return OffsetPagination::widget()
+            ->paginator($paginator)
+            ->listTag('ul')
+            ->listAttributes(['class' => 'pagination'])
+            ->itemTag('li')
+            ->itemAttributes(['class' => 'page-item'])
+            ->linkAttributes([
+                'class' => 'page-link',
+                'hx-boost' => 'true',
+                'data-hx-target' => '#' . $containerId,
+                'data-hx-swap' => 'outerHTML',
+            ])
+            ->currentItemClass('active')
+            ->disabledItemClass('disabled');
+    }
+
     public function toolbarReset(UrlGenerator $generator): string
     {
         $route = $this->currentRoute->getName();
