@@ -12,7 +12,6 @@ use Yiisoft\Yii\DataView\GridView\Column\ActionButton;
 use Yiisoft\Yii\DataView\GridView\Column\ActionColumn;
 use Yiisoft\Yii\DataView\GridView\Column\DataColumn;
 use Yiisoft\Yii\DataView\GridView\GridView;
-use Yiisoft\Yii\DataView\YiiRouter\UrlCreator;
 
 /**
  * Related logic: see App\Invoice\Client\ClientController view function
@@ -36,6 +35,7 @@ use Yiisoft\Yii\DataView\YiiRouter\UrlCreator;
  * @var int $quote_count
  * @var string $table_key a key of App\Invoice\Client\ClientTables
  * @var positive-int $page this table's page, already within its last page
+ * @var array<string, string|null> $carried the other tables' pages
  */
 
 $columns = [
@@ -199,7 +199,10 @@ echo GridView::widget()
  ->dataReader($paginator)
  ->id('w-quote-table-' . $quote_count)
  ->pageParameterName(ClientTables::pageParameter($table_key))
- ->urlCreator(new UrlCreator($urlGenerator))
+ ->urlCreator(
+  static fn (array $arguments, array $query): string => $urlGenerator
+   ->generateFromCurrent($arguments, $query + $carried),
+ )
  ->noResultsCellAttributes(['class' => 'card-header bg-warning text-black'])
  ->noResultsText($translator->translate('no.records'))
  ->paginationWidget(

@@ -82,6 +82,8 @@ final readonly class GridComponents
                 'hx-boost' => 'true',
                 'data-hx-target' => '#' . $containerId,
                 'data-hx-swap' => 'outerHTML',
+                // a newer click replaces one still waiting for its answer
+                'data-hx-sync' => '#' . $containerId . ':replace',
             ])
             ->currentItemClass('active')
             ->disabledItemClass('disabled');

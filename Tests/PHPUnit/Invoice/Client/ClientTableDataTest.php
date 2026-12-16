@@ -23,6 +23,10 @@ final class ClientTableDataTest extends TestCase
 {
     private const int CLIENT = 7;
 
+    private EntityReader $allRows;
+
+    private EntityReader $statusRows;
+
     #[\Override]
     protected function tearDown(): void
     {
@@ -30,29 +34,36 @@ final class ClientTableDataTest extends TestCase
         parent::tearDown();
     }
 
+    /**
+     * The status the tables are asked for is 4 (paid invoices) and 2 (sent
+     * quotes): a call with another status finds no expectation and fails.
+     */
     private function data(
         int $all,
         int $withStatus,
         string $limit = '10',
     ): ClientTableData {
-        $rows = TypedMock::of(EntityReader::class);
+        $this->allRows = TypedMock::of(EntityReader::class);
+        $this->statusRows = TypedMock::of(EntityReader::class);
         $invoices = TypedMock::of(InvRepository::class);
         $invoices->shouldReceive('repoCountByClient')
             ->with(self::CLIENT)->andReturn($all);
         $invoices->shouldReceive('byClientInvStatusCount')
-            ->andReturn($withStatus);
+            ->with(self::CLIENT, 4)->andReturn($withStatus);
         $invoices->shouldReceive('repoClient')
-            ->with(self::CLIENT)->andReturn($rows);
-        $invoices->shouldReceive('byClientInvStatus')->andReturn($rows);
+            ->with(self::CLIENT)->andReturn($this->allRows);
+        $invoices->shouldReceive('byClientInvStatus')
+            ->with(self::CLIENT, 4)->andReturn($this->statusRows);
         $invoices->shouldReceive('getStatuses')->andReturn(['paid']);
         $quotes = TypedMock::of(QuoteRepository::class);
         $quotes->shouldReceive('repoCountByClient')
             ->with(self::CLIENT)->andReturn($all);
         $quotes->shouldReceive('byClientQuoteStatusCount')
-            ->andReturn($withStatus);
+            ->with(self::CLIENT, 2)->andReturn($withStatus);
         $quotes->shouldReceive('repoClient')
-            ->with(self::CLIENT)->andReturn($rows);
-        $quotes->shouldReceive('byClientQuoteStatus')->andReturn($rows);
+            ->with(self::CLIENT)->andReturn($this->allRows);
+        $quotes->shouldReceive('byClientQuoteStatus')
+            ->with(self::CLIENT, 2)->andReturn($this->statusRows);
         $settings = TypedMock::of(SettingRepository::class);
         $settings->shouldReceive('getSetting')
             ->with('default_list_limit')->andReturn($limit);
@@ -64,25 +75,26 @@ final class ClientTableDataTest extends TestCase
         );
     }
 
-    public function testTheAllInvoicesTableCountsAllTheInvoices(): void
+    public function testTheAllInvoicesTableHasAllTheInvoices(): void
     {
         $session = TypedMock::of(SessionInterface::class);
         $data = $this->data(63, 14)
             ->for('invoice_table', self::CLIENT, [], $session);
         $this->assertSame(63, $data['invoice_count']);
+        $this->assertSame($this->allRows, $data['invoices']);
         $this->assertSame('invoice_table', $data['table_key']);
         $this->assertSame(1, $data['page']);
         $this->assertSame($session, $data['session']);
         $this->assertSame(['paid'], $data['inv_statuses']);
-        $this->assertArrayHasKey('invoices', $data);
     }
 
-    public function testAStatusTableCountsItsOwnInvoicesAndGetsNoSession(): void
+    public function testAStatusTableHasItsOwnInvoicesAndGetsNoSession(): void
     {
         $session = TypedMock::of(SessionInterface::class);
         $data = $this->data(63, 14)
             ->for('invoice_paid_table', self::CLIENT, [], $session);
         $this->assertSame(14, $data['invoice_count']);
+        $this->assertSame($this->statusRows, $data['invoices']);
         $this->assertArrayNotHasKey('session', $data);
     }
 
@@ -96,28 +108,41 @@ final class ClientTableDataTest extends TestCase
     {
         $all = $this->data(30, 12)->for('quote_table', self::CLIENT, []);
         $this->assertSame(30, $all['quote_count']);
-        $this->assertArrayHasKey('quotes', $all);
+        $this->assertSame($this->allRows, $all['quotes']);
         $this->assertArrayNotHasKey('invoices', $all);
         $sent = $this->data(30, 12)
             ->for('quote_sent_table', self::CLIENT, []);
         $this->assertSame(12, $sent['quote_count']);
+        $this->assertSame($this->statusRows, $sent['quotes']);
     }
 
     public function testEachTableTakesItsPageFromItsOwnParameter(): void
     {
         $query = [
             'invoice_paid_table_page' => '2',
-            'invoice_draft_table_page' => '3',
+            'invoice_sent_table_page' => '3',
         ];
         $paid = $this->data(63, 14)
             ->for('invoice_paid_table', self::CLIENT, $query);
-        $draft = $this->data(63, 41)
-            ->for('invoice_draft_table', self::CLIENT, $query);
-        $sent = $this->data(63, 8)
-            ->for('invoice_sent_table', self::CLIENT, $query);
+        $all = $this->data(63, 14)
+            ->for('invoice_table', self::CLIENT, $query);
         $this->assertSame(2, $paid['page']);
-        $this->assertSame(3, $draft['page']);
-        $this->assertSame(1, $sent['page']);
+        $this->assertSame(1, $all['page']);
+    }
+
+    public function testATableCarriesTheOtherTablesPages(): void
+    {
+        $query = [
+            'invoice_paid_table_page' => '2',
+            'invoice_sent_table_page' => '3',
+        ];
+        $paid = $this->data(63, 14)
+            ->for('invoice_paid_table', self::CLIENT, $query);
+        /** @var array<string, string|null> $carried */
+        $carried = $paid['carried'];
+        $this->assertCount(20, $carried);
+        $this->assertSame('3', $carried['invoice_sent_table_page']);
+        $this->assertArrayNotHasKey('invoice_paid_table_page', $carried);
     }
 
     public function testAPageBeyondTheLastIsHeldAtTheLast(): void
@@ -138,5 +163,11 @@ final class ClientTableDataTest extends TestCase
             ['quote_table_page' => '9'],
         );
         $this->assertSame(5, $data['page']);
+    }
+
+    public function testATableThatIsNotOnTheClientPageIsRefused(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->data(1, 1)->for('invoice_tabel', self::CLIENT, []);
     }
 }

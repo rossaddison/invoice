@@ -94,8 +94,74 @@ final class ClientTablesTest extends TestCase
         $this->assertSame($key, ClientTables::keyFromTarget($target));
     }
 
+    public function testTheAddressBarsQueryAndPathAreRead(): void
+    {
+        $address = 'http://inv.myhost/en/invoice/client/view/7'
+            . '?quote_table_page=2&x[]=1';
+        $this->assertSame(
+            ['quote_table_page' => '2', 'x' => ['1']],
+            ClientTables::queryOf($address),
+        );
+        $this->assertSame([], ClientTables::queryOf(''));
+        $this->assertSame(
+            '/en/invoice/client/view/7',
+            ClientTables::pathOf($address, '/fallback'),
+        );
+        $this->assertSame('/fallback', ClientTables::pathOf('', '/fallback'));
+    }
+
+    public function testPagesInReadsEveryTablesOwnParameter(): void
+    {
+        $pages = ClientTables::pagesIn([
+            'invoice_paid_table_page' => '2',
+            'quote_table_page' => 'x',
+            'invoice_table_page' => ['3'],
+            'other' => '5',
+        ]);
+        $this->assertCount(21, $pages);
+        $this->assertSame('2', $pages['invoice_paid_table_page']);
+        $this->assertNull($pages['quote_table_page']);
+        $this->assertNull($pages['invoice_table_page']);
+        $this->assertArrayNotHasKey('other', $pages);
+    }
+
+    public function testCarriedLeavesOutTheTableItself(): void
+    {
+        $carried = ClientTables::carried(
+            ['invoice_paid_table_page' => '2', 'quote_table_page' => '4'],
+            self::PAID,
+        );
+        $this->assertCount(20, $carried);
+        $this->assertArrayNotHasKey('invoice_paid_table_page', $carried);
+        $this->assertSame('4', $carried['quote_table_page']);
+        $this->assertNull($carried['invoice_draft_table_page']);
+    }
+
+    public function testAClickTakesTheOthersFromTheAddressBar(): void
+    {
+        $pages = ClientTables::clickedPages(
+            ['quote_sent_table_page' => '2', 'invoice_paid_table_page' => '3'],
+            ['invoice_paid_table_page' => '1', 'quote_sent_table_page' => '9'],
+            self::PAID,
+        );
+        $this->assertSame(
+            ['quote_sent_table_page' => '2', 'invoice_paid_table_page' => '1'],
+            $pages,
+        );
+    }
+
+    public function testAClickOnPageOneDropsTheTablesOwnParameter(): void
+    {
+        $pages = ClientTables::clickedPages(
+            ['quote_sent_table_page' => '2', 'invoice_paid_table_page' => '3'],
+            [],
+            self::PAID,
+        );
+        $this->assertSame(['quote_sent_table_page' => '2'], $pages);
+    }
+
     /**
-     * @return array<string, array{array<array-key, mixed>, int, int, int}>
+     * @return array<string, array{array<array-key, array|string>, int, int, int}>
      */
     public static function pages(): array
     {

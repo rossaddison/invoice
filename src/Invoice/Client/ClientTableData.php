@@ -24,7 +24,7 @@ final readonly class ClientTableData
     ) {}
 
     /**
-     * @param array<array-key, mixed> $query
+     * @param array<array-key, array|string> $query
      * @return array<string, mixed>
      */
     public function for(
@@ -33,6 +33,11 @@ final readonly class ClientTableData
         array $query,
         ?SessionInterface $session = null,
     ): array {
+        if (!ClientTables::has($key)) {
+            throw new \InvalidArgumentException(
+                'Not a table on the client page: ' . $key,
+            );
+        }
         $status = ClientTables::status($key);
         $pageSize = max(1, (int) $this->settings->getSetting('default_list_limit'));
         if (ClientTables::QUOTE === ClientTables::kind($key)) {
@@ -45,7 +50,13 @@ final readonly class ClientTableData
                     ? $this->quotes->repoClient($clientId)
                     : $this->quotes->byClientQuoteStatus($clientId, $status),
                 'table_key' => $key,
-                'page' => ClientTables::pageFrom($query, $key, $count, $pageSize),
+                'carried' => ClientTables::carried($query, $key),
+                'page' => ClientTables::pageFrom(
+                    $query,
+                    $key,
+                    $count,
+                    $pageSize,
+                ),
             ];
         }
         $count = null === $status
@@ -58,7 +69,13 @@ final readonly class ClientTableData
                 : $this->invoices->byClientInvStatus($clientId, $status),
             'inv_statuses' => $this->invoices->getStatuses($this->translator),
             'table_key' => $key,
-            'page' => ClientTables::pageFrom($query, $key, $count, $pageSize),
+            'carried' => ClientTables::carried($query, $key),
+            'page' => ClientTables::pageFrom(
+                $query,
+                $key,
+                $count,
+                $pageSize,
+            ),
         ];
         if (null === $status && null !== $session) {
             $data['session'] = $session;

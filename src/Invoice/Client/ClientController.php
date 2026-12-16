@@ -681,6 +681,7 @@ final class ClientController extends BaseController
             $this->sR,
             $this->translator,
         );
+        /** @var array<array-key, array|string> $query */
         $query = $request->getQueryParams();
 
         // A pager click on one table asks for that table alone.
@@ -688,9 +689,24 @@ final class ClientController extends BaseController
             $request->getHeaderLine('HX-Target'),
         );
         if (null !== $target && $request->hasHeader('HX-Request')) {
+            // The other tables keep the pages the address bar has: the
+            // clicked link was made before they last moved.
+            $address = $request->getHeaderLine('HX-Current-URL');
+            $pages = ClientTables::clickedPages(
+                ClientTables::queryOf($address),
+                $query,
+                $target,
+            );
+            $path = ClientTables::pathOf(
+                $address,
+                $request->getUri()->getPath(),
+            );
             return $this->webViewRenderer->renderPartial(
                 ClientTables::view($target),
-                $tables->for($target, $cId, $query, $session),
+                $tables->for($target, $cId, $pages, $session),
+            )->withHeader(
+                'HX-Push-Url',
+                $path . ([] === $pages ? '' : '?' . http_build_query($pages)),
             );
         }
 
