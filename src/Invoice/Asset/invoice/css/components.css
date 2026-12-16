@@ -818,7 +818,6 @@ tbody tr:not(.group-header):hover {
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem;
-  min-width: 12rem;
   max-width: 100%;
 }
 
