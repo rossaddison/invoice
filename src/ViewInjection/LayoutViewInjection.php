@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\ViewInjection;
 
+use App\Auth\Permissions;
 use App\Infrastructure\Persistence\Identity\Identity;
 // Entities
 use App\Infrastructure\Persistence\Company\Company;
@@ -156,6 +157,7 @@ final readonly class LayoutViewInjection implements LayoutParametersInjectionInt
             'noFrontPageWebshop' => $bs['noFrontPageWebshop'],
             'windowCleaning' => $bs['windowCleaning'],
             'isGuest' => $userState['isGuest'],
+            'mobilePreview' => $userState['mobilePreview'],
             'user' => $userState['user'],
             'userLogin' => $userState['userLogin'],
             'xdebug' =>
@@ -431,6 +433,11 @@ final readonly class LayoutViewInjection implements LayoutParametersInjectionInt
         $identity = $this->currentUser->getIdentity();
         $user = $identity instanceof Identity ? $identity->getUser() : null;
         $isGuest = ($user === null);
+        // Staff only: the floating Mobile Preview button is a development aid,
+        // so it is offered to whoever may edit invoices (the admin), never to
+        // clients, observers or visitors.
+        $mobilePreview = !$isGuest
+            && $this->currentUser->can(Permissions::EDIT_INV);
         $userLogin = (null !== $user ? $user->getLogin() : null);
         $logoPath = ($companyLogoFileName !== '')
             ? '/logo/' . $companyLogoFileName
@@ -526,6 +533,7 @@ final readonly class LayoutViewInjection implements LayoutParametersInjectionInt
         return [
             'user' => $user,
             'isGuest' => $isGuest,
+            'mobilePreview' => $mobilePreview,
             'userLogin' => $userLogin,
             'logoPath' => $logoPath,
             'debugMode' => $debugMode,

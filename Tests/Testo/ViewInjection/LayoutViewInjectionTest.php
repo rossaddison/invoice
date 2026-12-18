@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Testo\ViewInjection;
 
+use App\Auth\Permissions;
+use App\Infrastructure\Persistence\Identity\Identity;
+use App\Infrastructure\Persistence\User\User;
 use App\Invoice\Company\CompanyRepository;
 use App\Invoice\CompanyPrivate\CompanyPrivateRepository;
 use App\Invoice\Setting\LocalePolicy;
@@ -45,13 +48,28 @@ final class LayoutViewInjectionTest
      * @param array<string, string> $settingValues
      * @return array<string, mixed>
      */
-    private function parameters(array $settingValues = []): array
-    {
+    private function parameters(
+        array $settingValues = [],
+        ?bool $staff = null,
+    ): array {
         $_ENV['YII_DEBUG'] = 'false';
         $_ENV['BUILD_DATABASE'] = 'false';
 
         $currentUser = TypedMock::of(CurrentUser::class);
-        $currentUser->shouldReceive('getIdentity')->andReturn(new GuestIdentity());
+        if ($staff === null) {
+            $currentUser->shouldReceive('getIdentity')
+                ->andReturn(new GuestIdentity());
+            $currentUser->shouldNotReceive('can');
+        } else {
+            $user = TypedMock::of(User::class);
+            $user->shouldReceive('reqId')->andReturn(1);
+            $user->shouldReceive('getLogin')->andReturn('virtual-user');
+            $identity = TypedMock::of(Identity::class);
+            $identity->shouldReceive('getUser')->andReturn($user);
+            $currentUser->shouldReceive('getIdentity')->andReturn($identity);
+            $currentUser->shouldReceive('can')
+                ->with(Permissions::EDIT_INV)->andReturn($staff);
+        }
 
         $companies = TypedMock::of(CompanyRepository::class);
         $companies->shouldReceive('findAllPreloaded')->andReturnUsing(fn (): EntityReader => $this->noRows());
@@ -75,7 +93,11 @@ final class LayoutViewInjectionTest
         $currentRoute->shouldReceive('getName')->andReturn(null);
 
         $manager = TypedMock::of(Manager::class);
+        $manager->shouldReceive('getPermissionsByUserId')->andReturn([]);
+        $manager->shouldReceive('getPermissionsByRoleName')
+            ->andReturn(['role']);
         $userInvs = TypedMock::of(UserInvRepository::class);
+        $userInvs->shouldReceive('repoUserInvUserIdquery')->andReturn(null);
 
         return (new LayoutViewInjection(
             $currentUser,
@@ -133,5 +155,20 @@ final class LayoutViewInjectionTest
     public function aVisitorWhoIsNotSignedInIsAGuest(): void
     {
         Assert::true($this->parameters()['isGuest']);
+    }
+
+    public function aGuestIsNeverOfferedTheMobilePreviewButton(): void
+    {
+        Assert::false($this->parameters()['mobilePreview']);
+    }
+
+    public function aSignedInUserWhoMayEditInvoicesIsOfferedIt(): void
+    {
+        Assert::true($this->parameters([], true)['mobilePreview']);
+    }
+
+    public function aSignedInUserWhoMayNotEditInvoicesIsNot(): void
+    {
+        Assert::false($this->parameters([], false)['mobilePreview']);
     }
 }

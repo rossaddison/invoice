@@ -45,6 +45,7 @@ use Yiisoft\Bootstrap5\NavStyle;
  * @var Yiisoft\Translator\TranslatorInterface $translator
  * @var Yiisoft\View\WebView $this
  * @var bool $bootstrap5CdnNotNodeModule
+ * @var bool $mobilePreview Staff only: show the floating Mobile Preview button
  * @var bool $appCdnNotNodeModule
  * @var bool $invCdnNotNodeModule
  * @var bool $guestStickyNavbar Per-observer preference (not the
@@ -178,7 +179,10 @@ echo Meta::data('robots', 'NOINDEX,NOFOLLOW');
 echo new Title()->content($s->getSetting('custom_title') ?: 'Yii-Invoice');
 $this->head();
 echo Html::closeTag('head');
-echo Html::openTag('body');
+echo Html::openTag(
+    'body',
+    $mobilePreview ? ['data-mobile-preview' => '1'] : [],
+);
 echo Html::tag('Noscript', Html::tag('div',
     $t->translate('please.enable.js'),
     ['class' => 'alert alert-danger no-margin']));

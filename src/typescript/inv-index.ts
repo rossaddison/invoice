@@ -1,10 +1,8 @@
 import { AmountMagnifier, initGroupBySelect, initGroupCollapsible } from './list-utils.js';
 import { initColumnResizer } from './column-resizer.js';
-import { MobilePreviewToggle } from './mobile-preview-toggle.js';
 
 // Module-level refs keep the MutationObserver and setInterval alive after setup()
 let magnifier: AmountMagnifier;
-let mobilePreview: MobilePreviewToggle;
 
 export function initInvIndex(tableId = 'table-invoice', configElId = 'inv-filter-config'): void {
     const setup = (): void => {
@@ -24,8 +22,6 @@ export function initInvIndex(tableId = 'table-invoice', configElId = 'inv-filter
         if (document.querySelector('.group-header') !== null) {
             initGroupCollapsible();
         }
-
-        mobilePreview = new MobilePreviewToggle();
 
         initColumnResizer(tableId);
     };
