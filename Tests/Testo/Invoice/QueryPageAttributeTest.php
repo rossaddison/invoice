@@ -10,15 +10,18 @@ use Testo\Assert;
 use Testo\Test;
 
 /**
- * Every list action that takes a $queryPage reads it from the query key the
- * grid's page links use, 'page'. A typo in that attribute would leave the list
- * on page 1 whatever page the link names, and nothing would fail.
+ * Every list action that takes its page from the query reads it from the key
+ * the grid's page links use, 'page'. A typo in that attribute would leave the
+ * list on page 1 whatever page the link names, and nothing would fail.
  */
 #[Test]
 final class QueryPageAttributeTest
 {
     /**
-     * @return array<string, string> source by path, for each file with a $queryPage
+     * Code of each file that binds a query value, comments removed so that a
+     * docblock's "@param string $queryPage" is not counted as a parameter.
+     *
+     * @return array<string, string> code by path
      */
     private function sources(): array
     {
@@ -31,8 +34,14 @@ final class QueryPageAttributeTest
                 continue;
             }
             $source = file_get_contents($file->getPathname());
-            if (is_string($source) && str_contains($source, '$queryPage')) {
-                $found[$file->getPathname()] = $source;
+            if (!is_string($source)) {
+                continue;
+            }
+            $binds = str_contains($source, '$queryPage')
+                || str_contains($source, '#[Query(');
+            if ($binds) {
+                $found[$file->getPathname()]
+                    = preg_replace('~/\*.*?\*/~s', '', $source) ?? '';
             }
         }
         return $found;
@@ -42,13 +51,28 @@ final class QueryPageAttributeTest
     {
         $sources = $this->sources();
         Assert::true(count($sources) > 20);
-        foreach ($sources as $path => $source) {
-            $declared = preg_match_all('/^\s*\??string \$queryPage\b/m', $source);
+        foreach ($sources as $path => $code) {
+            $declared = preg_match_all(
+                '/\??(?:int|string)\s+\$queryPage\b/',
+                $code,
+            );
             $named = preg_match_all(
-                '/#\[Query\(\'page\'\)\]\s*\??string \$queryPage\b/',
-                $source,
+                '/#\[Query\(\'page\'\)\]\s*\??(?:int|string)\s+\$queryPage\b/',
+                $code,
             );
             Assert::same($named, $declared, $path);
+        }
+    }
+
+    public function noPageParameterIsBoundToAnotherQueryKey(): void
+    {
+        foreach ($this->sources() as $path => $code) {
+            $wrong = preg_match_all(
+                '/#\[Query\(\'(?!page\')[^\']*\'\)\]\s*\??(?:int|string)'
+                . '\s+\$(?:queryPage|page)\b/',
+                $code,
+            );
+            Assert::same($wrong, 0, $path);
         }
     }
 }
