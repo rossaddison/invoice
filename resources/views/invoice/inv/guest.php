@@ -879,12 +879,6 @@ tbody tr:not(.group-header):hover {
     }
 }
 
-/* Status column tooltip font size - 2x larger */
-.label[data-bs-toggle="tooltip"] + .tooltip .tooltip-inner,
-.tooltip.show .tooltip-inner {
-    font-size: 2em !important;
-}
-
 /* ── Filter row: shared styles ── */
 .inv-filter {
     font-size: 1rem;
