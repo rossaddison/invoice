@@ -5,16 +5,26 @@ const MOBILE_TEXT = '📱 Mobile Preview';
 const DESKTOP_TEXT = '🖥️ Close Preview';
 const COLLAPSED_KEY = 'mp-collapsed';
 
+function button(selector: string): HTMLButtonElement {
+    const found = document.querySelector<HTMLButtonElement>(selector);
+    if (found === null) throw new Error('Missing element ' + selector);
+    return found;
+}
+
 function toggleBtn(): HTMLButtonElement {
-    return document.querySelector<HTMLButtonElement>('.mp-btn')!;
+    return button('.mp-btn');
 }
 
 function sideTab(): HTMLButtonElement {
-    return document.querySelector<HTMLButtonElement>('.mp-side-tab')!;
+    return button('.mp-side-tab');
 }
 
 function dismissBtn(): HTMLButtonElement {
-    return document.querySelector<HTMLButtonElement>('.mp-dismiss')!;
+    return button('.mp-dismiss');
+}
+
+function setWindowName(name: string): void {
+    (globalThis as unknown as { name: string }).name = name;
 }
 
 function markStaff(): void {
@@ -22,7 +32,29 @@ function markStaff(): void {
 }
 
 function stubScreenWidth(phone: boolean): void {
-    vi.stubGlobal('matchMedia', (query: string) => ({ matches: phone, media: query }));
+    vi.stubGlobal('matchMedia', (query: string) => ({
+        matches: phone,
+        media: query,
+        addEventListener: vi.fn(),
+    }));
+}
+
+/** A matchMedia whose answer can change later, like a resized window. */
+function stubResizableWidth(phone: boolean): (nowPhone: boolean) => void {
+    const listeners: (() => void)[] = [];
+    const list = {
+        matches: phone,
+        addEventListener: (_type: string, fn: () => void): void => {
+            listeners.push(fn);
+        },
+    };
+    vi.stubGlobal('matchMedia', () => list);
+    return (nowPhone: boolean): void => {
+        list.matches = nowPhone;
+        listeners.forEach((fn) => {
+            fn();
+        });
+    };
 }
 
 describe('MobilePreviewToggle', () => {
@@ -40,7 +72,7 @@ describe('MobilePreviewToggle', () => {
         vi.restoreAllMocks();
         vi.unstubAllGlobals();
         globalThis.localStorage.clear();
-        globalThis.window.name = '';
+        setWindowName('');
         document.body.innerHTML = '';
         document.body.removeAttribute('data-mobile-preview');
         document.head.innerHTML = '';
@@ -163,7 +195,9 @@ describe('MobilePreviewToggle', () => {
             });
 
             expect(() => new MobilePreviewToggle()).not.toThrow();
-            expect(() => dismissBtn().click()).not.toThrow();
+            expect(() => {
+                dismissBtn().click();
+            }).not.toThrow();
             expect(toggleBtn().style.display).toBe('none');
         });
     });
@@ -172,7 +206,7 @@ describe('MobilePreviewToggle', () => {
 describe('initMobilePreview', () => {
     afterEach(() => {
         vi.unstubAllGlobals();
-        globalThis.window.name = '';
+        setWindowName('');
         document.body.innerHTML = '';
         document.body.removeAttribute('data-mobile-preview');
         document.head.innerHTML = '';
@@ -186,6 +220,31 @@ describe('initMobilePreview', () => {
 
         initMobilePreview();
 
+        expect(document.querySelectorAll('.mp-btn')).toHaveLength(1);
+    });
+
+    it('removes the button when the window narrows to phone width', () => {
+        markStaff();
+        const resize = stubResizableWidth(false);
+        initMobilePreview();
+        expect(document.querySelectorAll('.mp-btn')).toHaveLength(1);
+
+        resize(true);
+
+        expect(document.querySelector('.mp-btn')).toBeNull();
+        expect(document.querySelector('.mp-side-tab')).toBeNull();
+    });
+
+    it('brings the button back when the window widens again', () => {
+        markStaff();
+        const resize = stubResizableWidth(true);
+        initMobilePreview();
+        expect(document.querySelector('.mp-btn')).toBeNull();
+
+        resize(false);
+        expect(document.querySelectorAll('.mp-btn')).toHaveLength(1);
+
+        resize(false);
         expect(document.querySelectorAll('.mp-btn')).toHaveLength(1);
     });
 
@@ -218,7 +277,7 @@ describe('initMobilePreview', () => {
     it('shows nothing inside the preview popup itself', () => {
         markStaff();
         stubScreenWidth(false);
-        globalThis.window.name = 'mp-preview';
+        setWindowName('mp-preview');
 
         initMobilePreview();
 
@@ -236,7 +295,10 @@ describe('initMobilePreview', () => {
 
     it('asks for the md breakpoint', () => {
         markStaff();
-        const matchMedia = vi.fn().mockReturnValue({ matches: false });
+        const matchMedia = vi.fn().mockReturnValue({
+            matches: false,
+            addEventListener: vi.fn(),
+        });
         vi.stubGlobal('matchMedia', matchMedia);
 
         initMobilePreview();

@@ -17,6 +17,7 @@ use App\Invoice\Enum\BusinessType;
 use App\Invoice\Setting\LocalePolicy;
 use App\Invoice\Setting\SettingRepository;
 use App\Invoice\UserInv\UserInvRepository;
+use App\User\UserService;
 // Yiisoft
 use Yiisoft\Bootstrap5\DropdownItem;
 use Yiisoft\Html\NoEncode;
@@ -46,6 +47,7 @@ final readonly class LayoutViewInjection implements LayoutParametersInjectionInt
         private Manager $manager,
         private UserInvRepository $userInvRepository,
         private LocalePolicy $localePolicy,
+        private UserService $userService,
     ) {
     }
 
@@ -435,9 +437,12 @@ final readonly class LayoutViewInjection implements LayoutParametersInjectionInt
         $isGuest = ($user === null);
         // Staff only: the floating Mobile Preview button is a development aid,
         // so it is offered to whoever may edit invoices (the admin), never to
-        // clients, observers or visitors.
+        // clients, observers or visitors. UserService::hasPermission() is used
+        // rather than CurrentUser::can(): it checks by user id (RBAC is keyed
+        // by user id, not identity id) and withholds the permission while a
+        // 2FA code is pending or the account has been deactivated.
         $mobilePreview = !$isGuest
-            && $this->currentUser->can(Permissions::EDIT_INV);
+            && $this->userService->hasPermission(Permissions::EDIT_INV);
         $userLogin = (null !== $user ? $user->getLogin() : null);
         $logoPath = ($companyLogoFileName !== '')
             ? '/logo/' . $companyLogoFileName

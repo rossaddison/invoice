@@ -34,17 +34,41 @@ function writeCollapsed(collapsed: boolean): void {
 }
 
 /**
+ * The name of this browsing context. TypeScript's DOM lib types a bare global
+ * `name` as `void`, so it is read through a narrow cast rather than through
+ * the `window` alias (this repository uses globalThis throughout).
+ */
+function windowName(): string {
+    return (globalThis as unknown as { name: string }).name;
+}
+
+let current: MobilePreviewToggle | null = null;
+
+/**
  * Starts the Mobile Preview button on the current page when, and only when:
  * the layout flagged the visitor as staff; this is not already the preview
- * popup itself; the screen is not already phone width; and no button exists
- * yet (so repeated calls, or a page that re-runs init, never add a second).
+ * popup itself; the screen is not phone width; and no button exists yet (so
+ * repeated calls, or a page that re-runs init, never add a second).
+ *
+ * The width is followed, not just read once: narrowing the window to phone
+ * width removes the button (closing any open preview), and widening it again
+ * brings it back.
  */
 export function initMobilePreview(): void {
     if (document.body.dataset['mobilePreview'] !== '1') return;
-    if (globalThis.window.name === 'mp-preview') return;
-    if (globalThis.matchMedia?.(PHONE_WIDTH_QUERY).matches === true) return;
+    if (windowName() === 'mp-preview') return;
     if (document.querySelector('.mp-btn') !== null) return;
-    new MobilePreviewToggle(); // NOSONAR typescript:S1848 — constructor binds DOM event listeners; instantiation is the side effect
+    const phone = globalThis.matchMedia?.(PHONE_WIDTH_QUERY);
+    const sync = (): void => {
+        if (phone?.matches === true) {
+            current?.destroy();
+            current = null;
+        } else if (document.querySelector('.mp-btn') === null) {
+            current = new MobilePreviewToggle();
+        }
+    };
+    sync();
+    phone?.addEventListener('change', sync);
 }
 
 export class MobilePreviewToggle {
@@ -52,6 +76,7 @@ export class MobilePreviewToggle {
     private previewWin: WindowProxy | null = null;
     private readonly toggleBtn: HTMLButtonElement;
     private readonly sideTab: HTMLButtonElement;
+    private pollTimer: ReturnType<typeof setInterval> | undefined;
 
     constructor() {
         this.injectStyles();
@@ -172,8 +197,16 @@ export class MobilePreviewToggle {
         if (this.isActive) this.deactivate(); else this.activate();
     }
 
+    /** Closes any open preview and removes the button, tab and poll. */
+    destroy(): void {
+        if (this.isActive) this.deactivate();
+        clearInterval(this.pollTimer);
+        this.toggleBtn.remove();
+        this.sideTab.remove();
+    }
+
     private watchPopup(): void {
-        setInterval(() => {
+        this.pollTimer = setInterval(() => {
             if (this.isActive && this.previewWin?.closed === true) {
                 this.isActive = false;
                 this.previewWin = null;

@@ -42,6 +42,19 @@ final class MobilePreviewLayoutTest
         ), 1);
     }
 
+    public function theLandingPageLayoutsMarkTheBodyToo(): void
+    {
+        foreach (['soletrader', 'windowcleaning'] as $name) {
+            $source = $this->layout('templates/' . $name . '/main');
+            Assert::same(preg_match(
+                "/\\\$mobilePreview\s*\?\s*\['data-mobile-preview' => '1'\]"
+                . '\s*:\s*\[\]/',
+                $source,
+            ), 1);
+            Assert::same(preg_match_all('/data-mobile-preview/', $source), 1);
+        }
+    }
+
     public function theFlagIsOnlyEverTheStringOne(): void
     {
         foreach (['invoice', 'guest'] as $name) {
@@ -59,8 +72,8 @@ final class MobilePreviewLayoutTest
         );
         Assert::true(is_string($source));
         Assert::same(preg_match(
-            '/\$mobilePreview\s*=\s*!\$isGuest\s*&&\s*\$this->currentUser'
-            . '->can\(Permissions::EDIT_INV\)/',
+            '/\$mobilePreview\s*=\s*!\$isGuest\s*&&\s*\$this->userService'
+            . '->hasPermission\(Permissions::EDIT_INV\)/',
             $source,
         ), 1);
     }

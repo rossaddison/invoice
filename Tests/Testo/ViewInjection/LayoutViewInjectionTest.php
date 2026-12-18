@@ -12,6 +12,7 @@ use App\Invoice\CompanyPrivate\CompanyPrivateRepository;
 use App\Invoice\Setting\LocalePolicy;
 use App\Invoice\Setting\SettingRepository;
 use App\Invoice\UserInv\UserInvRepository;
+use App\User\UserService;
 use App\ViewInjection\LayoutViewInjection;
 use Testo\Assert;
 use Testo\Test;
@@ -56,10 +57,14 @@ final class LayoutViewInjectionTest
         $_ENV['BUILD_DATABASE'] = 'false';
 
         $currentUser = TypedMock::of(CurrentUser::class);
+        // CurrentUser::can() checks by identity id and skips the 2FA and
+        // inactive-account gates, so it must never decide this.
+        $currentUser->shouldNotReceive('can');
+        $userService = TypedMock::of(UserService::class);
         if ($staff === null) {
             $currentUser->shouldReceive('getIdentity')
                 ->andReturn(new GuestIdentity());
-            $currentUser->shouldNotReceive('can');
+            $userService->shouldNotReceive('hasPermission');
         } else {
             $user = TypedMock::of(User::class);
             $user->shouldReceive('reqId')->andReturn(1);
@@ -67,7 +72,7 @@ final class LayoutViewInjectionTest
             $identity = TypedMock::of(Identity::class);
             $identity->shouldReceive('getUser')->andReturn($user);
             $currentUser->shouldReceive('getIdentity')->andReturn($identity);
-            $currentUser->shouldReceive('can')
+            $userService->shouldReceive('hasPermission')
                 ->with(Permissions::EDIT_INV)->andReturn($staff);
         }
 
@@ -109,6 +114,7 @@ final class LayoutViewInjectionTest
             $manager,
             $userInvs,
             new LocalePolicy($settings, ['en' => 'en-US', 'ru' => 'ru-RU', 'pt-BR' => 'pt-BR']),
+            $userService,
         ))->getLayoutParameters();
     }
 
