@@ -148,22 +148,12 @@ describe('initCalendar', () => {
         expect(document.querySelector('[data-bs-slide-to="0"]')?.hasAttribute('title')).toBe(false);
     });
 
-    it('adds the Mobile Preview toggle button, same as inv/index', () => {
+    it('leaves the Mobile Preview button to initMobilePreview()', () => {
         document.body.innerHTML = carouselMarkup();
 
         initCalendar();
 
-        expect(document.querySelector('.mp-btn')).not.toBeNull();
-        expect(document.querySelector('.mp-btn span')?.textContent).toBe('📱 Mobile Preview');
-    });
-
-    it('does not add a second Mobile Preview button on repeat init', () => {
-        document.body.innerHTML = carouselMarkup();
-
-        initCalendar();
-        initCalendar();
-
-        expect(document.querySelectorAll('.mp-btn')).toHaveLength(1);
+        expect(document.querySelector('.mp-btn')).toBeNull();
     });
 
     it('rings the indicator for the real-world current month, not the active slide', () => {

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\ViewInjection;
 
+use App\Auth\Permissions;
 use App\Infrastructure\Persistence\Identity\Identity;
 // Entities
 use App\Infrastructure\Persistence\Company\Company;
@@ -16,6 +17,7 @@ use App\Invoice\Enum\BusinessType;
 use App\Invoice\Setting\LocalePolicy;
 use App\Invoice\Setting\SettingRepository;
 use App\Invoice\UserInv\UserInvRepository;
+use App\User\UserService;
 // Yiisoft
 use Yiisoft\Bootstrap5\DropdownItem;
 use Yiisoft\Html\NoEncode;
@@ -45,6 +47,7 @@ final readonly class LayoutViewInjection implements LayoutParametersInjectionInt
         private Manager $manager,
         private UserInvRepository $userInvRepository,
         private LocalePolicy $localePolicy,
+        private UserService $userService,
     ) {
     }
 
@@ -156,6 +159,7 @@ final readonly class LayoutViewInjection implements LayoutParametersInjectionInt
             'noFrontPageWebshop' => $bs['noFrontPageWebshop'],
             'windowCleaning' => $bs['windowCleaning'],
             'isGuest' => $userState['isGuest'],
+            'mobilePreview' => $userState['mobilePreview'],
             'user' => $userState['user'],
             'userLogin' => $userState['userLogin'],
             'xdebug' =>
@@ -431,6 +435,14 @@ final readonly class LayoutViewInjection implements LayoutParametersInjectionInt
         $identity = $this->currentUser->getIdentity();
         $user = $identity instanceof Identity ? $identity->getUser() : null;
         $isGuest = ($user === null);
+        // Staff only: the floating Mobile Preview button is a development aid,
+        // so it is offered to whoever may edit invoices (the admin), never to
+        // clients, observers or visitors. UserService::hasPermission() is used
+        // rather than CurrentUser::can(): it checks by user id (RBAC is keyed
+        // by user id, not identity id) and withholds the permission while a
+        // 2FA code is pending or the account has been deactivated.
+        $mobilePreview = !$isGuest
+            && $this->userService->hasPermission(Permissions::EDIT_INV);
         $userLogin = (null !== $user ? $user->getLogin() : null);
         $logoPath = ($companyLogoFileName !== '')
             ? '/logo/' . $companyLogoFileName
@@ -526,6 +538,7 @@ final readonly class LayoutViewInjection implements LayoutParametersInjectionInt
         return [
             'user' => $user,
             'isGuest' => $isGuest,
+            'mobilePreview' => $mobilePreview,
             'userLogin' => $userLogin,
             'logoPath' => $logoPath,
             'debugMode' => $debugMode,

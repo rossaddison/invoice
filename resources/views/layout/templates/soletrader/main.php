@@ -50,6 +50,7 @@ use Yiisoft\Yii\AuthClient\Asset\AuthChoiceAsset;
  *              'layout' => '@views/layout/templates/soletrader/main.php'
  *          ],
  * @var App\Infrastructure\Persistence\User\User|null $user
+ * @var bool $mobilePreview Staff only: show the floating Mobile Preview button
  * @var bool $appCdnNotNodeModule
  * @var bool $invCdnNotNodeModule
  * @var bool $bootstrap5CdnNotNodeModule
@@ -169,7 +170,8 @@ echo new TagHtml()
  echo Html::closeTag('head'); //1
  echo Html::openTag('body',
         ['class' =>
-        'cover-container-fluid d-flex w-100 h-100 mx-auto flex-column']); //1
+        'cover-container-fluid d-flex w-100 h-100 mx-auto flex-column']
+        + ($mobilePreview ? ['data-mobile-preview' => '1'] : [])); //1
   echo Html::openTag('header', ['class' => 'mb-auto']); //2
     $this->beginBody();
    echo NavBar::widget()

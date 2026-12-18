@@ -4,11 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Testo\ViewInjection;
 
+use App\Auth\Permissions;
+use App\Infrastructure\Persistence\Identity\Identity;
+use App\Infrastructure\Persistence\User\User;
 use App\Invoice\Company\CompanyRepository;
 use App\Invoice\CompanyPrivate\CompanyPrivateRepository;
 use App\Invoice\Setting\LocalePolicy;
 use App\Invoice\Setting\SettingRepository;
 use App\Invoice\UserInv\UserInvRepository;
+use App\User\UserService;
 use App\ViewInjection\LayoutViewInjection;
 use Testo\Assert;
 use Testo\Test;
@@ -45,13 +49,32 @@ final class LayoutViewInjectionTest
      * @param array<string, string> $settingValues
      * @return array<string, mixed>
      */
-    private function parameters(array $settingValues = []): array
-    {
+    private function parameters(
+        array $settingValues = [],
+        ?bool $staff = null,
+    ): array {
         $_ENV['YII_DEBUG'] = 'false';
         $_ENV['BUILD_DATABASE'] = 'false';
 
         $currentUser = TypedMock::of(CurrentUser::class);
-        $currentUser->shouldReceive('getIdentity')->andReturn(new GuestIdentity());
+        // CurrentUser::can() checks by identity id and skips the 2FA and
+        // inactive-account gates, so it must never decide this.
+        $currentUser->shouldNotReceive('can');
+        $userService = TypedMock::of(UserService::class);
+        if ($staff === null) {
+            $currentUser->shouldReceive('getIdentity')
+                ->andReturn(new GuestIdentity());
+            $userService->shouldNotReceive('hasPermission');
+        } else {
+            $user = TypedMock::of(User::class);
+            $user->shouldReceive('reqId')->andReturn(1);
+            $user->shouldReceive('getLogin')->andReturn('virtual-user');
+            $identity = TypedMock::of(Identity::class);
+            $identity->shouldReceive('getUser')->andReturn($user);
+            $currentUser->shouldReceive('getIdentity')->andReturn($identity);
+            $userService->shouldReceive('hasPermission')
+                ->with(Permissions::EDIT_INV)->andReturn($staff);
+        }
 
         $companies = TypedMock::of(CompanyRepository::class);
         $companies->shouldReceive('findAllPreloaded')->andReturnUsing(fn (): EntityReader => $this->noRows());
@@ -75,7 +98,11 @@ final class LayoutViewInjectionTest
         $currentRoute->shouldReceive('getName')->andReturn(null);
 
         $manager = TypedMock::of(Manager::class);
+        $manager->shouldReceive('getPermissionsByUserId')->andReturn([]);
+        $manager->shouldReceive('getPermissionsByRoleName')
+            ->andReturn(['role']);
         $userInvs = TypedMock::of(UserInvRepository::class);
+        $userInvs->shouldReceive('repoUserInvUserIdquery')->andReturn(null);
 
         return (new LayoutViewInjection(
             $currentUser,
@@ -87,6 +114,7 @@ final class LayoutViewInjectionTest
             $manager,
             $userInvs,
             new LocalePolicy($settings, ['en' => 'en-US', 'ru' => 'ru-RU', 'pt-BR' => 'pt-BR']),
+            $userService,
         ))->getLayoutParameters();
     }
 
@@ -133,5 +161,20 @@ final class LayoutViewInjectionTest
     public function aVisitorWhoIsNotSignedInIsAGuest(): void
     {
         Assert::true($this->parameters()['isGuest']);
+    }
+
+    public function aGuestIsNeverOfferedTheMobilePreviewButton(): void
+    {
+        Assert::false($this->parameters()['mobilePreview']);
+    }
+
+    public function aSignedInUserWhoMayEditInvoicesIsOfferedIt(): void
+    {
+        Assert::true($this->parameters([], true)['mobilePreview']);
+    }
+
+    public function aSignedInUserWhoMayNotEditInvoicesIsNot(): void
+    {
+        Assert::false($this->parameters([], false)['mobilePreview']);
     }
 }

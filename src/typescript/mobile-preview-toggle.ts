@@ -4,24 +4,92 @@
  * layout can be eyeballed without leaving the desktop browser or opening
  * devtools' own device toolbar.
  *
- * Originally lived inline in inv-index.ts (used by inv/index and, via
- * initInvIndex()'s tableId/configElId params, inv/guest too — see
- * reference_mobile_preview_inline memory for that 2026-07-15 dedup).
- * Extracted here so a page that doesn't have an invoice grid at all (e.g.
- * inv/calendar) can reuse it without pulling in initInvIndex()'s
- * grid-specific setup (AmountMagnifier, group-by select, column resizer).
+ * Offered on every page, to staff only: the layouts put data-mobile-preview="1"
+ * on <body> for whoever may edit invoices, and initMobilePreview() below
+ * starts the button from that flag. It was previously started separately by
+ * inv/index, inv/guest, the HomeCare card view and the run calendar, so
+ * every other page (quotes, sales orders, clients, settings, forms) had no
+ * way to preview at phone width.
  */
+const COLLAPSED_KEY = 'mp-collapsed';
+
+/** At or below Bootstrap's md breakpoint the page already is the phone view. */
+const PHONE_WIDTH_QUERY = '(max-width: 767.98px)';
+
+function readCollapsed(): boolean {
+    try {
+        return globalThis.localStorage.getItem(COLLAPSED_KEY) === '1';
+    } catch {
+        return false;
+    }
+}
+
+function writeCollapsed(collapsed: boolean): void {
+    try {
+        if (collapsed) globalThis.localStorage.setItem(COLLAPSED_KEY, '1');
+        else globalThis.localStorage.removeItem(COLLAPSED_KEY);
+    } catch {
+        // Storage blocked (private mode): the button just reappears next page.
+    }
+}
+
+/**
+ * The name of this browsing context. TypeScript's DOM lib types a bare global
+ * `name` as `void`, so it is read through a narrow cast rather than through
+ * the `window` alias (this repository uses globalThis throughout).
+ */
+function windowName(): string {
+    return (globalThis as unknown as { name: string }).name;
+}
+
+/** The phone-width query, or undefined where matchMedia does not exist. */
+function phoneQuery(): MediaQueryList | undefined {
+    const scope = globalThis as { matchMedia?: (q: string) => MediaQueryList };
+    return scope.matchMedia?.(PHONE_WIDTH_QUERY);
+}
+
+let current: MobilePreviewToggle | null = null;
+
+/**
+ * Starts the Mobile Preview button on the current page when, and only when:
+ * the layout flagged the visitor as staff; this is not already the preview
+ * popup itself; the screen is not phone width; and no button exists yet (so
+ * repeated calls, or a page that re-runs init, never add a second).
+ *
+ * The width is followed, not just read once: narrowing the window to phone
+ * width removes the button (closing any open preview), and widening it again
+ * brings it back.
+ */
+export function initMobilePreview(): void {
+    if (document.body.dataset['mobilePreview'] !== '1') return;
+    if (windowName() === 'mp-preview') return;
+    if (document.querySelector('.mp-btn') !== null) return;
+    const phone = phoneQuery();
+    const sync = (): void => {
+        if (phone?.matches === true) {
+            current?.destroy();
+            current = null;
+        } else if (document.querySelector('.mp-btn') === null) {
+            current = new MobilePreviewToggle();
+        }
+    };
+    sync();
+    phone?.addEventListener('change', sync);
+}
+
 export class MobilePreviewToggle {
     private isActive = false;
     private previewWin: WindowProxy | null = null;
     private readonly toggleBtn: HTMLButtonElement;
     private readonly sideTab: HTMLButtonElement;
+    private pollTimer: ReturnType<typeof setInterval> | undefined;
 
     constructor() {
         this.injectStyles();
         this.toggleBtn = this.createButton();
         this.sideTab   = this.createSideTab();
         this.watchPopup();
+        if (readCollapsed()) this.hideButton();
     }
 
     private injectStyles(): void {
@@ -88,15 +156,21 @@ export class MobilePreviewToggle {
         return tab;
     }
 
-    private collapse(): void {
-        if (this.isActive) this.deactivate();
+    private hideButton(): void {
         this.toggleBtn.style.display = 'none';
         this.sideTab.classList.add('mp-visible');
+    }
+
+    private collapse(): void {
+        if (this.isActive) this.deactivate();
+        this.hideButton();
+        writeCollapsed(true);
     }
 
     private restore(): void {
         this.sideTab.classList.remove('mp-visible');
         this.toggleBtn.style.display = '';
+        writeCollapsed(false);
     }
 
     private activate(): void {
@@ -129,8 +203,16 @@ export class MobilePreviewToggle {
         if (this.isActive) this.deactivate(); else this.activate();
     }
 
+    /** Closes any open preview and removes the button, tab and poll. */
+    destroy(): void {
+        if (this.isActive) this.deactivate();
+        clearInterval(this.pollTimer);
+        this.toggleBtn.remove();
+        this.sideTab.remove();
+    }
+
     private watchPopup(): void {
-        setInterval(() => {
+        this.pollTimer = setInterval(() => {
             if (this.isActive && this.previewWin?.closed === true) {
                 this.isActive = false;
                 this.previewWin = null;

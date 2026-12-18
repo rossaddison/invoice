@@ -1,5 +1,4 @@
 import type { OriginalStyles } from './types.js';
-import { MobilePreviewToggle } from './mobile-preview-toggle.js';
 
 /**
  * Beautifies inv/calendar's month Carousel (resources/views/invoice/inv/
@@ -32,11 +31,9 @@ import { MobilePreviewToggle } from './mobile-preview-toggle.js';
  *     and the current-month flag are read here from each slide's own
  *     <h5> heading instead, which calendar.php already renders as the
  *     first thing inside every slide.
- *  5. The same "📱 Mobile Preview" popup-window toggle inv/index has
- *     (MobilePreviewToggle, extracted from inv-index.ts into its own
- *     module so this page can reuse it without initInvIndex()'s
- *     grid-specific setup, which doesn't apply here) — important on this
- *     page in particular since it was explicitly built mobile-first.
+ *
+ * (The "📱 Mobile Preview" button this page used to start itself is now
+ * started on every page by initMobilePreview().)
  */
 
 const CAROUSEL_ID = 'inv-calendar-months';
@@ -50,17 +47,6 @@ export function initCalendar(): void {
     initBadgeMagnifier(carousel);
     initIndicatorTooltips(carousel);
     markCurrentMonthIndicator(carousel);
-    // Guarded, unlike inv-index.ts's own unconditional `new
-    // MobilePreviewToggle()` — that file's setup() only ever runs once
-    // (behind its own DOMContentLoaded/readyState gate), whereas
-    // initCalendar() has no such gate of its own and is safe to call
-    // more than once (matches every other init* function here). Not
-    // stored (CodeRabbit, PR #1248: unused variable) -- watchPopup()'s
-    // own setInterval closure over `this` is what keeps the instance
-    // alive, not an external reference to it.
-    if (document.querySelector('.mp-btn') === null) {
-        new MobilePreviewToggle(); // NOSONAR typescript:S1848 — constructor binds DOM event listeners; instantiation is the side effect
-    }
 }
 
 function replaceControlIcons(carousel: HTMLElement): void {

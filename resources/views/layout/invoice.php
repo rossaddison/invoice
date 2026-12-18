@@ -53,6 +53,7 @@ use Yiisoft\Html\Tag\Meta;
  * @var bool $bootstrap5CdnNotNodeModule
  * @var bool $bootstrap5OffcanvasEnable
  * @var bool $isGuest
+ * @var bool $mobilePreview Staff only: show the floating Mobile Preview button
  * @var bool $buildDatabase
  * @var bool $debugMode
  * @var bool $windowCleaning The business_type setting is window_cleaning: Quote, SalesOrder, Tasks,
@@ -169,7 +170,10 @@ echo Html::openTag('html',
  echo Html::closeTag('title'); //1
  $this->head();
 echo Html::closeTag('head');
-echo Html::openTag('body');
+echo Html::openTag(
+    'body',
+    $mobilePreview ? ['data-mobile-preview' => '1'] : [],
+);
  echo Html::tag('noscript',
   Html::tag('div', $t->translate('please.enable.js'),
    ['class' => 'alert alert-danger no-margin']),
