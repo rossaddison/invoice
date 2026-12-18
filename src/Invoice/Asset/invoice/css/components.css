@@ -546,22 +546,20 @@ textarea.form-control {
 /* Bootstrap caps a tooltip at 200px. At the old 2em type that squeezed long
    help text (e.g. the VAT setting) into a tall, narrow column that ran off a
    phone screen. Give tooltips a readable width that never exceeds the
-   viewport, normal-sized left-aligned text, and keep the bigger type only
-   for short badge labels. */
+   viewport and text the same size as the page's own body text (taken from
+   the body variable, so it follows whatever the root font size is).
+   Bootstrap appends tooltips to <body>, so nothing here can be scoped to the
+   element that triggers the tooltip. */
 .tooltip.show {
     --bs-tooltip-max-width: min(28rem, calc(100vw - 2rem));
 }
 
 .tooltip.show .tooltip-inner {
-    font-size: 1.1rem;
+    font-size: var(--bs-body-font-size, 1rem);
     line-height: 1.4;
     text-align: left;
     padding: 0.5rem 0.75rem;
     overflow-wrap: anywhere;
-}
-
-.label[data-bs-toggle="tooltip"] + .tooltip.show .tooltip-inner {
-    font-size: 1.25rem;
 }
 
 /* ── Inv list — filter dropdowns ─────────────────────────────────────────── */
