@@ -19,19 +19,24 @@ describe('initInvIndex', () => {
         <select id="status-filter"><option value="">--</option></select>
     `;
 
+    function setBody(markup: string): void {
+        const parsed = new DOMParser().parseFromString('<body>' + markup, 'text/html');
+        document.body.replaceChildren(...Array.from(parsed.body.childNodes));
+    }
+
     function statusFilter(): HTMLSelectElement {
         return document.getElementById('status-filter') as HTMLSelectElement;
     }
 
     it('runs setup immediately when document is ready', () => {
-        document.body.innerHTML = filterLabelMarkup;
+        setBody(filterLabelMarkup);
         initInvIndex();
         expect(statusFilter().options[0].text).toBe('All Statuses');
     });
 
     it('defers setup until DOMContentLoaded when document is loading', () => {
         Object.defineProperty(document, 'readyState', { value: 'loading', configurable: true });
-        document.body.innerHTML = filterLabelMarkup;
+        setBody(filterLabelMarkup);
         initInvIndex();
         expect(statusFilter().options[0].text).toBe('--');
         document.dispatchEvent(new Event('DOMContentLoaded'));
@@ -44,7 +49,7 @@ describe('initInvIndex', () => {
     });
 
     it('updates first option text from inv-filter-config labels', () => {
-        document.body.innerHTML = filterLabelMarkup;
+        setBody(filterLabelMarkup);
         initInvIndex();
         expect(statusFilter().options[0].text).toBe('All Statuses');
     });

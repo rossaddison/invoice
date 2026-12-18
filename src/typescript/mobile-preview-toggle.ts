@@ -42,6 +42,12 @@ function windowName(): string {
     return (globalThis as unknown as { name: string }).name;
 }
 
+/** The phone-width query, or undefined where matchMedia does not exist. */
+function phoneQuery(): MediaQueryList | undefined {
+    const scope = globalThis as { matchMedia?: (q: string) => MediaQueryList };
+    return scope.matchMedia?.(PHONE_WIDTH_QUERY);
+}
+
 let current: MobilePreviewToggle | null = null;
 
 /**
@@ -58,7 +64,7 @@ export function initMobilePreview(): void {
     if (document.body.dataset['mobilePreview'] !== '1') return;
     if (windowName() === 'mp-preview') return;
     if (document.querySelector('.mp-btn') !== null) return;
-    const phone = globalThis.matchMedia?.(PHONE_WIDTH_QUERY);
+    const phone = phoneQuery();
     const sync = (): void => {
         if (phone?.matches === true) {
             current?.destroy();
