@@ -17,7 +17,14 @@ final class ChainOracle
 {
     /**
      * @return array{
-     *     items: array<int, array{subtotal: float, tax: float, total: float}>,
+     *     items: array<int, array{
+     *         subtotal: float,
+     *         tax: float,
+     *         total: float,
+     *         discount: float,
+     *         charge: float,
+     *         allowance: float
+     *     }>,
      *     total: float
      * }
      */
@@ -56,6 +63,9 @@ final class ChainOracle
                 'subtotal' => $subtotal,
                 'tax' => $tax,
                 'total' => $total,
+                'discount' => $discount,
+                'charge' => $adjust['charge'],
+                'allowance' => $adjust['allowance'],
             ];
             $sum += $total;
         }
@@ -74,7 +84,12 @@ final class ChainOracle
     /**
      * Net amount and net vat_or_tax: charges positive, allowances negative.
      *
-     * @return array{amount: float, tax: float}
+     * @return array{
+     *     amount: float,
+     *     tax: float,
+     *     charge: float,
+     *     allowance: float
+     * }
      */
     private static function adjustments(
         ChainWorld $world,
@@ -89,11 +104,24 @@ final class ChainOracle
         );
         $amount = 0.0;
         $tax = 0.0;
+        $charge = 0.0;
+        $allowance = 0.0;
         foreach ($rows as $row) {
-            $sign = (int) $row['identifier'] === 1 ? 1.0 : -1.0;
+            $isCharge = (int) $row['identifier'] === 1;
+            $sign = $isCharge ? 1.0 : -1.0;
             $amount += $sign * (float) $row['amount'];
             $tax += $sign * (float) $row['vat_or_tax'];
+            if ($isCharge) {
+                $charge += (float) $row['amount'];
+            } else {
+                $allowance += (float) $row['amount'];
+            }
         }
-        return ['amount' => $amount, 'tax' => $tax];
+        return [
+            'amount' => $amount,
+            'tax' => $tax,
+            'charge' => $charge,
+            'allowance' => $allowance,
+        ];
     }
 }

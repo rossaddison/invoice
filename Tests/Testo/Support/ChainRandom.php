@@ -16,7 +16,8 @@ final class ChainRandom
 
     public function __construct(int $seed)
     {
-        $this->state = ($seed * 2654435761 + 12345) & 0xFFFFFFFF;
+        // 16-bit multiplier: a 32-bit seed times it cannot overflow.
+        $this->state = (($seed & 0xFFFFFFFF) * 40503 + 12345) & 0xFFFFFFFF;
     }
 
     /** A whole number from min to max, both included. */

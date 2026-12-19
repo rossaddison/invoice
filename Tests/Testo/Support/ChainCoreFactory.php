@@ -18,7 +18,7 @@ final readonly class ChainCoreFactory implements FactoryInterface
     }
 
     #[\Override]
-    public function make(string $alias, array $parameters = []): mixed
+    public function make(string $alias, array $parameters = []): object
     {
         if (class_exists($alias) || interface_exists($alias)) {
             return $this->resolve($alias, $parameters);

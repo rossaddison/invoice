@@ -37,11 +37,18 @@ final class Stage1QuoteTest
         $found = [];
         foreach ($expected['items'] as $id => $want) {
             $got = $world->row(
-                'SELECT subtotal, tax_total, total FROM quote_item_amount '
+                'SELECT subtotal, tax_total, total, discount, charge, '
+                . 'allowance FROM quote_item_amount '
                 . 'WHERE quote_item_id = ' . $id,
             );
-            foreach (['subtotal' => 'subtotal', 'tax' => 'tax_total',
-                'total' => 'total'] as $key => $column) {
+            foreach ([
+                'subtotal' => 'subtotal',
+                'tax' => 'tax_total',
+                'total' => 'total',
+                'discount' => 'discount',
+                'charge' => 'charge',
+                'allowance' => 'allowance',
+            ] as $key => $column) {
                 if (abs((float) $got[$column] - $want[$key]) > self::PENNY) {
                     $found[] = sprintf(
                         'seed %d item %d %s: stored %.3f expected %.3f',
@@ -97,15 +104,15 @@ final class Stage1QuoteTest
         // The known double counting must show up in these seeds, or the
         // reporting above has silently stopped working.
         Assert::true($found !== []);
-        // Subtotal never differs between the two rules; tax and total do.
+        // Only tax and total differ between the two rules.
         Assert::same(
             [],
             array_values(array_filter(
                 $found,
-                static fn (string $line): bool => str_contains(
+                static fn (string $line): bool => preg_match(
+                    '/ (subtotal|discount|charge|allowance):/',
                     $line,
-                    ' subtotal:',
-                ),
+                ) === 1,
             )),
         );
     }

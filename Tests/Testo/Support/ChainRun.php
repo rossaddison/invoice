@@ -311,7 +311,7 @@ final class ChainRun
             user_id: $this->userId,
             group_id: $this->groupIds['so'],
             status_id: 1,
-            number: 'S' . $this->seed,
+            number: 'S' . $this->tag,
             url_key: 'chain-so-' . $this->tag,
         );
         $so->setClient($w->load(Client::class, $this->clientId));
