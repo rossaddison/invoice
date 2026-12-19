@@ -38,4 +38,30 @@ final class InvItemTableProductsTest
         );
         Assert::same(substr_count($body, 'WithPrice'), 0);
     }
+
+    public function theHtmxRefreshOfTheItemTableAlsoGetsEveryProduct(): void
+    {
+        $source = file_get_contents(
+            dirname(__DIR__, 4) . '/src/Invoice/InvItem/InvItemHtmxController.php',
+        );
+        Assert::true(is_string($source));
+        Assert::same(substr_count($source, 'WithPrice'), 0);
+        Assert::same(
+            preg_match("/'products'\s*=> \\\$d->pR->findAllPreloaded\(\)/", $source),
+            1,
+        );
+    }
+
+    public function theItemDropdownEncodesProductAndTaskNames(): void
+    {
+        $view = file_get_contents(
+            dirname(__DIR__, 4)
+            . '/resources/views/invoice/inv/partial_item_table.php',
+        );
+        Assert::true(is_string($view));
+        Assert::same(substr_count($view, 'echo $product->getProductName();'), 0);
+        Assert::same(substr_count($view, 'echo $task->getName();'), 0);
+        Assert::true(str_contains($view, 'H::encode($product->getProductName())'));
+        Assert::true(str_contains($view, 'H::encode($task->getName())'));
+    }
 }

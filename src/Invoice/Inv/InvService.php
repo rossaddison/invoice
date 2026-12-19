@@ -77,16 +77,20 @@ final readonly class InvService
          */
 
         // ?: rather than ?? : the create form posts an empty date, which
-        // ?? let through to become the 1901-01-01 placeholder.
+        // ?? let through to become the 1901-01-01 placeholder. Today is read
+        // once so both dates agree even across midnight.
+        $today = (new DateTimeImmutable('now'))
+            ->format(AppConstants::DATE_FORMAT);
         /** @var string $date_created */
-        $date_created = ($array['date_created'] ?? '')
-            ?: (new DateTimeImmutable('now'))->format('Y-m-d');
+        $date_created = ($array['date_created'] ?? '') ?: $today;
         $model->setDateCreated($date_created);
 
         /** @var string $date_supplied */
-        $date_supplied = ($array['date_supplied'] ?? '')
-            ?: (new DateTimeImmutable('now'))->format('Y-m-d');
-        $dateSuppliedImmutable = DateTimeImmutable::createFromFormat('Y-m-d', $date_supplied)
+        $date_supplied = ($array['date_supplied'] ?? '') ?: $today;
+        $dateSuppliedImmutable = DateTimeImmutable::createFromFormat(
+            AppConstants::DATE_FORMAT,
+            $date_supplied,
+        )
             ?: new DateTimeImmutable('1901/01/01');
         $model->setDateSupplied($dateSuppliedImmutable);
 

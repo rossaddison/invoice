@@ -294,7 +294,8 @@ final class InvServiceTest
 
     // ── saveInv dates ──
 
-    public function saveInvTreatsEmptyDatesAsTodayNotThe1901Placeholder(): void
+    /** @param array<string, string> $dates */
+    private function saveInvWithDates(array $dates): Inv
     {
         $model = new Inv();
         /** @var User&m\MockInterface $user */
@@ -311,48 +312,31 @@ final class InvServiceTest
             ->andReturnUsing(self::assignIdOnSave(...));
 
         $service = $this->makeService($repo, null, null, $gR);
-        // What the create form posts for a new invoice.
-        $service->saveInv(
-            $user,
-            $model,
-            ['date_supplied' => '', 'date_created' => '', 'terms' => 'Net 30'],
-            $s,
-            $gR,
-        );
+        $service->saveInv($user, $model, $dates + ['terms' => 'Net 30'], $s, $gR);
+        return $model;
+    }
 
-        $today = (new DateTimeImmutable('now'))->format('Y-m-d');
-        Assert::same($today, $model->getDateSupplied()->format('Y-m-d'));
-        Assert::same($today, $model->getDateCreated()->format('Y-m-d'));
-        Assert::same($today, $model->getDateTaxPoint()->format('Y-m-d'));
+    public function saveInvTreatsEmptyDatesAsTodayNotThe1901Placeholder(): void
+    {
+        $before = (new DateTimeImmutable('now'))->format('Y-m-d');
+        // What the create form posts for a new invoice.
+        $model = $this->saveInvWithDates(
+            ['date_supplied' => '', 'date_created' => ''],
+        );
+        $after = (new DateTimeImmutable('now'))->format('Y-m-d');
+
+        // Either day is fine if the clock crossed midnight during the save,
+        // but the three dates must agree with each other.
+        $supplied = $model->getDateSupplied()->format('Y-m-d');
+        Assert::true($supplied === $before || $supplied === $after);
+        Assert::same($supplied, $model->getDateCreated()->format('Y-m-d'));
+        Assert::same($supplied, $model->getDateTaxPoint()->format('Y-m-d'));
     }
 
     public function saveInvKeepsASubmittedSuppliedDate(): void
     {
-        $model = new Inv();
-        /** @var User&m\MockInterface $user */
-        $user = m::mock(User::class);
-        $user->shouldReceive('reqId')->andReturn(9);
-        $s = $this->makeSettingRepo();
-        /** @var GroupRepository&m\MockInterface $gR */
-        $gR = m::mock(GroupRepository::class);
-        $gR->shouldNotReceive('generateNumber');
-        $gR->shouldNotReceive('repoGroupquery');
-        /** @var InvRepository&m\MockInterface $repo */
-        $repo = m::mock(InvRepository::class);
-        $repo->shouldReceive('save')->once()
-            ->andReturnUsing(self::assignIdOnSave(...));
-
-        $service = $this->makeService($repo, null, null, $gR);
-        $service->saveInv(
-            $user,
-            $model,
-            [
-                'date_supplied' => '2026-03-02',
-                'date_created' => '2026-03-05',
-                'terms' => 'Net 30',
-            ],
-            $s,
-            $gR,
+        $model = $this->saveInvWithDates(
+            ['date_supplied' => '2026-03-02', 'date_created' => '2026-03-05'],
         );
 
         Assert::same(
