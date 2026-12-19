@@ -76,10 +76,16 @@ final readonly class InvService
          *  automatically
          */
 
-        $date_created = $this->dateOrToday($array, 'date_created');
+        // ?: rather than ?? : the create form posts an empty date, which
+        // ?? let through to become the 1901-01-01 placeholder.
+        /** @var string $date_created */
+        $date_created = ($array['date_created'] ?? '')
+            ?: (new DateTimeImmutable('now'))->format('Y-m-d');
         $model->setDateCreated($date_created);
 
-        $date_supplied = $this->dateOrToday($array, 'date_supplied');
+        /** @var string $date_supplied */
+        $date_supplied = ($array['date_supplied'] ?? '')
+            ?: (new DateTimeImmutable('now'))->format('Y-m-d');
         $dateSuppliedImmutable = DateTimeImmutable::createFromFormat('Y-m-d', $date_supplied)
             ?: new DateTimeImmutable('1901/01/01');
         $model->setDateSupplied($dateSuppliedImmutable);
@@ -121,22 +127,6 @@ final readonly class InvService
             return;
         }
         $model->setNumber((string) $gR->generateNumber((int) $array['group_id'], true));
-    }
-
-    /**
-     * The submitted Y-m-d date, or today when it is missing or empty. The
-     * create form posts an empty date_supplied for a new invoice, which `??`
-     * alone let through to become the 1901-01-01 placeholder.
-     *
-     * @param array<array-key, mixed> $array
-     */
-    private function dateOrToday(array $array, string $key): string
-    {
-        return isset($array[$key])
-            && is_string($array[$key])
-            && $array[$key] !== ''
-            ? $array[$key]
-            : (new DateTimeImmutable('now'))->format('Y-m-d');
     }
 
     /**
