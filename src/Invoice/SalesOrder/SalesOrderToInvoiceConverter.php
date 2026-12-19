@@ -218,7 +218,7 @@ final readonly class SalesOrderToInvoiceConverter
                 'amount' => $so_allowance_charge->getAmount(),
             ];
             $invAllowanceCharge = new InvAllowanceCharge();
-            $form = InvAllowanceChargeForm::show($invAllowanceCharge, $new_inv_id);
+            $form = new InvAllowanceChargeForm();
             if ($formHydrator->populateAndValidate($form, $new_inv_ac)) {
                 $this->invAllowanceChargeService->saveInvAllowanceCharge(
                     $invAllowanceCharge,

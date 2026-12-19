@@ -406,7 +406,7 @@ trait QuoteToInvoice
                 'vat_or_tax' => $quote_allowance_charge->getVatOrTax(),
             ];
             $invAllowanceCharge = new InvAllowanceCharge();
-            $form = InvAllowanceChargeForm::show($invAllowanceCharge, $copy_id);
+            $form = new InvAllowanceChargeForm();
             if ($formHydrator->populateAndValidate($form, $copy_inv_ac)) {
                 $this->inv_allowance_charge_service->saveInvAllowanceCharge(
                     $invAllowanceCharge, $copy_inv_ac);
