@@ -33,8 +33,6 @@ use App\Invoice\QuoteTaxRate\QuoteTaxRateRepository;
 use App\Invoice\SalesOrder\SalesOrderToInvoiceConverter;
 use App\Invoice\SalesOrder\SoToInvoiceDependencies;
 use Mockery as m;
-use Random\Engine\Mt19937;
-use Random\Randomizer;
 use Yiisoft\FormModel\FormHydrator;
 
 /**
@@ -53,7 +51,7 @@ final class ChainRun
     /** Unique per run, so runs can share one database. */
     private readonly int $tag;
 
-    private readonly Randomizer $random;
+    private readonly ChainRandom $random;
 
     private readonly ChainWorld $world;
 
@@ -82,7 +80,7 @@ final class ChainRun
         public readonly int $seed,
         ?ChainWorld $world = null,
     ) {
-        $this->random = new Randomizer(new Mt19937($seed));
+        $this->random = new ChainRandom($seed);
         $this->world = $world ?? ChainWorld::shared();
         $this->tag = ++self::$runs;
     }

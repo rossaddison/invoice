@@ -13,6 +13,9 @@ use App\Invoice\Quote\QuoteToSoTransferDeps;
 use App\Invoice\Quote\Trait\QuoteToSo as QuoteToSoTrait;
 use App\Invoice\SalesOrderAllowanceCharge\SalesOrderAllowanceChargeService as SoAcService;
 use App\Invoice\SalesOrderItem\SalesOrderItemService as SoItemService;
+use App\Invoice\SalesOrder\SalesOrderService;
+use App\Invoice\SalesOrderCustom\SalesOrderCustomService;
+use App\Invoice\SalesOrderTaxRate\SalesOrderTaxRateService;
 use App\Invoice\Setting\SettingRepository;
 use App\Invoice\UserClient\UserClientRepository as UCR;
 use App\Invoice\UserInv\UserInvRepository as UIR;
@@ -20,7 +23,9 @@ use App\Service\WebControllerService;
 use App\User\UserRepository as UR;
 use App\User\UserService;
 use Mockery as m;
+use Yiisoft\DataResponse\ResponseFactory\DataResponseFactoryInterface;
 use Yiisoft\FormModel\FormHydrator;
+use Yiisoft\Router\FastRoute\UrlGenerator;
 use Yiisoft\Session\Flash\Flash;
 use Yiisoft\Session\SessionInterface;
 use Yiisoft\Translator\TranslatorInterface;
@@ -34,6 +39,17 @@ use Yiisoft\Yii\View\Renderer\WebViewRenderer;
 final class ChainQuoteToSoHarness extends BaseController
 {
     use QuoteToSoTrait;
+
+    // Properties the trait's other (unused here) methods read.
+    private readonly SalesOrderService $so_service;
+
+    private readonly SalesOrderCustomService $so_custom_service;
+
+    private readonly SalesOrderTaxRateService $so_tax_rate_service;
+
+    private readonly DataResponseFactoryInterface $factory;
+
+    private readonly UrlGenerator $url_generator;
 
     public function __construct(
         private readonly ChainWorld $world,
@@ -52,6 +68,15 @@ final class ChainQuoteToSoHarness extends BaseController
         $flash = m::mock(Flash::class);
         $flash->shouldReceive('has')->andReturn(false);
         $flash->shouldReceive('add');
+        $this->so_service = $world->get(SalesOrderService::class);
+        $this->so_custom_service = $world->get(
+            SalesOrderCustomService::class,
+        );
+        $this->so_tax_rate_service = $world->get(
+            SalesOrderTaxRateService::class,
+        );
+        $this->factory = m::mock(DataResponseFactoryInterface::class);
+        $this->url_generator = m::mock(UrlGenerator::class);
         parent::__construct(
             m::mock(WebControllerService::class),
             $user,
@@ -100,11 +125,13 @@ final class ChainQuoteToSoHarness extends BaseController
         UCR $ucR,
         UIR $uiR,
     ): ?User {
+        unset($client_id, $uR, $ucR, $uiR);
         return null;
     }
 
     protected function rbacObserver(Quote $quote, UCR $ucR, UIR $uiR): bool
     {
+        unset($quote, $ucR, $uiR);
         return false;
     }
 }

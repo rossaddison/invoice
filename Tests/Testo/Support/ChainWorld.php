@@ -45,7 +45,7 @@ final class ChainWorld
 
     public readonly DatabaseManager $dbal;
 
-    /** @var array<class-string, object> */
+    /** @var array<string, object> */
     private array $instances = [];
 
     /** @var array<class-string, string> repository class => role */
@@ -84,15 +84,37 @@ final class ChainWorld
             ),
             new Schema($this->compileSchema()),
         );
-        foreach ($this->orm->getSchema()->getRoles() as $role) {
-            $repository = $this->orm->getSchema()
+        $schema = $this->orm->getSchema();
+        foreach (array_filter($schema->getRoles(), 'is_string') as $role) {
+            $repository = (string) $schema
                 ->define($role, SchemaInterface::REPOSITORY);
-            if (is_string($repository)) {
+            if (class_exists($repository)) {
                 $this->roleOfRepository[$repository] = $role;
             }
         }
         $this->instances[ORM::class] = $this->orm;
         $this->instances[self::class] = $this;
+    }
+
+    /**
+     * @param non-empty-string $sql
+     * @return list<array<array-key, mixed>>
+     */
+    public function rows(string $sql): array
+    {
+        return array_values(array_filter(
+            $this->dbal->database()->query($sql)->fetchAll(),
+            'is_array',
+        ));
+    }
+
+    /**
+     * @param non-empty-string $sql
+     * @return array<array-key, mixed>
+     */
+    public function row(string $sql): array
+    {
+        return $this->rows($sql)[0] ?? [];
     }
 
     public function isRepository(string $class): bool
@@ -161,18 +183,30 @@ final class ChainWorld
         return $this->select($entity)->where($where)->count();
     }
 
+    /**
+     * @template T of object
+     * @param class-string<T> $class
+     * @return T
+     */
     private function build(string $class): object
     {
-        $constructor = (new ReflectionClass($class))->getConstructor();
+        $reflection = new ReflectionClass($class);
+        $constructor = $reflection->getConstructor();
         if ($constructor === null) {
-            return new $class();
+            return $reflection->newInstance();
         }
         $arguments = [];
         foreach ($constructor->getParameters() as $parameter) {
             $type = $parameter->getType();
-            $name = $type instanceof ReflectionNamedType
-                ? $type->getName() : '';
-            $arguments[] = match (true) {
+            $named = $type instanceof ReflectionNamedType ? $type : null;
+            $name = $named?->getName() ?? '';
+            if (
+                $parameter->isDefaultValueAvailable()
+                && ($named === null || $named->isBuiltin())
+            ) {
+                continue;
+            }
+            $arguments[$parameter->getName()] = match (true) {
                 $name === Select::class => new Select(
                     $this->orm,
                     $this->roleOfRepository[$class]
@@ -185,15 +219,15 @@ final class ChainWorld
                 ),
                 $name === TranslatorInterface::class,
                 $name === Translator::class => $this->translator($name),
-                $name !== '' && !$type->isBuiltin() => $this->get($name),
-                $parameter->isDefaultValueAvailable()
-                    => $parameter->getDefaultValue(),
+                $named !== null
+                    && (class_exists($name) || interface_exists($name))
+                    => $this->get($name),
                 default => throw new \LogicException(
                     "Cannot autowire \${$parameter->getName()} of $class."
                 ),
             };
         }
-        return new $class(...$arguments);
+        return $reflection->newInstanceArgs($arguments);
     }
 
     private function entityManager(): EntityManager

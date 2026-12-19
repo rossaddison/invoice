@@ -32,14 +32,14 @@ final class Stage1QuoteTest
     private function mismatches(int $seed, ChainQuoteRule $rule): array
     {
         $run = (new ChainRun($seed))->stageQuote();
-        $db = $run->world()->dbal->database();
-        $expected = ChainOracle::quote($run->world(), $run->quoteId, $rule);
+        $world = $run->world();
+        $expected = ChainOracle::quote($world, $run->quoteId, $rule);
         $found = [];
         foreach ($expected['items'] as $id => $want) {
-            $got = $db->query(
+            $got = $world->row(
                 'SELECT subtotal, tax_total, total FROM quote_item_amount '
                 . 'WHERE quote_item_id = ' . $id,
-            )->fetch();
+            );
             foreach (['subtotal' => 'subtotal', 'tax' => 'tax_total',
                 'total' => 'total'] as $key => $column) {
                 if (abs((float) $got[$column] - $want[$key]) > self::PENNY) {
@@ -54,10 +54,10 @@ final class Stage1QuoteTest
                 }
             }
         }
-        $total = (float) $db->query(
+        $total = (float) ($world->row(
             'SELECT total FROM quote_amount WHERE quote_id = '
             . $run->quoteId,
-        )->fetch()['total'];
+        )['total'] ?? 0.0);
         if (abs($total - $expected['total']) > self::PENNY) {
             $found[] = sprintf(
                 'seed %d quote total: stored %.3f expected %.3f',

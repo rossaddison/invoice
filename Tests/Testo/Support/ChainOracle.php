@@ -27,15 +27,14 @@ final class ChainOracle
         ChainQuoteRule $rule = ChainQuoteRule::Correct,
     ): array
     {
-        $db = $world->dbal->database();
         $items = [];
         $sum = 0.0;
-        $rows = $db->query(
+        $rows = $world->rows(
             'SELECT i.id, i.quantity, i.price, i.discount_amount, '
             . 'r.tax_rate_percent AS pct FROM quote_item i '
             . 'JOIN tax_rate r ON r.id = i.tax_rate_id '
             . 'WHERE i.quote_id = ' . $quoteId . ' ORDER BY i.id',
-        )->fetchAll();
+        );
         foreach ($rows as $row) {
             $adjust = self::adjustments(
                 $world,
@@ -83,11 +82,11 @@ final class ChainOracle
         string $ownerColumn,
         int $ownerId,
     ): array {
-        $rows = $world->dbal->database()->query(
+        $rows = $world->rows(
             "SELECT a.identifier, t.amount, t.vat_or_tax FROM $table t "
             . 'JOIN allowance_charge a ON a.id = t.allowance_charge_id '
             . "WHERE t.$ownerColumn = $ownerId",
-        )->fetchAll();
+        );
         $amount = 0.0;
         $tax = 0.0;
         foreach ($rows as $row) {

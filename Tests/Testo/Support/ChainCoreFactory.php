@@ -20,9 +20,31 @@ final readonly class ChainCoreFactory implements FactoryInterface
     #[\Override]
     public function make(string $alias, array $parameters = []): mixed
     {
+        if (class_exists($alias) || interface_exists($alias)) {
+            return $this->resolve($alias, $parameters);
+        }
+        throw new \LogicException("Unknown class $alias.");
+    }
+
+    /**
+     * @param class-string $alias
+     */
+    private function resolve(string $alias, array $parameters): object
+    {
         if ($this->world->isRepository($alias)) {
             return $this->world->get($alias);
         }
-        return (new Container())->make($alias, $parameters);
+        return self::object((new Container())->make($alias, $parameters));
+    }
+
+    /**
+     * Spiral's make() is untyped; whatever it builds must be an object.
+     */
+    private static function object(mixed $built): object
+    {
+        if (!is_object($built)) {
+            throw new \LogicException('The container built no object.');
+        }
+        return $built;
     }
 }
