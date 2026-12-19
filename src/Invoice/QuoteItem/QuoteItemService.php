@@ -559,7 +559,12 @@ final readonly class QuoteItemService
         }
         $qpIncAc = $sub_total + $all_charges - $all_allowances;
         if (null !== $tax_rate_percentage) {
-            $current_tax_total = ($qpIncAc - $discount_total) * ($tax_rate_percentage / 100.00);
+            // Same rule as InvItemService::saveInvItemAmount(): the item's
+            // rate applies to quantity x price less the cash settlement
+            // discount only. Each allowance/charge contributes its own
+            // vat_or_tax below, so taxing $qpIncAc here counted it twice.
+            $current_tax_total = ($sub_total - $discount_total)
+                * ($tax_rate_percentage / 100.00);
         } else {
             $current_tax_total = 0.00;
         }
