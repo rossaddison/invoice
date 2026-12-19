@@ -76,14 +76,10 @@ final readonly class InvService
          *  automatically
          */
 
-        /** @var string $date_created */
-        $date_created = $array['date_created'] ??
-                (new DateTimeImmutable('now'))->format('Y-m-d');
+        $date_created = $this->dateOrToday($array, 'date_created');
         $model->setDateCreated($date_created);
 
-        /** @var string $date_supplied */
-        $date_supplied = $array['date_supplied'] ??
-                (new DateTimeImmutable('now'))->format('Y-m-d');
+        $date_supplied = $this->dateOrToday($array, 'date_supplied');
         $dateSuppliedImmutable = DateTimeImmutable::createFromFormat('Y-m-d', $date_supplied)
             ?: new DateTimeImmutable('1901/01/01');
         $model->setDateSupplied($dateSuppliedImmutable);
@@ -125,6 +121,22 @@ final readonly class InvService
             return;
         }
         $model->setNumber((string) $gR->generateNumber((int) $array['group_id'], true));
+    }
+
+    /**
+     * The submitted Y-m-d date, or today when it is missing or empty. The
+     * create form posts an empty date_supplied for a new invoice, which `??`
+     * alone let through to become the 1901-01-01 placeholder.
+     *
+     * @param array<array-key, mixed> $array
+     */
+    private function dateOrToday(array $array, string $key): string
+    {
+        return isset($array[$key])
+            && is_string($array[$key])
+            && $array[$key] !== ''
+            ? $array[$key]
+            : (new DateTimeImmutable('now'))->format('Y-m-d');
     }
 
     /**
@@ -450,7 +462,10 @@ final readonly class InvService
                 // if more than 14 days use supply date; otherwise use issue/created date
                 return ((int) $diff > 14) ? $date_supplied : $date_created;
             }
-            if ($date_created < $date_supplied || $date_created === $date_supplied) {
+            // <= rather than < or ===: two DateTimeImmutable objects are
+            // never === even for the same moment, so equal dates (a normal
+            // conversion, where both are now) fell through to null.
+            if ($date_created <= $date_supplied) {
                 // normally set the tax point to the date_created
                 return $date_created;
             }

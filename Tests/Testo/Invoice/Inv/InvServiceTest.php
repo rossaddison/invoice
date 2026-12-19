@@ -261,7 +261,7 @@ final class InvServiceTest
         Assert::same($created, $service->setTaxPoint($inv, $supplied, $created));
     }
 
-    public function setTaxPointReturnsNullWhenClientAttachedAndDatesHaveEqualValueButDifferentInstances(): void
+    public function setTaxPointReturnsCreatedWhenClientAndDatesAreEqual(): void
     {
         $inv = new Inv();
         $inv->setClient(new Client());
@@ -273,7 +273,9 @@ final class InvServiceTest
         $created = new DateTimeImmutable('2026-01-01');
         $supplied = new DateTimeImmutable('2026-01-01');
 
-        Assert::null($service->setTaxPoint($inv, $supplied, $created));
+        // Two instances for the same moment are never ===, which used to
+        // drop through to null and leave the entity's 2024-01-01 default.
+        Assert::same($created, $service->setTaxPoint($inv, $supplied, $created));
     }
 
     public function setTaxPointReturnsDateSuppliedWhenNoClientAttached(): void
@@ -288,6 +290,75 @@ final class InvServiceTest
         $supplied = new DateTimeImmutable('2026-01-05');
 
         Assert::same($supplied, $service->setTaxPoint($inv, $supplied, $created));
+    }
+
+    // ── saveInv dates ──
+
+    public function saveInvTreatsEmptyDatesAsTodayNotThe1901Placeholder(): void
+    {
+        $model = new Inv();
+        /** @var User&m\MockInterface $user */
+        $user = m::mock(User::class);
+        $user->shouldReceive('reqId')->andReturn(9);
+        $s = $this->makeSettingRepo();
+        /** @var GroupRepository&m\MockInterface $gR */
+        $gR = m::mock(GroupRepository::class);
+        $gR->shouldNotReceive('generateNumber');
+        $gR->shouldNotReceive('repoGroupquery');
+        /** @var InvRepository&m\MockInterface $repo */
+        $repo = m::mock(InvRepository::class);
+        $repo->shouldReceive('save')->once()
+            ->andReturnUsing(self::assignIdOnSave(...));
+
+        $service = $this->makeService($repo, null, null, $gR);
+        // What the create form posts for a new invoice.
+        $service->saveInv(
+            $user,
+            $model,
+            ['date_supplied' => '', 'date_created' => '', 'terms' => 'Net 30'],
+            $s,
+            $gR,
+        );
+
+        $today = (new DateTimeImmutable('now'))->format('Y-m-d');
+        Assert::same($today, $model->getDateSupplied()->format('Y-m-d'));
+        Assert::same($today, $model->getDateCreated()->format('Y-m-d'));
+        Assert::same($today, $model->getDateTaxPoint()->format('Y-m-d'));
+    }
+
+    public function saveInvKeepsASubmittedSuppliedDate(): void
+    {
+        $model = new Inv();
+        /** @var User&m\MockInterface $user */
+        $user = m::mock(User::class);
+        $user->shouldReceive('reqId')->andReturn(9);
+        $s = $this->makeSettingRepo();
+        /** @var GroupRepository&m\MockInterface $gR */
+        $gR = m::mock(GroupRepository::class);
+        $gR->shouldNotReceive('generateNumber');
+        $gR->shouldNotReceive('repoGroupquery');
+        /** @var InvRepository&m\MockInterface $repo */
+        $repo = m::mock(InvRepository::class);
+        $repo->shouldReceive('save')->once()
+            ->andReturnUsing(self::assignIdOnSave(...));
+
+        $service = $this->makeService($repo, null, null, $gR);
+        $service->saveInv(
+            $user,
+            $model,
+            [
+                'date_supplied' => '2026-03-02',
+                'date_created' => '2026-03-05',
+                'terms' => 'Net 30',
+            ],
+            $s,
+            $gR,
+        );
+
+        Assert::same(
+            '2026-03-02',
+            $model->getDateSupplied()->format('Y-m-d'),
+        );
     }
 
     // ── saveInv ──────────────────────────────────────────────────────────

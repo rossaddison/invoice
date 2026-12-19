@@ -558,7 +558,9 @@ trait View
                 'showButtons' => $show_buttons,
                 'included' => $this->translator->translate('item.tax.included'),
                 'excluded' => $this->translator->translate('item.tax.excluded'),
-                'products' => $service->items->pR->findAllPreloadedWithPrice(),
+                // Every product, not only those priced above zero: the table's
+                // item dropdown must find a zero-priced item's product too.
+                'products' => $service->items->pR->findAllPreloaded(),
                 'tasks' => $service->items->taskR->repoTaskStatusquery(3),
                 'userCanEdit' => $this->userService->hasPermission(
                     Permissions::EDIT_INV
