@@ -398,7 +398,7 @@ final class ChainRun
             group_id: $this->groupIds[$group],
             status_id: $status,
             payment_method: 0,
-            number: $prefix . $this->seed,
+            number: $prefix . $this->tag,
             url_key: 'chain-' . $prefix . $this->tag,
         );
         $inv->setClient($w->load(Client::class, $this->clientId));

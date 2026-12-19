@@ -94,6 +94,9 @@ final class Stage1QuoteTest
             // Shown as a warning annotation by GitHub Actions.
             fwrite(STDOUT, "::warning title=Known divergence::$line\n");
         }
+        // The known double counting must show up in these seeds, or the
+        // reporting above has silently stopped working.
+        Assert::true($found !== []);
         // Subtotal never differs between the two rules; tax and total do.
         Assert::same(
             [],
