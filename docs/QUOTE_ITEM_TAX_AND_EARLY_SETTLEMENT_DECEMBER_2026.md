@@ -7,8 +7,9 @@ tested yet.
 ## Summary
 
 The same item gives **different tax depending on which button was last
-pressed**, on both quotes and invoices. There are at least four separate
-formulas in the code. They agree when a charge and allowance are first added,
+pressed**, on quotes and on invoices (the invoice only with VAT on; with VAT
+off it stayed at 37.00 throughout). There are at least five separate formulas
+in the code. They agree when a charge and allowance are first added,
 and disagree as soon as an item or an existing charge is saved again.
 
 Nothing in this document changes any behaviour. It records what was observed,
@@ -45,6 +46,12 @@ Tax total on the item, same data:
 On the quote and the invoice the header totals followed the item every time.
 The sales order header did not; see below.
 
+How the edits were made: "item re-saved unchanged" means the item edit form was
+opened and saved without changing any field. "Existing charge edited" means
+the charge edit form was opened (base amount 50, multiplier 20, amount 10.00)
+and saved without changing any field. The quantity 3 row changed only the
+quantity, then saved the item.
+
 ## Where each figure comes from
 
 | Path | Method | Rule |
@@ -55,20 +62,29 @@ The sales order header did not; see below.
 | Invoice, item saved | `InvItemController::saveInvItemAmount()` | VAT off: rate on subtotal - discount + charges - allowances. VAT on: rate on subtotal - discount + charges. The allowance is not taken off, and its own VAT is not added. |
 | Invoice, charge or allowance added or edited | `InvItemAllowanceChargeController` | Same two methods as the quote's controller. |
 | Invoice, from a sales order | `InvItemService::saveInvItemAmount()` | Rate on quantity x price less the discount, plus each allowance/charge VAT. Correct. |
+| Sales order, item from a quote | `SalesOrderItemService::saveSalesOrderItemAmount()` | Rate on the charge-inclusive subtotal less the discount, with **no** allowance/charge VAT added. Equal to the correct figure here only because the charge and allowance use the same 20% rate as the item; with a different rate on a charge it would diverge. A fifth formula. |
 
 The quote and invoice give the same 38.00 on a re-save with VAT on, for
-different reasons: the quote double counts the allowance and charge VAT, while
-the invoice leaves the allowance out of the base. They agree here only because
-the allowance is small; a larger one separates them.
+different reasons: the quote double counts the allowance and charge VAT
+(it overstates by (charge - allowance) x rate), while the invoice leaves the
+allowance out of the base (it overstates by allowance x rate). Those two
+errors are equal only when the charge is exactly twice the allowance, as it
+happens to be in this test (10 and 5). With any other amounts the quote and
+invoice would give different figures.
 
 ## Sales order header
 
-The conversion recalculates the sales order item correctly (37.00), but copies
-the quote's **header** amounts across unchanged. If the quote had been
+The conversion recalculates the sales order item (37.00, by the fifth formula
+above, which happens to agree here), but copies the quote's **header** amounts
+across unchanged. If the quote had been
 re-saved first, the sales order then shows an item tax of 37.00 and a header
 tax of 38.00, a total of 222.00 on the item and 223.00 in the summary, on one
-document. The invoice made from it recalculates both and gives 37.00 / 222.00,
-so the customer is quoted 223.00 and invoiced 222.00.
+document. The sales order to invoice conversion in turn copies the sales order's header
+amounts onto the invoice (`SalesOrderToInvoiceConverter::
+soToInvoiceSoAmount()`). The invoice's stored header read 37.00 / 222.00 when
+it was checked, so something recalculated it between conversion and reading
+(possibly opening the invoice); what recalculates it was not traced. The
+customer was quoted 223.00 and invoiced 222.00.
 
 ## Other faults found on the way
 
@@ -79,9 +95,10 @@ so the customer is quoted 223.00 and invoiced 222.00.
   2024-01-01, the default in the Inv entity constructor. A new hand-made
   invoice has both its supplied date and tax point at 1901-01-01. For a VAT
   invoice the tax point decides which VAT period it falls in. Not yet traced.
-- **Charge amount truncated.** `QuoteItemAllowanceChargeService` stores the
-  amount with `(int) $array['amount']`, so a charge with pence (4.50) is saved
-  as 4. Not shown to alter a total in these tests.
+- **Charge amount truncated.** `QuoteItemAllowanceChargeService` and
+  `InvItemAllowanceChargeService` both store the amount with
+  `(int) $array['amount']`, so a charge with pence (4.50) is saved as 4. Not
+  shown to alter a total in these tests.
 - **Item display.** The item row shows the cash discount as the per-unit
   figure and the VAT above it ignores the discount (40.00 against the 36.00
   actually charged), with no net-of-discount line. Easy to misread.
@@ -104,7 +121,8 @@ What does exist, and is easy to mistake for it:
 - It is applied **immediately**: the item total is subtotal - discount + tax.
   A real early settlement discount is conditional on early payment, so a
   discount the buyer may never take is treated as one they already have. On
-  the Peppol side it is emitted as a document allowance.
+  the Peppol side it is emitted as a price allowance on the invoice line and
+  totalled in `AllowanceTotalAmount`.
 - Quotes also have a header `discount_amount`, a flat amount unrelated to
   settlement.
 
@@ -129,11 +147,15 @@ next time an item is saved. It should not be merged as it stands.
    VAT-registered businesses, with one explicit rule: line VAT on quantity x
    price less discount, each allowance/charge carrying its own net and VAT,
    an early settlement discount as terms only until it is taken, and a credit
-   note as the exact negation. The chain test compares the real services with
+   note that exactly negates the invoice when it reverses it in full (a
+   partial credit is a separate case with its own tax relationship). The chain test compares the real services with
    it and records each disagreement as a known divergence, rather than
    failing the build.
 3. **Version any rule change.** If a rule is changed later, store a version on
-   each quote so existing documents keep the rule they were created under.
+   every document that can be recalculated (quote, sales order and invoice),
+   copied across each conversion, so existing documents keep the rule they were
+   created under. A version on the quote alone would not protect a sales order
+   or invoice that is edited later.
 4. **Add early settlement terms** to quote, sales order and invoice
    (percentage, days, net days), carried through both conversion hops, with
    the terms text used as the Peppol `PaymentTerms/Note`. A taken discount
