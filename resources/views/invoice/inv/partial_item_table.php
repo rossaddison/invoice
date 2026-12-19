@@ -187,7 +187,7 @@ foreach ($invItems as $item) {
                     'value' => $product->reqId(),
                     'selected' => $selected ? 'selected' : null
                 ]);
-                 echo $product->getProductName();
+                 echo H::encode($product->getProductName());
                 echo H::closeTag('option');
             }
         }
@@ -204,7 +204,7 @@ foreach ($invItems as $item) {
                     'value' => $task->reqId(),
                     'selected' => $selected ? 'selected' : null
                 ]);
-                 echo $task->getName();
+                 echo H::encode($task->getName());
                 echo H::closeTag('option');
             }
         }

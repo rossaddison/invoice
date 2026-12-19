@@ -261,7 +261,7 @@ final class InvServiceTest
         Assert::same($created, $service->setTaxPoint($inv, $supplied, $created));
     }
 
-    public function setTaxPointReturnsNullWhenClientAttachedAndDatesHaveEqualValueButDifferentInstances(): void
+    public function setTaxPointReturnsCreatedWhenClientAndDatesAreEqual(): void
     {
         $inv = new Inv();
         $inv->setClient(new Client());
@@ -273,7 +273,9 @@ final class InvServiceTest
         $created = new DateTimeImmutable('2026-01-01');
         $supplied = new DateTimeImmutable('2026-01-01');
 
-        Assert::null($service->setTaxPoint($inv, $supplied, $created));
+        // Two instances for the same moment are never ===, which used to
+        // drop through to null and leave the entity's 2024-01-01 default.
+        Assert::same($created, $service->setTaxPoint($inv, $supplied, $created));
     }
 
     public function setTaxPointReturnsDateSuppliedWhenNoClientAttached(): void
@@ -288,6 +290,59 @@ final class InvServiceTest
         $supplied = new DateTimeImmutable('2026-01-05');
 
         Assert::same($supplied, $service->setTaxPoint($inv, $supplied, $created));
+    }
+
+    // ── saveInv dates ──
+
+    /** @param array<string, string> $dates */
+    private function saveInvWithDates(array $dates): Inv
+    {
+        $model = new Inv();
+        /** @var User&m\MockInterface $user */
+        $user = m::mock(User::class);
+        $user->shouldReceive('reqId')->andReturn(9);
+        $s = $this->makeSettingRepo();
+        /** @var GroupRepository&m\MockInterface $gR */
+        $gR = m::mock(GroupRepository::class);
+        $gR->shouldNotReceive('generateNumber');
+        $gR->shouldNotReceive('repoGroupquery');
+        /** @var InvRepository&m\MockInterface $repo */
+        $repo = m::mock(InvRepository::class);
+        $repo->shouldReceive('save')->once()
+            ->andReturnUsing(self::assignIdOnSave(...));
+
+        $service = $this->makeService($repo, null, null, $gR);
+        $service->saveInv($user, $model, $dates + ['terms' => 'Net 30'], $s, $gR);
+        return $model;
+    }
+
+    public function saveInvTreatsEmptyDatesAsTodayNotThe1901Placeholder(): void
+    {
+        $before = (new DateTimeImmutable('now'))->format('Y-m-d');
+        // What the create form posts for a new invoice.
+        $model = $this->saveInvWithDates(
+            ['date_supplied' => '', 'date_created' => ''],
+        );
+        $after = (new DateTimeImmutable('now'))->format('Y-m-d');
+
+        // Either day is fine if the clock crossed midnight during the save,
+        // but the three dates must agree with each other.
+        $supplied = $model->getDateSupplied()->format('Y-m-d');
+        Assert::true($supplied === $before || $supplied === $after);
+        Assert::same($supplied, $model->getDateCreated()->format('Y-m-d'));
+        Assert::same($supplied, $model->getDateTaxPoint()->format('Y-m-d'));
+    }
+
+    public function saveInvKeepsASubmittedSuppliedDate(): void
+    {
+        $model = $this->saveInvWithDates(
+            ['date_supplied' => '2026-03-02', 'date_created' => '2026-03-05'],
+        );
+
+        Assert::same(
+            '2026-03-02',
+            $model->getDateSupplied()->format('Y-m-d'),
+        );
     }
 
     // ── saveInv ──────────────────────────────────────────────────────────

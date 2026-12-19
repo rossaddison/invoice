@@ -76,15 +76,21 @@ final readonly class InvService
          *  automatically
          */
 
+        // ?: rather than ?? : the create form posts an empty date, which
+        // ?? let through to become the 1901-01-01 placeholder. Today is read
+        // once so both dates agree even across midnight.
+        $today = (new DateTimeImmutable('now'))
+            ->format(AppConstants::DATE_FORMAT);
         /** @var string $date_created */
-        $date_created = $array['date_created'] ??
-                (new DateTimeImmutable('now'))->format('Y-m-d');
+        $date_created = ($array['date_created'] ?? '') ?: $today;
         $model->setDateCreated($date_created);
 
         /** @var string $date_supplied */
-        $date_supplied = $array['date_supplied'] ??
-                (new DateTimeImmutable('now'))->format('Y-m-d');
-        $dateSuppliedImmutable = DateTimeImmutable::createFromFormat('Y-m-d', $date_supplied)
+        $date_supplied = ($array['date_supplied'] ?? '') ?: $today;
+        $dateSuppliedImmutable = DateTimeImmutable::createFromFormat(
+            AppConstants::DATE_FORMAT,
+            $date_supplied,
+        )
             ?: new DateTimeImmutable('1901/01/01');
         $model->setDateSupplied($dateSuppliedImmutable);
 
@@ -450,7 +456,10 @@ final readonly class InvService
                 // if more than 14 days use supply date; otherwise use issue/created date
                 return ((int) $diff > 14) ? $date_supplied : $date_created;
             }
-            if ($date_created < $date_supplied || $date_created === $date_supplied) {
+            // <= rather than < or ===: two DateTimeImmutable objects are
+            // never === even for the same moment, so equal dates (a normal
+            // conversion, where both are now) fell through to null.
+            if ($date_created <= $date_supplied) {
                 // normally set the tax point to the date_created
                 return $date_created;
             }
