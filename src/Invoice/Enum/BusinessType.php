@@ -15,6 +15,10 @@ enum BusinessType: string
 {
     public const string SETTING_KEY = 'business_type';
 
+    // The id of the Business type <select> on the General settings tab, and
+    // so the anchor the navbar's Quote and Sales Order links land on.
+    public const string FIELD_ID = 'settings-business-type';
+
     case Standard = 'standard';
     case WindowCleaning = 'window_cleaning';
 }
