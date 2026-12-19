@@ -147,7 +147,7 @@ echo H::openTag('div', $row); //1
       echo H::openTag('div', $formGroup); //7
        // The id is the anchor the navbar's Quote and Sales Order links land on.
        echo H::openTag('label', [
-        'for' => 'settings-business-type'
+        'for' => \App\Invoice\Enum\BusinessType::FIELD_ID,
        ]);
         echo $translator->translate('business.type');
         echo $s->infoIcon('business_type');
@@ -156,7 +156,7 @@ echo H::openTag('div', $row); //1
        $s->getSetting('business_type');
        echo H::openTag('select', [
         'name' => $kBusinessType,
-        'id' => 'settings-business-type',
+        'id' => \App\Invoice\Enum\BusinessType::FIELD_ID,
         'class' => 'form-select',
        ]);
         echo  new Option()

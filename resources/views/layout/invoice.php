@@ -1135,7 +1135,7 @@ if ((null !== $currentPath) && !$isGuest) {
                 'setting/tabIndex',
                 [],
                 ['active' => 'general'],
-                'settings-business-type',
+                \App\Invoice\Enum\BusinessType::FIELD_ID,
             ),
             false,
             $isGuest,
