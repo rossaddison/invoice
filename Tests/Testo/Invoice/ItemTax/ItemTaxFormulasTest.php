@@ -73,7 +73,7 @@ final class ItemTaxFormulasTest
     }
 
     /**
-     * @param array<array-key, mixed> $row
+     * @param array<string, float|int|string|null> $row
      * @return array{subtotal: float, taxtotal: float, total: float}
      */
     private function figures(array $row): array
@@ -138,6 +138,7 @@ final class ItemTaxFormulasTest
         $captured = [];
         $qias = TypedMock::of(QuoteItemAmountService::class);
         $qias->shouldReceive('saveQuoteItemAmountNoForm')->andReturnUsing(
+            /** @param array<string, float|int|string|null> $array */
             static function (object $model, array $array) use (&$captured): void {
                 $captured = $array;
             }
@@ -173,6 +174,7 @@ final class ItemTaxFormulasTest
         $captured = [];
         $iias = TypedMock::of(InvItemAmountService::class);
         $iias->shouldReceive('saveInvItemAmountNoForm')->andReturnUsing(
+            /** @param array<string, float|int|string|null> $array */
             static function (object $model, array $array) use (&$captured): void {
                 $captured = $array;
             }
@@ -201,6 +203,7 @@ final class ItemTaxFormulasTest
         $captured = [];
         $iias = TypedMock::of(InvItemAmountService::class);
         $iias->shouldReceive('saveInvItemAmountNoForm')->andReturnUsing(
+            /** @param array<string, float|int|string|null> $array */
             static function (object $model, array $array) use (&$captured): void {
                 $captured = $array;
             }
@@ -245,6 +248,7 @@ final class ItemTaxFormulasTest
         $soias = TypedMock::of(SalesOrderItemAmountService::class);
         $soias->shouldReceive('saveSalesOrderItemAmountNoForm')
             ->andReturnUsing(
+                /** @param array<string, float|int|string|null> $array */
                 static function (
                     object $model,
                     array $array,
@@ -317,13 +321,15 @@ final class ItemTaxFormulasTest
 
     public function salesOrderAndInvoiceDivergeWhenTheChargeRateDiffers(): void
     {
-        // A charge and an allowance that carry no VAT of their own.
-        $invoice = $this->invItemService(0.0, 0.0);
+        // A charge and an allowance on a 5% rate while the item is on 20%:
+        // VAT 0.50 on the charge of 10 and 0.25 on the allowance of 5.
+        $invoice = $this->invItemService(0.5, 0.25);
 
-        // The invoice service taxes only the item: (200 - 20) x 20% = 36.
-        Assert::same(36.0, $invoice['taxtotal']);
-        // The sales order service taxes the charge-inclusive subtotal
-        // whatever the charge's own VAT: (205 - 20) x 20% = 37.
+        // The invoice service taxes the item, then adds each one's own VAT:
+        // (200 - 20) x 20% + 0.50 - 0.25 = 36.25.
+        Assert::same(36.25, $invoice['taxtotal']);
+        // The sales order service taxes the charge-inclusive subtotal at the
+        // item's 20% whatever rate the charge carries: (205 - 20) x 20% = 37.
         Assert::same(37.0, $this->salesOrderItem()['taxtotal']);
     }
 }

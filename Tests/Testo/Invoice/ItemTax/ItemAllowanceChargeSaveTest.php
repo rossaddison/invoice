@@ -97,7 +97,11 @@ final class ItemAllowanceChargeSaveTest
     }
 
     /** @return array{0: float, 1: float, 2: float} subtotal, tax, total */
-    private function quote(bool $edit, string $vat): array
+    private function quote(
+        bool $edit,
+        string $vat,
+        bool $editAllowance = false,
+    ): array
     {
         $charge = new QuoteItemAllowanceCharge();
         $charge->setAllowanceCharge(new AllowanceCharge(identifier: true));
@@ -121,7 +125,8 @@ final class ItemAllowanceChargeSaveTest
             ->andReturn($this->reader([$charge, $allowance]));
         $qiaR = TypedMock::of(QuoteItemAmountRepository::class);
         $qiaR->shouldReceive('repoQuoteItemAmountquery')->andReturn($amount);
-        $qiaR->shouldReceive('save');
+        // The calculated amount must be written back, exactly once.
+        $qiaR->shouldReceive('save')->once()->with($amount);
 
         $service = TypedMock::of(QuoteItemAllowanceChargeService::class);
         $service->shouldReceive('saveQuoteItemAllowanceCharge');
@@ -160,7 +165,9 @@ final class ItemAllowanceChargeSaveTest
                 'qiaR' => $qiaR,
             ]);
             $method = new \ReflectionMethod($class, 'performEditSave');
-            $method->invoke($controller, $charge, [], 2.0, 1, 7, $deps);
+            $edited = $editAllowance ? $allowance : $charge;
+            $vatOrTax = $editAllowance ? 1.0 : 2.0;
+            $method->invoke($controller, $edited, [], $vatOrTax, 1, 7, $deps);
         } else {
             $deps = TypedMock::build(QiacAddDeps::class, [
                 'acqiR' => $acqiR,
@@ -177,7 +184,11 @@ final class ItemAllowanceChargeSaveTest
     }
 
     /** @return array{0: float, 1: float, 2: float} subtotal, tax, total */
-    private function invoice(bool $edit, string $vat): array
+    private function invoice(
+        bool $edit,
+        string $vat,
+        bool $editAllowance = false,
+    ): array
     {
         $charge = new InvItemAllowanceCharge();
         $charge->setAllowanceCharge(new AllowanceCharge(identifier: true));
@@ -201,7 +212,8 @@ final class ItemAllowanceChargeSaveTest
             ->andReturn($this->reader([$charge, $allowance]));
         $iiaR = TypedMock::of(InvItemAmountRepository::class);
         $iiaR->shouldReceive('repoInvItemAmountquery')->andReturn($amount);
-        $iiaR->shouldReceive('save');
+        // The calculated amount must be written back, exactly once.
+        $iiaR->shouldReceive('save')->once()->with($amount);
 
         $service = TypedMock::of(InvItemAllowanceChargeService::class);
         $service->shouldReceive('saveInvItemAllowanceCharge');
@@ -240,7 +252,9 @@ final class ItemAllowanceChargeSaveTest
                 'iiaR' => $iiaR,
             ]);
             $method = new \ReflectionMethod($class, 'performEditSave');
-            $method->invoke($controller, $charge, [], 2.0, 1, 7, $deps);
+            $edited = $editAllowance ? $allowance : $charge;
+            $vatOrTax = $editAllowance ? 1.0 : 2.0;
+            $method->invoke($controller, $edited, [], $vatOrTax, 1, 7, $deps);
         } else {
             $deps = TypedMock::build(IiacAddDeps::class, [
                 'aciiR' => $aciiR,
@@ -274,6 +288,16 @@ final class ItemAllowanceChargeSaveTest
         Assert::same([205.0, 37.0, 222.0], $this->quote(true, '0'));
     }
 
+    public function editingAnAllowanceOnAQuoteItemCountsTheVatTwiceWithVatOn(): void
+    {
+        Assert::same([205.0, 38.0, 223.0], $this->quote(true, '1', true));
+    }
+
+    public function editingAnAllowanceOnAQuoteItemAddsNoVatWithVatOff(): void
+    {
+        Assert::same([205.0, 37.0, 222.0], $this->quote(true, '0', true));
+    }
+
     public function addingToAnInvoiceItemGivesTheFigureOnPaper(): void
     {
         Assert::same([205.0, 37.0, 222.0], $this->invoice(false, '1'));
@@ -287,5 +311,15 @@ final class ItemAllowanceChargeSaveTest
     public function editingOnAnInvoiceItemAddsNoVatWithVatOff(): void
     {
         Assert::same([205.0, 37.0, 222.0], $this->invoice(true, '0'));
+    }
+
+    public function editingAnAllowanceOnAnInvoiceCountsTheVatTwiceWithVatOn(): void
+    {
+        Assert::same([205.0, 38.0, 223.0], $this->invoice(true, '1', true));
+    }
+
+    public function editingAnAllowanceOnAnInvoiceAddsNoVatWithVatOff(): void
+    {
+        Assert::same([205.0, 37.0, 222.0], $this->invoice(true, '0', true));
     }
 }
