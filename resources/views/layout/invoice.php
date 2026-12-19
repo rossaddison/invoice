@@ -1131,7 +1131,12 @@ if ((null !== $currentPath) && !$isGuest) {
     ): NavLink {
         return NavLink::to(
             new I()->addClass($icon) . ' ' . $label,
-            $urlGenerator->generate('setting/tabIndex') . '#settings-business-type',
+            $urlGenerator->generate(
+                'setting/tabIndex',
+                [],
+                ['active' => 'general'],
+                'settings-business-type',
+            ),
             false,
             $isGuest,
             false,
