@@ -42,6 +42,12 @@ use Yiisoft\FormModel\FormHydrator;
  * Every number is drawn from the seed, so "seed N" always rebuilds the same
  * quote and a failure can be replayed exactly. Each hop starts from an empty
  * identity map (world->reset()), as a separate web request would.
+ *
+ * The client is Peppol active: it has a fully set up ClientPeppol with
+ * virtual identifiers (ChainPeppolClient), so a chain that passes can be
+ * handed to a Peppol test, which builds and validates the electronic
+ * invoice for clientId() and its invoice and credit note, with no further
+ * client set up. ClientIsPeppolActiveTest pins that this holds.
  */
 final class ChainRun
 {
@@ -88,6 +94,12 @@ final class ChainRun
     public function world(): ChainWorld
     {
         return $this->world;
+    }
+
+    /** The run's client, which is Peppol active. */
+    public function clientId(): int
+    {
+        return $this->clientId;
     }
 
     /** Stage 1: random quote with items, allowances and charges. */
@@ -153,6 +165,7 @@ final class ChainRun
         $w->save($user, $client, ...array_values($groups), ...$rates);
         $this->userId = $user->reqId();
         $this->clientId = $client->reqId();
+        $w->save(ChainPeppolClient::forClient($this->clientId));
         foreach ($groups as $key => $group) {
             $this->groupIds[$key] = $group->reqId();
         }
