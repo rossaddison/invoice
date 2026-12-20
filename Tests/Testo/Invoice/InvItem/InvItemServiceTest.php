@@ -1294,6 +1294,60 @@ final class InvItemServiceTest
         Assert::null($service->taxratePercentage(999, $trr));
     }
 
+    public function initializeCreditInvItemsDefaultsMissingChargeToZero(): void
+    {
+        $basisItem = new InvItem();
+        $basisItem->setId(500);
+        $basisItem->setTaxRateId(6);
+        $basisItem->setProductId(99);
+
+        /** @var InvItemAllowanceChargeRepository&m\MockInterface $aciiR */
+        $aciiR = m::mock(InvItemAllowanceChargeRepository::class);
+        $aciiR->shouldReceive('repoInvItemquery')->once()->with(500)
+            ->andReturn($this->readerYielding([]));
+
+        /** @var InvItemRepository&m\MockInterface $iiR */
+        $iiR = m::mock(InvItemRepository::class);
+        $iiR->shouldReceive('repoInvquery')->once()->with(70)
+            ->andReturn($this->readerYielding([$basisItem]));
+        $iiR->shouldReceive('save')->once()->with(m::on(
+            static function (InvItem $item): bool {
+                $item->setId(900);
+                return true;
+            }
+        ));
+
+        /** @var InvItemAmount&m\MockInterface $basisAmount */
+        $basisAmount = m::mock(InvItemAmount::class);
+        $basisAmount->shouldReceive('getSubtotal')->andReturn(10.0);
+        $basisAmount->shouldReceive('getTaxTotal')->andReturn(2.0);
+        $basisAmount->shouldReceive('getDiscount')->andReturn(1.0);
+        $basisAmount->shouldReceive('getTotal')->andReturn(11.0);
+        $basisAmount->shouldReceive('getCharge')->once()->andReturn(null);
+        $basisAmount->shouldReceive('getAllowance')->once()->andReturn(null);
+
+        /** @var InvItemAmount|null $capturedAmount */
+        $capturedAmount = null;
+
+        /** @var InvItemAmountRepository&m\MockInterface $iiaR */
+        $iiaR = m::mock(InvItemAmountRepository::class);
+        $iiaR->shouldReceive('repoInvItemAmountquery')->once()->with(500)
+            ->andReturn($basisAmount);
+        $iiaR->shouldReceive('save')->once()->with(m::on(
+            static function (InvItemAmount $amount) use (&$capturedAmount): bool {
+                $capturedAmount = $amount;
+                return true;
+            }
+        ));
+
+        $service = $this->makeService(aciiR: $aciiR);
+        $service->initializeCreditInvItems(70, '80', $iiR, $iiaR);
+
+        Assert::notNull($capturedAmount);
+        Assert::same(0.0, abs((float) $capturedAmount->getCharge()));
+        Assert::same(0.0, abs((float) $capturedAmount->getAllowance()));
+        Assert::same(-10.0, $capturedAmount->getSubtotal());
+    }
     public function initializeCreditInvItemsCopiesProductItemAndNegatesAmount(): void
     {
         $dateAdded = new DateTimeImmutable('2026-01-01');
