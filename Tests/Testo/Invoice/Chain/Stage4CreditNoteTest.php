@@ -40,7 +40,8 @@ final class Stage4CreditNoteTest
             $run = $this->run($seed);
             $world = $run->world();
             $sql = 'SELECT i.quantity, a.subtotal, a.tax_total, a.total, '
-                . 'a.discount FROM inv_item i JOIN inv_item_amount a '
+                . 'a.discount, a.charge, a.allowance '
+                . 'FROM inv_item i JOIN inv_item_amount a '
                 . 'ON a.inv_item_id = i.id WHERE i.inv_id = %d ORDER BY i.id';
             $invoice = $world->rows(sprintf($sql, $run->invId));
             $credit = $world->rows(sprintf($sql, $run->creditId));
@@ -55,6 +56,8 @@ final class Stage4CreditNoteTest
                     'tax_total',
                     'total',
                     'discount',
+                    'charge',
+                    'allowance',
                 ] as $c) {
                     $sum = (float) $row[$c] + (float) $credit[$at][$c];
                     if (abs($sum) > self::PENNY) {
@@ -71,57 +74,6 @@ final class Stage4CreditNoteTest
             }
         }
         Assert::same([], $found);
-    }
-
-    public function creditItemChargeAndAllowanceTotalsAreReported(): void
-    {
-        $found = 0;
-        $other = [];
-        foreach (self::SEEDS as $seed) {
-            $run = $this->run($seed);
-            $world = $run->world();
-            $sql = 'SELECT a.charge, a.allowance FROM inv_item i '
-                . 'JOIN inv_item_amount a ON a.inv_item_id = i.id '
-                . 'WHERE i.inv_id = %d ORDER BY i.id';
-            $invoice = $world->rows(sprintf($sql, $run->invId));
-            $credit = $world->rows(sprintf($sql, $run->creditId));
-            foreach ($invoice as $at => $row) {
-                foreach (['charge', 'allowance'] as $c) {
-                    $sum = (float) $row[$c]
-                        + (float) ($credit[$at][$c] ?? 0.0);
-                    $credited = (float) ($credit[$at][$c] ?? 0.0);
-                    if (abs($sum) > self::PENNY
-                        && abs($credited) > self::PENNY) {
-                        $other[] = sprintf(
-                            'seed %d item %d %s: invoice %.2f credit %.2f',
-                            $seed,
-                            $at + 1,
-                            $c,
-                            (float) $row[$c],
-                            $credited,
-                        );
-                    } elseif (abs($sum) > self::PENNY) {
-                        $found++;
-                        fwrite(STDOUT, sprintf(
-                            "::warning title=Known divergence::seed %d item "
-                            . "%d %s: invoice %.2f credit %.2f\n",
-                            $seed,
-                            $at + 1,
-                            $c,
-                            (float) $row[$c],
-                            (float) ($credit[$at][$c] ?? 0.0),
-                        ));
-                    }
-                }
-            }
-        }
-        // The known divergence is a credit total left at zero. Any other
-        // difference (for example a positive copy) is a real failure.
-        Assert::same([], $other);
-        // initializeCreditInvItems() does not copy the charge and allowance
-        // totals to the credit item amounts; when that is fixed this test
-        // fails and the figures move to the comparison above.
-        Assert::true($found > 0);
     }
 
     public function creditHeaderAndInvoiceNetToZero(): void
