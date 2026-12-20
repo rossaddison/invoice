@@ -212,92 +212,42 @@ final class HomeCareScheduleController extends BaseController
         $source = $posted ? $this->body($request) : $request->getQueryParams();
         // a form that posts no date is refused, not taken to mean today
         $date = $this->field($source, 'date', $posted ? '' : date('Y-m-d'));
-        // a NUL byte makes createFromFormat() throw instead of failing
-        $when = str_contains($date, "\0")
-            ? false
-            : DateTimeImmutable::createFromFormat('!Y-m-d', $date);
-        $validDate = false !== $when
-            && $when->format('Y-m-d') === $date
-            && (int) $when->format('Y') >= self::FIRST_YEAR
-            && (int) $when->format('Y') <= self::LAST_YEAR;
+        $when = $this->parseDate($date);
+        $validDate = false !== $when;
         if (!$validDate && !$posted) {
             $date = date('Y-m-d');
             $validDate = true;
         }
-        $workers = $this->workerNames();
         $existing = $validDate ? $this->calendar->forDate($date) : null;
         $runId = $existing?->getCategorySecondaryId() ?? 0;
-        $areaId = $existing?->getCategoryPrimaryId() ?? 0;
+        $areaId = $this->currentAreaId(
+            $existing?->getCategoryPrimaryId() ?? 0,
+            $runId,
+            $posted
+        );
         $crewIds = $existing?->getCrewWorkerIds() ?? [];
         $notes = $existing?->getNotes() ?? '';
+        $workers = $this->withInactiveCrew($this->workerNames(), $crewIds);
         $error = null;
-        if (!$posted && $runId > 0) {
-            // the run's own area now: it may have moved since the day was saved
-            $runNow = $this->csR->repoCategorySecondaryQuery($runId);
-            $areaId = $runNow?->getCategoryPrimaryId() ?? $areaId;
-        }
-        // a saved crew member who is no longer active stays on the form, so an
-        // edit that does not touch the crew does not drop them
-        foreach ($crewIds as $savedId) {
-            $gone = isset($workers[$savedId])
-                ? null
-                : $this->wR->repoWorkerquery($savedId);
-            if (null !== $gone) {
-                $workers[$savedId] = $gone->getFirstname() . ' '
-                    . $this->translator->translate(
-                        'homecare.schedule.day.worker.inactive'
-                    );
-            }
-        }
 
         if ($posted) {
-            $areaId = (int) $this->field($source, 'area', '0');
-            $runId = (int) $this->field($source, 'run', '0');
-            $notes = mb_substr(trim($this->field($source, 'notes')), 0, 255);
-            $crewIds = [];
-            $unknownWorker = false;
-            foreach ($this->choices($source, 'worker') as $choice) {
-                if ('' === $choice) {
-                    continue;
-                }
-                $workerId = (int) $choice;
-                if (isset($workers[$workerId])) {
-                    $crewIds[] = $workerId;
-                } else {
-                    $unknownWorker = true;
-                }
-            }
-            $crewIds = array_values(array_unique($crewIds));
+            $post = $this->readDayPost($source, $workers);
+            $areaId = $post['area'];
+            $runId = $post['run'];
+            $notes = $post['notes'];
+            $crewIds = $post['crew'];
             $run = $runId > 0
                 ? $this->csR->repoCategorySecondaryQuery($runId)
                 : null;
-            if (!$validDate || false === $when || null === $run) {
-                $error = 'homecare.schedule.day.invalid';
-            } elseif ($areaId !== $run->getCategoryPrimaryId()) {
-                $error = 'homecare.schedule.day.run.not.in.area';
-            } elseif ($unknownWorker) {
-                $error = 'homecare.schedule.day.crew.invalid';
-            } elseif (count($crewIds) > self::MAX_CREW) {
-                $error = 'homecare.schedule.day.crew.too.many';
-            } else {
-                $this->calendar->schedule(
-                    $date,
-                    $runId,
-                    $crewIds,
-                    '' === $notes ? null : $notes
-                );
-                $this->flashMessage(
-                    'success',
-                    $this->translator->translate('homecare.schedule.day.saved')
-                );
-                return $this->webService->getRedirectResponse(
-                    self::ROUTE_INDEX,
-                    [],
-                    [
-                        self::YEAR => $when->format('Y'),
-                        self::MONTH => $when->format('n'),
-                    ]
-                );
+            $error = $this->dayError(
+                $when,
+                $run,
+                $areaId,
+                $post['unknown'],
+                count($crewIds)
+            );
+            if (null === $error && $when instanceof DateTimeImmutable) {
+                return $this->saveDay($date, $runId, $crewIds, $notes, $when);
             }
         }
 
@@ -321,6 +271,144 @@ final class HomeCareScheduleController extends BaseController
             'maxDate' => self::LAST_YEAR . '-12-31',
             'alert' => $this->alert(),
         ]);
+    }
+
+    /**
+     * The date as a Y-m-d day within the supported years, or false.
+     */
+    private function parseDate(string $date): DateTimeImmutable|false
+    {
+        // a NUL byte makes createFromFormat() throw instead of failing
+        $when = str_contains($date, "\0")
+            ? false
+            : DateTimeImmutable::createFromFormat('!Y-m-d', $date);
+        $valid = false !== $when
+            && $when->format('Y-m-d') === $date
+            && (int) $when->format('Y') >= self::FIRST_YEAR
+            && (int) $when->format('Y') <= self::LAST_YEAR;
+        return $valid ? $when : false;
+    }
+
+    /**
+     * The run's own area now: it may have moved since the day was saved.
+     */
+    private function currentAreaId(int $savedAreaId, int $runId, bool $posted): int
+    {
+        if ($posted || $runId <= 0) {
+            return $savedAreaId;
+        }
+        $run = $this->csR->repoCategorySecondaryQuery($runId);
+        return $run?->getCategoryPrimaryId() ?? $savedAreaId;
+    }
+
+    /**
+     * A saved crew member who is no longer active stays on the form, so an
+     * edit that does not touch the crew does not drop them.
+     *
+     * @param array<int, string> $workers worker id => first name
+     * @param array<array-key, int> $crewIds
+     * @return array<int, string>
+     */
+    private function withInactiveCrew(array $workers, array $crewIds): array
+    {
+        foreach ($crewIds as $savedId) {
+            $gone = isset($workers[$savedId])
+                ? null
+                : $this->wR->repoWorkerquery($savedId);
+            if (null !== $gone) {
+                $workers[$savedId] = $gone->getFirstname() . ' '
+                    . $this->translator->translate(
+                        'homecare.schedule.day.worker.inactive'
+                    );
+            }
+        }
+        return $workers;
+    }
+
+    /**
+     * What the day form posted: the area, the run, the notes and the crew
+     * (known workers only, once each), and whether any worker was unknown.
+     *
+     * @param Posted $source
+     * @param array<int, string> $workers worker id => first name
+     * @return array{
+     *     area: int, run: int, notes: string, crew: list<int>, unknown: bool
+     * }
+     */
+    private function readDayPost(array $source, array $workers): array
+    {
+        $crewIds = [];
+        $unknownWorker = false;
+        foreach ($this->choices($source, 'worker') as $choice) {
+            if ('' === $choice) {
+                continue;
+            }
+            $workerId = (int) $choice;
+            if (isset($workers[$workerId])) {
+                $crewIds[] = $workerId;
+            } else {
+                $unknownWorker = true;
+            }
+        }
+        return [
+            'area' => (int) $this->field($source, 'area', '0'),
+            'run' => (int) $this->field($source, 'run', '0'),
+            'notes' => mb_substr(trim($this->field($source, 'notes')), 0, 255),
+            'crew' => array_values(array_unique($crewIds)),
+            'unknown' => $unknownWorker,
+        ];
+    }
+
+    /**
+     * The message key of what is wrong with the posted day, or null.
+     */
+    private function dayError(
+        DateTimeImmutable|false $when,
+        ?CategorySecondary $run,
+        int $areaId,
+        bool $unknownWorker,
+        int $crewCount,
+    ): ?string {
+        return match (true) {
+            false === $when || null === $run => 'homecare.schedule.day.invalid',
+            $areaId !== $run->getCategoryPrimaryId()
+                => 'homecare.schedule.day.run.not.in.area',
+            $unknownWorker => 'homecare.schedule.day.crew.invalid',
+            $crewCount > self::MAX_CREW => 'homecare.schedule.day.crew.too.many',
+            default => null,
+        };
+    }
+
+    /**
+     * Saves the day, replacing any run already on it, and goes to its month.
+     *
+     * @param list<int> $crewIds
+     */
+    private function saveDay(
+        string $date,
+        int $runId,
+        array $crewIds,
+        string $notes,
+        DateTimeImmutable $when,
+    ): Response {
+        $this->calendar->schedule(
+            $date,
+            $runId,
+            $crewIds,
+            '' === $notes ? null : $notes
+        );
+        $this->flashMessage(
+            'success',
+            $this->translator->translate('homecare.schedule.day.saved')
+        );
+        return $this->webService->getRedirectResponse(
+            self::ROUTE_INDEX,
+            [],
+            [
+                self::YEAR => $when->format('Y'),
+                self::MONTH => $when->format('n'),
+            ]
+        );
     }
 
     /**
