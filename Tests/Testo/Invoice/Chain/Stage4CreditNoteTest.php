@@ -22,6 +22,11 @@ final class Stage4CreditNoteTest
 
     private const array SEEDS = [1, 2, 3, 4, 5, 6];
 
+    private const array AMOUNT_COLUMNS = [
+        'item_subtotal', 'item_tax_total', 'packhandleship_total',
+        'packhandleship_tax', 'tax_total', 'total', 'paid', 'balance',
+    ];
+
     private function run(int $seed): ChainRun
     {
         return (new ChainRun($seed))->stageQuote()->stageSalesOrder()
@@ -71,6 +76,7 @@ final class Stage4CreditNoteTest
     public function creditItemChargeAndAllowanceTotalsAreReported(): void
     {
         $found = 0;
+        $other = [];
         foreach (self::SEEDS as $seed) {
             $run = $this->run($seed);
             $world = $run->world();
@@ -83,7 +89,18 @@ final class Stage4CreditNoteTest
                 foreach (['charge', 'allowance'] as $c) {
                     $sum = (float) $row[$c]
                         + (float) ($credit[$at][$c] ?? 0.0);
-                    if (abs($sum) > self::PENNY) {
+                    $credited = (float) ($credit[$at][$c] ?? 0.0);
+                    if (abs($sum) > self::PENNY
+                        && abs($credited) > self::PENNY) {
+                        $other[] = sprintf(
+                            'seed %d item %d %s: invoice %.2f credit %.2f',
+                            $seed,
+                            $at + 1,
+                            $c,
+                            (float) $row[$c],
+                            $credited,
+                        );
+                    } elseif (abs($sum) > self::PENNY) {
                         $found++;
                         fwrite(STDOUT, sprintf(
                             "::warning title=Known divergence::seed %d item "
@@ -98,6 +115,9 @@ final class Stage4CreditNoteTest
                 }
             }
         }
+        // The known divergence is a credit total left at zero. Any other
+        // difference (for example a positive copy) is a real failure.
+        Assert::same([], $other);
         // initializeCreditInvItems() does not copy the charge and allowance
         // totals to the credit item amounts; when that is fixed this test
         // fails and the figures move to the comparison above.
@@ -131,8 +151,8 @@ final class Stage4CreditNoteTest
         foreach (self::SEEDS as $seed) {
             $run = $this->run($seed);
             $world = $run->world();
-            $sql = 'SELECT amount, vat_or_tax FROM %s WHERE %s = %d '
-                . 'ORDER BY id';
+            $sql = 'SELECT allowance_charge_id, amount, vat_or_tax '
+                . 'FROM %s WHERE %s = %d ORDER BY id';
             $pairs = [['inv_allowance_charge', 'inv_id',
                 $run->invId, $run->creditId]];
             $invoiceItems = $world->rows(
@@ -164,6 +184,15 @@ final class Stage4CreditNoteTest
                     continue;
                 }
                 foreach ($invoice as $at => $row) {
+                    if ((int) $row['allowance_charge_id']
+                        !== (int) $credit[$at]['allowance_charge_id']) {
+                        $found[] = sprintf(
+                            'seed %d %s %d allowance_charge_id',
+                            $seed,
+                            $table,
+                            $at + 1,
+                        );
+                    }
                     foreach (['amount', 'vat_or_tax'] as $c) {
                         $sum = (float) $row[$c] + (float) $credit[$at][$c];
                         if (abs($sum) > self::PENNY) {
@@ -185,11 +214,30 @@ final class Stage4CreditNoteTest
     public function aSecondEmptyCreditAmountRowIsReported(): void
     {
         $extra = 0;
+        $notEmpty = [];
         foreach (self::SEEDS as $seed) {
             $run = $this->run($seed);
             $rows = $run->world()->rows(
-                'SELECT id FROM inv_amount WHERE inv_id = ' . $run->creditId,
+                'SELECT id, item_subtotal, item_tax_total, '
+                . 'packhandleship_total, packhandleship_tax, tax_total, '
+                . 'total, paid, balance FROM inv_amount WHERE inv_id = '
+                . $run->creditId . ' ORDER BY id',
             );
+            // Every row but the last (the real one) must hold nothing.
+            foreach (array_slice($rows, 0, -1) as $empty) {
+                foreach (self::AMOUNT_COLUMNS as $column) {
+                    $value = (float) $empty[$column];
+                    if (abs($value) > 0.0) {
+                        $notEmpty[] = sprintf(
+                            'seed %d row %d %s = %.2f',
+                            $seed,
+                            (int) $empty['id'],
+                            $column,
+                            $value,
+                        );
+                    }
+                }
+            }
             if (count($rows) > 1) {
                 $extra++;
                 fwrite(STDOUT, sprintf(
@@ -200,6 +248,7 @@ final class Stage4CreditNoteTest
                 ));
             }
         }
+        Assert::same([], $notEmpty);
         Assert::true($extra > 0);
     }
 }

@@ -72,6 +72,66 @@ final class Stage3InvoiceTest
         Assert::same([], $found);
     }
 
+    public function invoiceAllowancesAndChargesAreTheSalesOrders(): void
+    {
+        $found = [];
+        foreach (self::SEEDS as $seed) {
+            $run = (new ChainRun($seed))->stageQuote()->stageSalesOrder()
+                ->stageInvoice();
+            $world = $run->world();
+            $pairs = [['sales_order_allowance_charge', 'sales_order_id',
+                $run->soId, 'inv_allowance_charge', 'inv_id', $run->invId]];
+            $orderItems = $world->rows(
+                'SELECT id FROM sales_order_item WHERE sales_order_id = '
+                . $run->soId . ' ORDER BY id',
+            );
+            $invoiceItems = $world->rows(
+                'SELECT id FROM inv_item WHERE inv_id = ' . $run->invId
+                . ' ORDER BY id',
+            );
+            foreach ($orderItems as $at => $item) {
+                $pairs[] = ['sales_order_item_allowance_charge',
+                    'sales_order_item_id', (int) $item['id'],
+                    'inv_item_allowance_charge', 'inv_item_id',
+                    (int) ($invoiceItems[$at]['id'] ?? 0)];
+            }
+            $sql = 'SELECT allowance_charge_id, amount, vat_or_tax FROM %s '
+                . 'WHERE %s = %d ORDER BY id';
+            foreach ($pairs as [$from, $fromKey, $fromId, $to, $toKey,
+                $toId]) {
+                $order = $world->rows(sprintf($sql, $from, $fromKey, $fromId));
+                $invoice = $world->rows(sprintf($sql, $to, $toKey, $toId));
+                if (count($order) !== count($invoice)) {
+                    $found[] = sprintf(
+                        'seed %d %s %d: %d order rows, %d invoice rows',
+                        $seed,
+                        $to,
+                        $toId,
+                        count($order),
+                        count($invoice),
+                    );
+                    continue;
+                }
+                foreach ($order as $at => $row) {
+                    foreach (array_keys($row) as $column) {
+                        if (abs((float) $row[$column]
+                            - (float) $invoice[$at][$column]) > self::PENNY) {
+                            $found[] = sprintf(
+                                'seed %d %s %d row %d %s differs',
+                                $seed,
+                                $to,
+                                $toId,
+                                $at + 1,
+                                (string) $column,
+                            );
+                        }
+                    }
+                }
+            }
+        }
+        Assert::same([], $found);
+    }
+
     public function invoiceItemsMatchTheInvoiceItemRule(): void
     {
         $found = [];
