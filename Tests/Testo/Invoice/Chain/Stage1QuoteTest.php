@@ -9,6 +9,7 @@ use Testo\Test;
 use Tests\Testo\Support\ChainOracle;
 use Tests\Testo\Support\ChainQuoteRule;
 use Tests\Testo\Support\ChainRun;
+use Tests\Testo\Support\ChainSeeds;
 
 /**
  * Stage 1 of the quote -> sales order -> invoice -> credit note chain.
@@ -79,7 +80,7 @@ final class Stage1QuoteTest
     public function quoteFiguresMatchTodaysQuoteFormula(): void
     {
         $found = [];
-        foreach (self::SEEDS as $seed) {
+        foreach (ChainSeeds::from(self::SEEDS) as $seed) {
             array_push(
                 $found,
                 ...$this->mismatches($seed, ChainQuoteRule::Current),
@@ -91,7 +92,7 @@ final class Stage1QuoteTest
     public function quoteDivergenceFromTheInvoiceFormulaIsReported(): void
     {
         $found = [];
-        foreach (self::SEEDS as $seed) {
+        foreach (ChainSeeds::from(self::SEEDS) as $seed) {
             array_push(
                 $found,
                 ...$this->mismatches($seed, ChainQuoteRule::Correct),
@@ -103,7 +104,7 @@ final class Stage1QuoteTest
         }
         // The known double counting must show up in these seeds, or the
         // reporting above has silently stopped working.
-        Assert::true($found !== []);
+        Assert::true(ChainSeeds::overridden() || $found !== []);
         // Only tax and total differ between the two rules.
         Assert::same(
             [],

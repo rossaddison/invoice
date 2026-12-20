@@ -7,6 +7,7 @@ namespace Tests\Testo\Invoice\Chain;
 use Testo\Assert;
 use Testo\Test;
 use Tests\Testo\Support\ChainRun;
+use Tests\Testo\Support\ChainSeeds;
 
 /**
  * Stage 2 of the chain: the quote becomes a sales order.
@@ -26,7 +27,7 @@ final class Stage2SalesOrderTest
     public function salesOrderKeepsTheQuoteSubtotalsAndHeaderTotal(): void
     {
         $found = [];
-        foreach (self::SEEDS as $seed) {
+        foreach (ChainSeeds::from(self::SEEDS) as $seed) {
             $run = (new ChainRun($seed))->stageQuote()->stageSalesOrder();
             $world = $run->world();
             $quoteItems = $world->rows(
