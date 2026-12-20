@@ -8,6 +8,7 @@ use Testo\Assert;
 use Testo\Test;
 use Tests\Testo\Support\ChainOracle;
 use Tests\Testo\Support\ChainRun;
+use Tests\Testo\Support\ChainSeeds;
 
 /**
  * Stage 3 of the chain: the sales order becomes an invoice.
@@ -37,7 +38,7 @@ final class Stage3InvoiceTest
     public function invoiceItemsAreTheSalesOrderItems(): void
     {
         $found = [];
-        foreach (self::SEEDS as $seed) {
+        foreach (ChainSeeds::from(self::SEEDS) as $seed) {
             $run = (new ChainRun($seed))->stageQuote()->stageSalesOrder()
                 ->stageInvoice();
             $world = $run->world();
@@ -84,7 +85,7 @@ final class Stage3InvoiceTest
     public function invoiceAllowancesAndChargesAreTheSalesOrders(): void
     {
         $found = [];
-        foreach (self::SEEDS as $seed) {
+        foreach (ChainSeeds::from(self::SEEDS) as $seed) {
             $run = (new ChainRun($seed))->stageQuote()->stageSalesOrder()
                 ->stageInvoice();
             $world = $run->world();
@@ -144,7 +145,7 @@ final class Stage3InvoiceTest
     public function invoiceItemsMatchTheInvoiceItemRule(): void
     {
         $found = [];
-        foreach (self::SEEDS as $seed) {
+        foreach (ChainSeeds::from(self::SEEDS) as $seed) {
             $run = (new ChainRun($seed))->stageQuote()->stageSalesOrder()
                 ->stageInvoice();
             $world = $run->world();
@@ -183,7 +184,7 @@ final class Stage3InvoiceTest
     public function invoiceHeaderIsCopiedFromTheSalesOrder(): void
     {
         $found = [];
-        foreach (self::SEEDS as $seed) {
+        foreach (ChainSeeds::from(self::SEEDS) as $seed) {
             $run = (new ChainRun($seed))->stageQuote()->stageSalesOrder()
                 ->stageInvoice();
             $world = $run->world();
@@ -216,7 +217,7 @@ final class Stage3InvoiceTest
     public function invoiceHeaderDivergenceFromTheInvoiceRuleIsReported(): void
     {
         $found = [];
-        foreach (self::SEEDS as $seed) {
+        foreach (ChainSeeds::from(self::SEEDS) as $seed) {
             $run = (new ChainRun($seed))->stageQuote()->stageSalesOrder()
                 ->stageInvoice();
             $world = $run->world();

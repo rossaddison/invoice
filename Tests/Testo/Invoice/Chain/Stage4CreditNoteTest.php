@@ -7,6 +7,7 @@ namespace Tests\Testo\Invoice\Chain;
 use Testo\Assert;
 use Testo\Test;
 use Tests\Testo\Support\ChainRun;
+use Tests\Testo\Support\ChainSeeds;
 
 /**
  * Stage 4 of the chain: a credit note counterbalances the invoice.
@@ -45,7 +46,7 @@ final class Stage4CreditNoteTest
     public function creditItemsAreTheInvoiceItemsNegated(): void
     {
         $found = [];
-        foreach (self::SEEDS as $seed) {
+        foreach (ChainSeeds::from(self::SEEDS) as $seed) {
             $run = $this->run($seed);
             $world = $run->world();
             $sql = 'SELECT i.quantity, a.subtotal, a.tax_total, a.total, '
@@ -88,7 +89,7 @@ final class Stage4CreditNoteTest
     public function creditHeaderAndInvoiceNetToZero(): void
     {
         $found = [];
-        foreach (self::SEEDS as $seed) {
+        foreach (ChainSeeds::from(self::SEEDS) as $seed) {
             $run = $this->run($seed);
             $world = $run->world();
             $sql = 'SELECT ' . self::HEADER_COLUMNS
@@ -109,7 +110,7 @@ final class Stage4CreditNoteTest
     public function creditAllowancesAndChargesAreNegated(): void
     {
         $found = [];
-        foreach (self::SEEDS as $seed) {
+        foreach (ChainSeeds::from(self::SEEDS) as $seed) {
             $run = $this->run($seed);
             $world = $run->world();
             $sql = 'SELECT allowance_charge_id, amount, vat_or_tax '
@@ -176,7 +177,7 @@ final class Stage4CreditNoteTest
     {
         $extra = 0;
         $notEmpty = [];
-        foreach (self::SEEDS as $seed) {
+        foreach (ChainSeeds::from(self::SEEDS) as $seed) {
             $run = $this->run($seed);
             $rows = $run->world()->rows(
                 'SELECT id, item_subtotal, item_tax_total, '

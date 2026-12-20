@@ -12,6 +12,7 @@ use Testo\Assert;
 use Testo\Test;
 use Tests\Testo\Support\ChainPeppolClient;
 use Tests\Testo\Support\ChainRun;
+use Tests\Testo\Support\ChainSeeds;
 
 /**
  * The chain's client is Peppol active.
@@ -36,7 +37,7 @@ final class ClientIsPeppolActiveTest
         );
         $controller = (new ReflectionClass(InvController::class))
             ->newInstanceWithoutConstructor();
-        foreach (self::SEEDS as $seed) {
+        foreach (ChainSeeds::from(self::SEEDS) as $seed) {
             $run = (new ChainRun($seed))->stageQuote()->stageSalesOrder()
                 ->stageInvoice()->stageCreditNote();
             $repository = $run->world()->get(ClientPeppolRepository::class);

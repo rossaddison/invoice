@@ -1,0 +1,102 @@
+name: Chain tests
+
+# The quote -> sales order -> invoice -> credit note chain, on the real
+# Cycle schema in in-memory SQLite (Tests/Testo/Invoice/Chain). The normal
+# build already runs it with each class's fixed seeds; this workflow adds
+# fresh random seeds every night so more quotes get tried over time, and
+# writes every known divergence to the job summary.
+#
+# A seed that fails is printed. Replay it locally with
+#   CHAIN_SEEDS=1234567 php vendor/bin/testo --path=Tests/Testo/Invoice/Chain
+
+on:
+  schedule:
+    # Every night at 04:00 UTC, clear of benchmark.yml (Mondays 02:00) and
+    # gateway-status.yml (Mondays 03:00).
+    - cron: '0 4 * * *'
+  workflow_dispatch:
+    inputs:
+      seeds:
+        description: 'Comma separated seeds to run (empty: 12 random ones)'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: chain-tests
+  cancel-in-progress: false
+
+jobs:
+  chain:
+    name: Chain (${{ matrix.seeds }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        seeds: [fixed, random]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Install PHP
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
+        with:
+          php-version: '8.4'
+          extensions: apcu, fileinfo, pdo, pdo_sqlite, intl, gd, openssl, dom, json, mbstring, curl, uopz, sodium, ctype
+          tools: composer:v2
+
+      - name: Determine composer cache directory
+        run: echo "COMPOSER_CACHE_DIR=$(composer config cache-dir)" >> $GITHUB_ENV
+
+      - name: Cache dependencies installed with composer
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ${{ env.COMPOSER_CACHE_DIR }}
+          key: php8.4-composer-${{ hashFiles('**/composer.json') }}
+          restore-keys: |
+            php8.4-composer-
+
+      - name: Install dependencies with composer
+        run: composer install --prefer-dist --no-interaction --no-progress --optimize-autoloader --ansi
+
+      - name: Choose the seeds
+        env:
+          REQUESTED: ${{ github.event.inputs.seeds }}
+        run: |
+          if [ "${{ matrix.seeds }}" = "random" ]; then
+            if [ -n "$REQUESTED" ]; then
+              echo "CHAIN_SEEDS=$REQUESTED" >> "$GITHUB_ENV"
+            else
+              echo "CHAIN_SEEDS=$(shuf -i 1000-2147483647 -n 12 | paste -sd,)" >> "$GITHUB_ENV"
+            fi
+          fi
+
+      - name: Run the chain tests
+        run: |
+          echo "Seeds: ${CHAIN_SEEDS:-each test class's fixed list}"
+          set -o pipefail
+          php -d memory_limit=512M vendor/bin/testo --no-progress --path=Tests/Testo/Invoice/Chain 2>&1 | tee chain.log
+
+      - name: Summarise
+        if: always()
+        run: |
+          {
+            echo "### Chain tests (${{ matrix.seeds }})"
+            echo
+            echo "Seeds: \`${CHAIN_SEEDS:-each test class's fixed list}\`"
+            echo
+            echo "Known divergences: $(grep -c 'Known divergence' chain.log || true)"
+            echo
+            echo '```'
+            grep -a -E 'Total|passed|failed' chain.log || true
+            echo '```'
+            echo
+            echo '<details><summary>Known divergences</summary>'
+            echo
+            echo '```'
+            grep -a 'Known divergence' chain.log | sed 's/^::warning title=Known divergence:://' | sort | uniq | head -200 || true
+            echo '```'
+            echo '</details>'
+          } >> "$GITHUB_STEP_SUMMARY"
