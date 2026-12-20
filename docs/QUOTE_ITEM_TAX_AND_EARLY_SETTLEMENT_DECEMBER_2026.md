@@ -149,9 +149,15 @@ is unchanged. The sales order item service, which recalculates each item on
 conversion, now uses it too: it used to tax the charge-inclusive base with no
 charge VAT, which only agreed with the quote when a charge's VAT was exactly the
 item rate times the charge (an exempt charge, or a 5% charge on a 20% item,
-gave a different sales order). What it does not change, and the pinned tests
-still record: the invoice controller's VAT-on edit. Quotes already stored keep
-their figures until an item on them is saved again.
+gave a different sales order). Conversion also takes the sales order header's
+item tax from the recalculated items instead of copying the quote's, and moves
+the total by the same difference, so converting a quote stored under the old
+rule gives a sales order whose header and items agree; the rest of the quote's
+header is copied as before. The quote the customer was sent keeps its old
+figure, so the sales order can show less tax than that quote did. What this does
+not change, and the pinned tests still record: the invoice controller's VAT-on
+edit. Quotes already stored keep their figures until an item on them is saved
+again.
 
 ## Proposed way forward
 

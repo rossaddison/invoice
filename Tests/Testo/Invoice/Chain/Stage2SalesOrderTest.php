@@ -116,4 +116,55 @@ final class Stage2SalesOrderTest
         }
         Assert::same([], $found);
     }
+
+    public function salesOrderHeaderFollowsItsItemsWhenTheQuoteIsStale(): void
+    {
+        $found = [];
+        foreach (ChainSeeds::from(self::SEEDS) as $seed) {
+            $run = (new ChainRun($seed))->stageQuote();
+            $world = $run->world();
+            // A quote saved under the old item tax rule: its header holds
+            // an item tax (and so a total) that is 1.00 too high.
+            $world->execute(
+                'UPDATE quote_amount SET item_tax_total = item_tax_total + 1, '
+                . 'total = total + 1 WHERE quote_id = ' . $run->quoteId,
+            );
+            $quote = $world->row(
+                'SELECT item_tax_total, total FROM quote_amount '
+                . 'WHERE quote_id = ' . $run->quoteId,
+            );
+            $run->stageSalesOrder();
+            $order = $world->row(
+                'SELECT item_tax_total, total FROM sales_order_amount '
+                . 'WHERE sales_order_id = ' . $run->soId,
+            );
+            $items = (float) ($world->row(
+                'SELECT SUM(a.tax_total) AS tax FROM sales_order_item_amount a '
+                . 'JOIN sales_order_item i ON i.id = a.sales_order_item_id '
+                . 'WHERE i.sales_order_id = ' . $run->soId,
+            )['tax'] ?? 0.0);
+            $orderTax = (float) $order['item_tax_total'];
+            if (abs($orderTax - $items) > self::PENNY) {
+                $found[] = sprintf(
+                    'seed %d header item tax %.2f, items add up to %.2f',
+                    $seed,
+                    $orderTax,
+                    $items,
+                );
+            }
+            // Everything in the total except the item tax is kept.
+            $keptWant = (float) $quote['total']
+                - (float) $quote['item_tax_total'];
+            $keptGot = (float) $order['total'] - $orderTax;
+            if (abs($keptWant - $keptGot) > self::PENNY) {
+                $found[] = sprintf(
+                    'seed %d total less item tax: quote %.2f order %.2f',
+                    $seed,
+                    $keptWant,
+                    $keptGot,
+                );
+            }
+        }
+        Assert::same([], $found);
+    }
 }

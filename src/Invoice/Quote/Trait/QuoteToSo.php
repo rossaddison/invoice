@@ -37,6 +37,7 @@ use App\Invoice\{
     SalesOrderCustom\SalesOrderCustomForm as SoCustomForm,
     SalesOrderItem\SalesOrderItemForm as SoItemForm,
     SalesOrderItemAllowanceCharge\SalesOrderItemAllowanceChargeRepository as ACSOIR,
+    SalesOrderItemAmount\SalesOrderItemAmountRepository as SOIAR,
     SalesOrderTaxRate\SalesOrderTaxRateForm as SoTaxRateForm,
     UserClient\UserClientRepository as UCR,
     UserInv\UserInvRepository as UIR,
@@ -141,7 +142,8 @@ trait QuoteToSo
                     $quote_id,
                     $new_so_id,
                     $core->qaR,
-                    $transfer->soR
+                    $transfer->soR,
+                    $transfer->soiaR
                 );
                 $this->quoteToSoQuoteAllowanceCharges(
                     $quote_id,
@@ -279,7 +281,8 @@ trait QuoteToSo
                     $quote_id,
                     $new_so_id,
                     $core->qaR,
-                    $transfer->soR
+                    $transfer->soR,
+                    $transfer->soiaR
                 );
                 $this->quoteToSoQuoteAllowanceCharges(
                     $quote_id,
@@ -406,7 +409,8 @@ trait QuoteToSo
         int $quote_id,
         int $copy_id,
         QAR $qaR,
-        SOR $soR
+        SOR $soR,
+        SOIAR $soiaR
     ): void {
         $basis_quote = $qaR->repoQuotequery($quote_id);
         $newSo = $soR->repoSalesOrderUnLoadedquery($copy_id);
@@ -434,6 +438,18 @@ trait QuoteToSo
             $soA->setTotal(
                 $basis_quote->getTotal() ?? 0.00
             );
+            // The items were recalculated when they were copied, so take the
+            // header's item tax from them, not from the quote: a quote saved
+            // before the item tax rule changed still holds the old figure.
+            // The rest of the quote's header (subtotal, pack, handling and
+            // shipping, document taxes, allowances and charges) is kept, so
+            // the total moves only by what the items' tax changed.
+            $itemTax = $soiaR->repoItemTaxTotalForSalesOrder($copy_id);
+            $soA->setTotal(
+                ($soA->getTotal() ?? 0.00)
+                + $itemTax - ($soA->getItemTaxTotal() ?? 0.00)
+            );
+            $soA->setItemTaxTotal($itemTax);
             $soR->save($newSo);
         }
     }

@@ -300,6 +300,10 @@ final class ApproveTest
         $acsoiR = m::mock(ACSOIR::class);
         /** @var soIAR&m\MockInterface $soiaR */
         $soiaR = m::mock(soIAR::class);
+        // The header's item tax is taken from the sales order's items: they
+        // add up to 18.00 where the quote's header says 20.00.
+        $soiaR->shouldReceive('repoItemTaxTotalForSalesOrder')
+            ->andReturn(18.0);
         /** @var soIAS&m\MockInterface $soiaS */
         $soiaS = m::mock(soIAS::class);
         return new QuoteToSoTransferDeps($cfR, $soR, $acsoiR, $soiaR, $soiaS);
@@ -596,11 +600,17 @@ final class ApproveTest
         $soAmount = m::mock(SalesOrderAmount::class);
         $soAmount->shouldReceive('setSalesOrderId')->once()->with(42);
         $soAmount->shouldReceive('setItemSubtotal')->once()->with(100.0);
+        $soAmount->shouldReceive('getItemTaxTotal')->andReturn(20.0);
+        $soAmount->shouldReceive('getTotal')->andReturn(120.0);
+        // Copied from the quote, then taken from the sales order's items.
         $soAmount->shouldReceive('setItemTaxTotal')->once()->with(20.0);
+        $soAmount->shouldReceive('setItemTaxTotal')->once()->with(18.0);
         $soAmount->shouldReceive('setPackhandleshipTotal')->once()->with(0.0);
         $soAmount->shouldReceive('setPackhandleshipTax')->once()->with(0.0);
         $soAmount->shouldReceive('setTaxTotal')->once()->with(0.0);
         $soAmount->shouldReceive('setTotal')->once()->with(120.0);
+        // 120.00 less the 2.00 the items' tax came to under the quote's.
+        $soAmount->shouldReceive('setTotal')->once()->with(118.0);
 
         /** @var SoEntity&m\MockInterface $fetchedSo */
         $fetchedSo = m::mock(SoEntity::class);
