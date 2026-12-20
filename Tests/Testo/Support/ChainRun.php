@@ -138,6 +138,7 @@ final class ChainRun
             client_name: 'Virtual Client',
             client_surname: 'Virtual',
             client_email: 'client@example.test',
+            client_active: true,
         );
         $groups = [
             'quote' => new Group('Quote group', 'Q{{{id}}}', 1, 3),

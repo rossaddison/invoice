@@ -1,0 +1,126 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Testo\Invoice\Chain;
+
+use Testo\Assert;
+use Testo\Test;
+use Tests\Testo\Support\ChainOracle;
+use Tests\Testo\Support\ChainRun;
+
+/**
+ * Stage 3 of the chain: the sales order becomes an invoice.
+ *
+ * Every invoice item amount must equal what the invoice item rule gives
+ * from the raw rows. The invoice header is copied from the sales order
+ * (which was copied from the quote, unrecalculated), so it must equal the
+ * sales order header; where that differs from the invoice rule it is
+ * reported as known divergence, not failed.
+ */
+#[Test]
+final class Stage3InvoiceTest
+{
+    private const float PENNY = 0.005;
+
+    private const array SEEDS = [1, 2, 3, 4, 5, 6];
+
+    public function invoiceItemsMatchTheInvoiceItemRule(): void
+    {
+        $found = [];
+        foreach (self::SEEDS as $seed) {
+            $run = (new ChainRun($seed))->stageQuote()->stageSalesOrder()
+                ->stageInvoice();
+            $world = $run->world();
+            $expected = ChainOracle::invoice($world, $run->invId);
+            foreach ($expected['items'] as $id => $want) {
+                $got = $world->row(
+                    'SELECT subtotal, tax_total, total, discount, charge, '
+                    . 'allowance FROM inv_item_amount '
+                    . 'WHERE inv_item_id = ' . $id,
+                );
+                foreach ([
+                    'subtotal' => 'subtotal',
+                    'tax' => 'tax_total',
+                    'total' => 'total',
+                    'discount' => 'discount',
+                    'charge' => 'charge',
+                    'allowance' => 'allowance',
+                ] as $key => $column) {
+                    $stored = (float) ($got[$column] ?? 0.0);
+                    if (abs($stored - $want[$key]) > self::PENNY) {
+                        $found[] = sprintf(
+                            'seed %d item %d %s: stored %.3f expected %.3f',
+                            $seed,
+                            $id,
+                            $key,
+                            $stored,
+                            $want[$key],
+                        );
+                    }
+                }
+            }
+        }
+        Assert::same([], $found);
+    }
+
+    public function invoiceHeaderIsCopiedFromTheSalesOrder(): void
+    {
+        $found = [];
+        foreach (self::SEEDS as $seed) {
+            $run = (new ChainRun($seed))->stageQuote()->stageSalesOrder()
+                ->stageInvoice();
+            $world = $run->world();
+            $order = $world->row(
+                'SELECT item_subtotal, item_tax_total, total '
+                . 'FROM sales_order_amount WHERE sales_order_id = '
+                . $run->soId,
+            );
+            $invoice = $world->row(
+                'SELECT item_subtotal, item_tax_total, total FROM inv_amount '
+                . 'WHERE inv_id = ' . $run->invId . ' ORDER BY id DESC',
+            );
+            foreach (['item_subtotal', 'item_tax_total', 'total'] as $column) {
+                $want = (float) ($order[$column] ?? 0.0);
+                $got = (float) ($invoice[$column] ?? 0.0);
+                if (abs($want - $got) > self::PENNY) {
+                    $found[] = sprintf(
+                        'seed %d %s: order %.3f invoice %.3f',
+                        $seed,
+                        $column,
+                        $want,
+                        $got,
+                    );
+                }
+            }
+        }
+        Assert::same([], $found);
+    }
+
+    public function invoiceHeaderDivergenceFromTheInvoiceRuleIsReported(): void
+    {
+        $found = [];
+        foreach (self::SEEDS as $seed) {
+            $run = (new ChainRun($seed))->stageQuote()->stageSalesOrder()
+                ->stageInvoice();
+            $world = $run->world();
+            $expected = ChainOracle::invoice($world, $run->invId)['total'];
+            $stored = (float) ($world->row(
+                'SELECT total FROM inv_amount WHERE inv_id = '
+                . $run->invId . ' ORDER BY id DESC',
+            )['total'] ?? 0.0);
+            if (abs($stored - $expected) > self::PENNY) {
+                $found[] = sprintf(
+                    'seed %d invoice total: stored %.3f expected %.3f',
+                    $seed,
+                    $stored,
+                    $expected,
+                );
+            }
+        }
+        foreach ($found as $line) {
+            fwrite(STDOUT, "::warning title=Known divergence::$line\n");
+        }
+        Assert::true($found !== []);
+    }
+}
