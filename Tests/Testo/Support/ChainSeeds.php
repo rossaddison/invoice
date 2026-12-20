@@ -11,6 +11,9 @@ namespace Tests\Testo\Support;
  * same. The chain workflow sets CHAIN_SEEDS (comma separated whole
  * numbers) to run other seeds, and prints them, so a failure found on a
  * random seed can be replayed by setting the same variable.
+ *
+ * Input is all or nothing: if any entry is not a whole number the fixed
+ * list is used, so a typo never runs a smaller set than was asked for.
  */
 final class ChainSeeds
 {
@@ -22,17 +25,35 @@ final class ChainSeeds
      */
     public static function from(array $fixed): array
     {
-        $text = getenv(self::VARIABLE);
+        return self::parse(getenv(self::VARIABLE), $fixed);
+    }
+
+    /**
+     * True when CHAIN_SEEDS replaces the fixed lists. The fixed seeds are
+     * chosen so that known divergences appear; other seeds may have none.
+     */
+    public static function overridden(): bool
+    {
+        return [] !== self::parse(getenv(self::VARIABLE), []);
+    }
+
+    /**
+     * @param list<int> $fixed
+     * @return list<int>
+     */
+    public static function parse(string|false $text, array $fixed): array
+    {
         if (false === $text || '' === trim($text)) {
             return $fixed;
         }
         $seeds = [];
         foreach (explode(',', $text) as $part) {
             $part = trim($part);
-            if ('' !== $part && ctype_digit($part)) {
-                $seeds[] = (int) $part;
+            if ('' === $part || !ctype_digit($part)) {
+                return $fixed;
             }
+            $seeds[] = (int) $part;
         }
-        return [] === $seeds ? $fixed : $seeds;
+        return $seeds;
     }
 }

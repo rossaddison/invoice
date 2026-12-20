@@ -238,6 +238,6 @@ final class Stage3InvoiceTest
         foreach ($found as $line) {
             fwrite(STDOUT, "::warning title=Known divergence::$line\n");
         }
-        Assert::true($found !== []);
+        Assert::true(ChainSeeds::overridden() || $found !== []);
     }
 }
