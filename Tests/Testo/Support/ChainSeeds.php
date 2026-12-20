@@ -12,12 +12,16 @@ namespace Tests\Testo\Support;
  * numbers) to run other seeds, and prints them, so a failure found on a
  * random seed can be replayed by setting the same variable.
  *
- * Input is all or nothing: if any entry is not a whole number the fixed
- * list is used, so a typo never runs a smaller set than was asked for.
+ * Input is all or nothing: if any entry is not a whole number of at most
+ * ten digits, the fixed list is used, so a typo never runs a smaller set
+ * than was asked for.
  */
 final class ChainSeeds
 {
     private const string VARIABLE = 'CHAIN_SEEDS';
+
+    /** Ten digits always fit an integer, so no seed is silently capped. */
+    private const int MAX_DIGITS = 10;
 
     /**
      * @param list<int> $fixed the class's own seeds
@@ -49,7 +53,7 @@ final class ChainSeeds
         $seeds = [];
         foreach (explode(',', $text) as $part) {
             $part = trim($part);
-            if ('' === $part || !ctype_digit($part)) {
+            if (!ctype_digit($part) || strlen($part) > self::MAX_DIGITS) {
                 return $fixed;
             }
             $seeds[] = (int) $part;

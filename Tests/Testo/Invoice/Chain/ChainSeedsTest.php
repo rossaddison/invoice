@@ -35,7 +35,10 @@ final class ChainSeedsTest
 
     public function anyInvalidEntryKeepsTheFixedSeeds(): void
     {
-        foreach (['nope', '1001,nope', '1001,,7', '-5', '1.5', ','] as $bad) {
+        foreach ([
+            'nope', '1001,nope', '1001,,7', '-5', '1.5', ',',
+            '9223372036854775808', '12345678901',
+        ] as $bad) {
             Assert::same(self::FIXED, ChainSeeds::parse($bad, self::FIXED));
         }
     }
