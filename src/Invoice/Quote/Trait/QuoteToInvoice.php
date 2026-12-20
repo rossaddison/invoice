@@ -408,7 +408,7 @@ trait QuoteToInvoice
             $invAllowanceCharge = new InvAllowanceCharge();
             $form = new InvAllowanceChargeForm();
             if ($formHydrator->populateAndValidate($form, $copy_inv_ac)) {
-                $this->inv_allowance_charge_service->saveInvAllowanceCharge(
+                $this->inv_allowance_charge_service->copyInvAllowanceCharge(
                     $invAllowanceCharge, $copy_inv_ac);
             }
         }

@@ -31,6 +31,7 @@ final class ConvertAllowanceChargesTest
             sales_order_id: 7,
             allowance_charge_id: 3,
             amount: 12.5,
+            vat_or_tax: 2.5,
         );
         $reader = TypedMock::of(EntityReader::class);
         $reader->shouldReceive('getIterator')->andReturnUsing(
@@ -44,7 +45,7 @@ final class ConvertAllowanceChargesTest
         $hydrator->shouldReceive('populateAndValidate')->andReturn(true);
         $saved = [];
         $service = TypedMock::of(InvAllowanceChargeService::class);
-        $service->shouldReceive('saveInvAllowanceCharge')->once()
+        $service->shouldReceive('copyInvAllowanceCharge')->once()
             ->andReturnUsing(
                 static function (
                     InvAllowanceCharge $model,
@@ -67,6 +68,7 @@ final class ConvertAllowanceChargesTest
         Assert::same(11, $saved['inv_id']);
         Assert::same(3, $saved['allowance_charge_id']);
         Assert::same(12.5, $saved['amount']);
+        Assert::same(2.5, $saved['vat_or_tax']);
     }
 
     public function noConverterAsksAnEmptyEntityForItsAllowanceChargeId(): void

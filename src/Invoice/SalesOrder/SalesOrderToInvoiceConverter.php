@@ -216,11 +216,12 @@ final readonly class SalesOrderToInvoiceConverter
                 'allowance_charge_id' =>
                     $so_allowance_charge->getAllowanceChargeId(),
                 'amount' => $so_allowance_charge->getAmount(),
+                'vat_or_tax' => $so_allowance_charge->getVatOrTax(),
             ];
             $invAllowanceCharge = new InvAllowanceCharge();
             $form = new InvAllowanceChargeForm();
             if ($formHydrator->populateAndValidate($form, $new_inv_ac)) {
-                $this->invAllowanceChargeService->saveInvAllowanceCharge(
+                $this->invAllowanceChargeService->copyInvAllowanceCharge(
                     $invAllowanceCharge,
                     $new_inv_ac
                 );

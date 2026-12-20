@@ -39,7 +39,7 @@ final class DocumentTaxConsistencyTest
 
     private const float VAT = 2.5;
 
-    private function charge(): AllowanceCharge
+    private function charge(float $rate): AllowanceCharge
     {
         $charge = new AllowanceCharge(
             identifier: true,
@@ -49,16 +49,17 @@ final class DocumentTaxConsistencyTest
         );
         $charge->setId(3);
         $charge->setTaxRate(
-            new TaxRate('S', 'S', '', 'Standard', 20.0, true),
+            new TaxRate('S', 'S', '', 'Standard', $rate, true),
         );
         return $charge;
     }
 
-    private function catalogue(): AllowanceChargeRepository
-    {
+    private function catalogue(
+        float $rate = 20.0,
+    ): AllowanceChargeRepository {
         $repository = TypedMock::of(AllowanceChargeRepository::class);
         $repository->shouldReceive('repoAllowanceChargequery')
-            ->with(3)->andReturn($this->charge());
+            ->with(3)->andReturn($this->charge($rate));
         return $repository;
     }
 
@@ -102,7 +103,7 @@ final class DocumentTaxConsistencyTest
             allowance_charge_id: 3,
             amount: self::AMOUNT,
             vat_or_tax: self::VAT,
-        ));
+        ), 20.0);
 
         Assert::same(self::VAT, $quote->getVatOrTax());
         Assert::same(self::VAT, $order->getVatOrTax());
@@ -118,14 +119,29 @@ final class DocumentTaxConsistencyTest
             vat_or_tax: self::VAT,
         );
 
-        $invoice = $this->convert($source);
+        $invoice = $this->convert($source, 20.0);
 
         Assert::same($source->getAmount(), $invoice->getAmount());
         Assert::same($source->getVatOrTax(), $invoice->getVatOrTax());
     }
 
+    public function conversionKeepsTheRecordedVatWhenTheRateLaterChanges(): void
+    {
+        $source = new SalesOrderAllowanceCharge(
+            sales_order_id: 7,
+            allowance_charge_id: 3,
+            amount: self::AMOUNT,
+            vat_or_tax: self::VAT,
+        );
+
+        $invoice = $this->convert($source, 10.0);
+
+        Assert::same(self::VAT, $invoice->getVatOrTax());
+    }
+
     private function convert(
         SalesOrderAllowanceCharge $source,
+        float $catalogueRate,
     ): InvAllowanceCharge {
         $reader = TypedMock::of(EntityReader::class);
         $reader->shouldReceive('getIterator')->andReturnUsing(
@@ -148,7 +164,7 @@ final class DocumentTaxConsistencyTest
             SalesOrderToInvoiceConverter::class,
             ['invAllowanceChargeService' => new InvAllowanceChargeService(
                 $invoices,
-                $this->catalogue(),
+                $this->catalogue($catalogueRate),
             )],
         );
         $deps = TypedMock::build(
