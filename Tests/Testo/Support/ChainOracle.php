@@ -32,21 +32,81 @@ final class ChainOracle
         ChainWorld $world,
         int $quoteId,
         ChainQuoteRule $rule = ChainQuoteRule::Correct,
-    ): array
+    ): array {
+        return self::figures(
+            $world,
+            $quoteId,
+            ['quote_item', 'quote_id', 'quote_item_allowance_charge'],
+            ['quote_item_id', 'quote_allowance_charge'],
+            $rule,
+        );
+    }
+
+    /**
+     * Invoice figures by the invoice item rule (the correct one).
+     *
+     * @return array{
+     *     items: array<int, array{
+     *         subtotal: float,
+     *         tax: float,
+     *         total: float,
+     *         discount: float,
+     *         charge: float,
+     *         allowance: float
+     *     }>,
+     *     total: float
+     * }
+     */
+    public static function invoice(ChainWorld $world, int $invId): array
     {
+        return self::figures(
+            $world,
+            $invId,
+            ['inv_item', 'inv_id', 'inv_item_allowance_charge'],
+            ['inv_item_id', 'inv_allowance_charge'],
+            ChainQuoteRule::Correct,
+        );
+    }
+
+    /**
+     * @param array{string, string, string} $item item table, owner column,
+     *     item allowance charge table
+     * @param array{string, string} $tables item column of that table, and
+     *     the document allowance charge table
+     * @return array{
+     *     items: array<int, array{
+     *         subtotal: float,
+     *         tax: float,
+     *         total: float,
+     *         discount: float,
+     *         charge: float,
+     *         allowance: float
+     *     }>,
+     *     total: float
+     * }
+     */
+    private static function figures(
+        ChainWorld $world,
+        int $id,
+        array $item,
+        array $tables,
+        ChainQuoteRule $rule,
+    ): array {
+        [$itemTable, $owner, $itemAcTable] = $item;
+        [$itemAcColumn, $docAcTable] = $tables;
         $items = [];
         $sum = 0.0;
         $rows = $world->rows(
             'SELECT i.id, i.quantity, i.price, i.discount_amount, '
-            . 'r.tax_rate_percent AS pct FROM quote_item i '
+            . "r.tax_rate_percent AS pct FROM $itemTable i "
             . 'JOIN tax_rate r ON r.id = i.tax_rate_id '
-            . 'WHERE i.quote_id = ' . $quoteId . ' ORDER BY i.id',
+            . "WHERE i.$owner = $id ORDER BY i.id",
         );
         foreach ($rows as $row) {
             $adjust = self::adjustments(
                 $world,
-                'quote_item_allowance_charge',
-                'quote_item_id',
+                $itemAcTable,
+                $itemAcColumn,
                 (int) $row['id'],
             );
             $base = (float) $row['quantity'] * (float) $row['price'];
@@ -71,9 +131,9 @@ final class ChainOracle
         }
         $doc = self::adjustments(
             $world,
-            'quote_allowance_charge',
-            'quote_id',
-            $quoteId,
+            $docAcTable,
+            $owner,
+            $id,
         );
         return [
             'items' => $items,
