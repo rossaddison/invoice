@@ -22,6 +22,15 @@ final class Stage4CreditNoteTest
 
     private const array SEEDS = [1, 2, 3, 4, 5, 6];
 
+    /** The header figures that must net to zero, adjustments included. */
+    private const array HEADER_FIELDS = [
+        'item_subtotal', 'item_tax_total', 'packhandleship_total',
+        'packhandleship_tax', 'total',
+    ];
+
+    private const string HEADER_COLUMNS = 'item_subtotal, item_tax_total, '
+        . 'packhandleship_total, packhandleship_tax, total';
+
     private const array AMOUNT_COLUMNS = [
         'item_subtotal', 'item_tax_total', 'packhandleship_total',
         'packhandleship_tax', 'tax_total', 'total', 'paid', 'balance',
@@ -82,11 +91,11 @@ final class Stage4CreditNoteTest
         foreach (self::SEEDS as $seed) {
             $run = $this->run($seed);
             $world = $run->world();
-            $sql = 'SELECT item_subtotal, item_tax_total, total '
-                . 'FROM inv_amount WHERE inv_id = %d ORDER BY id DESC';
+            $sql = 'SELECT ' . self::HEADER_COLUMNS
+                . ' FROM inv_amount WHERE inv_id = %d ORDER BY id DESC';
             $invoice = $world->row(sprintf($sql, $run->invId));
             $credit = $world->row(sprintf($sql, $run->creditId));
-            foreach (['item_subtotal', 'item_tax_total', 'total'] as $c) {
+            foreach (self::HEADER_FIELDS as $c) {
                 $sum = (float) ($invoice[$c] ?? 0.0)
                     + (float) ($credit[$c] ?? 0.0);
                 if (abs($sum) > self::PENNY) {

@@ -25,6 +25,15 @@ final class Stage3InvoiceTest
 
     private const array SEEDS = [1, 2, 3, 4, 5, 6];
 
+    /** The header figures that must be copied, adjustments included. */
+    private const array HEADER_FIELDS = [
+        'item_subtotal', 'item_tax_total', 'packhandleship_total',
+        'packhandleship_tax', 'total',
+    ];
+
+    private const string HEADER_COLUMNS = 'item_subtotal, item_tax_total, '
+        . 'packhandleship_total, packhandleship_tax, total';
+
     public function invoiceItemsAreTheSalesOrderItems(): void
     {
         $found = [];
@@ -179,15 +188,15 @@ final class Stage3InvoiceTest
                 ->stageInvoice();
             $world = $run->world();
             $order = $world->row(
-                'SELECT item_subtotal, item_tax_total, total '
-                . 'FROM sales_order_amount WHERE sales_order_id = '
+                'SELECT ' . self::HEADER_COLUMNS
+                . ' FROM sales_order_amount WHERE sales_order_id = '
                 . $run->soId,
             );
             $invoice = $world->row(
-                'SELECT item_subtotal, item_tax_total, total FROM inv_amount '
+                'SELECT ' . self::HEADER_COLUMNS . ' FROM inv_amount '
                 . 'WHERE inv_id = ' . $run->invId . ' ORDER BY id DESC',
             );
-            foreach (['item_subtotal', 'item_tax_total', 'total'] as $column) {
+            foreach (self::HEADER_FIELDS as $column) {
                 $want = (float) ($order[$column] ?? 0.0);
                 $got = (float) ($invoice[$column] ?? 0.0);
                 if (abs($want - $got) > self::PENNY) {
