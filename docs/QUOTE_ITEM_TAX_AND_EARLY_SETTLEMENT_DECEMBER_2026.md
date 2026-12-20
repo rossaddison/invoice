@@ -142,9 +142,11 @@ next time an item is saved. It was put on hold for that reason.
 Chain) stops reporting the quote as a known divergence. With it, a quote item
 saved through `QuoteItemService` gives 37.00 on the item above, as the invoice
 does, and the chain tests require the quote and the invoice to agree with the
-invoice item rule to the penny. What it does not change, and the pinned tests
-still record: the quote's charge or allowance edit (`performEditSave()`), the
-invoice controller's VAT-on edit, and the sales order item service. Quotes
+invoice item rule to the penny. The quote's charge or allowance edit
+(`performEditSave()`, with VAT on) and delete use the same rule, so an item no
+longer jumps from 37.00 to 38.00 when a charge is edited; with VAT off the edit
+is unchanged. What it does not change, and the pinned tests still record: the
+invoice controller's VAT-on edit and the sales order item service. Quotes
 already stored keep their figures until an item on them is saved again.
 
 ## Proposed way forward

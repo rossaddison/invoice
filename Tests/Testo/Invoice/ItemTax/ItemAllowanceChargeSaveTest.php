@@ -12,6 +12,7 @@ use App\Infrastructure\Persistence\QuoteItem\QuoteItem;
 use App\Infrastructure\Persistence\QuoteItemAllowanceCharge\QuoteItemAllowanceCharge;
 use App\Infrastructure\Persistence\QuoteItemAmount\QuoteItemAmount;
 use App\Infrastructure\Persistence\TaxRate\TaxRate;
+use App\Invoice\AllowanceCharge\AllowanceChargeRepository;
 use App\Invoice\Helpers\NumberHelper;
 use App\Invoice\InvAmount\InvAmountService;
 use App\Invoice\InvItemAllowanceCharge\InvItemAllowanceChargeController;
@@ -20,7 +21,9 @@ use App\Invoice\InvItemAllowanceCharge\InvItemAllowanceChargeService;
 use App\Invoice\InvItemAllowanceCharge\IiacAddDeps;
 use App\Invoice\InvItemAllowanceCharge\IiacEditDeps;
 use App\Invoice\InvItemAmount\InvItemAmountRepository;
+use App\Invoice\Quote\QuoteRepository;
 use App\Invoice\QuoteAmount\QuoteAmountService;
+use App\Invoice\QuoteItem\QuoteItemRepository;
 use App\Invoice\QuoteItemAllowanceCharge\QiacAddDeps;
 use App\Invoice\QuoteItemAllowanceCharge\QiacEditDeps;
 use App\Invoice\QuoteItemAllowanceCharge\QuoteItemAllowanceChargeController;
@@ -43,9 +46,9 @@ use Yiisoft\Data\Cycle\Reader\EntityReader;
  * quote and on an invoice. The same item and the same charge (10, VAT 2.00)
  * and allowance (5, VAT 1.00) as ItemTaxFormulasTest.
  *
- * Adding gives the figure on paper (37.00). Editing on a quote double
- * counts (38.00); editing on an invoice gives 38.00 with VAT on and 37.00
- * with VAT off. These record known faults, not endorse them; see
+ * Adding gives the figure on paper (37.00), and so does editing or deleting
+ * on a quote with VAT on. Editing on an invoice gives 38.00 with VAT on and
+ * 37.00 with VAT off; that records a known fault, not an endorsement. See
  * docs/QUOTE_ITEM_TAX_AND_EARLY_SETTLEMENT_DECEMBER_2026.md.
  */
 #[Test]
@@ -276,10 +279,10 @@ final class ItemAllowanceChargeSaveTest
         Assert::same([205.0, 37.0, 222.0], $this->quote(false, '1'));
     }
 
-    public function editingOnAQuoteItemCountsTheVatTwiceWithVatOn(): void
+    public function editingOnAQuoteItemAddsEachVatOnceWithVatOn(): void
     {
-        // (205 - 20) x 20% = 37, then +2 -1 again: 38.
-        Assert::same([205.0, 38.0, 223.0], $this->quote(true, '1'));
+        // (200 - 20) x 20% = 36, +2 -1 = 37, as when it was added.
+        Assert::same([205.0, 37.0, 222.0], $this->quote(true, '1'));
     }
 
     public function editingOnAQuoteItemAddsNoVatWithVatOff(): void
@@ -288,14 +291,58 @@ final class ItemAllowanceChargeSaveTest
         Assert::same([205.0, 37.0, 222.0], $this->quote(true, '0'));
     }
 
-    public function editingAnAllowanceOnAQuoteItemCountsTheVatTwiceWithVatOn(): void
+    public function editingAnAllowanceOnAQuoteItemAddsEachVatOnce(): void
     {
-        Assert::same([205.0, 38.0, 223.0], $this->quote(true, '1', true));
+        Assert::same([205.0, 37.0, 222.0], $this->quote(true, '1', true));
     }
 
     public function editingAnAllowanceOnAQuoteItemAddsNoVatWithVatOff(): void
     {
         Assert::same([205.0, 37.0, 222.0], $this->quote(true, '0', true));
+    }
+
+    public function deletingAnAllowanceTaxesTheRemainingChargeOnce(): void
+    {
+        $charge = new QuoteItemAllowanceCharge();
+        $charge->setAllowanceCharge(new AllowanceCharge(identifier: true));
+        $charge->setAmount(10.0);
+        $charge->setVatOrTax(2.0);
+        $deleted = new QuoteItemAllowanceCharge();
+        $deleted->setQuoteItemId(7);
+
+        $item = new QuoteItem();
+        $item->setQuantity(2.0);
+        $item->setPrice(100.0);
+        $item->setDiscountAmount(10.0);
+        $item->setTaxRate($this->taxRate());
+        $amount = new QuoteItemAmount();
+        $amount->setQuoteItem($item);
+
+        $acqiR = TypedMock::of(QuoteItemAllowanceChargeRepository::class);
+        $acqiR->shouldReceive('delete')->once()->with($deleted);
+        $acqiR->shouldReceive('repoQuoteItemquery')
+            ->andReturn($this->reader([$charge]));
+        $qiaR = TypedMock::of(QuoteItemAmountRepository::class);
+        $qiaR->shouldReceive('repoQuoteItemAmountquery')->andReturn($amount);
+        $qiaR->shouldReceive('save')->once()->with($amount);
+
+        $service = new QuoteItemAllowanceChargeService(
+            $acqiR,
+            TypedMock::of(AllowanceChargeRepository::class),
+            TypedMock::of(QuoteRepository::class),
+            TypedMock::of(QuoteItemRepository::class),
+        );
+        $service->deleteQuoteItemAllowanceCharge($deleted, $qiaR, $acqiR);
+
+        // (200 - 20) x 20% = 36, + the remaining charge's VAT 2 = 38.
+        Assert::same(
+            [210.0, 38.0, 228.0],
+            [
+                round((float) $amount->getSubtotal(), 2),
+                round((float) $amount->getTaxTotal(), 2),
+                round((float) $amount->getTotal(), 2),
+            ],
+        );
     }
 
     public function addingToAnInvoiceItemGivesTheFigureOnPaper(): void

@@ -156,35 +156,6 @@ final class QuoteItemServiceTest extends TestCase
         $service->saveQuoteItemAmount(42, 2.0, 100.0, 10.0, 20.0, $qiar, $qias);
     }
 
-    public function testSaveQuoteItemAmountTaxesAllowanceAndChargeOnlyOnce(): void
-    {
-        ['acqiR' => $acqiR, 'service' => $service] = $this->makeService();
-        $acqiR->method('repoQuoteItemquery')->willReturn(
-            $this->allowanceChargeReader([
-                $this->allowanceCharge(true, 10.0, 2.0),
-                $this->allowanceCharge(false, 5.0, 1.0),
-            ])
-        );
-        $qiar = $this->createMock(QuoteItemAmountRepository::class);
-        $qiar->method('repoCount')->willReturn(0);
-        $qias = $this->createMock(QuoteItemAmountService::class);
-        // (200 - 20) x 20% = 36 on the item itself, then +2 charge VAT
-        // and -1 allowance VAT = 37. Taxing the charge-inclusive subtotal
-        // as well would have added another (10 - 5) x 20% = 1.
-        $qias->expects($this->once())
-            ->method('saveQuoteItemAmountNoForm')
-            ->with(
-                $this->isInstanceOf(QuoteItemAmount::class),
-                $this->callback(function (array $array): bool {
-                    return $array['subtotal'] === 205.0
-                        && $array['taxtotal'] === 37.0
-                        && $array['total'] === 222.0;
-                })
-            );
-
-        $service->saveQuoteItemAmount(42, 2.0, 100.0, 10.0, 20.0, $qiar, $qias);
-    }
-
     public function testSaveQuoteItemAmountUpdatesExistingAmountWhenOneExists(): void
     {
         ['acqiR' => $acqiR, 'service' => $service] = $this->makeService();

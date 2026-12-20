@@ -277,8 +277,15 @@ final class QuoteItemAllowanceChargeController extends BaseController
             $current_discount_item_total = $current_item_quantity * $discount_per_item;
             $tax_percent = $qi?->getTaxRate()?->getTaxRatePercent();
             $qpIncAc = $quantity_price + $all_charges - $all_allowances;
-            $current_tax_total = ($qpIncAc - $current_discount_item_total) * ($tax_percent ?? 0.00) / 100.00;
-            $new_tax_total = $current_tax_total + ($this->sR->getSetting('enable_vat_registration') == '0' ? 0.00 : $all_vat);
+            // With VAT on, the item rate applies to quantity x price less
+            // the discount only and each charge or allowance adds its own
+            // VAT once, as QuoteItemService does. With VAT off there is no
+            // such VAT, so the charges are part of the taxed base.
+            $vat_on = $this->sR->getSetting('enable_vat_registration') != '0';
+            $taxed = $vat_on ? $quantity_price : $qpIncAc;
+            $current_tax_total = ($taxed - $current_discount_item_total)
+                * ($tax_percent ?? 0.00) / 100.00;
+            $new_tax_total = $current_tax_total + ($vat_on ? $all_vat : 0.00);
             $quote_item_amount->setSubtotal($qpIncAc);
             $quote_item_amount->setDiscount($current_discount_item_total);
             $quote_item_amount->setTaxTotal($new_tax_total);
