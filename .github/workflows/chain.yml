@@ -17,7 +17,7 @@ on:
   workflow_dispatch:
     inputs:
       seeds:
-        description: 'Comma separated whole numbers for the random run (empty: 12 random ones). The fixed run is unaffected.'
+        description: 'Comma separated whole numbers, up to 10 digits each. Empty: the fixed seeds and 12 random ones. If given, only these run.'
         required: false
         default: ''
 
@@ -35,7 +35,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        seeds: [fixed, random]
+        # Seeds typed into a manual run are the only thing that runs: the
+        # fixed leg is left out then. Scheduled runs always have both.
+        seeds: ${{ fromJSON(github.event.inputs.seeds && '["random"]' || '["fixed","random"]') }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
