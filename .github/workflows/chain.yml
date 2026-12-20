@@ -113,6 +113,10 @@ jobs:
             echo
             echo '<details><summary>Known divergences</summary>'
             echo
+            if [ "$(wc -l < divergences.txt)" -gt 200 ]; then
+              echo "Showing the first 200 of $(wc -l < divergences.txt)."
+              echo
+            fi
             echo '```'
             head -200 divergences.txt
             echo '```'
