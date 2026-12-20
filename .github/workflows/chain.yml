@@ -95,21 +95,30 @@ jobs:
       - name: Summarise
         if: always()
         run: |
+          # Testo colours its output; the summary page shows those codes as junk.
+          sed 's/\x1b\[[0-9;]*m//g' chain.log > chain.clean.log || true
+          grep -a 'Known divergence' chain.clean.log \
+            | sed 's/^::warning title=Known divergence:://' \
+            | sort -u > divergences.txt || true
           {
             echo "### Chain tests (${{ matrix.seeds }})"
             echo
             echo "Seeds: \`${CHAIN_SEEDS:-fixed seeds per test class}\`"
             echo
-            echo "Known divergences: $(grep -c 'Known divergence' chain.log || true)"
+            echo "Known divergences: $(wc -l < divergences.txt)"
             echo
             echo '```'
-            grep -a -E 'Total|passed|failed' chain.log || true
+            grep -a -E 'Total|passed|failed' chain.clean.log || true
             echo '```'
             echo
             echo '<details><summary>Known divergences</summary>'
             echo
+            if [ "$(wc -l < divergences.txt)" -gt 200 ]; then
+              echo "Showing the first 200 of $(wc -l < divergences.txt)."
+              echo
+            fi
             echo '```'
-            grep -a 'Known divergence' chain.log | sed 's/^::warning title=Known divergence:://' | sort | uniq | head -200 || true
+            head -200 divergences.txt
             echo '```'
             echo '</details>'
           } >> "$GITHUB_STEP_SUMMARY"
