@@ -145,9 +145,13 @@ does, and the chain tests require the quote and the invoice to agree with the
 invoice item rule to the penny. The quote's charge or allowance edit
 (`performEditSave()`, with VAT on) and delete use the same rule, so an item no
 longer jumps from 37.00 to 38.00 when a charge is edited; with VAT off the edit
-is unchanged. What it does not change, and the pinned tests still record: the
-invoice controller's VAT-on edit and the sales order item service. Quotes
-already stored keep their figures until an item on them is saved again.
+is unchanged. The sales order item service, which recalculates each item on
+conversion, now uses it too: it used to tax the charge-inclusive base with no
+charge VAT, which only agreed with the quote when a charge's VAT was exactly the
+item rate times the charge (an exempt charge, or a 5% charge on a 20% item,
+gave a different sales order). What it does not change, and the pinned tests
+still record: the invoice controller's VAT-on edit. Quotes already stored keep
+their figures until an item on them is saved again.
 
 ## Proposed way forward
 

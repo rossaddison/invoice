@@ -14,8 +14,8 @@ use Tests\Testo\Support\ChainSeeds;
  *
  * The sales order header is copied from the quote, and every item keeps the
  * quote's quantity, price and discount, so item subtotals and the header
- * total must equal the quote's. The sales order item service has its own tax
- * formula, so item tax and total may differ: that is reported, not failed.
+ * total must equal the quote's. The sales order items are recalculated by the
+ * sales order item service, which must give the quote's tax and total too.
  */
 #[Test]
 final class Stage2SalesOrderTest
@@ -72,6 +72,46 @@ final class Stage2SalesOrderTest
                     $quoteTotal,
                     $soTotal,
                 );
+            }
+        }
+        Assert::same([], $found);
+    }
+
+    public function salesOrderItemTaxAndTotalMatchTheQuote(): void
+    {
+        $found = [];
+        foreach (ChainSeeds::from(self::SEEDS) as $seed) {
+            $run = (new ChainRun($seed))->stageQuote()->stageSalesOrder();
+            $world = $run->world();
+            $quoteItems = $world->rows(
+                'SELECT a.tax_total, a.total FROM quote_item_amount a '
+                . 'JOIN quote_item i ON i.id = a.quote_item_id '
+                . 'WHERE i.quote_id = ' . $run->quoteId . ' ORDER BY i.id',
+            );
+            $soItems = $world->rows(
+                'SELECT a.tax_total, a.total FROM sales_order_item_amount a '
+                . 'JOIN sales_order_item i ON i.id = a.sales_order_item_id '
+                . 'WHERE i.sales_order_id = ' . $run->soId . ' ORDER BY i.id',
+            );
+            if (count($quoteItems) !== count($soItems)) {
+                $found[] = sprintf('seed %d item count differs', $seed);
+                continue;
+            }
+            foreach ($quoteItems as $at => $quoteItem) {
+                foreach (['tax_total', 'total'] as $column) {
+                    $want = (float) $quoteItem[$column];
+                    $got = (float) $soItems[$at][$column];
+                    if (abs($want - $got) > self::PENNY) {
+                        $found[] = sprintf(
+                            'seed %d item %d %s: quote %.2f order %.2f',
+                            $seed,
+                            $at + 1,
+                            $column,
+                            $want,
+                            $got,
+                        );
+                    }
+                }
             }
         }
         Assert::same([], $found);
