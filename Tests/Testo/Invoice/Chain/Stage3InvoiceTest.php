@@ -42,6 +42,10 @@ final class Stage3InvoiceTest
                 . 'FROM inv_item WHERE inv_id = ' . $run->invId
                 . ' ORDER BY id',
             );
+            if ($order === []) {
+                $found[] = sprintf('seed %d has no order items', $seed);
+                continue;
+            }
             if (count($order) !== count($invoice)) {
                 $found[] = sprintf(
                     'seed %d: %d order items, %d invoice items',
