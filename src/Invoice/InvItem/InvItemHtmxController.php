@@ -188,7 +188,7 @@ final class InvItemHtmxController extends BaseController
                 'showButtons'         => $showButtons,
                 'included'            => $this->translator->translate('item.tax.included'),
                 'excluded'            => $this->translator->translate('item.tax.excluded'),
-                'products'            => $d->pR->findAllPreloadedWithPrice(),
+                'products'            => $d->pR->findAllPreloaded(),
                 'tasks'               => $d->taskR->repoTaskStatusquery(3),
                 'userCanEdit'         => $userCanEdit,
                 'invItems'            => $d->iiR->repoInvquery($inv_id),

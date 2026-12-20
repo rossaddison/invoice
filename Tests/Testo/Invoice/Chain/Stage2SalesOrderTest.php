@@ -1,0 +1,79 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Testo\Invoice\Chain;
+
+use Testo\Assert;
+use Testo\Test;
+use Tests\Testo\Support\ChainRun;
+use Tests\Testo\Support\ChainSeeds;
+
+/**
+ * Stage 2 of the chain: the quote becomes a sales order.
+ *
+ * The sales order header is copied from the quote, and every item keeps the
+ * quote's quantity, price and discount, so item subtotals and the header
+ * total must equal the quote's. The sales order item service has its own tax
+ * formula, so item tax and total may differ: that is reported, not failed.
+ */
+#[Test]
+final class Stage2SalesOrderTest
+{
+    private const float PENNY = 0.005;
+
+    private const array SEEDS = [1, 2, 3, 4, 5, 6];
+
+    public function salesOrderKeepsTheQuoteSubtotalsAndHeaderTotal(): void
+    {
+        $found = [];
+        foreach (ChainSeeds::from(self::SEEDS) as $seed) {
+            $run = (new ChainRun($seed))->stageQuote()->stageSalesOrder();
+            $world = $run->world();
+            $quoteItems = $world->rows(
+                'SELECT a.subtotal FROM quote_item_amount a '
+                . 'JOIN quote_item i ON i.id = a.quote_item_id '
+                . 'WHERE i.quote_id = ' . $run->quoteId . ' ORDER BY i.id',
+            );
+            $soItems = $world->rows(
+                'SELECT a.subtotal FROM sales_order_item_amount a '
+                . 'JOIN sales_order_item i ON i.id = a.sales_order_item_id '
+                . 'WHERE i.sales_order_id = ' . $run->soId . ' ORDER BY i.id',
+            );
+            if (count($quoteItems) !== count($soItems)) {
+                $found[] = sprintf('seed %d item count differs', $seed);
+                continue;
+            }
+            foreach ($quoteItems as $at => $quoteItem) {
+                $want = (float) $quoteItem['subtotal'];
+                $got = (float) $soItems[$at]['subtotal'];
+                if (abs($want - $got) > self::PENNY) {
+                    $found[] = sprintf(
+                        'seed %d item %d subtotal: quote %.2f order %.2f',
+                        $seed,
+                        $at + 1,
+                        $want,
+                        $got,
+                    );
+                }
+            }
+            $quoteTotal = (float) ($world->row(
+                'SELECT total FROM quote_amount WHERE quote_id = '
+                . $run->quoteId,
+            )['total'] ?? 0.0);
+            $soTotal = (float) ($world->row(
+                'SELECT total FROM sales_order_amount '
+                . 'WHERE sales_order_id = ' . $run->soId,
+            )['total'] ?? 0.0);
+            if (abs($quoteTotal - $soTotal) > self::PENNY) {
+                $found[] = sprintf(
+                    'seed %d total: quote %.2f order %.2f',
+                    $seed,
+                    $quoteTotal,
+                    $soTotal,
+                );
+            }
+        }
+        Assert::same([], $found);
+    }
+}

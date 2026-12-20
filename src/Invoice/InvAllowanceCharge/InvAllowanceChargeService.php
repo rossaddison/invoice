@@ -14,6 +14,24 @@ final readonly class InvAllowanceChargeService
     }
 
     /**
+     * Copies an allowance or charge from the quote or sales order the
+     * invoice is made from. The VAT that document recorded is kept, not
+     * worked out again from today's catalogue rate.
+     *
+     * @param array $array
+     */
+    public function copyInvAllowanceCharge(
+        InvAllowanceCharge $model,
+        array $array,
+    ): void {
+        $model->setInvId((int) $array['inv_id']);
+        $model->setAllowanceChargeId((int) $array['allowance_charge_id']);
+        $model->setAmount((float) $array['amount']);
+        $model->setVatOrTax((float) ($array['vat_or_tax'] ?? 0.0));
+        $this->repository->save($model);
+    }
+
+    /**
      * @param InvAllowanceCharge $model
      * @param array $array
      */

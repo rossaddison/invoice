@@ -146,38 +146,71 @@ final class CategoryPrimaryController extends BaseController
         #[RouteArgument('id')]
         int $id,
     ): Response {
-        if ($id) {
-            $categoryprimary = $this->categoryprimary($categoryPrimaryRepository, $id);
-            if ($categoryprimary) {
-                $form = CategoryPrimaryForm::show($categoryprimary, $this->translator);
-                $parameters = [
-                    'title' => $this->translator->translate('edit'),
-                    'actionName' => 'categoryprimary/edit',
-                    'actionArguments' => ['id' => $id],
-                    'errors' => [],
-                    'form' => $form,
-                    'category_primaries' => $categoryPrimaryRepository->findAllPreloaded(),
-                ];
-                if ($request->getMethod() === Method::POST) {
-                    $body = $request->getParsedBody() ?? [];
-                    if (is_array($body)) {
-                        if ($formHydrator->populateFromPostAndValidate($form, $request)) {
-                            $codeError = $this->codeInUseError($categoryPrimaryRepository, $body, $id)
-                                ?? $this->saveUnlessCodeTaken($categoryprimary, $body);
-                            if (null === $codeError) {
-                                return $this->webService->getRedirectResponse('categoryprimary/index');
-                            }
-                            $parameters['codeError'] = $codeError;
-                        } else {
-                            $parameters['errors'] = $form->getValidationResult()->getErrorMessagesIndexedByProperty();
-                        }
-                        $parameters['form'] = $form;
-                    }
-                }
-                return $this->webViewRenderer->render('_form', $parameters);
-            }
+        $categoryprimary = $id
+            ? $this->categoryprimary($categoryPrimaryRepository, $id)
+            : null;
+        if (!$categoryprimary) {
+            return $this->webService->getRedirectResponse('categoryprimary/index');
         }
-        return $this->webService->getRedirectResponse('categoryprimary/index');
+        $form = CategoryPrimaryForm::show($categoryprimary, $this->translator);
+        $parameters = [
+            'title' => $this->translator->translate('edit'),
+            'actionName' => 'categoryprimary/edit',
+            'actionArguments' => ['id' => $id],
+            'errors' => [],
+            'form' => $form,
+            'category_primaries' => $categoryPrimaryRepository->findAllPreloaded(),
+        ];
+        if ($request->getMethod() === Method::POST) {
+            return $this->editPosted(
+                $request,
+                $formHydrator,
+                $categoryPrimaryRepository,
+                $categoryprimary,
+                $form,
+                $parameters,
+                $id,
+            );
+        }
+        return $this->webViewRenderer->render('_form', $parameters);
+    }
+
+    /**
+     * The edit form posted: save it and go to the list, or show the form again
+     * with what is wrong (validation errors, or a calendar code in use).
+     *
+     * @param array<string, mixed> $parameters the form's view parameters
+     */
+    private function editPosted(
+        Request $request,
+        FormHydrator $formHydrator,
+        CategoryPrimaryRepository $categoryPrimaryRepository,
+        CategoryPrimary $categoryprimary,
+        CategoryPrimaryForm $form,
+        array $parameters,
+        int $id,
+    ): Response {
+        $body = $request->getParsedBody() ?? [];
+        if (is_array($body)) {
+            if ($formHydrator->populateFromPostAndValidate($form, $request)) {
+                $codeError = $this->codeInUseError(
+                    $categoryPrimaryRepository,
+                    $body,
+                    $id
+                ) ?? $this->saveUnlessCodeTaken($categoryprimary, $body);
+                if (null === $codeError) {
+                    return $this->webService->getRedirectResponse(
+                        'categoryprimary/index'
+                    );
+                }
+                $parameters['codeError'] = $codeError;
+            } else {
+                $parameters['errors'] = $form->getValidationResult()
+                    ->getErrorMessagesIndexedByProperty();
+            }
+            $parameters['form'] = $form;
+        }
+        return $this->webViewRenderer->render('_form', $parameters);
     }
 
     /**

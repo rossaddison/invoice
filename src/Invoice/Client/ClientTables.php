@@ -141,9 +141,8 @@ final class ClientTables
     {
         $parsed = [];
         parse_str((string) parse_url($address, PHP_URL_QUERY), $parsed);
-        /** @var array<array-key, array|string> $query */
-        $query = $parsed;
-        return $query;
+        /** @var array<array-key, array|string> */
+        return $parsed;
     }
 
     /** The address bar's path, or the fallback when it has none. */

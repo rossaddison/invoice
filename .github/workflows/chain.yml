@@ -1,0 +1,124 @@
+name: Chain tests
+
+# The quote -> sales order -> invoice -> credit note chain, on the real
+# Cycle schema in in-memory SQLite (Tests/Testo/Invoice/Chain). The normal
+# build already runs it with each class's fixed seeds; this workflow adds
+# fresh random seeds every night so more quotes get tried over time, and
+# writes every known divergence to the job summary.
+#
+# A seed that fails is printed. Replay it locally with
+#   CHAIN_SEEDS=1234567 php vendor/bin/testo --path=Tests/Testo/Invoice/Chain
+
+on:
+  schedule:
+    # Every night at 04:00 UTC, clear of benchmark.yml (Mondays 02:00) and
+    # gateway-status.yml (Mondays 03:00).
+    - cron: '0 4 * * *'
+  workflow_dispatch:
+    inputs:
+      seeds:
+        description: 'Comma separated whole numbers, up to 10 digits each. Empty: the fixed seeds and 12 random ones. If given, only these run.'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: chain-tests
+  cancel-in-progress: false
+
+jobs:
+  chain:
+    name: Chain (${{ matrix.seeds }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Seeds typed into a manual run are the only thing that runs: the
+        # fixed leg is left out then. Scheduled runs always have both.
+        seeds: ${{ fromJSON(github.event.inputs.seeds && '["random"]' || '["fixed","random"]') }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Set up Composer GitHub auth
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: composer config --global --auth github-oauth.github.com "$GITHUB_TOKEN"
+
+      - name: Install PHP
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
+        with:
+          php-version: '8.4'
+          extensions: apcu, fileinfo, pdo, pdo_sqlite, intl, gd, openssl, dom, json, mbstring, curl, uopz, sodium, ctype
+          tools: composer:v2
+
+      - name: Determine composer cache directory
+        run: echo "COMPOSER_CACHE_DIR=$(composer config cache-dir)" >> $GITHUB_ENV
+
+      - name: Cache dependencies installed with composer
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ${{ env.COMPOSER_CACHE_DIR }}
+          key: php8.4-composer-${{ hashFiles('**/composer.json') }}
+          restore-keys: |
+            php8.4-composer-
+
+      - name: Install dependencies with composer
+        run: composer install --prefer-dist --no-interaction --no-progress --optimize-autoloader --ansi
+
+      - name: Choose the seeds
+        env:
+          REQUESTED: ${{ github.event.inputs.seeds }}
+        run: |
+          if [ "${{ matrix.seeds }}" = "random" ]; then
+            if [ -n "$REQUESTED" ]; then
+              # Whole numbers only: anything else (a typo, or a second line
+              # that could set another variable) stops the run.
+              if ! [[ "$REQUESTED" =~ ^[0-9]{1,10}(,[0-9]{1,10})*$ ]]; then
+                echo "::error::seeds must be comma separated whole numbers of at most 10 digits"
+                exit 1
+              fi
+              echo "CHAIN_SEEDS=$REQUESTED" >> "$GITHUB_ENV"
+            else
+              echo "CHAIN_SEEDS=$(shuf -i 1000-2147483647 -n 12 | paste -sd,)" >> "$GITHUB_ENV"
+            fi
+          fi
+
+      - name: Run the chain tests
+        run: |
+          echo "Seeds: ${CHAIN_SEEDS:-fixed seeds per test class}"
+          set -o pipefail
+          php -d memory_limit=512M vendor/bin/testo --no-progress --path=Tests/Testo/Invoice/Chain 2>&1 | tee chain.log
+
+      - name: Summarise
+        if: always()
+        run: |
+          # Testo colours its output; the summary page shows those codes as junk.
+          sed 's/\x1b\[[0-9;]*m//g' chain.log > chain.clean.log || true
+          grep -a 'Known divergence' chain.clean.log \
+            | sed 's/^::warning title=Known divergence:://' \
+            | sort -u > divergences.txt || true
+          {
+            echo "### Chain tests (${{ matrix.seeds }})"
+            echo
+            echo "Seeds: \`${CHAIN_SEEDS:-fixed seeds per test class}\`"
+            echo
+            echo "Known divergences: $(wc -l < divergences.txt)"
+            echo
+            echo '```'
+            grep -a -E 'Total|passed|failed' chain.clean.log || true
+            echo '```'
+            echo
+            echo '<details><summary>Known divergences</summary>'
+            echo
+            if [ "$(wc -l < divergences.txt)" -gt 200 ]; then
+              echo "Showing the first 200 of $(wc -l < divergences.txt)."
+              echo
+            fi
+            echo '```'
+            head -200 divergences.txt
+            echo '```'
+            echo '</details>'
+          } >> "$GITHUB_STEP_SUMMARY"
