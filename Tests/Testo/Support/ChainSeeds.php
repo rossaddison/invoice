@@ -20,7 +20,7 @@ final class ChainSeeds
 {
     private const string VARIABLE = 'CHAIN_SEEDS';
 
-    /** Ten digits always fit an integer, so no seed is silently capped. */
+    /** Cheap length guard; the PHP_INT_MAX check below covers 32-bit PHP. */
     private const int MAX_DIGITS = 10;
 
     /**
@@ -53,11 +53,18 @@ final class ChainSeeds
         $seeds = [];
         foreach (explode(',', $text) as $part) {
             $part = trim($part);
-            if (!ctype_digit($part) || strlen($part) > self::MAX_DIGITS) {
+            if (!self::isSeed($part)) {
                 return $fixed;
             }
             $seeds[] = (int) $part;
         }
         return $seeds;
+    }
+
+    private static function isSeed(string $part): bool
+    {
+        return ctype_digit($part)
+            && strlen($part) <= self::MAX_DIGITS
+            && (float) $part <= (float) PHP_INT_MAX;
     }
 }
