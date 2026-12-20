@@ -25,6 +25,49 @@ final class Stage3InvoiceTest
 
     private const array SEEDS = [1, 2, 3, 4, 5, 6];
 
+    public function invoiceItemsAreTheSalesOrderItems(): void
+    {
+        $found = [];
+        foreach (self::SEEDS as $seed) {
+            $run = (new ChainRun($seed))->stageQuote()->stageSalesOrder()
+                ->stageInvoice();
+            $world = $run->world();
+            $order = $world->rows(
+                'SELECT quantity, price, discount_amount, tax_rate_id '
+                . 'FROM sales_order_item WHERE sales_order_id = '
+                . $run->soId . ' ORDER BY id',
+            );
+            $invoice = $world->rows(
+                'SELECT quantity, price, discount_amount, tax_rate_id '
+                . 'FROM inv_item WHERE inv_id = ' . $run->invId
+                . ' ORDER BY id',
+            );
+            if (count($order) !== count($invoice)) {
+                $found[] = sprintf(
+                    'seed %d: %d order items, %d invoice items',
+                    $seed,
+                    count($order),
+                    count($invoice),
+                );
+                continue;
+            }
+            foreach ($order as $at => $row) {
+                foreach (array_keys($row) as $column) {
+                    if (abs((float) $row[$column]
+                        - (float) $invoice[$at][$column]) > self::PENNY) {
+                        $found[] = sprintf(
+                            'seed %d item %d %s differs',
+                            $seed,
+                            $at + 1,
+                            (string) $column,
+                        );
+                    }
+                }
+            }
+        }
+        Assert::same([], $found);
+    }
+
     public function invoiceItemsMatchTheInvoiceItemRule(): void
     {
         $found = [];

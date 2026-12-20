@@ -91,19 +91,34 @@ final class Stage4CreditNoteTest
             $world = $run->world();
             $sql = 'SELECT amount, vat_or_tax FROM %s WHERE %s = %d '
                 . 'ORDER BY id';
-            $pairs = [
-                ['inv_allowance_charge', 'inv_id'],
-                ['inv_item_allowance_charge', 'inv_id'],
-            ];
-            foreach ($pairs as [$table, $column]) {
+            $pairs = [['inv_allowance_charge', 'inv_id',
+                $run->invId, $run->creditId]];
+            $invoiceItems = $world->rows(
+                'SELECT id FROM inv_item WHERE inv_id = ' . $run->invId
+                . ' ORDER BY id',
+            );
+            $creditItems = $world->rows(
+                'SELECT id FROM inv_item WHERE inv_id = ' . $run->creditId
+                . ' ORDER BY id',
+            );
+            foreach ($invoiceItems as $at => $item) {
+                $pairs[] = ['inv_item_allowance_charge', 'inv_item_id',
+                    (int) $item['id'], (int) ($creditItems[$at]['id'] ?? 0)];
+            }
+            foreach ($pairs as [$table, $column, $invoiceId, $creditId]) {
                 $invoice = $world->rows(
-                    sprintf($sql, $table, $column, $run->invId),
+                    sprintf($sql, $table, $column, $invoiceId),
                 );
                 $credit = $world->rows(
-                    sprintf($sql, $table, $column, $run->creditId),
+                    sprintf($sql, $table, $column, $creditId),
                 );
                 if (count($invoice) !== count($credit)) {
-                    $found[] = sprintf('seed %d %s count', $seed, $table);
+                    $found[] = sprintf(
+                        'seed %d %s %d count',
+                        $seed,
+                        $table,
+                        $invoiceId,
+                    );
                     continue;
                 }
                 foreach ($invoice as $at => $row) {
