@@ -1361,6 +1361,8 @@ final class InvItemServiceTest
         $e18->once()->andReturn(1.0);
         $e19 = $basisAmount->shouldReceive('getTotal');
         $e19->once()->andReturn(11.0);
+        $basisAmount->shouldReceive('getCharge')->once()->andReturn(4.0);
+        $basisAmount->shouldReceive('getAllowance')->once()->andReturn(2.0);
 
         /** @var InvItemAmount|null $capturedAmount */
         $capturedAmount = null;
@@ -1402,6 +1404,8 @@ final class InvItemServiceTest
         Assert::same(-10.0, $capturedAmount->getSubtotal());
         Assert::same(-2.0, $capturedAmount->getTaxTotal());
         Assert::same(-1.0, $capturedAmount->getDiscount());
+        Assert::same(-4.0, $capturedAmount->getCharge());
+        Assert::same(-2.0, $capturedAmount->getAllowance());
         Assert::same(-11.0, $capturedAmount->getTotal());
     }
 }

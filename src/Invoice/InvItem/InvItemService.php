@@ -613,6 +613,12 @@ final readonly class InvItemService
                 $new_item_amount->setDiscount(
                     ($basis_item_amount->getDiscount() ?? 0.00) * -1.00
                 );
+                $new_item_amount->setCharge(
+                    ($basis_item_amount->getCharge() ?? 0.00) * -1.00
+                );
+                $new_item_amount->setAllowance(
+                    ($basis_item_amount->getAllowance() ?? 0.00) * -1.00
+                );
                 $new_item_amount->setTotal(
                     ($basis_item_amount->getTotal() ?? 0.00) * -1.00
                 );
