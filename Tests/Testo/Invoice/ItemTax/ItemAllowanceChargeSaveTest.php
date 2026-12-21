@@ -47,8 +47,9 @@ use Yiisoft\Data\Cycle\Reader\EntityReader;
  * and allowance (5, VAT 1.00) as ItemTaxFormulasTest.
  *
  * Adding gives the figure on paper (37.00), and so does editing or deleting
- * on a quote with VAT on. Editing on an invoice gives 38.00 with VAT on and
- * 37.00 with VAT off; that records a known fault, not an endorsement. See
+ * on a quote, with VAT registration on or off. Editing on an invoice gives
+ * 38.00 with VAT on and 37.00 with VAT off; that records a known fault, not
+ * an endorsement. See
  * docs/QUOTE_ITEM_TAX_AND_EARLY_SETTLEMENT_DECEMBER_2026.md.
  */
 #[Test]
@@ -104,16 +105,18 @@ final class ItemAllowanceChargeSaveTest
         bool $edit,
         string $vat,
         bool $editAllowance = false,
+        float $chargeVat = 2.0,
+        float $allowanceVat = 1.0,
     ): array
     {
         $charge = new QuoteItemAllowanceCharge();
         $charge->setAllowanceCharge(new AllowanceCharge(identifier: true));
         $charge->setAmount(10.0);
-        $charge->setVatOrTax(2.0);
+        $charge->setVatOrTax($chargeVat);
         $allowance = new QuoteItemAllowanceCharge();
         $allowance->setAllowanceCharge(new AllowanceCharge(identifier: false));
         $allowance->setAmount(5.0);
-        $allowance->setVatOrTax(1.0);
+        $allowance->setVatOrTax($allowanceVat);
 
         $item = new QuoteItem();
         $item->setQuantity(2.0);
@@ -169,7 +172,7 @@ final class ItemAllowanceChargeSaveTest
             ]);
             $method = new \ReflectionMethod($class, 'performEditSave');
             $edited = $editAllowance ? $allowance : $charge;
-            $vatOrTax = $editAllowance ? 1.0 : 2.0;
+            $vatOrTax = $editAllowance ? $allowanceVat : $chargeVat;
             $method->invoke($controller, $edited, [], $vatOrTax, 1, 7, $deps);
         } else {
             $deps = TypedMock::build(QiacAddDeps::class, [
@@ -285,9 +288,10 @@ final class ItemAllowanceChargeSaveTest
         Assert::same([205.0, 37.0, 222.0], $this->quote(true, '1'));
     }
 
-    public function editingOnAQuoteItemAddsNoVatWithVatOff(): void
+    public function editingOnAQuoteItemGivesTheSameFigureWithVatOff(): void
     {
-        // (205 - 20) x 20% = 37, and no charge/allowance VAT with VAT off.
+        // The setting makes no difference to the quote: (200 - 20) x 20% = 36,
+        // +2 -1 = 37, as when the charge was added.
         Assert::same([205.0, 37.0, 222.0], $this->quote(true, '0'));
     }
 
@@ -296,9 +300,23 @@ final class ItemAllowanceChargeSaveTest
         Assert::same([205.0, 37.0, 222.0], $this->quote(true, '1', true));
     }
 
-    public function editingAnAllowanceOnAQuoteItemAddsNoVatWithVatOff(): void
+    public function editingAnAllowanceOnAQuoteGivesTheSameWithVatOff(): void
     {
         Assert::same([205.0, 37.0, 222.0], $this->quote(true, '0', true));
+    }
+
+    public function editingAQuoteItemTaxesAChargeAtItsOwnRate(): void
+    {
+        // A charge of 10 at 5% (VAT 0.50) and an allowance of 5 at 5% (0.25)
+        // on a 20% item: (200 - 20) x 20% + 0.50 - 0.25 = 36.25, VAT on or off.
+        Assert::same(
+            [205.0, 36.25, 221.25],
+            $this->quote(true, '1', false, 0.5, 0.25),
+        );
+        Assert::same(
+            [205.0, 36.25, 221.25],
+            $this->quote(true, '0', false, 0.5, 0.25),
+        );
     }
 
     public function deletingAnAllowanceTaxesTheRemainingChargeOnce(): void

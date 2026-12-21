@@ -167,4 +167,83 @@ final class Stage2SalesOrderTest
         }
         Assert::same([], $found);
     }
+
+    public function salesOrderDocumentTaxOnItemTaxIsWorkedOutAgain(): void
+    {
+        $found = [];
+        foreach (ChainSeeds::from(self::SEEDS) as $seed) {
+            $run = (new ChainRun($seed))->stageQuote();
+            $world = $run->world();
+            $rate = $world->row(
+                'SELECT id, tax_rate_percent AS pct FROM tax_rate '
+                . 'WHERE tax_rate_percent = 20 LIMIT 1',
+            );
+            $quote = $world->row(
+                'SELECT item_subtotal, item_tax_total, tax_total, total '
+                . 'FROM quote_amount WHERE quote_id = ' . $run->quoteId,
+            );
+            // A quote saved under the old item tax rule, with a document tax
+            // rate that includes item tax: its item tax is 1.00 too high, and
+            // the rate's amount and the header were worked out on that.
+            $staleItemTax = (float) $quote['item_tax_total'] + 1.0;
+            $staleRow = ((float) $quote['item_subtotal'] + $staleItemTax) * 0.20;
+            $world->execute(
+                'INSERT INTO quote_tax_rate (quote_id, tax_rate_id, '
+                . 'include_item_tax, quote_tax_rate_amount) VALUES ('
+                . $run->quoteId . ', ' . (int) $rate['id'] . ', 1, '
+                . $staleRow . ')',
+            );
+            $world->execute(
+                'UPDATE quote_amount SET item_tax_total = ' . $staleItemTax
+                . ', tax_total = ' . $staleRow . ', total = '
+                . ((float) $quote['total'] + 1.0 + $staleRow)
+                . ' WHERE quote_id = ' . $run->quoteId,
+            );
+            $run->stageSalesOrder();
+            $order = $world->row(
+                'SELECT item_subtotal, item_tax_total, tax_total, total '
+                . 'FROM sales_order_amount WHERE sales_order_id = '
+                . $run->soId,
+            );
+            $row = (float) ($world->row(
+                'SELECT sales_order_tax_rate_amount AS amount '
+                . 'FROM sales_order_tax_rate WHERE sales_order_id = '
+                . $run->soId,
+            )['amount'] ?? -1.0);
+            $want = ((float) $order['item_subtotal']
+                + (float) $order['item_tax_total']) * 0.20;
+            if (abs($row - $want) > self::PENNY) {
+                $found[] = sprintf(
+                    'seed %d tax rate row %.2f, rate on the items %.2f',
+                    $seed,
+                    $row,
+                    $want,
+                );
+            }
+            if (abs((float) $order['tax_total'] - $row) > self::PENNY) {
+                $found[] = sprintf(
+                    'seed %d header document tax %.2f, row %.2f',
+                    $seed,
+                    (float) $order['tax_total'],
+                    $row,
+                );
+            }
+            // The rest of the total is the quote's: subtotal and pack,
+            // handling and shipping are not touched by the tax change.
+            $keptWant = (float) $quote['total'] + 1.0 + $staleRow
+                - $staleItemTax - $staleRow;
+            $keptGot = (float) $order['total']
+                - (float) $order['item_tax_total']
+                - (float) $order['tax_total'];
+            if (abs($keptWant - $keptGot) > self::PENNY) {
+                $found[] = sprintf(
+                    'seed %d total less taxes: quote %.2f order %.2f',
+                    $seed,
+                    $keptWant,
+                    $keptGot,
+                );
+            }
+        }
+        Assert::same([], $found);
+    }
 }

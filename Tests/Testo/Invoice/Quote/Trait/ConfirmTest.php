@@ -35,6 +35,7 @@ use App\Invoice\SalesOrderCustom\SalesOrderCustomService as soCS;
 use App\Invoice\SalesOrderItemAllowanceCharge\SalesOrderItemAllowanceChargeRepository as ACSOIR;
 use App\Invoice\SalesOrderItemAmount\SalesOrderItemAmountRepository as soIAR;
 use App\Invoice\SalesOrderItemAmount\SalesOrderItemAmountService as soIAS;
+use App\Invoice\SalesOrderTaxRate\SalesOrderTaxRateRepository as SOTRR;
 use App\Invoice\SalesOrderItem\SalesOrderItemService as soIS;
 use App\Invoice\SalesOrderTaxRate\SalesOrderTaxRateService as soTRS;
 use App\Invoice\Setting\SettingRepository;
@@ -314,7 +315,19 @@ final class ConfirmTest
             ->andReturn(18.0);
         /** @var soIAS&m\MockInterface $soiaS */
         $soiaS = m::mock(soIAS::class);
-        return new QuoteToSoTransferDeps($cfR, $soR, $acsoiR, $soiaR, $soiaS);
+        /** @var SOTRR&m\MockInterface $sotrR */
+        $sotrR = m::mock(SOTRR::class);
+        // No document tax rates on this sales order.
+        $sotrR->shouldReceive('repoSalesOrderquery')
+            ->andReturn($this->entityReaderOf([]));
+        return new QuoteToSoTransferDeps(
+            $cfR,
+            $soR,
+            $acsoiR,
+            $soiaR,
+            $soiaS,
+            $sotrR,
+        );
     }
 
     private function makeUnusedFactory(): DataResponseFactoryInterface
@@ -560,15 +573,11 @@ final class ConfirmTest
         $soAmount = m::mock(SalesOrderAmount::class);
         $soAmount->shouldReceive('setSalesOrderId')->once()->with(42);
         $soAmount->shouldReceive('setItemSubtotal')->once()->with(100.0);
-        $soAmount->shouldReceive('getItemTaxTotal')->andReturn(20.0);
-        $soAmount->shouldReceive('getTotal')->andReturn(120.0);
-        // Copied from the quote, then taken from the sales order's items.
-        $soAmount->shouldReceive('setItemTaxTotal')->once()->with(20.0);
+        // The header's item tax comes from the sales order's items.
         $soAmount->shouldReceive('setItemTaxTotal')->once()->with(18.0);
         $soAmount->shouldReceive('setPackhandleshipTotal')->once()->with(0.0);
         $soAmount->shouldReceive('setPackhandleshipTax')->once()->with(0.0);
         $soAmount->shouldReceive('setTaxTotal')->once()->with(0.0);
-        $soAmount->shouldReceive('setTotal')->once()->with(120.0);
         // 120.00 less the 2.00 the items' tax came to under the quote's.
         $soAmount->shouldReceive('setTotal')->once()->with(118.0);
 
