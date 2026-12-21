@@ -93,6 +93,7 @@ final class ChainWorld
             }
         }
         $this->instances[ORM::class] = $this->orm;
+        $this->instances[DatabaseManager::class] = $this->dbal;
         $this->instances[self::class] = $this;
     }
 
@@ -176,7 +177,7 @@ final class ChainWorld
         }
         $this->instances = array_intersect_key(
             $this->instances,
-            [ORM::class => 1, self::class => 1],
+            [ORM::class => 1, DatabaseManager::class => 1, self::class => 1],
         );
         $this->reset();
     }

@@ -3462,6 +3462,9 @@ prior to importing and no existing documents e.g. Invoices.',
   'vat' => 'VAT',
   'vat.abbreviation' => 'VAT',
   'vat.break.down' => 'VAT Summary',
+  'vat.document.exists.no.non.vat' => 'This database already holds a VAT'
+    . ' document, so a document without VAT registration cannot be added.'
+    . ' Use a separate database.',
   'vat.id' => 'VAT ID',
   'vat.id.short' => 'VAT',
   'vat.invoice' => 'VAT INVOICE',

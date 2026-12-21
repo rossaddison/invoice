@@ -17,6 +17,7 @@ use App\User\UserRepository as UR;
 use Testo\Assert;
 use Testo\Test;
 use Tests\Testo\Support\TypedMock;
+use Tests\Testo\Support\VatModeGuards;
 
 /**
  * A quote belongs to the user assigned to its client. The guest menu, the emailed link and the guest checks all go by
@@ -71,7 +72,14 @@ final class QuoteOwnerFollowsClientTest
         $repository->shouldReceive('save')->once();
         $settings = TypedMock::of(SR::class);
 
-        $service = new QuoteService($repository, $clients, $groups, $users, TypedMock::of(QDS::class));
+        $service = new QuoteService(
+            $repository,
+            $clients,
+            $groups,
+            $users,
+            TypedMock::of(QDS::class),
+            VatModeGuards::allowing(),
+        );
 
         // status 2, not a draft, so no quote number is generated
         return $service->saveQuote($handedUser, $quote, $body + ['status_id' => 2], $settings, $groups);

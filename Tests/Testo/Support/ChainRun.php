@@ -98,6 +98,12 @@ final class ChainRun
         return $this->world;
     }
 
+    /** The run's user, who owns its client and documents. */
+    public function userId(): int
+    {
+        return $this->userId;
+    }
+
     /** The run's client, which is Peppol active. */
     public function clientId(): int
     {

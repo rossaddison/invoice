@@ -1,0 +1,57 @@
+# VAT and non-VAT documents in one database (December 2026)
+
+The settings page warns that VAT quotes and invoices belong on a separate
+database from non-VAT ones: with VAT registration no document tax is charged
+and some invoice items are flagged `belongs_to_vat_invoice`. Nothing enforced
+it. Now, once a VAT document exists, no document can be added without VAT
+registration.
+
+## The rule
+
+`App\Invoice\Setting\VatModeGuard`:
+
+- With `enable_vat_registration` = `1` every new document is allowed.
+- Otherwise (`0`, or not set) a new document is refused with a
+  `VatDocumentExistsException` when a VAT document exists.
+- A database that never held a VAT document is not affected, so it can still
+  move to VAT registration.
+
+A VAT document exists when either
+
+- the setting `vat_document_created` = `1`: left behind by the first quote,
+  sales order or invoice saved under VAT registration; or
+- any invoice item has `belongs_to_vat_invoice` = 1: how databases from before
+  that setting existed are recognised.
+
+## Where it is applied
+
+Each service asks the guard before saving a new document and tells it after:
+
+| Service | Methods |
+|---|---|
+| `QuoteService` | `saveQuote` |
+| `SalesOrderService` | `addSo`, `saveSo` |
+| `InvService` | `saveInv`, `copyInv`, `saveInvFromRecurring` |
+
+Only a new document (one without an id) is checked; saving an existing one
+never is. Quotes, sales orders and invoices made by conversion, copy,
+recurring and credit all go through these methods.
+
+## Not covered
+
+- Code that saves a document without the service: the AS4 invoice and order
+  imports, the demo seeders and the Peppol fixture command. (The API order
+  service saves its invoice through `InvService::saveInv`, so it is covered.)
+- The refusal is an exception. Its message is the translated
+  `vat.document.exists.no.non.vat`, but no controller turns it into a flash
+  message yet, so a user adding a document will see an error page.
+- A database that already holds both kinds is not repaired.
+
+## Tests
+
+`Tests/Testo/Invoice/Setting/VatModeGuardTest.php`: the rule with mocks, and
+on a database of its own (the real schema) a VAT quote saved through
+`QuoteService` leaves the marker, after which `QuoteService`,
+`SalesOrderService` and `InvService` all refuse a new document without VAT
+registration; a non-VAT database can still move to VAT; and a database with
+only flagged items is refused.
