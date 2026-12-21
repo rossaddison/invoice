@@ -431,7 +431,13 @@ trait QuoteToSo
             $itemSubtotal = $basis_quote->getItemSubtotal() ?? 0.00;
             $itemTax = $soiaR->repoItemTaxTotalForSalesOrder($copy_id);
             // Document taxes are only charged without VAT registration; with
-            // it the quote's header holds none, so leave the rows alone.
+            // it the quote's header holds none, so leave the rows alone. The
+            // test is exactly '0', as NumberHelper::calculateQuote() and
+            // calculateInv() have it: a setting that is absent counts as VAT
+            // registered there, so no header holds a document tax to refresh.
+            // The app warns that VAT and non-VAT use separate databases, so
+            // a quote was always calculated under the setting it converts
+            // under.
             $documentTaxChange = $this->sR->getSetting(
                 'enable_vat_registration'
             ) === '0' ? $this->refreshItemTaxRates(
