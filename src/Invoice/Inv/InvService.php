@@ -117,10 +117,13 @@ final readonly class InvService
         if (!$model->hasIdentity()) {
             $this->initNewInvFields($model, $s, $gR, $user, $array);
         }
-        $this->repository->save($model);
+        // Recorded before the save: if the save fails the database is only
+        // over-protected, whereas a saved document with no marker would let
+        // a non-VAT one in later.
         if (!$isUpdate) {
             $this->vatModeGuard->recordNewDocument();
         }
+        $this->repository->save($model);
         $this->recordAuditLog($model, $before, $beforePassword);
         return $model;
     }
@@ -432,8 +435,11 @@ final readonly class InvService
         $model->setContractId((int) $array['contract_id']);
         $model->setClientPoNumber((string) ($array['client_po_number'] ?? ''));
         $model->setClientPoPerson((string) ($array['client_po_person'] ?? ''));
-        $this->repository->save($model);
+        // Recorded before the save: if the save fails the database is only
+        // over-protected, whereas a saved document with no marker would let
+        // a non-VAT one in later.
         $this->vatModeGuard->recordNewDocument();
+        $this->repository->save($model);
         // copyInv()'s only real caller (MultipleCopy::copyInvToClient())
         // always passes a brand new Inv() -- see this method's own
         // "Follows Inv construct sequence" docblock above -- so this is
@@ -544,10 +550,13 @@ final readonly class InvService
             $model->setDateDue($s);
             $model->setDiscountAmount(0.00);
         }
-        $this->repository->save($model);
+        // Recorded before the save: if the save fails the database is only
+        // over-protected, whereas a saved document with no marker would let
+        // a non-VAT one in later.
         if (!$isUpdate) {
             $this->vatModeGuard->recordNewDocument();
         }
+        $this->repository->save($model);
         $this->recordAuditLog($model, $before, $beforePassword);
     }
 

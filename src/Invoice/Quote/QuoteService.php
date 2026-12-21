@@ -97,10 +97,13 @@ final readonly class QuoteService
         } elseif ($this->clientChanged($previousClientId, $array) && !isset($array['user_id'])) {
             $this->giveToUser($model, $user);
         }
-        $this->repository->save($model);
+        // Recorded before the save: if the save fails the database is only
+        // over-protected, whereas a saved document with no marker would let
+        // a non-VAT one in later.
         if ($isNew) {
             $this->vatModeGuard->recordNewDocument();
         }
+        $this->repository->save($model);
         return $model;
     }
 

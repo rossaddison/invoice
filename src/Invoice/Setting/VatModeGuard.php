@@ -18,7 +18,7 @@ use Yiisoft\Translator\TranslatorInterface;
  * so it can still move to VAT registration.
  *
  * Every new quote, sales order and invoice is saved through a service that
- * asks this guard first, and tells it afterwards. The first VAT document
+ * asks this guard first, and tells it just before the save. The first VAT document
  * saved leaves a setting behind; databases that held VAT invoices before
  * that setting existed are recognised by their flagged invoice items.
  */
@@ -42,7 +42,7 @@ final readonly class VatModeGuard
      */
     public function assertNewDocumentAllowed(): void
     {
-        if ($this->vatRegistered()) {
+        if (!$this->withoutVatRegistration()) {
             return;
         }
         if ($this->vatDocumentExists()) {
@@ -53,12 +53,13 @@ final readonly class VatModeGuard
     }
 
     /**
-     * Tell it after a new document has been saved: from now on this
-     * database holds a VAT document, if it was made under VAT registration.
+     * Tell it as a new document is saved, just before the save: from now on
+     * this database holds a VAT document, if it was made under VAT
+     * registration.
      */
     public function recordNewDocument(): void
     {
-        if (!$this->vatRegistered() || $this->markerSet()) {
+        if ($this->withoutVatRegistration() || $this->markerSet()) {
             return;
         }
         $setting = $this->settings->withKey(self::CREATED_SETTING)
@@ -68,9 +69,14 @@ final readonly class VatModeGuard
         $this->settings->setSetting(self::CREATED_SETTING, '1');
     }
 
-    private function vatRegistered(): bool
+    /**
+     * Only an explicit '0' is without VAT registration, as NumberHelper has
+     * it: a setting that is not set counts as VAT registered there (no
+     * document taxes), so a document saved then is a VAT document here too.
+     */
+    private function withoutVatRegistration(): bool
     {
-        return $this->settings->getSetting(self::VAT_SETTING) === '1';
+        return $this->settings->getSetting(self::VAT_SETTING) === '0';
     }
 
     private function markerSet(): bool

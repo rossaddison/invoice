@@ -86,7 +86,6 @@ final class VatModeGuardTest
     public function withoutVatRegistrationAFreshDatabaseIsAllowed(): void
     {
         Assert::null($this->refused($this->guard('0', '', false)));
-        Assert::null($this->refused($this->guard('', '', false)));
     }
 
     public function withoutVatRegistrationARecordedVatDocumentRefuses(): void
@@ -107,19 +106,24 @@ final class VatModeGuardTest
         );
     }
 
-    public function aSettingThatIsNotSetIsNotVatRegistration(): void
+    public function aSettingThatIsNotSetIsVatRegisteredAsInTheTaxCalculations(): void
     {
-        Assert::same(
-            self::KEY,
-            $this->refused($this->guard('', '1', false)),
-        );
+        // NumberHelper charges no document tax unless the setting is '0'.
+        Assert::null($this->refused($this->guard('', '1', true)));
     }
 
     public function theFirstVatDocumentRecordsThatOneExists(): void
     {
+        foreach (['1', ''] as $setting) {
+            $this->assertRecords($setting);
+        }
+    }
+
+    private function assertRecords(string $setting): void
+    {
         $settings = TypedMock::of(SettingRepository::class);
         $settings->shouldReceive('getSetting')
-            ->with(VatModeGuard::VAT_SETTING)->andReturn('1');
+            ->with(VatModeGuard::VAT_SETTING)->andReturn($setting);
         $settings->shouldReceive('getSetting')
             ->with(VatModeGuard::CREATED_SETTING)->andReturn('');
         $settings->shouldReceive('withKey')
@@ -132,13 +136,14 @@ final class VatModeGuardTest
         $settings->shouldReceive('setSetting')->once()
             ->with(VatModeGuard::CREATED_SETTING, '1');
 
-        $this->guard('1', '', false, $settings)->recordNewDocument();
+        $this->guard($setting, '', false, $settings)->recordNewDocument();
         Assert::true(true);
     }
 
     public function aDocumentWithoutVatOrAnAlreadyRecordedOneWritesNothing(): void
     {
-        foreach ([['0', ''], ['', ''], ['1', '1']] as [$setting, $marker]) {
+        $cases = [['0', ''], ['0', '1'], ['1', '1'], ['', '1']];
+        foreach ($cases as [$setting, $marker]) {
             $settings = TypedMock::of(SettingRepository::class);
             $settings->shouldReceive('getSetting')
                 ->with(VatModeGuard::VAT_SETTING)->andReturn($setting);
@@ -152,136 +157,258 @@ final class VatModeGuardTest
     }
 
     /**
-     * @return array{
-     *     client_id: int,
-     *     group_id: int,
-     *     date_created: string
-     * }
+     * One new document through each entry point that saves one: the quote,
+     * the sales order (add and save), the invoice (save and copy) and the
+     * invoice from a recurring one. Each call loads what it needs afresh.
+     *
+     * @return array<string, \Closure(): void>
      */
-    private function quoteArray(ChainRun $run, ChainWorld $world): array
+    private function entryPoints(ChainWorld $world, ChainRun $run): array
     {
-        $group = $world->row('SELECT id FROM "group" ORDER BY id LIMIT 1');
+        $group = (int) $world->row(
+            'SELECT id FROM "group" ORDER BY id LIMIT 1',
+        )['id'];
+        $so = ['client_id' => $run->clientId(), 'group_id' => $group];
+        $inv = [
+            'client_id' => $run->clientId(), 'group_id' => $group,
+            'so_id' => 0, 'quote_id' => 0, 'status_id' => 1,
+            'is_read_only' => 0, 'password' => '', 'url_key' => 'key',
+            'date_created' => '2026-12-21', 'date_supplied' => '2026-12-21',
+            'date_tax_point' => '2026-12-21', 'stand_in_code' => '',
+            'time_created' => '10:00:00', 'discount_amount' => 0,
+            'terms' => 'terms', 'note' => '', 'document_description' => '',
+            'payment_method' => 0, 'creditinvoice_parent_id' => 0,
+            'delivery_id' => 0, 'delivery_location_id' => 0,
+            'postal_address_id' => 0, 'contract_id' => 0,
+            'client_po_number' => '', 'client_po_person' => '',
+        ];
+        $recurring = [
+            'date_created' => '21-12-2026', 'date_supplied' => '21-12-2026',
+            'date_tax_point' => '21-12-2026',
+        ] + $inv;
+        $user = function () use ($world, $run): User {
+            $world->reset();
+            return $world->load(User::class, $run->userId());
+        };
+        $orders = static fn (): SalesOrderService => $world
+            ->get(SalesOrderService::class);
+        $invoices = fn (): InvService => $this->invService($world);
+        $settings = static fn (): SettingRepository => $world
+            ->get(SettingRepository::class);
+        $groups = static fn (): GroupRepository => $world
+            ->get(GroupRepository::class);
         return [
-            'client_id' => $run->clientId(),
-            'group_id' => (int) $group['id'],
-            'date_created' => '2026-12-21',
+            'saveQuote' => function () use (
+                $world,
+                $user,
+                $settings,
+                $groups,
+                $run,
+                $group,
+            ): void {
+                $world->get(QuoteService::class)->saveQuote(
+                    $user(),
+                    new Quote(),
+                    [
+                        'client_id' => $run->clientId(),
+                        'group_id' => $group,
+                        'date_created' => '2026-12-21',
+                    ],
+                    $settings(),
+                    $groups(),
+                );
+            },
+            'addSo' => function () use ($orders, $user, $so): void {
+                $orders()->addSo(
+                    $user(),
+                    new SalesOrder(),
+                    $so + ['number' => 'SO-ADD'],
+                );
+            },
+            'saveSo' => function () use ($orders, $user, $so): void {
+                $orders()->saveSo(
+                    new SalesOrder(),
+                    $so + [
+                        'user_id' => $user()->reqId(),
+                        'status_id' => 1,
+                        'number' => 'SO-SAVE',
+                        'url_key' => 'so-save',
+                    ],
+                );
+            },
+            'saveInv' => function () use (
+                $invoices,
+                $user,
+                $settings,
+                $groups,
+                $inv,
+            ): void {
+                $invoices()->saveInv(
+                    $user(),
+                    new Inv(),
+                    $inv + ['number' => 'INV-SAVE'],
+                    $settings(),
+                    $groups(),
+                );
+            },
+            'copyInv' => function () use (
+                $invoices,
+                $user,
+                $settings,
+                $inv,
+            ): void {
+                $invoices()->copyInv(
+                    $user(),
+                    new Inv(),
+                    $inv + ['number' => 'INV-COPY'],
+                    $settings(),
+                );
+            },
+            'saveInvFromRecurring' => function () use (
+                $invoices,
+                $user,
+                $settings,
+                $recurring,
+            ): void {
+                $invoices()->saveInvFromRecurring(
+                    $user(),
+                    new Inv(),
+                    $recurring + ['number' => 'INV-RECUR'],
+                    $settings(),
+                );
+            },
         ];
-    }
-
-    private function saveNewQuote(ChainWorld $world, ChainRun $run): void
-    {
-        $world->reset();
-        $world->get(QuoteService::class)->saveQuote(
-            $world->load(User::class, $run->userId()),
-            new Quote(),
-            $this->quoteArray($run, $world),
-            $world->get(SettingRepository::class),
-            $world->get(GroupRepository::class),
-        );
-    }
-
-    /**
-     * @return array<string, string>
-     */
-    private function attempts(ChainWorld $world, ChainRun $run): array
-    {
-        $user = $world->load(User::class, $run->userId());
-        $settings = $world->get(SettingRepository::class);
-        $groups = $world->get(GroupRepository::class);
-        $attempts = [
-            'quote' => static fn (): Quote => $world->get(QuoteService::class)
-                ->saveQuote($user, new Quote(), [], $settings, $groups),
-            'sales order' => static fn (): SalesOrder => $world
-                ->get(SalesOrderService::class)
-                ->saveSo(new SalesOrder(), []),
-            'invoice' => fn (): Inv => $this->invService($world)
-                ->saveInv($user, new Inv(), [], $settings, $groups),
-        ];
-        $outcome = [];
-        foreach ($attempts as $document => $attempt) {
-            try {
-                $attempt();
-                $outcome[$document] = 'saved';
-            } catch (VatDocumentExistsException $e) {
-                $outcome[$document] = $e->getMessage();
-            }
-        }
-        return $outcome;
     }
 
     private function invService(ChainWorld $world): InvService
     {
+        $users = TypedMock::of(UserService::class);
+        $users->shouldReceive('getUser')->andReturnNull();
+        $audit = TypedMock::of(InvAuditLogRepository::class);
+        $audit->shouldReceive('save');
         return new InvService(
             $world->get(InvRepository::class),
             TypedMock::of(TranslatorInterface::class),
             $world->get(ClientRepository::class),
             $world->get(GroupRepository::class),
             $world->dbal,
-            TypedMock::of(UserService::class),
-            TypedMock::of(InvAuditLogRepository::class),
+            $users,
+            $audit,
             new InvAuditFieldDiffer(),
             $world->get(VatModeGuard::class),
         );
     }
 
-    /** @return array<string, string> */
-    private function allRefused(): array
+    private function marker(ChainWorld $world): string
     {
-        return [
-            'quote' => self::KEY,
-            'sales order' => self::KEY,
-            'invoice' => self::KEY,
-        ];
+        return $world->get(SettingRepository::class)
+            ->getSetting(VatModeGuard::CREATED_SETTING);
     }
 
-    public function aVatQuoteMakesTheServicesRefuseANonVatDocument(): void
+    /**
+     * A database of its own, set up with a client and a group.
+     *
+     * @return array{ChainWorld, ChainRun}
+     */
+    private function database(?string $vat): array
     {
-        // A database of its own: no other test's documents may be in it.
         $world = new ChainWorld();
-        $run = (new ChainRun(1, $world, '1'))->stageQuote();
-        $settings = $world->get(SettingRepository::class);
-        Assert::same('', $settings->getSetting(VatModeGuard::CREATED_SETTING));
+        $run = (new ChainRun(1, $world, $vat))->stageQuote();
+        $world->useSetting('date_format', 'd-m-Y');
+        return [$world, $run];
+    }
 
-        $this->saveNewQuote($world, $run);
-
-        Assert::same(
-            '1',
-            $world->get(SettingRepository::class)
-                ->getSetting(VatModeGuard::CREATED_SETTING),
-        );
+    public function everyEntryPointRefusesNonVatOnceAVatDocumentExists(): void
+    {
+        [$world, $run] = $this->database('1');
+        $world->useSetting(VatModeGuard::CREATED_SETTING, '1');
         $world->useSetting(VatModeGuard::VAT_SETTING, '0');
-        Assert::same(
-            '1',
-            $world->get(SettingRepository::class)
-                ->getSetting(VatModeGuard::CREATED_SETTING),
-        );
-        Assert::same(
-            $this->allRefused(),
-            $this->attempts($world, $run),
-        );
+
+        $outcome = [];
+        foreach ($this->entryPoints($world, $run) as $name => $save) {
+            try {
+                $save();
+                $outcome[$name] = 'saved';
+            } catch (VatDocumentExistsException $e) {
+                $outcome[$name] = $e->getMessage();
+            }
+        }
+        $expected = [];
+        foreach (array_keys($outcome) as $name) {
+            $expected[$name] = self::KEY;
+        }
+        Assert::same($expected, $outcome);
     }
 
-    public function aNonVatDatabaseCanStillMoveToVat(): void
+    public function everyEntryPointRecordsTheFirstVatDocument(): void
     {
-        $world = new ChainWorld();
-        $run = (new ChainRun(1, $world, '0'))->stageQuote();
+        [$world, $run] = $this->database('1');
+        $found = [];
+        foreach ($this->entryPoints($world, $run) as $name => $save) {
+            $world->useSetting(VatModeGuard::CREATED_SETTING, null);
+            if ($this->marker($world) !== '') {
+                $found[] = $name . ' started with a marker';
+            }
+            $save();
+            if ($this->marker($world) !== '1') {
+                $found[] = $name . ' left no marker';
+            }
+            // The marker is in the database, not only in memory.
+            $world->useSetting(VatModeGuard::VAT_SETTING, '1');
+            if ($this->marker($world) !== '1') {
+                $found[] = $name . ' marker was not stored';
+            }
+        }
+        Assert::same([], $found);
+    }
 
-        $this->saveNewQuote($world, $run);
-        Assert::same(
-            '',
-            $world->get(SettingRepository::class)
-                ->getSetting(VatModeGuard::CREATED_SETTING),
-        );
+    public function aNonVatDatabaseTakesDocumentsAndCanMoveToVat(): void
+    {
+        [$world, $run] = $this->database('0');
+        $entries = $this->entryPoints($world, $run);
+        $entries['saveQuote']();
+        Assert::same('', $this->marker($world));
 
-        // The first quote has no number yet; numbers are unique.
         $world->execute("UPDATE quote SET number = 'N1' WHERE number = ''");
         $world->useSetting(VatModeGuard::VAT_SETTING, '1');
-        $this->saveNewQuote($world, $run);
-        Assert::same(
-            '1',
-            $world->get(SettingRepository::class)
-                ->getSetting(VatModeGuard::CREATED_SETTING),
-        );
+        $this->entryPoints($world, $run)['addSo']();
+        Assert::same('1', $this->marker($world));
+    }
+
+    public function aSettingNotSetIsVatRegisteredSoItsDocumentIsMarked(): void
+    {
+        [$world, $run] = $this->database(null);
+        $this->entryPoints($world, $run)['saveQuote']();
+        Assert::same('1', $this->marker($world));
+
+        $world->useSetting(VatModeGuard::VAT_SETTING, '0');
+        $refused = null;
+        try {
+            $this->entryPoints($world, $run)['addSo']();
+        } catch (VatDocumentExistsException $e) {
+            $refused = $e->getMessage();
+        }
+        Assert::same(self::KEY, $refused);
+    }
+
+    public function aSaveThatFailsStillLeavesTheMarker(): void
+    {
+        [$world, $run] = $this->database('1');
+        $this->entryPoints($world, $run)['saveQuote']();
+        $world->useSetting(VatModeGuard::CREATED_SETTING, null);
+        Assert::same('', $this->marker($world));
+
+        // The same number again breaks the unique key when the quote is
+        // saved, which is after the marker: a database can only be
+        // over-protected, never left with a VAT document and no marker.
+        $failed = false;
+        try {
+            $this->entryPoints($world, $run)['saveQuote']();
+        } catch (\Throwable) {
+            $failed = true;
+        }
+        Assert::true($failed);
+        Assert::same('1', $this->marker($world));
     }
 
     public function aDatabaseWithFlaggedVatItemsButNoMarkerRefuses(): void
@@ -296,11 +423,13 @@ final class VatModeGuardTest
         // flagged items.
         $world->execute('UPDATE inv_item SET belongs_to_vat_invoice = 1');
         Assert::true($items->repoVatItemExists());
-        Assert::same(
-            '',
-            $world->get(SettingRepository::class)
-                ->getSetting(VatModeGuard::CREATED_SETTING),
-        );
-        Assert::same($this->allRefused(), $this->attempts($world, $run));
+        Assert::same('', $this->marker($world));
+        $refused = null;
+        try {
+            $this->entryPoints($world, $run)['saveQuote']();
+        } catch (VatDocumentExistsException $e) {
+            $refused = $e->getMessage();
+        }
+        Assert::same(self::KEY, $refused);
     }
 }

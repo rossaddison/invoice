@@ -10,8 +10,11 @@ registration.
 
 `App\Invoice\Setting\VatModeGuard`:
 
-- With `enable_vat_registration` = `1` every new document is allowed.
-- Otherwise (`0`, or not set) a new document is refused with a
+- Only an explicit `0` in `enable_vat_registration` is "without VAT
+  registration", as `NumberHelper` has it (a setting that is not set charges no
+  document tax, so it counts as VAT registered). Anything else allows every
+  new document.
+- Without VAT registration a new document is refused with a
   `VatDocumentExistsException` when a VAT document exists.
 - A database that never held a VAT document is not affected, so it can still
   move to VAT registration.
@@ -25,7 +28,10 @@ A VAT document exists when either
 
 ## Where it is applied
 
-Each service asks the guard before saving a new document and tells it after:
+Each service asks the guard before saving a new document and tells it just
+before the save. The marker is therefore written first: a save that fails can
+only leave the database over-protected, never holding a VAT document with no
+marker.
 
 | Service | Methods |
 |---|---|
@@ -50,8 +56,8 @@ recurring and credit all go through these methods.
 ## Tests
 
 `Tests/Testo/Invoice/Setting/VatModeGuardTest.php`: the rule with mocks, and
-on a database of its own (the real schema) a VAT quote saved through
-`QuoteService` leaves the marker, after which `QuoteService`,
-`SalesOrderService` and `InvService` all refuse a new document without VAT
-registration; a non-VAT database can still move to VAT; and a database with
-only flagged items is refused.
+on databases of their own (the real schema) each of the six entry points
+records the first VAT document and, once a VAT document exists, refuses a new
+one without VAT registration. Also: a non-VAT database can still move to VAT;
+a setting that is not set counts as VAT; a save that fails still leaves the
+marker; and a database with only flagged items is refused.

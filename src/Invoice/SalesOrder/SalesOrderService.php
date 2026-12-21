@@ -126,10 +126,13 @@ final readonly class SalesOrderService
             $model->setStatusId(1);
             $model->setDateCreated(new \DateTimeImmutable('now'));
         }
-        $this->repository->save($model);
+        // Recorded before the save: if the save fails the database is only
+        // over-protected, whereas a saved document with no marker would let
+        // a non-VAT one in later.
         if ($isNew) {
             $this->vatModeGuard->recordNewDocument();
         }
+        $this->repository->save($model);
         return $model;
     }
 
@@ -196,10 +199,13 @@ final readonly class SalesOrderService
             }
         }
 
-        $this->repository->save($model);
+        // Recorded before the save: if the save fails the database is only
+        // over-protected, whereas a saved document with no marker would let
+        // a non-VAT one in later.
         if ($isNew) {
             $this->vatModeGuard->recordNewDocument();
         }
+        $this->repository->save($model);
         return $model;
     }
 
