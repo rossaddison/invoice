@@ -692,17 +692,18 @@ final class SalesOrderItemServiceTest
         $e2->once()->with(5)->andReturn(0);
         $soiar->shouldNotReceive('repoSalesOrderItemAmountquery');
 
-        // quantity 2.0 x price 10.0 = subtotal 20.0; +charge 3.0 -allowance 1.0
-        // = 22.0; discount 2.0 x 1.0 = 2.0; tax = (22.0 - 2.0) x 10% = 2.0;
-        // total = 22.0 - 2.0 + 2.0 = 22.0
+        // quantity 2.0 x price 10.0 = 20.0; +charge 3.0 -allowance 1.0 gives
+        // subtotal 22.0; discount 2.0 x 1.0 = 2.0; the charge and allowance
+        // carry no VAT, so tax = (20.0 - 2.0) x 10% = 1.8 on the item alone;
+        // total = 22.0 - 2.0 + 1.8 = 21.8
         $expectedArray = [
             'sales_order_item_id' => 5,
             'charge' => 3.0,
             'allowance' => 1.0,
             'discount' => 2.0,
             'subtotal' => 22.0,
-            'taxtotal' => 2.0,
-            'total' => 22.0,
+            'taxtotal' => 1.8,
+            'total' => 21.8,
         ];
 
         /** @var SoIAS&m\MockInterface $soias */

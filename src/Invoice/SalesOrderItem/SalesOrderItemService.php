@@ -335,21 +335,31 @@ final readonly class SalesOrderItemService
         // Fetch all allowance/charges for this item
         $all_charges = 0.00;
         $all_allowances = 0.00;
+        $adjustments_vat = 0.00;
         $acsois = $this->acsoiR->repoSalesOrderItemquery($sales_order_item_id);
         /** @var SalesOrderItemAllowanceCharge $acsoi */
         foreach ($acsois as $acsoi) {
             if ($acsoi->getAllowanceCharge()?->getIdentifier() == '1') {
                 $all_charges += (float) $acsoi->getAmount();
+                $adjustments_vat += (float) $acsoi->getVatOrTax();
             } else {
                 $all_allowances += (float) $acsoi->getAmount();
+                $adjustments_vat -= (float) $acsoi->getVatOrTax();
             }
         }
         $sopInvAc = $sub_total + $all_charges - $all_allowances;
         if (null !== $tax_rate_percentage) {
-            $tax_total = ($sopInvAc - $discount_total) * ($tax_rate_percentage / 100.00);
+            // Same rule as QuoteItemService and InvItemService: the item's
+            // rate applies to quantity x price less the discount only, and
+            // each charge or allowance adds its own VAT once. Taxing the
+            // charge-inclusive base disagreed with the quote whenever a
+            // charge's VAT was not the item rate times the charge.
+            $tax_total = ($sub_total - $discount_total)
+                * ($tax_rate_percentage / 100.00);
         } else {
             $tax_total = 0.00;
         }
+        $tax_total += $adjustments_vat;
         $soias_array['charge'] = $all_charges;
         $soias_array['allowance'] = $all_allowances;
         $soias_array['discount'] = $discount_total;

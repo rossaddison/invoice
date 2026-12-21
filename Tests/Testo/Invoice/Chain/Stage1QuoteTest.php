@@ -7,7 +7,6 @@ namespace Tests\Testo\Invoice\Chain;
 use Testo\Assert;
 use Testo\Test;
 use Tests\Testo\Support\ChainOracle;
-use Tests\Testo\Support\ChainQuoteRule;
 use Tests\Testo\Support\ChainRun;
 use Tests\Testo\Support\ChainSeeds;
 
@@ -16,9 +15,8 @@ use Tests\Testo\Support\ChainSeeds;
  *
  * A seeded random quote is built on the real schema (SQLite), then the
  * application's own calculators run. Every stored item amount and the quote
- * total are compared with what ChainOracle works out from the raw rows alone:
- * first by today's quote formula (must match), then by the invoice formula
- * (differences are reported as known divergence, they do not fail).
+ * total are compared with what ChainOracle works out from the raw rows alone,
+ * by the invoice item rule: the quote must agree with it to the penny.
  */
 #[Test]
 final class Stage1QuoteTest
@@ -30,11 +28,11 @@ final class Stage1QuoteTest
     /**
      * @return list<string> one line per figure that differs
      */
-    private function mismatches(int $seed, ChainQuoteRule $rule): array
+    private function mismatches(int $seed): array
     {
         $run = (new ChainRun($seed))->stageQuote();
         $world = $run->world();
-        $expected = ChainOracle::quote($world, $run->quoteId, $rule);
+        $expected = ChainOracle::quote($world, $run->quoteId);
         $found = [];
         foreach ($expected['items'] as $id => $want) {
             $got = $world->row(
@@ -77,44 +75,12 @@ final class Stage1QuoteTest
         return $found;
     }
 
-    public function quoteFiguresMatchTodaysQuoteFormula(): void
+    public function quoteFiguresMatchTheInvoiceFormula(): void
     {
         $found = [];
         foreach (ChainSeeds::from(self::SEEDS) as $seed) {
-            array_push(
-                $found,
-                ...$this->mismatches($seed, ChainQuoteRule::Current),
-            );
+            array_push($found, ...$this->mismatches($seed));
         }
         Assert::same([], $found);
-    }
-
-    public function quoteDivergenceFromTheInvoiceFormulaIsReported(): void
-    {
-        $found = [];
-        foreach (ChainSeeds::from(self::SEEDS) as $seed) {
-            array_push(
-                $found,
-                ...$this->mismatches($seed, ChainQuoteRule::Correct),
-            );
-        }
-        foreach ($found as $line) {
-            // Shown as a warning annotation by GitHub Actions.
-            fwrite(STDOUT, "::warning title=Known divergence::$line\n");
-        }
-        // The known double counting must show up in these seeds, or the
-        // reporting above has silently stopped working.
-        Assert::true(ChainSeeds::overridden() || $found !== []);
-        // Only tax and total differ between the two rules.
-        Assert::same(
-            [],
-            array_values(array_filter(
-                $found,
-                static fn (string $line): bool => preg_match(
-                    '/ (subtotal|discount|charge|allowance):/',
-                    $line,
-                ) === 1,
-            )),
-        );
     }
 }

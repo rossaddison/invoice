@@ -244,12 +244,15 @@ final class ChainRun
             $w->reset();
             $acId = $this->catalogueIds[$this->random->getInt(0, 3)];
             $ac = $w->load(AllowanceCharge::class, $acId);
+            // The VAT on a charge is not always the item's rate: it may be
+            // exempt (0%) or reduced (5%) while the item is on another rate.
+            $vatRate = [0.0, 0.05, 0.20][$this->random->getInt(0, 2)];
             $itemAc = new QuoteItemAllowanceCharge(
                 quote_id: $this->quoteId,
                 quote_item_id: $itemId,
                 allowance_charge_id: $acId,
                 amount: (float) $ac->getAmount(),
-                vat_or_tax: round((float) $ac->getAmount() * 0.20, 2),
+                vat_or_tax: round((float) $ac->getAmount() * $vatRate, 2),
             );
             $itemAc->setQuote($w->load(Quote::class, $this->quoteId));
             $itemAc->setQuoteItem($w->load(QuoteItem::class, $itemId));

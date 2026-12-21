@@ -148,7 +148,9 @@ final readonly class QuoteItemAllowanceChargeService
                 ?->getTaxRate()?->getTaxRatePercent();
             $qpIncAc = $quantity_price + $all_charges -
                 $all_allowances;
-            $current_tax_total = ($qpIncAc -
+            // The item rate applies to quantity x price less the discount
+            // only; the charges and allowances add their own VAT once.
+            $current_tax_total = ($quantity_price -
                 $current_discount_item_total)
                 * ($tax_percent ?? 0.00) / 100.00;
             $new_tax_total = $current_tax_total + $all_vat_or_tax;

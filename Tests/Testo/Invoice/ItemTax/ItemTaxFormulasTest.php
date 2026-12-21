@@ -111,14 +111,16 @@ final class ItemTaxFormulasTest
         return [$charge, $allowance];
     }
 
-    private function soAcs(): array
+    private function soAcs(float $chargeVat, float $allowanceVat): array
     {
         $charge = new SalesOrderItemAllowanceCharge();
         $charge->setAllowanceCharge($this->ac(true));
         $charge->setAmount(10.0);
+        $charge->setVatOrTax($chargeVat);
         $allowance = new SalesOrderItemAllowanceCharge();
         $allowance->setAllowanceCharge($this->ac(false));
         $allowance->setAmount(5.0);
+        $allowance->setVatOrTax($allowanceVat);
         return [$charge, $allowance];
     }
 
@@ -228,13 +230,18 @@ final class ItemTaxFormulasTest
     }
 
     /** @return array{subtotal: float, taxtotal: float, total: float} */
-    private function salesOrderItem(): array
+    private function salesOrderItem(
+        float $chargeVat,
+        float $allowanceVat,
+    ): array
     {
         $acsoiR = TypedMock::of(
             SalesOrderItemAllowanceChargeRepository::class
         );
         $acsoiR->shouldReceive('repoSalesOrderItemquery')
-            ->andReturn($this->reader($this->soAcs()));
+            ->andReturn(
+                $this->reader($this->soAcs($chargeVat, $allowanceVat))
+            );
         $service = (new ReflectionClass(SalesOrderItemService::class))
             ->newInstanceWithoutConstructor();
         $prop = new \ReflectionProperty(
@@ -268,14 +275,14 @@ final class ItemTaxFormulasTest
         return $this->figures($captured);
     }
 
-    public function quoteItemSaveCountsAllowanceAndChargeVatTwice(): void
+    public function quoteItemServiceTaxesTheItemThenAddsEachVatOnce(): void
     {
         $row = $this->quoteItem(2.0, 1.0);
 
         Assert::same(205.0, $row['subtotal']);
-        // (205 - 20) x 20% = 37, then +2 -1 again: 38. Should be 37.
-        Assert::same(38.0, $row['taxtotal']);
-        Assert::same(223.0, $row['total']);
+        // (200 - 20) x 20% = 36, +2 -1 = 37, as the invoice item service.
+        Assert::same(37.0, $row['taxtotal']);
+        Assert::same(222.0, $row['total']);
     }
 
     public function invoiceItemServiceTaxesTheItemThenAddsEachVatOnce(): void
@@ -308,28 +315,33 @@ final class ItemTaxFormulasTest
         Assert::same(222.0, $row['total']);
     }
 
-    public function salesOrderItemTaxesTheChargeInclusiveSubtotal(): void
+    public function salesOrderItemTaxesTheItemThenAddsEachVatOnce(): void
     {
-        $row = $this->salesOrderItem();
+        $row = $this->salesOrderItem(2.0, 1.0);
 
         Assert::same(205.0, $row['subtotal']);
-        // (205 - 20) x 20% = 37. Equal to the paper figure here only because
-        // the charge and allowance share the item's rate.
+        // (200 - 20) x 20% = 36, +2 -1 = 37, as the quote and the invoice.
         Assert::same(37.0, $row['taxtotal']);
         Assert::same(222.0, $row['total']);
     }
 
-    public function salesOrderAndInvoiceDivergeWhenTheChargeRateDiffers(): void
+    public function salesOrderQuoteAndInvoiceAgreeWhenTheChargeRateDiffers(): void
     {
         // A charge and an allowance on a 5% rate while the item is on 20%:
         // VAT 0.50 on the charge of 10 and 0.25 on the allowance of 5.
-        $invoice = $this->invItemService(0.5, 0.25);
+        // (200 - 20) x 20% + 0.50 - 0.25 = 36.25 on every document.
+        Assert::same(36.25, $this->invItemService(0.5, 0.25)['taxtotal']);
+        Assert::same(36.25, $this->quoteItem(0.5, 0.25)['taxtotal']);
+        Assert::same(36.25, $this->salesOrderItem(0.5, 0.25)['taxtotal']);
+    }
 
-        // The invoice service taxes the item, then adds each one's own VAT:
-        // (200 - 20) x 20% + 0.50 - 0.25 = 36.25.
-        Assert::same(36.25, $invoice['taxtotal']);
-        // The sales order service taxes the charge-inclusive subtotal at the
-        // item's 20% whatever rate the charge carries: (205 - 20) x 20% = 37.
-        Assert::same(37.0, $this->salesOrderItem()['taxtotal']);
+    public function salesOrderKeepsAnExemptChargeUntaxed(): void
+    {
+        // A charge of 10 carrying no VAT of its own: the item's rate applies
+        // to the item only, so the tax is (200 - 20) x 20% = 36, not 38.
+        $row = $this->salesOrderItem(0.0, 0.0);
+
+        Assert::same(36.0, $row['taxtotal']);
+        Assert::same(36.0, $this->quoteItem(0.0, 0.0)['taxtotal']);
     }
 }

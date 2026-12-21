@@ -16,8 +16,7 @@ use Tests\Testo\Support\ChainSeeds;
  * Every invoice item amount must equal what the invoice item rule gives
  * from the raw rows. The invoice header is copied from the sales order
  * (which was copied from the quote, unrecalculated), so it must equal the
- * sales order header; where that differs from the invoice rule it is
- * reported as known divergence, not failed.
+ * sales order header, and the invoice rule's total as well.
  */
 #[Test]
 final class Stage3InvoiceTest
@@ -214,7 +213,7 @@ final class Stage3InvoiceTest
         Assert::same([], $found);
     }
 
-    public function invoiceHeaderDivergenceFromTheInvoiceRuleIsReported(): void
+    public function invoiceHeaderMatchesTheInvoiceRule(): void
     {
         $found = [];
         foreach (ChainSeeds::from(self::SEEDS) as $seed) {
@@ -235,9 +234,6 @@ final class Stage3InvoiceTest
                 );
             }
         }
-        foreach ($found as $line) {
-            fwrite(STDOUT, "::warning title=Known divergence::$line\n");
-        }
-        Assert::true(ChainSeeds::overridden() || $found !== []);
+        Assert::same([], $found);
     }
 }

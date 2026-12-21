@@ -109,6 +109,16 @@ final class ChainWorld
     }
 
     /**
+     * Run a statement that changes rows, to set a scene a test needs.
+     *
+     * @param non-empty-string $sql
+     */
+    public function execute(string $sql): void
+    {
+        $this->dbal->database()->execute($sql);
+    }
+
+    /**
      * @param non-empty-string $sql
      * @return array<array-key, mixed>
      */

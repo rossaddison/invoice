@@ -103,4 +103,22 @@ final class SalesOrderItemAmountRepository extends Select\Repository
                       ->where(['sales_order_item_id' => $sales_order_item_id]);
         return $query->count();
     }
+    /**
+     * The tax the sales order's items add up to.
+     */
+    public function repoItemTaxTotalForSalesOrder(int $sales_order_id): float
+    {
+        $tax = 0.00;
+        $query = $this->select()
+                      ->load(['sales_order_item'])
+                      ->where([
+                          'sales_order_item.sales_order_id' => $sales_order_id,
+                      ]);
+        /** @var list<SalesOrderItemAmount> $amounts */
+        $amounts = $query->fetchAll();
+        foreach ($amounts as $amount) {
+            $tax += $amount->getTaxTotal() ?? 0.00;
+        }
+        return $tax;
+    }
 }

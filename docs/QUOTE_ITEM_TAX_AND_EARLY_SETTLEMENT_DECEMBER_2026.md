@@ -136,7 +136,31 @@ That pull request changes `QuoteItemService::saveQuoteItemAmount()` to the
 correct rule. The tests show it would fix only one of several wrong paths:
 the quote's charge edit and the whole invoice VAT-on edit still give 38.00. It
 would also change the stored total of any quote with allowances or charges the
-next time an item is saved. It should not be merged as it stands.
+next time an item is saved. It was put on hold for that reason.
+
+**Update.** It was brought back so that the chain test (Tests/Testo/Invoice/
+Chain) stops reporting the quote as a known divergence. With it, a quote item
+saved through `QuoteItemService` gives 37.00 on the item above, as the invoice
+does, and the chain tests require the quote and the invoice to agree with the
+invoice item rule to the penny. The quote's charge or allowance edit
+(`performEditSave()`) and delete use the same rule, so an item no longer jumps
+from 37.00 to 38.00 when a charge is edited. The edit gives the same figure
+whether VAT registration is on or off, as the add path already did: a charge
+stores its own VAT at its own rate whatever the setting. The sales order item service, which recalculates each item on
+conversion, now uses it too: it used to tax the charge-inclusive base with no
+charge VAT, which only agreed with the quote when a charge's VAT was exactly the
+item rate times the charge (an exempt charge, or a 5% charge on a 20% item,
+gave a different sales order). Conversion also takes the sales order header's
+item tax from the recalculated items instead of copying the quote's, and moves
+the total by the same difference, so converting a quote stored under the old
+rule gives a sales order whose header and items agree. Document tax rows that
+are charged on the item tax (include item tax) are worked out again from the
+recalculated figures, and the header tax total and total move with them; the
+rest of the quote's header is copied as before. The quote the customer was sent keeps its old
+figure, so the sales order can show less tax than that quote did. What this does
+not change, and the pinned tests still record: the invoice controller's VAT-on
+edit. Quotes already stored keep their figures until an item on them is saved
+again.
 
 ## Proposed way forward
 

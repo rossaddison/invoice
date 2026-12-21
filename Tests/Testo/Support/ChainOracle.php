@@ -31,14 +31,12 @@ final class ChainOracle
     public static function quote(
         ChainWorld $world,
         int $quoteId,
-        ChainQuoteRule $rule = ChainQuoteRule::Correct,
     ): array {
         return self::figures(
             $world,
             $quoteId,
             ['quote_item', 'quote_id', 'quote_item_allowance_charge'],
             ['quote_item_id', 'quote_allowance_charge'],
-            $rule,
         );
     }
 
@@ -64,7 +62,6 @@ final class ChainOracle
             $invId,
             ['inv_item', 'inv_id', 'inv_item_allowance_charge'],
             ['inv_item_id', 'inv_allowance_charge'],
-            ChainQuoteRule::Correct,
         );
     }
 
@@ -90,7 +87,6 @@ final class ChainOracle
         int $id,
         array $item,
         array $tables,
-        ChainQuoteRule $rule,
     ): array {
         [$itemTable, $owner, $itemAcTable] = $item;
         [$itemAcColumn, $docAcTable] = $tables;
@@ -113,10 +109,7 @@ final class ChainOracle
             $discount = (float) $row['quantity']
                 * (float) $row['discount_amount'];
             $subtotal = $base + $adjust['amount'];
-            $taxable = $rule === ChainQuoteRule::Current
-                ? $base - $discount + $adjust['amount']
-                : $base - $discount;
-            $tax = $taxable * (float) $row['pct'] / 100.0
+            $tax = ($base - $discount) * (float) $row['pct'] / 100.0
                 + $adjust['tax'];
             $total = $subtotal - $discount + $tax;
             $items[(int) $row['id']] = [

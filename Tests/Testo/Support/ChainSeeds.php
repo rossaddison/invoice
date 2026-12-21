@@ -33,15 +33,6 @@ final class ChainSeeds
     }
 
     /**
-     * True when CHAIN_SEEDS replaces the fixed lists. The fixed seeds are
-     * chosen so that known divergences appear; other seeds may have none.
-     */
-    public static function overridden(): bool
-    {
-        return [] !== self::parse(getenv(self::VARIABLE), []);
-    }
-
-    /**
      * @param list<int> $fixed
      * @return list<int>
      */

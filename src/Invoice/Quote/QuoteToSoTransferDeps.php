@@ -10,6 +10,7 @@ use App\Invoice\{
     SalesOrderItemAllowanceCharge\SalesOrderItemAllowanceChargeRepository as ACSOIR,
     SalesOrderItemAmount\SalesOrderItemAmountRepository as soIAR,
     SalesOrderItemAmount\SalesOrderItemAmountService as soIAS,
+    SalesOrderTaxRate\SalesOrderTaxRateRepository as SOTRR,
 };
 
 final class QuoteToSoTransferDeps
@@ -20,6 +21,7 @@ final class QuoteToSoTransferDeps
         public readonly ACSOIR $acsoiR,
         public readonly soIAR $soiaR,
         public readonly soIAS $soiaS,
+        public readonly SOTRR $sotrR,
     ) {
     }
 }

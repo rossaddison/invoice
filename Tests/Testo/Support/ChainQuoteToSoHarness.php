@@ -16,6 +16,8 @@ use App\Invoice\SalesOrderItem\SalesOrderItemService as SoItemService;
 use App\Invoice\SalesOrder\SalesOrderService;
 use App\Invoice\SalesOrderCustom\SalesOrderCustomService;
 use App\Invoice\SalesOrderTaxRate\SalesOrderTaxRateService;
+use App\Invoice\SalesOrderItemAmount\SalesOrderItemAmountRepository as SoItemAmountRepository;
+use App\Invoice\SalesOrderTaxRate\SalesOrderTaxRateRepository as SoTaxRateRepository;
 use App\Invoice\Setting\SettingRepository;
 use App\Invoice\UserClient\UserClientRepository as UCR;
 use App\Invoice\UserInv\UserInvRepository as UIR;
@@ -101,6 +103,12 @@ final class ChainQuoteToSoHarness extends BaseController
             $items,
             $transfer,
         );
+        $this->quoteToSoQuoteTaxRates(
+            $quoteId,
+            $soId,
+            $items->qtrR,
+            $hydrator,
+        );
         $this->quoteToSoQuoteAllowanceCharges(
             $quoteId,
             $soId,
@@ -116,6 +124,8 @@ final class ChainQuoteToSoHarness extends BaseController
             $soId,
             $this->world->get(\App\Invoice\QuoteAmount\QuoteAmountRepository::class),
             $this->world->get(\App\Invoice\SalesOrder\SalesOrderRepository::class),
+            $this->world->get(SoItemAmountRepository::class),
+            $this->world->get(SoTaxRateRepository::class),
         );
     }
 
