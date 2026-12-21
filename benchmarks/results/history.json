@@ -6822,6 +6822,287 @@
                     "its": 7
                 }
             }
+        },
+        {
+            "id": "2026-12-21T07:58:46+00:00",
+            "date": "2026-12-21",
+            "commit": "dbd9767",
+            "commit_message": "Update dependency @babel/core to v8.1.9 (#156)",
+            "branch": "main",
+            "php_version": "8.4.29",
+            "os": "Linux x86_64",
+            "results": {
+                "di::benchSingletonGet": {
+                    "mean_μs": 0.01717,
+                    "stdev_μs": 0.00039,
+                    "min_μs": 0.01682,
+                    "max_μs": 0.01793,
+                    "ops_per_sec": 58236370,
+                    "revs": 5000,
+                    "its": 7
+                },
+                "di::benchDeepChainGet": {
+                    "mean_μs": 0.02274,
+                    "stdev_μs": 0.00906,
+                    "min_μs": 0.01672,
+                    "max_μs": 0.04079,
+                    "ops_per_sec": 43976611,
+                    "revs": 5000,
+                    "its": 7
+                },
+                "di::benchWideConstructorGet": {
+                    "mean_μs": 0.01998,
+                    "stdev_μs": 0.00025,
+                    "min_μs": 0.01967,
+                    "max_μs": 0.0203,
+                    "ops_per_sec": 50041835,
+                    "revs": 5000,
+                    "its": 7
+                },
+                "di::benchContainerBuild": {
+                    "mean_μs": 1.83108,
+                    "stdev_μs": 0.12428,
+                    "min_μs": 1.66797,
+                    "max_μs": 1.96933,
+                    "ops_per_sec": 546126,
+                    "revs": 200,
+                    "its": 5
+                },
+                "di::benchHasDefinition": {
+                    "mean_μs": 0.0255,
+                    "stdev_μs": 2.0e-5,
+                    "min_μs": 0.02547,
+                    "max_μs": 0.02553,
+                    "ops_per_sec": 39218824,
+                    "revs": 5000,
+                    "its": 7
+                },
+                "injector::benchInvokeOneDep_cached": {
+                    "mean_μs": 0.77812,
+                    "stdev_μs": 0.00689,
+                    "min_μs": 0.76833,
+                    "max_μs": 0.78673,
+                    "ops_per_sec": 1285149,
+                    "revs": 2000,
+                    "its": 7
+                },
+                "injector::benchInvokeThreeDeps_cached": {
+                    "mean_μs": 1.57588,
+                    "stdev_μs": 0.01157,
+                    "min_μs": 1.55448,
+                    "max_μs": 1.58473,
+                    "ops_per_sec": 634566,
+                    "revs": 2000,
+                    "its": 7
+                },
+                "injector::benchInvokeClosure_cached": {
+                    "mean_μs": 1.45645,
+                    "stdev_μs": 0.01104,
+                    "min_μs": 1.43959,
+                    "max_μs": 1.46901,
+                    "ops_per_sec": 686602,
+                    "revs": 2000,
+                    "its": 7
+                },
+                "injector::benchInvokeThreeDeps_uncached": {
+                    "mean_μs": 1.59368,
+                    "stdev_μs": 0.00893,
+                    "min_μs": 1.5812,
+                    "max_μs": 1.60564,
+                    "ops_per_sec": 627479,
+                    "revs": 2000,
+                    "its": 7
+                },
+                "injector::benchMakeClass": {
+                    "mean_μs": 1.11117,
+                    "stdev_μs": 0.03105,
+                    "min_μs": 1.07961,
+                    "max_μs": 1.15054,
+                    "ops_per_sec": 899949,
+                    "revs": 2000,
+                    "its": 7
+                },
+                "router::benchMatchRoot": {
+                    "mean_μs": 7.68005,
+                    "stdev_μs": 0.04441,
+                    "min_μs": 7.59813,
+                    "max_μs": 7.72401,
+                    "ops_per_sec": 130207,
+                    "revs": 1000,
+                    "its": 7
+                },
+                "router::benchMatchStaticMid": {
+                    "mean_μs": 7.96706,
+                    "stdev_μs": 0.08237,
+                    "min_μs": 7.85672,
+                    "max_μs": 8.04246,
+                    "ops_per_sec": 125517,
+                    "revs": 1000,
+                    "its": 7
+                },
+                "router::benchMatchParametrised": {
+                    "mean_μs": 7.99004,
+                    "stdev_μs": 0.09957,
+                    "min_μs": 7.8653,
+                    "max_μs": 8.17028,
+                    "ops_per_sec": 125156,
+                    "revs": 1000,
+                    "its": 7
+                },
+                "router::benchMatchDeepParam": {
+                    "mean_μs": 8.58952,
+                    "stdev_μs": 0.05139,
+                    "min_μs": 8.52826,
+                    "max_μs": 8.67111,
+                    "ops_per_sec": 116421,
+                    "revs": 1000,
+                    "its": 7
+                },
+                "router::benchMatchWorstCase": {
+                    "mean_μs": 9.01601,
+                    "stdev_μs": 0.02617,
+                    "min_μs": 8.98157,
+                    "max_μs": 9.05135,
+                    "ops_per_sec": 110914,
+                    "revs": 1000,
+                    "its": 7
+                },
+                "router::benchMatch404": {
+                    "mean_μs": 9.07779,
+                    "stdev_μs": 0.01957,
+                    "min_μs": 9.05154,
+                    "max_μs": 9.1047,
+                    "ops_per_sec": 110159,
+                    "revs": 1000,
+                    "its": 7
+                },
+                "strings::benchStartsWith": {
+                    "mean_μs": 0.01491,
+                    "stdev_μs": 2.0e-5,
+                    "min_μs": 0.01488,
+                    "max_μs": 0.01493,
+                    "ops_per_sec": 67081319,
+                    "revs": 5000,
+                    "its": 7
+                },
+                "strings::benchEndsWith": {
+                    "mean_μs": 0.01815,
+                    "stdev_μs": 9.0e-5,
+                    "min_μs": 0.018,
+                    "max_μs": 0.01827,
+                    "ops_per_sec": 55111480,
+                    "revs": 5000,
+                    "its": 7
+                },
+                "strings::benchTruncateEnd": {
+                    "mean_μs": 0.15623,
+                    "stdev_μs": 0.00194,
+                    "min_μs": 0.1537,
+                    "max_μs": 0.15862,
+                    "ops_per_sec": 6400833,
+                    "revs": 3000,
+                    "its": 7
+                },
+                "strings::benchCountWords": {
+                    "mean_μs": 0.40932,
+                    "stdev_μs": 0.00177,
+                    "min_μs": 0.40667,
+                    "max_μs": 0.41133,
+                    "ops_per_sec": 2443065,
+                    "revs": 5000,
+                    "its": 7
+                },
+                "strings::benchToSnakeCase": {
+                    "mean_μs": 0.34713,
+                    "stdev_μs": 0.00255,
+                    "min_μs": 0.3445,
+                    "max_μs": 0.3511,
+                    "ops_per_sec": 2880746,
+                    "revs": 3000,
+                    "its": 7
+                },
+                "strings::benchToCamelCase": {
+                    "mean_μs": 1.08345,
+                    "stdev_μs": 0.00385,
+                    "min_μs": 1.0769,
+                    "max_μs": 1.0874,
+                    "ops_per_sec": 922974,
+                    "revs": 3000,
+                    "its": 7
+                },
+                "strings::benchToPascalCase": {
+                    "mean_μs": 0.97649,
+                    "stdev_μs": 0.00304,
+                    "min_μs": 0.97298,
+                    "max_μs": 0.98076,
+                    "ops_per_sec": 1024074,
+                    "revs": 3000,
+                    "its": 7
+                },
+                "strings::benchToPlural": {
+                    "mean_μs": 0.98402,
+                    "stdev_μs": 0.00723,
+                    "min_μs": 0.97802,
+                    "max_μs": 0.99703,
+                    "ops_per_sec": 1016242,
+                    "revs": 2000,
+                    "its": 7
+                },
+                "strings::benchToSingular": {
+                    "mean_μs": 1.56057,
+                    "stdev_μs": 0.00509,
+                    "min_μs": 1.55428,
+                    "max_μs": 1.56658,
+                    "ops_per_sec": 640790,
+                    "revs": 2000,
+                    "its": 7
+                },
+                "strings::benchClassToTable": {
+                    "mean_μs": 1.46694,
+                    "stdev_μs": 0.00593,
+                    "min_μs": 1.4598,
+                    "max_μs": 1.4761,
+                    "ops_per_sec": 681692,
+                    "revs": 3000,
+                    "its": 7
+                },
+                "strings::benchWildcardMatch_hit": {
+                    "mean_μs": 0.05723,
+                    "stdev_μs": 0.00087,
+                    "min_μs": 0.05642,
+                    "max_μs": 0.05884,
+                    "ops_per_sec": 17474477,
+                    "revs": 5000,
+                    "its": 7
+                },
+                "strings::benchWildcardMatch_miss": {
+                    "mean_μs": 0.05444,
+                    "stdev_μs": 0.00041,
+                    "min_μs": 0.05396,
+                    "max_μs": 0.05508,
+                    "ops_per_sec": 18370007,
+                    "revs": 5000,
+                    "its": 7
+                },
+                "strings::benchCombinedRegexp_hit": {
+                    "mean_μs": 0.0502,
+                    "stdev_μs": 0.00084,
+                    "min_μs": 0.04952,
+                    "max_μs": 0.05182,
+                    "ops_per_sec": 19922224,
+                    "revs": 3000,
+                    "its": 7
+                },
+                "strings::benchMemoizedRegexp_hit": {
+                    "mean_μs": 0.0225,
+                    "stdev_μs": 4.0e-5,
+                    "min_μs": 0.02245,
+                    "max_μs": 0.02255,
+                    "ops_per_sec": 44452215,
+                    "revs": 3000,
+                    "its": 7
+                }
+            }
         }
     ]
 }
