@@ -85,7 +85,7 @@ final class ChainRun
     public function __construct(
         public readonly int $seed,
         ?ChainWorld $world = null,
-        public readonly ?string $vat = null,
+        public ?string $vat = null,
         public readonly bool $documentTax = false,
     ) {
         $this->random = new ChainRandom($seed);

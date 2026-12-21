@@ -146,6 +146,39 @@ final class Stage5VatSettingTest
         Assert::same([], $found);
     }
 
+    /**
+     * A quote made without VAT registration, converted after the database
+     * has moved to VAT registration: the later documents carry no tax the
+     * VAT rules do not allow.
+     */
+    public function aNonVatQuoteConvertedUnderVatCarriesNoTax(): void
+    {
+        $found = [];
+        foreach (ChainSeeds::from(self::SEEDS) as $seed) {
+            $run = (new ChainRun($seed, null, '0', true))->stageQuote();
+            $run->vat = '1';
+            $run->stageSalesOrder()->stageInvoice();
+            foreach (['order', 'invoice'] as $document) {
+                $tax = $this->header($run, $document)['tax_total'];
+                [, $column, $rates] = self::TABLES[$document];
+                $rows = (int) $run->world()->row(
+                    'SELECT COUNT(*) AS n FROM ' . $rates . ' WHERE '
+                    . $column . ' = ' . $this->ids($run)[$document],
+                )['n'];
+                if (abs($tax) > self::PENNY || $rows > 0) {
+                    $found[] = sprintf(
+                        'seed %d %s header tax %.2f, %d tax rate rows',
+                        $seed,
+                        $document,
+                        $tax,
+                        $rows,
+                    );
+                }
+            }
+        }
+        Assert::same([], $found);
+    }
+
     public function theSettingMovesOnlyTheDocumentTaxAndTheTotal(): void
     {
         $found = [];

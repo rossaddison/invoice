@@ -332,6 +332,10 @@ trait QuoteToSo
         QTRR $qtrR,
         FormHydrator $formHydrator
     ): void {
+        // Document taxes are only allowed without VAT registration.
+        if ($this->sR->getSetting('enable_vat_registration') !== '0') {
+            return;
+        }
         // Get all tax rates that have been setup for the quote
         $quote_tax_rates = $qtrR->repoQuotequery($quote_id);
         /** @var QuoteTaxRate $quote_tax_rate */
@@ -438,13 +442,19 @@ trait QuoteToSo
             // The app warns that VAT and non-VAT use separate databases, so
             // a quote was always calculated under the setting it converts
             // under.
-            $documentTaxChange = $this->sR->getSetting(
+            // A quote made without VAT registration and converted after
+            // the database moved to it carries document taxes that are no
+            // longer allowed: its rows were not copied (see
+            // quoteToSoQuoteTaxRates), so the header drops them as well.
+            $quoteTax = $basis_quote->getTaxTotal() ?? 0.00;
+            $withoutVat = $this->sR->getSetting(
                 'enable_vat_registration'
-            ) === '0' ? $this->refreshItemTaxRates(
+            ) === '0';
+            $documentTaxChange = $withoutVat ? $this->refreshItemTaxRates(
                 $copy_id,
                 $sotrR,
                 $itemSubtotal + $itemTax
-            ) : 0.00;
+            ) : -$quoteTax;
             // hydrate
             $soA->setSalesOrderId($copy_id);
             $soA->setItemSubtotal($itemSubtotal);
@@ -456,7 +466,7 @@ trait QuoteToSo
                 $basis_quote->getPackhandleshipTax() ?: 0.00
             );
             $soA->setTaxTotal(
-                ($basis_quote->getTaxTotal() ?? 0.00) + $documentTaxChange
+                $quoteTax + $documentTaxChange
             );
             $soA->setTotal(
                 ($basis_quote->getTotal() ?? 0.00)

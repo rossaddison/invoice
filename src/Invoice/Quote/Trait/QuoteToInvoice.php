@@ -284,6 +284,10 @@ trait QuoteToInvoice
         QTRR $qtrR,
         FormHydrator $formHydrator
     ): void {
+        // Document taxes are only allowed without VAT registration.
+        if ($this->sR->getSetting('enable_vat_registration') !== '0') {
+            return;
+        }
         // Get all tax rates that have been setup for the quote
         $quote_tax_rates = $qtrR->repoQuotequery($quote_id);
         /** @var QuoteTaxRate $quote_tax_rate */
@@ -369,15 +373,21 @@ trait QuoteToInvoice
         $quote_amount = $qaR->repoQuotequery($quote_id);
         $inv_amount = [];
         if ($quote_amount) {
+            // With VAT registration no document tax is allowed, so drop
+            // any the quote still holds from before the database moved to it.
+            $dropped = $this->sR->getSetting('enable_vat_registration') === '0'
+                ? 0.00 : ($quote_amount->getTaxTotal() ?? 0.00);
+            $total = ($quote_amount->getTotal() ?? 0.00) - $dropped;
             $inv_amount = [
                 'inv_id' => $inv_id,
                 'sign' => 1,
                 'item_subtotal' => $quote_amount->getItemSubtotal(),
                 'item_tax_total' => $quote_amount->getItemTaxTotal(),
-                'tax_total' => $quote_amount->getTaxTotal(),
-                'total' => $quote_amount->getTotal(),
+                'tax_total' => ($quote_amount->getTaxTotal() ?? 0.00)
+                    - $dropped,
+                'total' => $total,
                 'paid' => 0.00,
-                'balance' => $quote_amount->getTotal(),
+                'balance' => $total,
             ];
         }
         $entity = new InvAmount();
