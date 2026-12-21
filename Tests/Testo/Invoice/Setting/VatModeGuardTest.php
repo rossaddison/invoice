@@ -375,6 +375,43 @@ final class VatModeGuardTest
         Assert::same('1', $this->marker($world));
     }
 
+    /**
+     * Only a new document is checked: one saved before can still be edited
+     * once the database refuses non-VAT documents.
+     */
+    public function anExistingDocumentCanStillBeEdited(): void
+    {
+        [$world, $run] = $this->database('1');
+        $this->entryPoints($world, $run)['saveQuote']();
+        $world->execute("UPDATE quote SET number = 'N1' WHERE number = ''");
+        $world->useSetting(VatModeGuard::VAT_SETTING, '0');
+        Assert::same('1', $this->marker($world));
+
+        $world->reset();
+        $before = (int) $world->row('SELECT COUNT(*) AS n FROM quote')['n'];
+        $id = (int) $world->row(
+            'SELECT id FROM quote ORDER BY id LIMIT 1',
+        )['id'];
+        $group = (int) $world->row(
+            'SELECT id FROM "group" ORDER BY id LIMIT 1',
+        )['id'];
+        $saved = $world->get(QuoteService::class)->saveQuote(
+            $world->load(User::class, $run->userId()),
+            $world->load(Quote::class, $id),
+            [
+                'client_id' => $run->clientId(),
+                'group_id' => $group,
+                'status_id' => 1,
+                'date_created' => '2026-12-22',
+            ],
+            $world->get(SettingRepository::class),
+            $world->get(GroupRepository::class),
+        );
+        Assert::same($id, $saved->reqId());
+        $quotes = (int) $world->row('SELECT COUNT(*) AS n FROM quote')['n'];
+        Assert::same($before, $quotes);
+    }
+
     public function aSettingNotSetIsVatRegisteredSoItsDocumentIsMarked(): void
     {
         [$world, $run] = $this->database(null);
