@@ -430,11 +430,15 @@ trait QuoteToSo
             // the total moves only by what the tax changed.
             $itemSubtotal = $basis_quote->getItemSubtotal() ?? 0.00;
             $itemTax = $soiaR->repoItemTaxTotalForSalesOrder($copy_id);
-            $documentTaxChange = $this->refreshItemTaxRates(
+            // Document taxes are only charged without VAT registration; with
+            // it the quote's header holds none, so leave the rows alone.
+            $documentTaxChange = $this->sR->getSetting(
+                'enable_vat_registration'
+            ) === '0' ? $this->refreshItemTaxRates(
                 $copy_id,
                 $sotrR,
                 $itemSubtotal + $itemTax
-            );
+            ) : 0.00;
             // hydrate
             $soA->setSalesOrderId($copy_id);
             $soA->setItemSubtotal($itemSubtotal);

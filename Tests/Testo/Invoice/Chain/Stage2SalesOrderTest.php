@@ -121,7 +121,7 @@ final class Stage2SalesOrderTest
     {
         $found = [];
         foreach (ChainSeeds::from(self::SEEDS) as $seed) {
-            $run = (new ChainRun($seed))->stageQuote();
+            $run = (new ChainRun($seed, null, '0'))->stageQuote();
             $world = $run->world();
             // A quote saved under the old item tax rule: its header holds
             // an item tax (and so a total) that is 1.00 too high.
@@ -172,7 +172,7 @@ final class Stage2SalesOrderTest
     {
         $found = [];
         foreach (ChainSeeds::from(self::SEEDS) as $seed) {
-            $run = (new ChainRun($seed))->stageQuote();
+            $run = (new ChainRun($seed, null, '0'))->stageQuote();
             $world = $run->world();
             $rate = $world->row(
                 'SELECT id, tax_rate_percent AS pct FROM tax_rate '

@@ -85,6 +85,8 @@ final class ChainRun
     public function __construct(
         public readonly int $seed,
         ?ChainWorld $world = null,
+        public readonly ?string $vat = null,
+        public readonly bool $documentTax = false,
     ) {
         $this->random = new ChainRandom($seed);
         $this->world = $world ?? ChainWorld::shared();
@@ -105,6 +107,7 @@ final class ChainRun
     /** Stage 1: random quote with items, allowances and charges. */
     public function stageQuote(): self
     {
+        $this->applyVatSetting();
         $this->seedBaseData();
         $this->seedQuote();
         $this->calculateQuote();
@@ -114,6 +117,7 @@ final class ChainRun
     /** Stage 2: the quote becomes a sales order. */
     public function stageSalesOrder(): self
     {
+        $this->applyVatSetting();
         $this->quoteToSalesOrder();
         return $this;
     }
@@ -121,6 +125,7 @@ final class ChainRun
     /** Stage 3: the sales order becomes an invoice. */
     public function stageInvoice(): self
     {
+        $this->applyVatSetting();
         $this->salesOrderToInvoice();
         return $this;
     }
@@ -128,6 +133,7 @@ final class ChainRun
     /** Stage 4: a credit note counterbalances the invoice. */
     public function stageCreditNote(): self
     {
+        $this->applyVatSetting();
         $this->creditNote();
         return $this;
     }
@@ -136,6 +142,12 @@ final class ChainRun
     {
         $this->stageQuote()->stageSalesOrder()->stageInvoice()
             ->stageCreditNote();
+    }
+
+    /** The VAT registration setting this run is made under. */
+    private function applyVatSetting(): void
+    {
+        $this->world->useSetting('enable_vat_registration', $this->vat);
     }
 
     private function seedBaseData(): void
@@ -220,6 +232,23 @@ final class ChainRun
         for ($n = $this->random->getInt(0, 2); $n > 0; $n--) {
             $this->seedQuoteAllowanceCharge();
         }
+        if ($this->documentTax) {
+            $this->seedQuoteTaxRate();
+        }
+    }
+
+    /**
+     * One document tax rate (20%), on the items alone or on the items and
+     * their tax. Only a run without VAT registration works its amount out.
+     */
+    private function seedQuoteTaxRate(): void
+    {
+        $this->world->execute(
+            'INSERT INTO quote_tax_rate (quote_id, tax_rate_id, '
+            . 'include_item_tax, quote_tax_rate_amount) VALUES ('
+            . $this->quoteId . ', ' . $this->rateIds[0] . ', '
+            . $this->random->getInt(0, 1) . ', 0)',
+        );
     }
 
     private function seedQuoteItem(int $order): void
@@ -306,16 +335,20 @@ final class ChainRun
                 $qiaS,
             );
         }
-        $w->reset();
-        $w->get(NumberHelper::class)->calculateQuote(
-            $this->quoteId,
-            $w->get(QuoteAllowanceChargeRepository::class),
-            $w->get(QuoteItemRepository::class),
-            $qiaR,
-            $w->get(QuoteTaxRateRepository::class),
-            $w->get(QuoteAmountRepository::class),
-            $w->get(QuoteRepository::class),
-        );
+        // The first calculation creates the amount row that a document tax
+        // is worked out on, so the app's next recalculation is run too.
+        for ($pass = $this->documentTax ? 2 : 1; $pass > 0; $pass--) {
+            $w->reset();
+            $w->get(NumberHelper::class)->calculateQuote(
+                $this->quoteId,
+                $w->get(QuoteAllowanceChargeRepository::class),
+                $w->get(QuoteItemRepository::class),
+                $qiaR,
+                $w->get(QuoteTaxRateRepository::class),
+                $w->get(QuoteAmountRepository::class),
+                $w->get(QuoteRepository::class),
+            );
+        }
     }
 
     private function quoteToSalesOrder(): void
@@ -364,6 +397,12 @@ final class ChainRun
             $deps,
         );
         $converter->soToInvoiceSoAllowanceCharges(
+            $this->soId,
+            $this->invId,
+            $deps,
+            $this->hydrator(),
+        );
+        $converter->soToInvoiceSoTaxRates(
             $this->soId,
             $this->invId,
             $deps,

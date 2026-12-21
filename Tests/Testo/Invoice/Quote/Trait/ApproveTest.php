@@ -631,7 +631,9 @@ final class ApproveTest
         $soR->shouldReceive('save')->once()->with($fetchedSo);
 
         [$factory, $response] = $this->makeFactoryExpecting(Json::encode(['success' => 1]));
-        $harness = $this->makeHarness(['default_sales_order_group' => '3'], $activeUser, $factory, $soService);
+        $harness = $this->makeHarness(
+            ['default_sales_order_group' => '3', 'enable_vat_registration' => '0'],
+            $activeUser, $factory, $soService);
 
         $result = $harness->approve(
             $this->defaultRequest(),

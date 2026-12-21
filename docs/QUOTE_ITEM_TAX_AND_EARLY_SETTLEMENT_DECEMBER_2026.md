@@ -195,6 +195,24 @@ again.
 
 ## Not yet tested
 
-- The credit note, including whether it exactly negates the invoice.
-- The quote with VAT off.
-- A sales order made from a quote with VAT off, and its invoice.
+- The VAT off item rule of the controllers (item tax on the base plus charges
+  less allowances, no VAT of their own). The chain runs the services, which do
+  not read the VAT setting, so it does not reach it.
+
+## VAT registration on and off in the chain
+
+`Stage5VatSettingTest` makes the same random run with the VAT registration
+setting on and off, with one 20% document tax rate on the quote. What it pins:
+
+- With VAT registration no header (quote, sales order, invoice) holds a
+  document tax.
+- Without it every header holds the rate worked out on the item subtotal (plus
+  the item tax when the rate says so), the tax rate rows carry the same amount,
+  and the total is the same on all three documents.
+- The setting moves only the document tax and the total. The item figures are
+  the same either way, because the item services do not read the setting.
+
+It found a fault in the conversion change above: the sales order's document tax
+rows were worked out again whatever the setting, so a VAT registered quote gave
+a sales order with a document tax its quote did not have. They are now worked
+out again only without VAT registration.
