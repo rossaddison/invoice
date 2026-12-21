@@ -52,6 +52,10 @@ final readonly class InvAmountService
         int $basis_inv_id,
         string $new_inv_id
     ): void {
+        // Saving the credit note's Inv already cascades an empty amount row
+        // for it. Fill that one in: a second row would sit behind it, and
+        // reads by inv_id (repoInvquery) return the first, the empty one.
+        $model = $this->repository->repoInvquery((int) $new_inv_id) ?? $model;
         $this->persist($model, ['inv_id' => $new_inv_id]);
         $basis_invoice = $this->repository->repoInvquery($basis_inv_id);
         if (null !== $basis_invoice) {

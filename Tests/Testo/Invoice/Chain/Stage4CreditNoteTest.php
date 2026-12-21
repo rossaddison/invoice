@@ -13,8 +13,7 @@ use Tests\Testo\Support\ChainSeeds;
  * Stage 4 of the chain: a credit note counterbalances the invoice.
  *
  * Every figure of the credit note is the invoice's figure with the sign
- * reversed, so the two net to zero. A credit note currently ends up with a
- * second, empty inv_amount row; that is reported as known divergence.
+ * reversed, so the two net to zero, and it has a single inv_amount row.
  */
 #[Test]
 final class Stage4CreditNoteTest
@@ -31,11 +30,6 @@ final class Stage4CreditNoteTest
 
     private const string HEADER_COLUMNS = 'item_subtotal, item_tax_total, '
         . 'packhandleship_total, packhandleship_tax, total';
-
-    private const array AMOUNT_COLUMNS = [
-        'item_subtotal', 'item_tax_total', 'packhandleship_total',
-        'packhandleship_tax', 'tax_total', 'total', 'paid', 'balance',
-    ];
 
     private function run(int $seed): ChainRun
     {
@@ -173,44 +167,33 @@ final class Stage4CreditNoteTest
         Assert::same([], $found);
     }
 
-    public function aSecondEmptyCreditAmountRowIsReported(): void
+    public function theCreditNoteHasOneAmountRowAndItIsTheFirstRead(): void
     {
-        $extra = 0;
-        $notEmpty = [];
+        $found = [];
         foreach (ChainSeeds::from(self::SEEDS) as $seed) {
             $run = $this->run($seed);
             $rows = $run->world()->rows(
-                'SELECT id, item_subtotal, item_tax_total, '
-                . 'packhandleship_total, packhandleship_tax, tax_total, '
-                . 'total, paid, balance FROM inv_amount WHERE inv_id = '
+                'SELECT id, total FROM inv_amount WHERE inv_id = '
                 . $run->creditId . ' ORDER BY id',
             );
-            // Every row but the last (the real one) must hold nothing.
-            foreach (array_slice($rows, 0, -1) as $empty) {
-                foreach (self::AMOUNT_COLUMNS as $column) {
-                    $value = (float) $empty[$column];
-                    if (abs($value) > 0.0) {
-                        $notEmpty[] = sprintf(
-                            'seed %d row %d %s = %.2f',
-                            $seed,
-                            (int) $empty['id'],
-                            $column,
-                            $value,
-                        );
-                    }
-                }
-            }
-            if (count($rows) > 1) {
-                $extra++;
-                fwrite(STDOUT, sprintf(
-                    "::warning title=Known divergence::seed %d credit note "
-                    . "has %d inv_amount rows\n",
+            if (count($rows) !== 1) {
+                $found[] = sprintf(
+                    'seed %d has %d inv_amount rows',
                     $seed,
                     count($rows),
-                ));
+                );
+                continue;
+            }
+            // The app reads the first row for an invoice id, so it must
+            // be the one holding the negated invoice total.
+            $invoice = $run->world()->row(
+                'SELECT total FROM inv_amount WHERE inv_id = ' . $run->invId,
+            );
+            if (abs((float) $rows[0]['total']
+                + (float) ($invoice['total'] ?? 0.0)) > self::PENNY) {
+                $found[] = sprintf('seed %d first row is not the credit', $seed);
             }
         }
-        Assert::same([], $notEmpty);
-        Assert::true($extra > 0);
+        Assert::same([], $found);
     }
 }
