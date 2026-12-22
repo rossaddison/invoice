@@ -965,6 +965,20 @@ if ($peppolEnabled) {
     echo H::closeTag('li');
     echo H::openTag('li');
      echo H::openTag('a', [
+         'href' => $urlGenerator->generate('inv/peppolReadiness',
+                 ['id' => $inv->reqId()]),
+         'class' => $dropdownItem
+     ]);
+      echo H::openTag('i', [
+          'class' => 'bi bi-list-check',
+          'aria-hidden' => 'true'
+      ]);
+      echo H::closeTag('i');
+      echo ' ' . H::encode($translator->translate('peppol.readiness'));
+     echo H::closeTag('a');
+    echo H::closeTag('li');
+    echo H::openTag('li');
+     echo H::openTag('a', [
          'href' => $urlGenerator->generate('inv/peppolDocCurrencyToggle',
                  ['id' => $inv->reqId()]),
          'class' => $dropdownItem

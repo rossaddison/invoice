@@ -29,8 +29,9 @@ paired `*ExpressionEmitter` + `*VoPathMapper`.
 
 ## Getting the Schematron file
 
-The `.sch` file is **not bundled** in this repo.  Download the latest artefact
-from the Peppol authority and place it at:
+The `.sch` file is bundled (release 3.1.0). To update it, download
+`rules/sch/PEPPOL-EN16931-UBL.sch` from
+<https://github.com/OpenPeppol/peppol-bis-invoice-3> and place it at:
 
 ```
 resources/peppol/PEPPOL-EN16931-UBL.sch
