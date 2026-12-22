@@ -472,6 +472,11 @@ trait PeppolHelperInvoiceLineTrait
          * @var InvItemAllowanceCharge $acii
          */
         foreach ($aciis as $acii) {
+            $template = $acii->getAllowanceCharge();
+            // Only what the template really holds: a percentage or base
+            // amount of 0 would have to give an amount of 0 (PEPPOL-R040).
+            $multiplier = $template?->getMultiplierFactorNumeric() ?? 0;
+            $baseAmount = $template?->getBaseAmount() ?? 0;
             $itemLine[] =
             [
                 'name' =>
@@ -488,10 +493,9 @@ trait PeppolHelperInvoiceLineTrait
                     ['name' =>
                         "{$b}AllowanceChargeReason",
                         'value' => $acii->getAllowanceCharge()?->getReason()],
-                    ['name' =>
+                    ...($multiplier > 0 ? [['name' =>
                         "{$b}MultiplierFactorNumeric",
-                        'value' =>
-                     $acii->getAllowanceCharge()?->getMultiplierFactorNumeric()],
+                        'value' => $multiplier]] : []),
                     [
                         'name' => "{$b}Amount",
                         'value' => $this->s->currencyConverter($acii->getAmount()),
@@ -500,16 +504,14 @@ trait PeppolHelperInvoiceLineTrait
                                 $this->documentCurrency
                         ]
                     ],
-                    [
+                    ...($baseAmount > 0 ? [[
                         'name' => "{$b}BaseAmount",
-                        'value' =>
-    $this->s->currencyConverter($acii->getAllowanceCharge()?->getBaseAmount()
-            ?? 0.00),
+                        'value' => $this->s->currencyConverter($baseAmount),
                         'attributes' => [
                             'currencyID' =>
                                 $this->documentCurrency
                         ]
-                    ],
+                    ]] : []),
                 ],
             ];
         }

@@ -13,12 +13,12 @@ use App\Infrastructure\Persistence\ClientPeppol\ClientPeppol;
  * the quote -> sales order -> invoice -> credit note chain and then the
  * Peppol tests.
  *
- * Virtual identifiers only: the endpoint and identification ids are GLNs
- * (scheme 0088) of zeros with a valid check digit, not any real party.
+ * Virtual identifiers only: the endpoint, identification and company ids are GLNs
+ * (scheme 0088) of 13 digits with a valid check digit, not any real party.
  */
 final class ChainPeppolClient
 {
-    public const string ENDPOINT_ID = '0000000000017';
+    public const string ENDPOINT_ID = '7300010000018';
 
     public const string ENDPOINT_SCHEME = '0088';
 
@@ -33,7 +33,7 @@ final class ChainPeppolClient
             taxschemecompanyid: 'ZZ000000000',
             taxschemeid: 'VAT',
             legal_entity_registration_name: 'Virtual Client Ltd',
-            legal_entity_companyid: '00000000',
+            legal_entity_companyid: '7300010000025',
             legal_entity_companyid_schemeid: '0088',
             legal_entity_company_legal_form: 'Private limited company',
             financial_institution_branchid: 'VIRTUALBRANCH1',

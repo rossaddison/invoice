@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Invoice\Peppol\PeppolPreSendValidation;
 use Yiisoft\Html\Tag\A;
 use Yiisoft\Html\Html;
 
@@ -44,8 +45,7 @@ use Yiisoft\Html\Html;
      */
     foreach ($errors as $error) {
         $rule = (string) $error['rule'];
-        $url = 'https://docs.peppol.eu/poacc/'
-                . 'billing/3.0/2025-Q4/rules/ubl-peppol/'. $rule;
+        $url = PeppolPreSendValidation::RULES_URL . $rule;
         echo Html::openTag('tr');
         echo Html::openTag('td');
         echo Html::b((string) $error['text']);

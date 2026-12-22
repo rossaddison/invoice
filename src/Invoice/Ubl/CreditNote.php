@@ -9,6 +9,12 @@ class CreditNote extends Invoice
     public string $xmlTagName = 'CreditNote';
     protected ?int $invoiceTypeCode = InvoiceTypeCode::CREDIT_NOTE;
 
+    #[\Override]
+    protected function isCreditNote(): bool
+    {
+        return true;
+    }
+
     /**
      * @return array|null
      */

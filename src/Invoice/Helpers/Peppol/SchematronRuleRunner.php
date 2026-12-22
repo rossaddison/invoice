@@ -32,9 +32,26 @@ use DOMXPath;
 /** @psalm-suppress UnusedClass */
 final class SchematronRuleRunner implements SchematronRunnerInterface
 {
+    /** @var array<string, string> rule or assertion id => why it was skipped */
+    private array $skipped = [];
+
+    private readonly SchematronContextMatcher $matcher;
+
     public function __construct(
         private readonly ExpressionEvaluator $evaluator,
     ) {
+        $this->matcher = new SchematronContextMatcher($evaluator);
+    }
+
+    /**
+     * The assertions the last run could not evaluate, so that a rule which
+     * never ran is not mistaken for a rule which passed.
+     *
+     * @return array<string, string> assertion id => reason
+     */
+    public function skipped(): array
+    {
+        return $this->skipped;
     }
 
     /**
@@ -45,6 +62,7 @@ final class SchematronRuleRunner implements SchematronRunnerInterface
     #[\Override]
     public function run(SchematronDocument $doc, DOMDocument $document): array
     {
+        $this->skipped = [];
         $xpath = new DOMXPath($document);
         $this->registerNamespaces($xpath, $doc->namespaces);
         $bindings   = $this->buildBindings($doc, $xpath);
@@ -99,29 +117,27 @@ final class SchematronRuleRunner implements SchematronRunnerInterface
     private function runRule(Rule $rule, DOMXPath $xpath, array $bindings): array
     {
         $violations   = [];
-        $contextNodes = $xpath->query($rule->context);
+        $contextNodes = $this->contextNodes($rule, $xpath, $bindings);
 
-        if ($contextNodes === false) {
+        if ($contextNodes === null) {
             return $violations;
         }
 
         foreach ($contextNodes as $contextNode) {
-            if (!$contextNode instanceof \DOMNode) {
-                continue; // DOMNameSpaceNode can appear in DOMNodeList; skip it
-            }
             foreach ($rule->assertions as $assertion) {
                 try {
                     $passes = $this->evaluator->evaluateBool($assertion->test, $xpath, $contextNode, $bindings);
-                } catch (\RuntimeException) {
-                    // Assertion uses an XPath 2.0 feature not yet implemented (e.g. tokenize,
-                    // sequence indexing). Skip this assertion rather than crashing validation.
+                } catch (\RuntimeException $e) {
+                    // Assertion uses an XPath 2.0 feature not yet implemented.
+                    // Skip it rather than crash validation, but record it.
+                    $this->skipped[$assertion->id] = $e->getMessage();
                     continue;
                 }
                 if (!$passes) {
                     $violations[] = new ValidationViolation(
                         severity: $this->mapFlag($assertion->flag),
                         ruleId:   $assertion->id,
-                        message:  $assertion->message,
+                        message:  $this->plainMessage($assertion->message),
                         line:     (string) $contextNode->getLineNo(),
                         xpath:    XPathHelper::buildPath($contextNode),
                     );
@@ -130,6 +146,42 @@ final class SchematronRuleRunner implements SchematronRunnerInterface
         }
 
         return $violations;
+    }
+
+    /**
+     * The nodes a rule applies to; see SchematronContextMatcher. Null when
+     * its context cannot be evaluated, which is recorded.
+     *
+     * @param array<string, mixed> $bindings
+     * @return list<DOMNode>|null
+     */
+    private function contextNodes(
+        Rule $rule,
+        DOMXPath $xpath,
+        array $bindings
+    ): ?array {
+        try {
+            return $this->matcher->match(
+                $rule->context,
+                $xpath,
+                $xpath->document,
+                $bindings
+            );
+        } catch (\RuntimeException $e) {
+            foreach ($rule->assertions as $assertion) {
+                $this->skipped[$assertion->id] = $e->getMessage();
+            }
+            return null;
+        }
+    }
+    /**
+     * The 3.1.0 messages read "[RULE-ID]-text" over several lines. The id is
+     * shown on its own beside the message, so only the text is kept.
+     */
+    private function plainMessage(string $message): string
+    {
+        $text = (string) preg_replace('/^\s*\[[^\]]+\]-\s*/', '', $message);
+        return trim((string) preg_replace('/\s+/', ' ', $text));
     }
 
     private function mapFlag(string $flag): Severity

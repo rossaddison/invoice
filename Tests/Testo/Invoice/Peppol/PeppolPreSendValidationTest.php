@@ -118,6 +118,23 @@ final class PeppolPreSendValidationTest
         Assert::same(PeppolPreSendValidation::SETTING_KEY, 'peppol_validate_before_send');
     }
 
+    public function aPeppolRuleIsLinkedToItsPageAndOtherRulesAreNot(): void
+    {
+        $html = $this->gate()->listHtml([
+            ['rule' => 'PEPPOL-EN16931-R205', 'text' => 'Missing'],
+            ['rule' => 'BR-CO-14', 'text' => 'Total'],
+        ]);
+
+        Assert::same(
+            $html,
+            '<ul><li><a href="' . PeppolPreSendValidation::RULES_URL
+            . 'PEPPOL-EN16931-R205/" target="_blank" rel="noopener">'
+            . '<code>PEPPOL-EN16931-R205</code></a> Missing</li>'
+            . '<li><code>BR-CO-14</code> Total</li></ul>',
+        );
+        Assert::null(PeppolPreSendValidation::ruleUrl('DE-R-001'));
+    }
+
     // ── listHtml() ───────────────────────────────────────────────────────────
 
     public function theErrorListShowsEachRuleIdAndItsText(): void

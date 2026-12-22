@@ -8,6 +8,7 @@ use Testo\Assert;
 use Testo\Test;
 use Tests\Testo\Support\ChainPeppol;
 use Tests\Testo\Support\ChainRun;
+use Tests\Testo\Support\ChainSeeds;
 
 /**
  * Stage 6 of the chain: the Peppol UBL 2.4 document of the invoice and of
@@ -65,7 +66,7 @@ final class Stage6PeppolTest
     public function thePayableAmountIsTheInvoiceTotalAndChargesAreElements(): void
     {
         $found = [];
-        foreach (self::SEEDS as $seed) {
+        foreach (ChainSeeds::from(self::SEEDS) as $seed) {
             foreach (['1', '0'] as $vat) {
                 $run = $this->run($seed, $vat);
                 foreach ($this->documents($run, $seed, $vat) as $doc) {
@@ -157,7 +158,7 @@ final class Stage6PeppolTest
     {
         $unknown = [];
         $seen = [];
-        foreach (self::SEEDS as $seed) {
+        foreach (ChainSeeds::from(self::SEEDS) as $seed) {
             foreach (['1', '0'] as $vat) {
                 $run = $this->run($seed, $vat);
                 foreach ($this->documents($run, $seed, $vat) as $doc) {
@@ -196,9 +197,15 @@ final class Stage6PeppolTest
             ));
         }
         Assert::same([], $unknown);
-        Assert::same(
-            [],
-            array_values(array_diff(array_keys(self::KNOWN), array_keys($seen))),
-        );
+        // Whether a known rule is still broken is only decided by the fixed
+        // seeds: a few other seeds need not happen to break it.
+        if (ChainSeeds::from(self::SEEDS) === self::SEEDS) {
+            Assert::same(
+                [],
+                array_values(
+                    array_diff(array_keys(self::KNOWN), array_keys($seen))
+                ),
+            );
+        }
     }
 }

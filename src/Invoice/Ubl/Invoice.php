@@ -163,22 +163,26 @@ class Invoice implements XmlSerializable
             Schema::CBC . 'IssueDate' => $this->issueDate->format('Y-m-d'),
         ]);
 
-        if ($this->dueDate !== null) {
+        // The UBL sequences differ. Invoice: IssueDate, DueDate,
+        // InvoiceTypeCode, Note, TaxPointDate. CreditNote: IssueDate,
+        // TaxPointDate, CreditNoteTypeCode, Note, and no DueDate at all.
+        if ($this->isCreditNote()) {
+            $this->writeTaxPointDate($writer);
             $writer->write([
-                Schema::CBC . 'DueDate' => $this->dueDate->format('Y-m-d'),
+                Schema::CBC . 'CreditNoteTypeCode' => $this->invoiceTypeCode,
             ]);
-        }
-
-        $writer->write([Schema::CBC . 'InvoiceTypeCode' => $this->invoiceTypeCode]);
-
-        if ($this->note !== null) {
-            $writer->write([Schema::CBC . 'Note' => $this->note]);
-        }
-
-        if ($this->taxPointDate !== null) {
+            $this->writeNote($writer);
+        } else {
+            if ($this->dueDate !== null) {
+                $writer->write([
+                    Schema::CBC . 'DueDate' => $this->dueDate->format('Y-m-d'),
+                ]);
+            }
             $writer->write([
-                Schema::CBC . 'TaxPointDate' => $this->taxPointDate->format('Y-m-d'),
+                Schema::CBC . 'InvoiceTypeCode' => $this->invoiceTypeCode,
             ]);
+            $this->writeNote($writer);
+            $this->writeTaxPointDate($writer);
         }
 
         $currencyCode = $this->getDocumentCurrencyCode();
@@ -188,6 +192,38 @@ class Invoice implements XmlSerializable
                     ? '➡' . $currencyCode . '➡'
                     : $currencyCode,
         ]);
+        // The second, supplier currency TaxTotal written with the tax totals
+        // is only valid when this says which currency it is (R054).
+        /** @var array{supp_tax_cc?: string} $tst */
+        $tst = $this->taxAmounts;
+        $taxCurrencyCode = $tst['supp_tax_cc'] ?? '';
+        if ($taxCurrencyCode !== '' && $taxCurrencyCode !== $currencyCode) {
+            $writer->write([
+                Schema::CBC . 'TaxCurrencyCode' => $taxCurrencyCode,
+            ]);
+        }
+    }
+
+    protected function isCreditNote(): bool
+    {
+        return false;
+    }
+
+    private function writeNote(Writer $writer): void
+    {
+        if ($this->note !== null) {
+            $writer->write([Schema::CBC . 'Note' => $this->note]);
+        }
+    }
+
+    private function writeTaxPointDate(Writer $writer): void
+    {
+        if ($this->taxPointDate !== null) {
+            $writer->write([
+                Schema::CBC . 'TaxPointDate' =>
+                    $this->taxPointDate->format('Y-m-d'),
+            ]);
+        }
     }
 
     /**

@@ -6,6 +6,13 @@ name: Chain tests
 # fresh random seeds every night so more quotes get tried over time, and
 # writes every known divergence to the job summary.
 #
+# Stage 6 (Stage6PeppolTest) also writes each invoice and credit note as a
+# Peppol BIS Billing 3.0 UBL 2.4 document from virtual Peppol data (see
+# Tests/Testo/Support/ChainPeppol.php, nothing to configure here) and checks
+# it against the bundled Schematron, resources/peppol/PEPPOL-EN16931-UBL.sch.
+# Its known divergences are in the job summary with the others. It is the
+# slowest stage, so the random leg takes a few minutes longer than the rest.
+#
 # A seed that fails is printed. Replay it locally with
 #   CHAIN_SEEDS=1234567 php vendor/bin/testo --path=Tests/Testo/Invoice/Chain
 

@@ -34,7 +34,7 @@ use Yiisoft\Translator\TranslatorInterface;
 /**
  * Complete PEPPOL BIS Billing 3.0 Validator with Line Number Tracking
  * using peppol rules at:
- *  https://docs.peppol.eu/poacc/billing/3.0/2025-Q4/rules/ubl-peppol/
+ *  https://docs.peppol.eu/poacc/billing/3.0/2026-Q4/rules/ubl-peppol/
  *
  * @version 1.1.0
  * @license MIT
@@ -276,9 +276,19 @@ class PeppolValidator
             $schDoc = (new SchematronParser())->parseFile(self::schPath());
         }
 
-        return (new SchematronRuleRunner(
+        $runner = new SchematronRuleRunner(
             new ExpressionEvaluator($this->checksumHandlers())
-        ))->run($schDoc, $this->dom);
+        );
+        $violations = $runner->run($schDoc, $this->dom);
+        // A rule that could not be evaluated is not a rule that passed.
+        foreach ($runner->skipped() as $id => $reason) {
+            $this->warnings[] = [
+                'message' => $id . ': not checked (' . $reason . ')',
+                'line'    => null,
+                'xpath'   => null,
+            ];
+        }
+        return $violations;
     }
 
     /** @return array<int, \App\Invoice\Helpers\Peppol\Rule\ValidationViolation> */

@@ -26,11 +26,23 @@ final readonly class PeppolPreSendValidation
 {
     public const string SETTING_KEY = 'peppol_validate_before_send';
 
+    /** Where the Peppol rules of the current release (3.1.0) are explained. */
+    public const string RULES_URL =
+        'https://docs.peppol.eu/poacc/billing/3.0/2026-Q4/rules/ubl-peppol/';
+
     /** How many errors are listed in the message; the rest are only counted. */
     public const int LISTED_ERRORS = 10;
 
     public function __construct(private TranslatorInterface $translator)
     {
+    }
+
+    /** The page explaining a Peppol rule; none for a national or EN 16931 rule. */
+    public static function ruleUrl(string $rule): ?string
+    {
+        return str_starts_with($rule, 'PEPPOL-')
+            ? self::RULES_URL . rawurlencode($rule) . '/'
+            : null;
     }
 
     public static function isEnabled(?string $setting): bool
@@ -62,7 +74,7 @@ final readonly class PeppolPreSendValidation
         $items = '';
         foreach (array_slice($errors, 0, self::LISTED_ERRORS) as $error) {
             $items .= '<li>'
-                . ($error['rule'] === '' ? '' : '<code>' . Html::encode($error['rule']) . '</code> ')
+                . $this->ruleHtml($error['rule'])
                 . Html::encode($error['text'])
                 . '</li>';
         }
@@ -71,6 +83,19 @@ final readonly class PeppolPreSendValidation
             $items .= '<li>' . Html::encode($this->translator->translate('peppol.send.blocked.more', ['count' => $more])) . '</li>';
         }
         return '<ul>' . $items . '</ul>';
+    }
+
+    private function ruleHtml(string $rule): string
+    {
+        if ($rule === '') {
+            return '';
+        }
+        $code = '<code>' . Html::encode($rule) . '</code>';
+        $url = self::ruleUrl($rule);
+        return ($url === null
+            ? $code
+            : '<a href="' . Html::encode($url)
+                . '" target="_blank" rel="noopener">' . $code . '</a>') . ' ';
     }
 
     /**
