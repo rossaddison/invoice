@@ -316,7 +316,10 @@ trait PeppolHelperTaxTrait
                 if (null !== $item_amount) {
                     $item_sub_total = $item_amount->getSubtotal();
                     if (null !== $item_sub_total) {
-                        $taxable_amount_total += $item_sub_total;
+                        // The tax is worked on the subtotal less the
+                        // line discount, so that is the taxable amount.
+                        $taxable_amount_total += $item_sub_total
+                            - ($item_amount->getDiscount() ?? 0.00);
                     }
                     $item_tax_total = $item_amount->getTaxTotal();
                     if (null !== $item_tax_total) {

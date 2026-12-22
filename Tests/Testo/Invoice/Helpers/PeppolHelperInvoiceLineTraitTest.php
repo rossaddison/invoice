@@ -218,6 +218,7 @@ final class PeppolHelperInvoiceLineTraitTest
     {
         $amount = TypedMock::of(InvItemAmount::class);
         $amount->shouldReceive('getSubtotal')->andReturn(90.0);
+        $amount->shouldReceive('getDiscount')->andReturn(0.0);
         $iiaR = TypedMock::of(InvItemAmountRepository::class);
         $iiaR->shouldReceive('repoInvItemAmountquery')->with($itemId)->andReturn($found ? $amount : null);
         return $iiaR;
@@ -264,6 +265,7 @@ final class PeppolHelperInvoiceLineTraitTest
         $iiR->shouldReceive('repoInvItemIdquery')->with(15)->andReturn($this->reader([$item]));
         $itemAmount = TypedMock::of(InvItemAmount::class);
         $itemAmount->shouldReceive('getSubtotal')->andReturn(100.0);
+        $itemAmount->shouldReceive('getDiscount')->andReturn(10.0);
         $itemAmount->shouldReceive('getTaxTotal')->andReturn(20.0);
         $itemAmount->shouldReceive('getDiscount')->andReturn(10.0);
         $itemAmount->shouldReceive('getCharge')->andReturn(0.0);
@@ -305,6 +307,7 @@ final class PeppolHelperInvoiceLineTraitTest
         $iiR->shouldReceive('repoInvItemIdquery')->with(15)->andReturn($this->reader([$item]));
         $itemAmount = TypedMock::of(InvItemAmount::class);
         $itemAmount->shouldReceive('getSubtotal')->andReturn(100.0);
+        $itemAmount->shouldReceive('getDiscount')->andReturn(10.0);
         $itemAmount->shouldReceive('getTaxTotal')->andReturn(18.0);
         $itemAmount->shouldReceive('getDiscount')->andReturn(10.0);
         $itemAmount->shouldReceive('getCharge')->andReturn(0.0);
@@ -565,7 +568,7 @@ final class PeppolHelperInvoiceLineTraitTest
         $allowanceValue = $allowance['value'] ?? [];
 
         Assert::same($price['name'], self::CAC . 'Price');
-        Assert::same($this->element($value, self::CBC . 'PriceAmount')['value'] ?? null, '50');
+        Assert::same($this->element($value, self::CBC . 'PriceAmount')['value'] ?? null, '45');
         Assert::same($this->element($value, self::CBC . 'BaseQuantity')['attributes'] ?? null, ['unitCode' => 'HUR']);
         Assert::same($this->element($value, self::CBC . 'BaseQuantity')['value'] ?? null, 1);
         Assert::same($this->element($allowanceValue, self::CBC . 'ChargeIndicator')['value'] ?? null, 'false');

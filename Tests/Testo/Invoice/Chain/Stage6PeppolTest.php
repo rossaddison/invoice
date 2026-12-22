@@ -34,12 +34,8 @@ final class Stage6PeppolTest
      * @var array<string, string>
      */
     private const array KNOWN = [
-        'BR-CO-10' => 'document lines, less allowances and plus charges, '
-            . 'are not the TaxExclusiveAmount',
-        'BR-CO-15' => 'the TaxSubtotal taxable amounts do not add up to '
-            . 'the TaxExclusiveAmount',
-        'BR-S-08' => 'a standard rate TaxSubtotal tax is not its taxable '
-            . 'amount times its percent',
+        'BR-S-08' => 'a line charge or allowance carries VAT at its own '
+            . 'rate, but Peppol taxes it at the line rate',
     ];
 
     /**

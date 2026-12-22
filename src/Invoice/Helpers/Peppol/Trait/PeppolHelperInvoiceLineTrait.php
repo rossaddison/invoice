@@ -135,7 +135,10 @@ trait PeppolHelperInvoiceLineTrait
             if (!isset($inv_item_amount)) {
                 continue;
             }
-            $sub_total = $inv_item_amount->getSubtotal() ?? 0;
+            // The line's net: quantity times price, plus its charges and
+            // less its allowances, less its discount (BR-24, BR-CO-10).
+            $sub_total = ($inv_item_amount->getSubtotal() ?? 0.00)
+                - ($inv_item_amount->getDiscount() ?? 0.00);
             $convert_sub_total = $this->s->currencyConverter($sub_total);
             $unit_peppol_id = $item->getProduct()?->getUnitPeppolId();
             if (null === $unit_peppol_id) {
@@ -390,8 +393,11 @@ trait PeppolHelperInvoiceLineTrait
                             'value' => [
                                 [
                                     'name' => "{$b}PriceAmount",
-                                    'value' =>
-                                            $this->s->currencyConverter($price),
+                                    // The net price: the gross price
+                                    // less the discount shown below.
+                                    'value' => $this->s->currencyConverter(
+                                        $price - $discount
+                                    ),
                                     'attributes' => [
                                         'currencyID' =>
                                         $this->documentCurrency
