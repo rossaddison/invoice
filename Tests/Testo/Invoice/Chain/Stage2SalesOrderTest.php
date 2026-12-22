@@ -168,7 +168,7 @@ final class Stage2SalesOrderTest
         Assert::same([], $found);
     }
 
-    public function salesOrderDocumentTaxOnItemTaxIsWorkedOutAgain(): void
+    public function salesOrderAddedTaxOnItemTaxIsWorkedOutAgain(): void
     {
         $found = [];
         foreach (ChainSeeds::from(self::SEEDS) as $seed) {
@@ -182,7 +182,7 @@ final class Stage2SalesOrderTest
                 'SELECT item_subtotal, item_tax_total, tax_total, total '
                 . 'FROM quote_amount WHERE quote_id = ' . $run->quoteId,
             );
-            // A quote saved under the old item tax rule, with a document tax
+            // A quote saved under the old item tax rule, with an added tax
             // rate that includes item tax: its item tax is 1.00 too high, and
             // the rate's amount and the header were worked out on that.
             $staleItemTax = (float) $quote['item_tax_total'] + 1.0;
@@ -222,7 +222,7 @@ final class Stage2SalesOrderTest
             }
             if (abs((float) $order['tax_total'] - $row) > self::PENNY) {
                 $found[] = sprintf(
-                    'seed %d header document tax %.2f, row %.2f',
+                    'seed %d header added tax %.2f, row %.2f',
                     $seed,
                     (float) $order['tax_total'],
                     $row,

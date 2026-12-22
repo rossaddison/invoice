@@ -108,7 +108,7 @@ final class VatModeGuardTest
 
     public function aSettingThatIsNotSetIsVatRegisteredAsInTheTaxCalculations(): void
     {
-        // NumberHelper charges no document tax unless the setting is '0'.
+        // NumberHelper charges no added tax unless the setting is '0'.
         Assert::null($this->refused($this->guard('', '1', true)));
     }
 

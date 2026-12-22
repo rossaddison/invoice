@@ -91,7 +91,7 @@ final class ChainQuoteToInvoiceHarness
         $this->hydrator = $hydrator;
     }
 
-    /** Copies the quote's document tax rows and header to the invoice. */
+    /** Copies the quote's added tax rows and header to the invoice. */
     public function copyTaxToInvoice(int $quote_id, int $inv_id): void
     {
         $this->quoteToInvoiceQuoteTaxRates(

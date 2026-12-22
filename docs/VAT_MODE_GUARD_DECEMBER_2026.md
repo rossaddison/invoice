@@ -1,10 +1,14 @@
 # VAT and non-VAT documents in one database (December 2026)
 
 The settings page warns that VAT quotes and invoices belong on a separate
-database from non-VAT ones: with VAT registration no document tax is charged
+database from non-VAT ones: with VAT registration no added tax is charged
 and some invoice items are flagged `belongs_to_vat_invoice`. Nothing enforced
 it. Now, once a VAT document exists, no document can be added without VAT
 registration.
+
+"Added tax" is the tax the app's "Add Quote Tax" and "Add Invoice Tax" put on a
+document, applied before or after the item tax. The item tax is the tax on each
+line. Under VAT registration both labels become VAT.
 
 ## The rule
 
@@ -12,7 +16,7 @@ registration.
 
 - Only an explicit `0` in `enable_vat_registration` is "without VAT
   registration", as `NumberHelper` has it (a setting that is not set charges no
-  document tax, so it counts as VAT registered). Anything else allows every
+  added tax, so it counts as VAT registered). Anything else allows every
   new document.
 - Without VAT registration a new document is refused with a
   `VatDocumentExistsException` when a VAT document exists.

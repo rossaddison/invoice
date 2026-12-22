@@ -11,7 +11,7 @@ use Tests\Testo\Support\ChainRun;
 
 /**
  * A quote made without VAT registration, copied straight to an invoice: the
- * document tax goes across without VAT registration and is dropped with it.
+ * added tax goes across without VAT registration and is dropped with it.
  */
 #[Test]
 final class QuoteToInvoiceVatTest
@@ -64,7 +64,7 @@ final class QuoteToInvoiceVatTest
         ];
     }
 
-    public function withoutVatTheDocumentTaxGoesAcross(): void
+    public function withoutVatTheAddedTaxGoesAcross(): void
     {
         [$run, $quote] = $this->quote();
         Assert::true($quote['tax'] > self::PENNY);
@@ -74,7 +74,7 @@ final class QuoteToInvoiceVatTest
         Assert::same(1, $rows);
     }
 
-    public function withVatTheDocumentTaxIsDropped(): void
+    public function withVatTheAddedTaxIsDropped(): void
     {
         [$run, $quote] = $this->quote();
         [$tax, $total, $rows] = $this->copied($run, '1');

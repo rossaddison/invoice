@@ -309,7 +309,7 @@ final class ApproveTest
         $soiaS = m::mock(soIAS::class);
         /** @var SOTRR&m\MockInterface $sotrR */
         $sotrR = m::mock(SOTRR::class);
-        // No document tax rates on this sales order.
+        // No added tax rates on this sales order.
         $sotrR->shouldReceive('repoSalesOrderquery')
             ->andReturn($this->entityReaderOf([]));
         return new QuoteToSoTransferDeps(

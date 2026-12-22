@@ -10,7 +10,7 @@ use Yiisoft\Translator\TranslatorInterface;
 
 /**
  * VAT and non-VAT documents must not share a database (see the VAT warning
- * on the settings page): VAT registration drops document taxes and flags
+ * on the settings page): VAT registration drops added taxes and flags
  * some invoice items with belongs_to_vat_invoice.
  *
  * Once a VAT document exists, no document can be added without VAT
@@ -72,7 +72,7 @@ final readonly class VatModeGuard
     /**
      * Only an explicit '0' is without VAT registration, as NumberHelper has
      * it: a setting that is not set counts as VAT registered there (no
-     * document taxes), so a document saved then is a VAT document here too.
+     * added taxes), so a document saved then is a VAT document here too.
      */
     private function withoutVatRegistration(): bool
     {

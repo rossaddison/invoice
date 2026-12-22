@@ -121,7 +121,7 @@ final readonly class SalesOrderToInvoiceConverter
         SoToInvoiceDependencies $d,
         FormHydrator $formHydrator,
     ): void {
-        // Document taxes are only allowed without VAT registration.
+        // Added taxes are only allowed without VAT registration.
         if ($d->sR->getSetting('enable_vat_registration') !== '0') {
             return;
         }
@@ -201,7 +201,7 @@ final readonly class SalesOrderToInvoiceConverter
         $iA->setItemTaxTotal($soA->getItemTaxTotal() ?? 0.00);
         $iA->setPackhandleshipTotal($soA->getPackhandleshipTotal() ?: 0.00);
         $iA->setPackhandleshipTax($soA->getPackhandleshipTax() ?: 0.00);
-        // Without VAT registration the order's document taxes go across;
+        // Without VAT registration the order's added taxes go across;
         // with it none are allowed, so drop any the order still holds.
         $soTax = $soA->getTaxTotal() ?? 0.00;
         $withoutVat = $d->sR->getSetting('enable_vat_registration') === '0';

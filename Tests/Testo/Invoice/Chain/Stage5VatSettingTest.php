@@ -11,9 +11,9 @@ use Tests\Testo\Support\ChainSeeds;
 
 /**
  * Stage 5 of the chain: the same random run made with VAT registration on
- * and off, with one document tax rate (20%) on the quote.
+ * and off, with one added tax rate (20%) on the quote.
  *
- * Under VAT registration no document tax is allowed: no header holds one.
+ * Under VAT registration no added tax is allowed: no header holds one.
  * Without it the rate is worked out on the item subtotal (plus the item tax
  * when the rate says so) and every document carries it, in its header and in
  * its tax rate row, from the quote to the sales order to the invoice.
@@ -74,7 +74,7 @@ final class Stage5VatSettingTest
         ];
     }
 
-    public function vatRegisteredDocumentsCarryNoDocumentTax(): void
+    public function vatRegisteredDocumentsCarryNoAddedTax(): void
     {
         $found = [];
         foreach (ChainSeeds::from(self::SEEDS) as $seed) {
@@ -94,7 +94,7 @@ final class Stage5VatSettingTest
         Assert::same([], $found);
     }
 
-    public function withoutVatEveryDocumentCarriesTheDocumentTax(): void
+    public function withoutVatEveryDocumentCarriesTheAddedTax(): void
     {
         $found = [];
         foreach (ChainSeeds::from(self::SEEDS) as $seed) {
@@ -179,7 +179,7 @@ final class Stage5VatSettingTest
         Assert::same([], $found);
     }
 
-    public function theSettingMovesOnlyTheDocumentTaxAndTheTotal(): void
+    public function theSettingMovesOnlyTheAddedTaxAndTheTotal(): void
     {
         $found = [];
         foreach (ChainSeeds::from(self::SEEDS) as $seed) {
@@ -203,7 +203,7 @@ final class Stage5VatSettingTest
                 $moved = $without['total'] - $with['total'];
                 if (abs($moved - $without['tax_total']) > self::PENNY) {
                     $found[] = sprintf(
-                        'seed %d %s total moved %.2f, document tax %.2f',
+                        'seed %d %s total moved %.2f, added tax %.2f',
                         $seed,
                         $document,
                         $moved,

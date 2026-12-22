@@ -284,7 +284,7 @@ trait QuoteToInvoice
         QTRR $qtrR,
         FormHydrator $formHydrator
     ): void {
-        // Document taxes are only allowed without VAT registration.
+        // Added taxes are only allowed without VAT registration.
         if ($this->sR->getSetting('enable_vat_registration') !== '0') {
             return;
         }
@@ -373,7 +373,7 @@ trait QuoteToInvoice
         $quote_amount = $qaR->repoQuotequery($quote_id);
         $inv_amount = [];
         if ($quote_amount) {
-            // With VAT registration no document tax is allowed, so drop
+            // With VAT registration no added tax is allowed, so drop
             // any the quote still holds from before the database moved to it.
             $dropped = $this->sR->getSetting('enable_vat_registration') === '0'
                 ? 0.00 : ($quote_amount->getTaxTotal() ?? 0.00);

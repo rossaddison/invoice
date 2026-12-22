@@ -86,7 +86,7 @@ final class ChainRun
         public readonly int $seed,
         ?ChainWorld $world = null,
         public ?string $vat = null,
-        public readonly bool $documentTax = false,
+        public readonly bool $addedTax = false,
     ) {
         $this->random = new ChainRandom($seed);
         $this->world = $world ?? ChainWorld::shared();
@@ -238,13 +238,13 @@ final class ChainRun
         for ($n = $this->random->getInt(0, 2); $n > 0; $n--) {
             $this->seedQuoteAllowanceCharge();
         }
-        if ($this->documentTax) {
+        if ($this->addedTax) {
             $this->seedQuoteTaxRate();
         }
     }
 
     /**
-     * One document tax rate (20%), on the items alone or on the items and
+     * One added tax rate (20%), on the items alone or on the items and
      * their tax. Only a run without VAT registration works its amount out.
      */
     private function seedQuoteTaxRate(): void
@@ -341,9 +341,9 @@ final class ChainRun
                 $qiaS,
             );
         }
-        // The first calculation creates the amount row that a document tax
+        // The first calculation creates the amount row that an added tax
         // is worked out on, so the app's next recalculation is run too.
-        for ($pass = $this->documentTax ? 2 : 1; $pass > 0; $pass--) {
+        for ($pass = $this->addedTax ? 2 : 1; $pass > 0; $pass--) {
             $w->reset();
             $w->get(NumberHelper::class)->calculateQuote(
                 $this->quoteId,

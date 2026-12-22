@@ -153,7 +153,7 @@ item rate times the charge (an exempt charge, or a 5% charge on a 20% item,
 gave a different sales order). Conversion also takes the sales order header's
 item tax from the recalculated items instead of copying the quote's, and moves
 the total by the same difference, so converting a quote stored under the old
-rule gives a sales order whose header and items agree. Document tax rows that
+rule gives a sales order whose header and items agree. Added tax rows that
 are charged on the item tax (include item tax) are worked out again from the
 recalculated figures, and the header tax total and total move with them; the
 rest of the quote's header is copied as before. The quote the customer was sent keeps its old
@@ -202,17 +202,17 @@ again.
 ## VAT registration on and off in the chain
 
 `Stage5VatSettingTest` makes the same random run with the VAT registration
-setting on and off, with one 20% document tax rate on the quote. What it pins:
+setting on and off, with one 20% added tax rate on the quote. What it pins:
 
 - With VAT registration no header (quote, sales order, invoice) holds a
-  document tax.
+  added tax.
 - Without it every header holds the rate worked out on the item subtotal (plus
   the item tax when the rate says so), the tax rate rows carry the same amount,
   and the total is the same on all three documents.
-- The setting moves only the document tax and the total. The item figures are
+- The setting moves only the added tax and the total. The item figures are
   the same either way, because the item services do not read the setting.
 
-It found a fault in the conversion change above: the sales order's document tax
+It found a fault in the conversion change above: the sales order's added tax
 rows were worked out again whatever the setting, so a VAT registered quote gave
-a sales order with a document tax its quote did not have. They are now worked
+a sales order with an added tax its quote did not have. They are now worked
 out again only without VAT registration.
