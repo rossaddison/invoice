@@ -245,7 +245,12 @@ class PeppolHelper
         $invoice_period = $this->ublInvoicePeriod($invoice, $this->s);
         $start_datetime = $invoice_period->getStartDate();
         $end_datetime = $invoice_period->getEndDate();
-        $legalMonetaryTotal = $this->buildLegalMonetaryTotal($invoice_id, $inv);
+        $documentTotals = $this->documentLevelTotals($invoice, $charge->aciR);
+        $legalMonetaryTotal = $this->buildLegalMonetaryTotal(
+            $invoice_id,
+            $inv,
+            $documentTotals,
+        );
 
         // Buyer Reference https://docs.peppol.eu/poacc/billing/3.0/bis/#buyerref
         $buyerReference = $this->resolveInitialBuyerReference($invoice, $inv->soR);
@@ -266,10 +271,18 @@ class PeppolHelper
         // two instances of the tax total must be present,
         // but only one with tax subtotal ie. the elected doc currency code's tax subtotal
         $inv_amount = $inv->iaR->repoInvquery($invoice->reqId());
+        // The VAT on the document level charges is in the tax total, the
+        // VAT on its allowances comes off it.
         $supp_tax_cc_tax_amount = (null !== $inv_amount ?
-                $inv_amount->getItemTaxTotal() : 0.00);
+                $inv_amount->getItemTaxTotal() : 0.00)
+            + $documentTotals['chargeVat'] - $documentTotals['allowanceVat'];
         $taxAmounts_item_subtotal = $this->TaxAmounts($supp_tax_cc_tax_amount);
-        $taxSubtotal = $this->buildTaxSubtotalArray($invoice, $inv->iiaR, $charge->trR);
+        $taxSubtotal = $this->buildTaxSubtotalArray(
+            $invoice,
+            $inv->iiaR,
+            $charge->trR,
+            $charge->aciR,
+        );
         $issueDate = DateTime::createFromImmutable(
             $invoice->getDateCreated()
         );

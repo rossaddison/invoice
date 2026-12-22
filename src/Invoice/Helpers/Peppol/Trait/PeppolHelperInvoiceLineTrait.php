@@ -36,8 +36,19 @@ trait PeppolHelperInvoiceLineTrait
      * aggregate the same per-line item totals, just at different levels
      * (per-line vs. whole-document).
      */
-    private function buildLegalMonetaryTotal(int $invoiceId, PeppolHelperInvDeps $inv): LegalMonetaryTotal
-    {
+    /**
+     * @param array{
+     *     allowances: float,
+     *     charges: float,
+     *     allowanceVat: float,
+     *     chargeVat: float
+     * }|null $documentTotals see documentLevelTotals(), none when null
+     */
+    private function buildLegalMonetaryTotal(
+        int $invoiceId,
+        PeppolHelperInvDeps $inv,
+        ?array $documentTotals = null,
+    ): LegalMonetaryTotal {
         $numberhelper = new NumberHelper($this->s);
         $totals_of_line_items_array =
             $numberhelper->invCalculateTotalsofItemTotals($invoiceId, $inv->iiR, $inv->iiaR);
@@ -48,24 +59,29 @@ trait PeppolHelperInvoiceLineTrait
         $subtotal = $totals_of_line_items_array['subtotal'];
         /** @var float $discountValue */
         $discountValue = $totals_of_line_items_array['discount'];
-        /** @var float $total */
-        $total = $totals_of_line_items_array['total'];
         $lineExtensionAmount = $subtotal
                                     - $discountValue;
-        $taxExclusiveAmount = $this->inv_amount->getItemSubtotal();
-
-        $taxInclusiveAmount =
-                $taxExclusiveAmount + $this->inv_amount->getItemTaxTotal();
-
-        // Early settlement discount is an allowance
-        $allowanceTotalAmount = $discountValue;
-        $payableAmount = $total;
+        // The document level allowances and charges are in the document
+        // totals, with their VAT: what the customer pays includes them.
+        $document = $documentTotals ?? [
+            'allowances' => 0.00,
+            'charges' => 0.00,
+            'allowanceVat' => 0.00,
+            'chargeVat' => 0.00,
+        ];
+        $taxExclusiveAmount = $lineExtensionAmount
+            - $document['allowances'] + $document['charges'];
+        $taxInclusiveAmount = $taxExclusiveAmount
+            + $this->inv_amount->getItemTaxTotal()
+            + $document['chargeVat'] - $document['allowanceVat'];
+        $payableAmount = $taxInclusiveAmount;
 
         return new LegalMonetaryTotal(
             $lineExtensionAmount,
             $taxExclusiveAmount,
             $taxInclusiveAmount,
-            $allowanceTotalAmount,
+            $document['allowances'],
+            $document['charges'],
             $payableAmount,
             $this->s->getSetting(self::SETTING_PEPPOL_DOCUMENT_CURRENCY),
             $this->s,

@@ -159,6 +159,8 @@ final class ExpressionEvaluator // NOSONAR php:S1448 — visitor pattern; each E
             $expr instanceof Some        => $this->evalSome($expr, $xpath, $context, $bindings),
             $expr instanceof Every       => $this->evalEvery($expr, $xpath, $context, $bindings),
             $expr instanceof Union       => $this->evalUnion($expr, $xpath, $context, $bindings),
+            $expr instanceof FunctionCall && $expr->name === 'tokenize'
+                => $this->evalTokenize($expr, $xpath, $context, $bindings),
 
             default => throw new EvaluationException(
                 'Unhandled expression type: ' . $expr::class
@@ -606,6 +608,34 @@ final class ExpressionEvaluator // NOSONAR php:S1448 — visitor pattern; each E
         }
 
         return $merged;
+    }
+
+    /**
+     * tokenize(input, pattern): the input split where the regular
+     * expression matches. The Peppol code lists are tokenize('a b c', '\s').
+     *
+     * @param array<string, mixed> $bindings
+     * @return array<int, string>
+     */
+    private function evalTokenize(
+        FunctionCall $expr,
+        DOMXPath $xpath,
+        ?DOMNode $context,
+        array $bindings
+    ): array {
+        if (count($expr->arguments) !== 2) {
+            throw new EvaluationException('tokenize() requires 2 arguments');
+        }
+        [$first, $second] = $expr->arguments;
+        $input = trim($this->evalString($first, $xpath, $context, $bindings));
+        $pattern = $this->evalString($second, $xpath, $context, $bindings);
+        $parts = $input === '' ? false : @preg_split(
+            '/' . str_replace('/', '\\/', $pattern) . '/',
+            $input,
+            -1,
+            PREG_SPLIT_NO_EMPTY
+        );
+        return $parts === false ? [] : $parts;
     }
 
     // ── Sequence helper for Some / Every ─────────────────────────────────────

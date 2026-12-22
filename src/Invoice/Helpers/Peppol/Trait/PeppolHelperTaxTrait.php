@@ -4,7 +4,13 @@ declare(strict_types=1);
 
 namespace App\Invoice\Helpers\Peppol\Trait;
 
-use App\Infrastructure\Persistence\{Inv\Inv, InvAllowanceCharge\InvAllowanceCharge, InvItem\InvItem};
+use App\Infrastructure\Persistence\{
+    Inv\Inv,
+    InvAllowanceCharge\InvAllowanceCharge,
+    InvItem\InvItem,
+    TaxRate\TaxRate,
+};
+use App\Invoice\Ubl\Schema;
 use App\Invoice\Delivery\DeliveryRepository as DelRepo;
 use App\Invoice\InvAllowanceCharge\InvAllowanceChargeRepository as ACIR;
 use App\Invoice\InvItemAmount\InvItemAmountRepository as IIAR;
@@ -47,48 +53,131 @@ trait PeppolHelperTaxTrait
     }
 
     /**
+     * The document level allowances and charges as UBL elements, one list of
+     * child elements for each cac:AllowanceCharge, built the way the line
+     * level ones are: cbc and cac names, a true or false indicator, the
+     * amount with its currency, a VAT tax category and no tax total.
+     *
      * @param Inv $invoice
      * @param ACIR $aciR
-     * @return array
+     * @throws TCCNf
+     * @throws TCPNf
+     * @return list<list<array>>
      */
     public function documentLevelAllowanceCharges(Inv $invoice, ACIR $aciR): array
     {
-        $invoice_id = $invoice->reqId();
-        $allowances_or_charges = $aciR->repoACIquery($invoice_id);
-        $array = [];
-        if ($aciR->repoACICount($invoice_id)) {
-            /**
-             * @var InvAllowanceCharge $ac
-             */
-            foreach ($allowances_or_charges as $ac) {
-                $array[] = [
-                    'chargeIndicator' =>
-                                $ac->getAllowanceCharge()?->getIdentifier(),
-                    'allowanceChargeReasonCode' =>
-                                $ac->getAllowanceCharge()?->getReasonCode(),
-                    'allowanceChargeReason' =>
-                                    $ac->getAllowanceCharge()?->getReason(),
-                    'multiplierFactorNumeric' =>
-                    $ac->getAllowanceCharge()?->getMultiplierFactorNumeric(),
-                    'baseAmount' =>
-                                $ac->getAllowanceCharge()?->getBaseAmount(),
-                    'amount' => $ac->getAmount(),
-                    'taxTotal' => [
-                        'doc_cc_tax_amount' => $ac->getVatOrTax(),
-                        'doc_cc' => $this->documentCurrency,
-                        'supp_tax_cc_tax_amount' =>
-                            $this->s->currencyConverter($ac->getVatOrTax() ?? 0.00),
-                        'supp_cc' => $this->s->getSetting('currency_code_from'),
-                    ],
-                    'taxCategory' => [
-                        'taxScheme' => [
-                            'value' => self::TAX_CATEGORY_VAT,
-                        ],
-                    ],
+        $b = Schema::CBC;
+        $a = Schema::CAC;
+        $list = [];
+        /** @var InvAllowanceCharge $ac */
+        foreach ($aciR->repoACIquery($invoice->reqId()) as $ac) {
+            $template = $ac->getAllowanceCharge();
+            $reason = $template?->getReason() ?? '';
+            $multiplier = $template?->getMultiplierFactorNumeric() ?? 0;
+            $base = $template?->getBaseAmount() ?? 0;
+            $children = [
+                [
+                    'name' => "{$b}ChargeIndicator",
+                    'value' => $template?->getIdentifier() ? 'true' : 'false',
+                ],
+                [
+                    'name' => "{$b}AllowanceChargeReasonCode",
+                    'value' => $template?->getReasonCode(),
+                ],
+            ];
+            if ($reason !== '') {
+                $children[] = [
+                    'name' => "{$b}AllowanceChargeReason",
+                    'value' => $reason,
                 ];
             }
+            if ($multiplier > 0) {
+                $children[] = [
+                    'name' => "{$b}MultiplierFactorNumeric",
+                    'value' => $multiplier,
+                ];
+            }
+            $children[] = [
+                'name' => "{$b}Amount",
+                'value' => $this->s->currencyConverter($ac->getAmount() ?? 0.00),
+                'attributes' => ['currencyID' => $this->documentCurrency],
+            ];
+            if ($base > 0) {
+                $children[] = [
+                    'name' => "{$b}BaseAmount",
+                    'value' => $this->s->currencyConverter($base),
+                    'attributes' => ['currencyID' => $this->documentCurrency],
+                ];
+            }
+            $children[] = [
+                'name' => "{$a}TaxCategory",
+                'value' => $this->documentLevelTaxCategory(
+                    $template?->getTaxRate()
+                ),
+            ];
+            $list[] = $children;
         }
-        return $array;
+        return $list;
+    }
+
+    /**
+     * @throws TCCNf
+     * @throws TCPNf
+     * @return list<array>
+     */
+    private function documentLevelTaxCategory(?TaxRate $taxRate): array
+    {
+        $code = $taxRate?->getPeppolTaxRateCode();
+        if (null === $taxRate || null === $code) {
+            throw new TCCNf($this->t, $taxRate?->reqId());
+        }
+        $percent = $taxRate->getTaxRatePercent();
+        if (null === $percent) {
+            throw new TCPNf($this->t);
+        }
+        return [
+            ['name' => Schema::CBC . 'ID', 'value' => $code],
+            ['name' => Schema::CBC . 'Percent', 'value' => $percent],
+            [
+                'name' => Schema::CAC . 'TaxScheme',
+                'value' => [
+                    [
+                        'name' => Schema::CBC . 'ID',
+                        'value' => self::TAX_CATEGORY_VAT,
+                    ],
+                ],
+            ],
+        ];
+    }
+
+    /**
+     * What the document level allowances and charges add up to, and the VAT
+     * on them. They are in the document totals, not in the item totals.
+     *
+     * @return array{
+     *     allowances: float,
+     *     charges: float,
+     *     allowanceVat: float,
+     *     chargeVat: float
+     * }
+     */
+    private function documentLevelTotals(Inv $invoice, ACIR $aciR): array
+    {
+        $totals = [
+            'allowances' => 0.00,
+            'charges' => 0.00,
+            'allowanceVat' => 0.00,
+            'chargeVat' => 0.00,
+        ];
+        /** @var InvAllowanceCharge $ac */
+        foreach ($aciR->repoACIquery($invoice->reqId()) as $ac) {
+            $isCharge = $ac->getAllowanceCharge()?->getIdentifier() ?? false;
+            $totals[$isCharge ? 'charges' : 'allowances'] +=
+                $ac->getAmount() ?? 0.00;
+            $totals[$isCharge ? 'chargeVat' : 'allowanceVat'] +=
+                $ac->getVatOrTax() ?? 0.00;
+        }
+        return $totals;
     }
 
     /**
@@ -119,7 +208,8 @@ trait PeppolHelperTaxTrait
     private function buildTaxSubtotalArray(
         Inv $invoice,
         IIAR $iiaR,
-        TRR $trR
+        TRR $trR,
+        ?ACIR $aciR = null,
     ): array {
         $array = [];
         $item_tax_rates = [];
@@ -160,7 +250,56 @@ trait PeppolHelperTaxTrait
                 ];
             }
         }
+        if (null !== $aciR) {
+            $this->addDocumentLevelToTaxSubtotals($array, $invoice, $aciR);
+        }
         return $array;
+    }
+
+    /**
+     * A document level charge is taxed, so its amount and VAT belong in the
+     * subtotal of its tax category, an allowance's are taken off. Its rate
+     * may be one no item has.
+     *
+     * @param array<int, array{
+     *     TaxableAmounts: float|int,
+     *     TaxAmount: float|int,
+     *     TaxCategory: string,
+     *     TaxCategoryPercent: float,
+     *     DocumentCurrency: string
+     * }> $array
+     * @throws TCCNf
+     * @throws TCPNf
+     */
+    private function addDocumentLevelToTaxSubtotals(
+        array &$array,
+        Inv $invoice,
+        ACIR $aciR,
+    ): void {
+        /** @var InvAllowanceCharge $ac */
+        foreach ($aciR->repoACIquery($invoice->reqId()) as $ac) {
+            $template = $ac->getAllowanceCharge();
+            $taxRate = $template?->getTaxRate();
+            $category = $taxRate?->getPeppolTaxRateCode();
+            if (null === $taxRate || null === $category) {
+                throw new TCCNf($this->t, $taxRate?->reqId());
+            }
+            $percent = $taxRate->getTaxRatePercent();
+            if (null === $percent) {
+                throw new TCPNf($this->t);
+            }
+            $id = $taxRate->reqId();
+            $sign = $template?->getIdentifier() ? 1.00 : -1.00;
+            $array[$id] ??= [
+                'TaxableAmounts' => 0.00,
+                'TaxAmount' => 0.00,
+                'TaxCategory' => $category,
+                'TaxCategoryPercent' => $percent,
+                'DocumentCurrency' => $this->documentCurrency,
+            ];
+            $array[$id]['TaxableAmounts'] += $sign * ($ac->getAmount() ?? 0.00);
+            $array[$id]['TaxAmount'] += $sign * ($ac->getVatOrTax() ?? 0.00);
+        }
     }
 
     private function sumItemsForTaxRate(
