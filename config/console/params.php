@@ -31,6 +31,7 @@ use App\Invoice\As4\Console\As4TestSendCommand;
 use App\Invoice\InvRecurring\Console\ProcessRecurringInvoicesCommand;
 use App\Invoice\PaymentInformation\GatewayStatus\Console\CheckGatewaySandboxesCommand;
 use App\Invoice\PaymentInformation\GatewayStatus\Console\RebuildGatewayStatusCommand;
+use App\Invoice\Peppol\Console\PreparePeppolInvoiceCommand;
 use App\Invoice\Peppol\Console\RetryFailedCommand;
 use App\Invoice\Peppol\Console\SeedPeppolHappyPathFixtureCommand;
 use App\Invoice\Setting\Console\BackupDatabaseCommand;
@@ -58,6 +59,7 @@ return [
             'as4/resend'          => As4ResendCommand::class,
             'as4/monitor'         => As4MonitorCommand::class,
             'as4/test-send'       => As4TestSendCommand::class,
+            'peppol/prepare-invoice' => PreparePeppolInvoiceCommand::class,
             'peppol/retry-failed' => RetryFailedCommand::class,
             'peppol/seed-happy-path-fixture' => SeedPeppolHappyPathFixtureCommand::class,
             'system/check-php-version' => CheckPhpVersionCommand::class,

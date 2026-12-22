@@ -100,6 +100,20 @@ echo new Table()
         'yii invoice/nonuserrelated/truncate4',
         '{root}\src\Command\Invoice\NonUserRelatedTruncate4Command.php and config\console\commands.php',
     ]),
+     new Tr()
+    ->dataStrings([
+        'Seeds a complete, virtual Peppol test invoice (client, address, Peppol details, delivery location, product) and optionally generates its UBL 2.4 XML. Add --generate-only to see the XML, --cleanup=<inv id> to remove it.',
+        'Entering the client, product and invoice Peppol data by hand.',
+        'yii peppol/seed-happy-path-fixture',
+        '{root}\src\Invoice\Peppol\Console\SeedPeppolHappyPathFixtureCommand.php and config\console\params.php',
+    ]),
+     new Tr()
+    ->dataStrings([
+        'Fills what an existing invoice lacks for its Peppol document with virtual values (same list as inv/view > Options > Peppol readiness). Dry run unless --apply is given; never overwrites.',
+        'Fixing each Peppol missing-data error one at a time.',
+        'yii peppol/prepare-invoice <inv id> [--apply]',
+        '{root}\src\Invoice\Peppol\Console\PreparePeppolInvoiceCommand.php and config\console\params.php',
+    ]),
 )
 ->render();
 echo Html::closeTag('div');

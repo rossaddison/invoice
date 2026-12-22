@@ -7,7 +7,7 @@ use App\Auth\Controller\{
     ResetPasswordController, SignupController};
 use App\Auth\Permissions;
 use App\Contact\ContactController;
-use App\Controller\{Actions\ApiInfo, SiteAuthController, SiteController};
+use App\Controller\{Actions\ApiInfo, SchematronStatusController, SiteAuthController, SiteController};
 use App\Invoice\Inv\InvController;
 use App\Middleware\{ApiDataWrapper, RateLimiter, RoutePermission};
 use App\Redirect\RedirectController;
@@ -110,6 +110,9 @@ return [
     Route::methods([$mG, $mP], '/gateway-status')
         ->action([SiteController::class, 'gatewayStatus'])
         ->name('site/gateway-status'),
+    Route::methods([$mG, $mP], '/peppol-schematron-status')
+        ->action([SchematronStatusController::class, 'index'])
+        ->name('site/peppol-schematron-status'),
     Route::methods([$mG, $mP], '/peppol-status')
         ->action([SiteController::class, 'peppolStatus'])
         ->name('site/peppol-status'),

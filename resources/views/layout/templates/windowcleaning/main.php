@@ -371,6 +371,19 @@ echo new TagHtml()
         ),
         NavLink::to(
              new Label()
+            ->attributes(['class' => 'bi bi-file-earmark-code-fill text-white'])
+            ->content(str_repeat(' ', 1)
+                . $t->translate('menu.schematron.status')),
+            $urlGenerator->generate('site/peppol-schematron-status'),
+            $isGuest && !$noFrontPagePeppolStatus,
+            !$isGuest && $noFrontPagePeppolStatus,
+            false,
+            [],
+            [],
+            $isGuest && !$noFrontPagePeppolStatus,
+        ),
+        NavLink::to(
+             new Label()
             ->attributes(['class' => 'bi bi-plug-fill text-white'])
             ->content(str_repeat(' ', 1)
                 . $t->translate('menu.hmrc.api.status')),

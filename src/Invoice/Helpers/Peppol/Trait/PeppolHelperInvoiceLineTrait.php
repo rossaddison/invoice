@@ -388,57 +388,45 @@ trait PeppolHelperInvoiceLineTrait
     ): array {
         $a = Schema::CAC;
         $b = Schema::CBC;
-        return [
-                            'name' => "{$a}Price",
-                            'value' => [
-                                [
-                                    'name' => "{$b}PriceAmount",
-                                    // The net price: the gross price
-                                    // less the discount shown below.
-                                    'value' => $this->s->currencyConverter(
-                                        $price - $discount
-                                    ),
-                                    'attributes' => [
-                                        'currencyID' =>
-                                        $this->documentCurrency
-                                    ]
-                                ],
-                                [
-                                    'name' => "{$b}BaseQuantity",
-                                    // The price is per one unit, never
-                                    // per the (signed) line quantity.
-                                    'value' => 1,
-                                    'attributes' => [
-                                        'unitCode' => $unit_peppol->getCode()
-                                    ]
-                                ],
-                                [
-                                    'name' => "{$a}AllowanceCharge",
-                                    'value' => [
-                                        [
-                                            'name' => "{$b}ChargeIndicator",
-                                            'value' => 'false'
-                                        ],
-                                        [
-                                            'name' => "{$b}Amount",
-                                            'value' =>
-                                        $this->s->currencyConverter($discount),
-                                            'attributes' => [
-                                                'currencyID' =>
-            $this->documentCurrency
-                                            ]
-                                        ],
-                                        [
-                                            'name' => "{$b}BaseAmount",
-                                            'value' =>
-            $this->s->currencyConverter($price), 'attributes' => [
-                                            'currencyID' =>
-            $this->documentCurrency]
-                                        ],
-                                    ],
-                                ],
-                            ],
+        $value = [
+            [
+                'name' => "{$b}PriceAmount",
+                // The net price: the gross price less the discount.
+                'value' => $this->s->currencyConverter($price - $discount),
+                'attributes' => ['currencyID' => $this->documentCurrency],
+            ],
+            [
+                'name' => "{$b}BaseQuantity",
+                // The price is per one unit, never per the (signed) line
+                // quantity.
+                'value' => 1,
+                'attributes' => ['unitCode' => $unit_peppol->getCode()],
+            ],
         ];
+        // A discount of nothing is not an allowance: say none.
+        if ($discount > 0.0) {
+            $value[] = [
+                'name' => "{$a}AllowanceCharge",
+                'value' => [
+                    ['name' => "{$b}ChargeIndicator", 'value' => 'false'],
+                    [
+                        'name' => "{$b}Amount",
+                        'value' => $this->s->currencyConverter($discount),
+                        'attributes' => [
+                            'currencyID' => $this->documentCurrency,
+                        ],
+                    ],
+                    [
+                        'name' => "{$b}BaseAmount",
+                        'value' => $this->s->currencyConverter($price),
+                        'attributes' => [
+                            'currencyID' => $this->documentCurrency,
+                        ],
+                    ],
+                ],
+            ];
+        }
+        return ['name' => "{$a}Price", 'value' => $value];
     }
 
     /**

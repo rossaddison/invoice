@@ -59,6 +59,10 @@ Automated generation and transmission of compliant UBL 2.4 documents via the
    `php yii peppol/seed-happy-path-fixture --generate-only` seeds a complete,
    clearly labelled (`__TEST_PEPPOL_FIXTURE__`) client, product and invoice and
    generates the UBL; `--cleanup=<inv id>` removes it again.
+   To fill the gaps of an invoice you already have, run
+   `php yii peppol/prepare-invoice <inv id>` (a dry run that lists what it
+   would set), then add `--apply`. It fills only what is missing, with invented
+   values, and never overwrites. Items with no product must be fixed by hand.
 3. **Run the Peppol chain test.**
    `php -d memory_limit=-1 vendor/bin/testo --no-progress --path=Tests/Testo/Invoice/Chain`
    builds invoices and credit notes through the app, generates their UBL 2.4 and

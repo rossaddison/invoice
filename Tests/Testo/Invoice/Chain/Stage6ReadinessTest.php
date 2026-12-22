@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Testo\Invoice\Chain;
 
 use App\Infrastructure\Persistence\Inv\Inv;
+use App\Invoice\Peppol\PeppolPreparer;
 use App\Invoice\Peppol\PeppolReadiness;
 use App\Invoice\Peppol\PeppolReadinessItem;
 use Testo\Assert;
@@ -75,5 +76,41 @@ final class Stage6ReadinessTest
                 Assert::true($item->route !== null);
             }
         }
+    }
+    public function thePreparerFillsWhatIsMissingAndTheDocumentValidates(): void
+    {
+        $run = $this->run();
+        ChainPeppol::prepare($run);
+        $world = $run->world();
+        $world->execute('DELETE FROM client_peppol');
+        $world->execute('UPDATE client SET postaladdress_id = NULL');
+        $world->execute(
+            "UPDATE inv SET note = '', client_po_number = '', "
+            . "client_po_person = '', delivery_location_id = NULL",
+        );
+        $world->execute("UPDATE tax_rate SET peppol_tax_rate_code = ''");
+        $world->reset();
+        $preparer = $world->get(PeppolPreparer::class);
+        $inv = $world->load(Inv::class, $run->invId);
+
+        $planned = $preparer->prepare($inv, false);
+        Assert::true($planned !== []);
+        Assert::same(
+            [],
+            array_filter($planned, static fn (string $l): bool
+                => !str_starts_with($l, 'WOULD ')),
+        );
+        Assert::true($this->failed($this->check($run)) !== []);
+
+        $preparer->prepare($inv, true);
+        $world->reset();
+
+        Assert::same([], $this->failed($this->check($run)));
+        // BR-S-08 is the known line charge divergence (see Stage6PeppolTest).
+        $errors = ChainPeppol::document($run, $run->invId)['errors'];
+        Assert::same([], array_values(array_filter(
+            $errors,
+            static fn (string $e): bool => !str_starts_with($e, 'BR-S-08'),
+        )));
     }
 }
