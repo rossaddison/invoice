@@ -291,6 +291,9 @@ trait InvoiceInstallTrait
             // site/index.php's exact == '0' homepage-link check — an
             // inconsistency this explicit seed avoids for the new toggle).
             'no_front_peppol_status_page' => 0,
+            // The Schematron release page has its own toggle, visible
+            // by default for the same reason.
+            'no_front_peppol_schematron_status_page' => 0,
             'no_facebook_continue_button' => 1,
             'no_github_continue_button' => 1,
             'no_google_continue_button' => 1,

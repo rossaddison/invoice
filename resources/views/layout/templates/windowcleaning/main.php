@@ -67,6 +67,7 @@ use Yiisoft\Yii\AuthClient\Asset\AuthChoiceAsset;
  * @var bool $noFrontPageTermsOfService
  * @var bool $noFrontPageGatewayStatus
  * @var bool $noFrontPagePeppolStatus
+ * @var bool $noFrontPagePeppolSchematronStatus
  * @var bool $noFrontPageHmrcApiStatus
  * @var bool $noFrontPageWebshop
  * @var bool $stopLoggingIn
@@ -375,12 +376,12 @@ echo new TagHtml()
             ->content(str_repeat(' ', 1)
                 . $t->translate('menu.schematron.status')),
             $urlGenerator->generate('site/peppol-schematron-status'),
-            $isGuest && !$noFrontPagePeppolStatus,
-            !$isGuest && $noFrontPagePeppolStatus,
+            $isGuest && !$noFrontPagePeppolSchematronStatus,
+            !$isGuest && $noFrontPagePeppolSchematronStatus,
             false,
             [],
             [],
-            $isGuest && !$noFrontPagePeppolStatus,
+            $isGuest && !$noFrontPagePeppolSchematronStatus,
         ),
         NavLink::to(
              new Label()

@@ -14,7 +14,8 @@ use Yiisoft\Yii\View\Renderer\WebViewRenderer;
 /**
  * Public page: which Peppol BIS Billing Schematron this install validates
  * against, and whether Peppol has published a newer one. Like the gateway
- * and Peppol status pages it is hidden by no_front_peppol_status_page.
+ * and Peppol status pages it is hidden by its own front page setting,
+ * no_front_peppol_schematron_status_page.
  */
 final class SchematronStatusController
 {
@@ -29,7 +30,9 @@ final class SchematronStatusController
         SchematronVersion $version,
         SchematronLatestRelease $latest,
     ): Response {
-        if ($sR->getSetting('no_front_peppol_status_page') == '1') {
+        if ($sR->getSetting(
+            'no_front_peppol_schematron_status_page',
+        ) == '1') {
             return $webService->getNotFoundResponse();
         }
         $bundled = $version->bundled();

@@ -23,6 +23,7 @@ use Yiisoft\Html\Html;
  * @var array{tested: bool, tested_at: string|null, peer_party_id: string|null} $as4Bilateral
  * @var array{release: string|null, last_update: string|null} $schematron
  * @var Yiisoft\Router\UrlGeneratorInterface $urlGenerator
+ * @var App\Invoice\Setting\SettingRepository $s
  */
 
 $statusBadge = static function (string $status): string {
@@ -91,9 +92,11 @@ $statusBadge = static function (string $status): string {
                     . ', last updated ' . ($schematron['last_update'] ?? ''),
             ['class' => 'fw-semibold'],
         )->render(); ?>
-        <?= Html::a('Is a newer release available?',
-            $urlGenerator->generate('site/peppol-schematron-status'),
-        )->render(); ?>
+        <?php if ($s->getSetting('no_front_peppol_schematron_status_page') != '1') { ?>
+            <?= Html::a('Is a newer release available?',
+                $urlGenerator->generate('site/peppol-schematron-status'),
+            )->render(); ?>
+        <?php } ?>
         <?= Html::tag('h2', 'AS4 Bilateral (self-hosted)',
             ['class' => 'h4 fw-bold mt-5 mb-2'])->render(); ?>
         <?= Html::tag(

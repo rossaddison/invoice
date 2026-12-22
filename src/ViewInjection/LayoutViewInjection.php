@@ -155,6 +155,8 @@ final readonly class LayoutViewInjection implements LayoutParametersInjectionInt
             'noFrontPageContactUs' => $bs['noFrontPageContactUs'],
             'noFrontPageGatewayStatus' => $bs['noFrontPageGatewayStatus'],
             'noFrontPagePeppolStatus' => $bs['noFrontPagePeppolStatus'],
+            'noFrontPagePeppolSchematronStatus'
+                => $bs['noFrontPagePeppolSchematronStatus'],
             'noFrontPageHmrcApiStatus' => $bs['noFrontPageHmrcApiStatus'],
             'noFrontPageWebshop' => $bs['noFrontPageWebshop'],
             'windowCleaning' => $bs['windowCleaning'],
@@ -319,6 +321,7 @@ final readonly class LayoutViewInjection implements LayoutParametersInjectionInt
      *     noFrontPageContactUs: bool,
      *     noFrontPageGatewayStatus: bool,
      *     noFrontPagePeppolStatus: bool,
+     *     noFrontPagePeppolSchematronStatus: bool,
      *     noFrontPageHmrcApiStatus: bool,
      *     noFrontPageWebshop: bool,
      *     windowCleaning: bool,
@@ -393,6 +396,9 @@ final readonly class LayoutViewInjection implements LayoutParametersInjectionInt
         // one more 'key' => $s->getSetting(...) == '1', entry -- see
         // noFrontPageFlag()'s own docblock for why (SonarCloud
         // new_duplicated_lines_density).
+        $settings['noFrontPagePeppolSchematronStatus'] = $this->noFrontPageFlag(
+            'no_front_peppol_schematron_status_page',
+        );
         $settings['noFrontPageHmrcApiStatus'] =
             $this->noFrontPageFlag('no_front_hmrc_api_status_page');
         // Kept outside the array literal for the same duplication reason.
