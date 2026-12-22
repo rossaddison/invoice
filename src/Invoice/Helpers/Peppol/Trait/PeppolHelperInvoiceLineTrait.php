@@ -193,7 +193,6 @@ trait PeppolHelperInvoiceLineTrait
                         $originCountry
                     ),
                     $this->buildInvoiceLinePriceElement(
-                        $item,
                         $unit_peppol,
                         $price,
                         $discount
@@ -380,7 +379,6 @@ trait PeppolHelperInvoiceLineTrait
     }
 
     private function buildInvoiceLinePriceElement(
-        InvItem $item,
         UnitPeppol $unit_peppol,
         float $price,
         float $discount,
@@ -401,7 +399,9 @@ trait PeppolHelperInvoiceLineTrait
                                 ],
                                 [
                                     'name' => "{$b}BaseQuantity",
-                                    'value' => $item->getQuantity(),
+                                    // The price is per one unit, never
+                                    // per the (signed) line quantity.
+                                    'value' => 1,
                                     'attributes' => [
                                         'unitCode' => $unit_peppol->getCode()
                                     ]

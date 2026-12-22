@@ -40,8 +40,6 @@ final class Stage6PeppolTest
             . 'the TaxExclusiveAmount',
         'BR-S-08' => 'a standard rate TaxSubtotal tax is not its taxable '
             . 'amount times its percent',
-        'PEPPOL-EN16931-R121' => 'a credit note line has a negative base '
-            . 'quantity',
     ];
 
     /**

@@ -556,9 +556,8 @@ final class PeppolHelperInvoiceLineTraitTest
 
     public function thePriceElementCarriesThePriceBaseQuantityAndDiscountAllowance(): void
     {
-        $item = $this->item(21, $this->product());
         /** @var array<string, mixed> $price */
-        $price = $this->call($this->host(), 'buildInvoiceLinePriceElement', [$item, $this->unitPeppol(), 50.0, 5.0]);
+        $price = $this->call($this->host(), 'buildInvoiceLinePriceElement', [$this->unitPeppol(), 50.0, 5.0]);
         /** @var list<array<string, mixed>> $value */
         $value = $price['value'];
         $allowance = $this->element($value, self::CAC . 'AllowanceCharge');
@@ -568,6 +567,7 @@ final class PeppolHelperInvoiceLineTraitTest
         Assert::same($price['name'], self::CAC . 'Price');
         Assert::same($this->element($value, self::CBC . 'PriceAmount')['value'] ?? null, '50');
         Assert::same($this->element($value, self::CBC . 'BaseQuantity')['attributes'] ?? null, ['unitCode' => 'HUR']);
+        Assert::same($this->element($value, self::CBC . 'BaseQuantity')['value'] ?? null, 1);
         Assert::same($this->element($allowanceValue, self::CBC . 'ChargeIndicator')['value'] ?? null, 'false');
         Assert::same($this->element($allowanceValue, self::CBC . 'Amount')['value'] ?? null, '5');
         Assert::same($this->element($allowanceValue, self::CBC . 'BaseAmount')['value'] ?? null, '50');
