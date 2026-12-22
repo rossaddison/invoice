@@ -156,10 +156,22 @@ final class Stage5VatSettingTest
         $found = [];
         foreach (ChainSeeds::from(self::SEEDS) as $seed) {
             $run = (new ChainRun($seed, null, '0', true))->stageQuote();
+            $quote = $this->header($run, 'quote');
             $run->vat = '1';
             $run->stageSalesOrder()->stageInvoice();
+            $want = $quote['total'] - $quote['tax_total'];
             foreach (['order', 'invoice'] as $document) {
-                $tax = $this->header($run, $document)['tax_total'];
+                $header = $this->header($run, $document);
+                $tax = $header['tax_total'];
+                if (abs($header['total'] - $want) > self::PENNY) {
+                    $found[] = sprintf(
+                        'seed %d %s total %.2f, wanted %.2f',
+                        $seed,
+                        $document,
+                        $header['total'],
+                        $want,
+                    );
+                }
                 [, $column, $rates] = self::TABLES[$document];
                 $rows = (int) $run->world()->row(
                     'SELECT COUNT(*) AS n FROM ' . $rates . ' WHERE '
@@ -174,6 +186,45 @@ final class Stage5VatSettingTest
                         $rows,
                     );
                 }
+            }
+        }
+        Assert::same([], $found);
+    }
+
+    /**
+     * The quote and the order are made without VAT registration, so the
+     * order holds an added tax; the invoice is made after the move to VAT
+     * registration. It drops the tax and the total falls by exactly it.
+     */
+    public function anOrderWithAddedTaxConvertedUnderVatLosesTheTax(): void
+    {
+        $found = [];
+        foreach (ChainSeeds::from(self::SEEDS) as $seed) {
+            $run = (new ChainRun($seed, null, '0', true))->stageQuote()
+                ->stageSalesOrder();
+            $order = $this->header($run, 'order');
+            $run->vat = '1';
+            $run->stageInvoice();
+            $invoice = $this->header($run, 'invoice');
+            $rows = (int) $run->world()->row(
+                'SELECT COUNT(*) AS n FROM inv_tax_rate WHERE inv_id = '
+                . $run->invId,
+            )['n'];
+            $want = $order['total'] - $order['tax_total'];
+            if ($order['tax_total'] < self::PENNY
+                || abs($invoice['tax_total']) > self::PENNY
+                || abs($invoice['total'] - $want) > self::PENNY
+                || $rows > 0) {
+                $found[] = sprintf(
+                    'seed %d order tax %.2f, invoice tax %.2f total %.2f, '
+                    . 'wanted %.2f, %d rows',
+                    $seed,
+                    $order['tax_total'],
+                    $invoice['tax_total'],
+                    $invoice['total'],
+                    $want,
+                    $rows,
+                );
             }
         }
         Assert::same([], $found);

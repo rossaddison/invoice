@@ -43,6 +43,7 @@ use App\Invoice\{
     UserClient\UserClientRepository as UCR,
     UserInv\UserInvRepository as UIR,
 };
+use App\Invoice\Setting\VatModeGuard;
 use Yiisoft\{
     FormModel\FormHydrator,
     Json\Json,
@@ -333,7 +334,7 @@ trait QuoteToSo
         FormHydrator $formHydrator
     ): void {
         // Added taxes are only allowed without VAT registration.
-        if ($this->sR->getSetting('enable_vat_registration') !== '0') {
+        if ($this->sR->getSetting(VatModeGuard::VAT_SETTING) !== '0') {
             return;
         }
         // Get all tax rates that have been setup for the quote
@@ -448,7 +449,7 @@ trait QuoteToSo
             // quoteToSoQuoteTaxRates), so the header drops them as well.
             $quoteTax = $basis_quote->getTaxTotal() ?? 0.00;
             $withoutVat = $this->sR->getSetting(
-                'enable_vat_registration'
+                VatModeGuard::VAT_SETTING
             ) === '0';
             $addedTaxChange = $withoutVat ? $this->refreshItemTaxRates(
                 $copy_id,

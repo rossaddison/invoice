@@ -33,6 +33,7 @@ use App\Invoice\{
     QuoteCustom\QuoteCustomRepository as QCR,
     QuoteTaxRate\QuoteTaxRateRepository as QTRR,
 };
+use App\Invoice\Setting\VatModeGuard;
 use Yiisoft\{
     FormModel\FormHydrator,
     Json\Json,
@@ -285,7 +286,7 @@ trait QuoteToInvoice
         FormHydrator $formHydrator
     ): void {
         // Added taxes are only allowed without VAT registration.
-        if ($this->sR->getSetting('enable_vat_registration') !== '0') {
+        if ($this->sR->getSetting(VatModeGuard::VAT_SETTING) !== '0') {
             return;
         }
         // Get all tax rates that have been setup for the quote
@@ -375,7 +376,7 @@ trait QuoteToInvoice
         if ($quote_amount) {
             // With VAT registration no added tax is allowed, so drop
             // any the quote still holds from before the database moved to it.
-            $dropped = $this->sR->getSetting('enable_vat_registration') === '0'
+            $dropped = $this->sR->getSetting(VatModeGuard::VAT_SETTING) === '0'
                 ? 0.00 : ($quote_amount->getTaxTotal() ?? 0.00);
             $total = ($quote_amount->getTotal() ?? 0.00) - $dropped;
             $inv_amount = [

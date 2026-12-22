@@ -31,6 +31,7 @@ use App\Invoice\{
     InvTaxRate\InvTaxRateService,
     SalesOrderItemAllowanceCharge\SalesOrderItemAllowanceChargeRepository as ACSOIR,
 };
+use App\Invoice\Setting\VatModeGuard;
 use Yiisoft\FormModel\FormHydrator;
 use Yiisoft\Translator\TranslatorInterface;
 
@@ -122,7 +123,7 @@ final readonly class SalesOrderToInvoiceConverter
         FormHydrator $formHydrator,
     ): void {
         // Added taxes are only allowed without VAT registration.
-        if ($d->sR->getSetting('enable_vat_registration') !== '0') {
+        if ($d->sR->getSetting(VatModeGuard::VAT_SETTING) !== '0') {
             return;
         }
         $so_tax_rates = $d->sotrR->repoSalesOrderquery($so_id);
@@ -204,7 +205,7 @@ final readonly class SalesOrderToInvoiceConverter
         // Without VAT registration the order's added taxes go across;
         // with it none are allowed, so drop any the order still holds.
         $soTax = $soA->getTaxTotal() ?? 0.00;
-        $withoutVat = $d->sR->getSetting('enable_vat_registration') === '0';
+        $withoutVat = $d->sR->getSetting(VatModeGuard::VAT_SETTING) === '0';
         $iA->setTaxTotal($withoutVat ? $soTax : 0.00);
         $iA->setTotal(
             ($soA->getTotal() ?? 0.00) - ($withoutVat ? 0.00 : $soTax)
