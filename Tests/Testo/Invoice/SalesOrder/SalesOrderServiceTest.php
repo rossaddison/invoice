@@ -32,6 +32,7 @@ use App\User\UserRepository;
 use Mockery as m;
 use Testo\Assert;
 use Testo\Test;
+use Tests\Testo\Support\VatModeGuards;
 use Yiisoft\Data\Cycle\Reader\EntityReader;
 
 /**
@@ -72,7 +73,14 @@ final class SalesOrderServiceTest
         $userRepository = $userRepository ?? m::mock(UserRepository::class);
         /** @var QuoteRepository&m\MockInterface $quoteRepository */
         $quoteRepository = $quoteRepository ?? m::mock(QuoteRepository::class);
-        return new SalesOrderService($repository, $clientRepository, $groupRepository, $userRepository, $quoteRepository);
+        return new SalesOrderService(
+            $repository,
+            $clientRepository,
+            $groupRepository,
+            $userRepository,
+            $quoteRepository,
+            VatModeGuards::allowing(),
+        );
     }
 
     public function addSoForNewRecordForcesStatusOneAndDateCreatedRegardlessOfArray(): void

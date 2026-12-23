@@ -218,6 +218,7 @@ final class PeppolHelperInvoiceLineTraitTest
     {
         $amount = TypedMock::of(InvItemAmount::class);
         $amount->shouldReceive('getSubtotal')->andReturn(90.0);
+        $amount->shouldReceive('getDiscount')->andReturn(0.0);
         $iiaR = TypedMock::of(InvItemAmountRepository::class);
         $iiaR->shouldReceive('repoInvItemAmountquery')->with($itemId)->andReturn($found ? $amount : null);
         return $iiaR;
@@ -264,6 +265,7 @@ final class PeppolHelperInvoiceLineTraitTest
         $iiR->shouldReceive('repoInvItemIdquery')->with(15)->andReturn($this->reader([$item]));
         $itemAmount = TypedMock::of(InvItemAmount::class);
         $itemAmount->shouldReceive('getSubtotal')->andReturn(100.0);
+        $itemAmount->shouldReceive('getDiscount')->andReturn(10.0);
         $itemAmount->shouldReceive('getTaxTotal')->andReturn(20.0);
         $itemAmount->shouldReceive('getDiscount')->andReturn(10.0);
         $itemAmount->shouldReceive('getCharge')->andReturn(0.0);
@@ -289,9 +291,60 @@ final class PeppolHelperInvoiceLineTraitTest
         Assert::same($this->private($total, 'lineExtensionAmount'), 90.0);
         Assert::same($this->private($total, 'taxExclusiveAmount'), 90.0);
         Assert::same($this->private($total, 'taxInclusiveAmount'), 108.0);
-        Assert::same($this->private($total, 'allowanceTotalAmount'), 10.0);
-        Assert::same($this->private($total, 'payableAmount'), 110.0);
+        // The line discount is in the line extension amount already: the
+        // allowance total is the document level allowances only.
+        Assert::same($this->private($total, 'allowanceTotalAmount'), 0.0);
+        Assert::same($this->private($total, 'chargeTotalAmount'), 0.0);
+        Assert::same($this->private($total, 'payableAmount'), 108.0);
         Assert::same($this->private($total, 'document_currency'), 'GBP');
+    }
+
+    public function theDocumentAllowancesAndChargesAreInTheTotalsWithTheirVat(): void
+    {
+        $item = TypedMock::of(InvItem::class);
+        $item->shouldReceive('reqId')->andReturn(21);
+        $iiR = TypedMock::of(InvItemRepository::class);
+        $iiR->shouldReceive('repoInvItemIdquery')->with(15)->andReturn($this->reader([$item]));
+        $itemAmount = TypedMock::of(InvItemAmount::class);
+        $itemAmount->shouldReceive('getSubtotal')->andReturn(100.0);
+        $itemAmount->shouldReceive('getDiscount')->andReturn(10.0);
+        $itemAmount->shouldReceive('getTaxTotal')->andReturn(18.0);
+        $itemAmount->shouldReceive('getDiscount')->andReturn(10.0);
+        $itemAmount->shouldReceive('getCharge')->andReturn(0.0);
+        $itemAmount->shouldReceive('getAllowance')->andReturn(0.0);
+        $itemAmount->shouldReceive('getTotal')->andReturn(108.0);
+        $iiaR = TypedMock::of(InvItemAmountRepository::class);
+        $iiaR->shouldReceive('repoInvItemAmountquery')->with(21)->andReturn($itemAmount);
+        $invAmount = TypedMock::of(InvAmount::class);
+        $invAmount->shouldReceive('getItemTaxTotal')->andReturn(18.0);
+        $deps = new PeppolHelperInvDeps(
+            TypedMock::of(SalesOrderRepository::class),
+            TypedMock::of(\App\Invoice\InvAmount\InvAmountRepository::class),
+            $iiaR,
+            $iiR,
+            TypedMock::of(PostalAddressRepository::class),
+            TypedMock::of(ClientPeppolRepository::class),
+        );
+        $document = [
+            'allowances' => 1.0,
+            'charges' => 4.0,
+            'allowanceVat' => 0.2,
+            'chargeVat' => 0.8,
+        ];
+
+        $total = $this->call(
+            $this->host($invAmount),
+            'buildLegalMonetaryTotal',
+            [15, $deps, $document],
+        );
+
+        Assert::instanceOf($total, LegalMonetaryTotal::class);
+        Assert::same($this->private($total, 'lineExtensionAmount'), 90.0);
+        Assert::same($this->private($total, 'taxExclusiveAmount'), 93.0);
+        Assert::same($this->private($total, 'taxInclusiveAmount'), 111.6);
+        Assert::same($this->private($total, 'allowanceTotalAmount'), 1.0);
+        Assert::same($this->private($total, 'chargeTotalAmount'), 4.0);
+        Assert::same($this->private($total, 'payableAmount'), 111.6);
     }
 
     // ── buildInvoiceLinesArray ───────────────────────────────────────────────
@@ -506,9 +559,8 @@ final class PeppolHelperInvoiceLineTraitTest
 
     public function thePriceElementCarriesThePriceBaseQuantityAndDiscountAllowance(): void
     {
-        $item = $this->item(21, $this->product());
         /** @var array<string, mixed> $price */
-        $price = $this->call($this->host(), 'buildInvoiceLinePriceElement', [$item, $this->unitPeppol(), 50.0, 5.0]);
+        $price = $this->call($this->host(), 'buildInvoiceLinePriceElement', [$this->unitPeppol(), 50.0, 5.0]);
         /** @var list<array<string, mixed>> $value */
         $value = $price['value'];
         $allowance = $this->element($value, self::CAC . 'AllowanceCharge');
@@ -516,8 +568,9 @@ final class PeppolHelperInvoiceLineTraitTest
         $allowanceValue = $allowance['value'] ?? [];
 
         Assert::same($price['name'], self::CAC . 'Price');
-        Assert::same($this->element($value, self::CBC . 'PriceAmount')['value'] ?? null, '50');
+        Assert::same($this->element($value, self::CBC . 'PriceAmount')['value'] ?? null, '45');
         Assert::same($this->element($value, self::CBC . 'BaseQuantity')['attributes'] ?? null, ['unitCode' => 'HUR']);
+        Assert::same($this->element($value, self::CBC . 'BaseQuantity')['value'] ?? null, 1);
         Assert::same($this->element($allowanceValue, self::CBC . 'ChargeIndicator')['value'] ?? null, 'false');
         Assert::same($this->element($allowanceValue, self::CBC . 'Amount')['value'] ?? null, '5');
         Assert::same($this->element($allowanceValue, self::CBC . 'BaseAmount')['value'] ?? null, '50');

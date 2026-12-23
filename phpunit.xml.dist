@@ -68,6 +68,24 @@
                  index paging, so its coverage.xml lists the other lines as 0. Same reason as above. -->
             <file>./src/Invoice/HomeCareSchedule/HomeCareScheduleController.php</file>
             <file>./src/Invoice/CategoryPrimary/CategoryPrimaryController.php</file>
+            <!-- The Peppol readiness checklist, the prepare command, the Schematron
+                 status page and the Schematron matcher are covered only by Testo tests
+                 (Tests/Testo/Invoice/Peppol and Chain), never PHPUnit, so PHPUnit's
+                 coverage.xml lists their lines as 0. Same reason as above. -->
+            <file>./src/Invoice/Peppol/PeppolPreparer.php</file>
+            <file>./src/Invoice/Peppol/PeppolReadiness.php</file>
+            <file>./src/Invoice/Peppol/PeppolReadinessItem.php</file>
+            <file>./src/Invoice/Peppol/PeppolDemoData.php</file>
+            <file>./src/Invoice/Peppol/Console/PreparePeppolInvoiceCommand.php</file>
+            <file>./src/Invoice/Peppol/Console/RefreshSchematronLatestCommand.php</file>
+            <file>./src/Invoice/Peppol/SchematronLatestRelease.php</file>
+            <file>./src/Invoice/Peppol/SchematronVersion.php</file>
+            <file>./src/Invoice/Peppol/PeppolPreSendValidation.php</file>
+            <file>./src/Controller/SchematronStatusController.php</file>
+            <file>./src/Invoice/Helpers/Peppol/SchematronContextMatcher.php</file>
+            <file>./src/Invoice/Helpers/Peppol/Trait/PeppolHelperTaxTrait.php</file>
+            <file>./src/Invoice/Helpers/Peppol/Trait/PeppolHelperInvoiceLineTrait.php</file>
+            <file>./src/Invoice/Setting/VatModeGuard.php</file>
         </exclude>
     </source>
 </phpunit>

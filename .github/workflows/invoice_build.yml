@@ -190,6 +190,11 @@ jobs:
           name: vendor-php84
           path: vendor
 
+      # config/.merge-plan.php is generated (and git-ignored), so it is not in
+      # the vendor artifact; the chain Peppol tests read the app config.
+      - name: Rebuild the config merge plan
+        run: composer dump-autoload --no-interaction
+
       - name: Generate PHP coverage
         run: php -d memory_limit=512M vendor/bin/phpunit --coverage-clover coverage.xml --log-junit test-results.xml
 

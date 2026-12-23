@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Invoice\AppConstants;
 use Yiisoft\Html\Html;
 
 /**
@@ -21,6 +22,10 @@ use Yiisoft\Html\Html;
  * }> $rows
  * @var list<array{name: string, regions: string, notes: string}> $referenceProviders
  * @var array{tested: bool, tested_at: string|null, peer_party_id: string|null} $as4Bilateral
+ * @var array{release: string|null, last_update: string|null} $schematron
+ * @var Yiisoft\Router\UrlGeneratorInterface $urlGenerator
+ * @var Yiisoft\Translator\TranslatorInterface $translator
+ * @var App\Invoice\Setting\SettingRepository $s
  */
 
 $statusBadge = static function (string $status): string {
@@ -73,6 +78,37 @@ $statusBadge = static function (string $status): string {
             <?= Html::closeTag('table'); ?>
         <?= Html::closeTag('div'); ?>
 
+        <?= Html::tag('h2', $translator->translate('schematron.status.rules'),
+            ['class' => 'h4 fw-bold mt-5 mb-2'])->render(); ?>
+        <?= Html::tag(
+            'p',
+            $translator->translate('schematron.status.rules.intro'),
+            ['class' => 'text-muted small mb-3'],
+        )->render(); ?>
+        <?= Html::tag(
+            'p',
+            $schematron['release'] === null
+                ? $translator->translate('schematron.status.unrecorded')
+                : $translator->translate(
+                    'schematron.status.release.line',
+                    [
+                        'release' => $schematron['release'],
+                        'date' => $schematron['last_update'] ?? '',
+                    ],
+                ),
+            ['class' => 'fw-semibold'],
+        )->render(); ?>
+        <?php
+        $schematronPageHidden = $s->getSetting(
+            AppConstants::SETTING_NO_FRONT_PEPPOL_SCHEMATRON_STATUS_PAGE,
+        );
+        ?>
+        <?php if ($schematronPageHidden != '1') { ?>
+            <?= Html::a(
+                $translator->translate('schematron.status.newer'),
+                $urlGenerator->generate('site/peppol-schematron-status'),
+            )->render(); ?>
+        <?php } ?>
         <?= Html::tag('h2', 'AS4 Bilateral (self-hosted)',
             ['class' => 'h4 fw-bold mt-5 mb-2'])->render(); ?>
         <?= Html::tag(

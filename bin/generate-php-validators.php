@@ -16,7 +16,7 @@ declare(strict_types=1);
  *   --out  src/Invoice/Helpers/Peppol/Generated/PeppolValidators.php
  *   --ns   App\Invoice\Helpers\Peppol\Generated
  *
- * The Schematron file is NOT bundled in this repo.  Download it from:
+ * The Schematron file is bundled; to update it, download it from:
  *   https://docs.peppol.eu/poacc/billing/3.0/
  * and place it at resources/peppol/PEPPOL-EN16931-UBL.sch before running.
  *

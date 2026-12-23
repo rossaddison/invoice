@@ -116,7 +116,7 @@ echo H::openTag('div', $row); //1
       echo H::closeTag('select');
      echo H::closeTag('div'); //6
      /* Use Helpers\Peppol\PeppolValidator to validate the e-invoice using
-     https://docs.peppol.eu/poacc/billing/3.0/2025-Q4/rules/ubl-peppol/ rules
+     https://docs.peppol.eu/poacc/billing/3.0/2026-Q4/rules/ubl-peppol/ rules
      Defaults to Yes. Refer to */
      echo H::openTag('div', $formGroup); //6
       echo H::openTag('label', [

@@ -43,6 +43,7 @@ use App\Invoice\{
     UserClient\UserClientRepository as UCR,
     UserInv\UserInvRepository as UIR,
 };
+use App\Invoice\Setting\VatModeGuard;
 use Yiisoft\{
     FormModel\FormHydrator,
     Json\Json,
@@ -332,6 +333,10 @@ trait QuoteToSo
         QTRR $qtrR,
         FormHydrator $formHydrator
     ): void {
+        // Added taxes are only allowed without VAT registration.
+        if ($this->sR->getSetting(VatModeGuard::VAT_SETTING) !== '0') {
+            return;
+        }
         // Get all tax rates that have been setup for the quote
         $quote_tax_rates = $qtrR->repoQuotequery($quote_id);
         /** @var QuoteTaxRate $quote_tax_rate */
@@ -426,15 +431,31 @@ trait QuoteToSo
             // header's item tax from them, not from the quote: a quote saved
             // before the item tax rule changed still holds the old figure.
             // The rest of the quote's header (subtotal, pack, handling and
-            // shipping, document taxes, allowances and charges) is copied, so
+            // shipping, added taxes, allowances and charges) is copied, so
             // the total moves only by what the tax changed.
             $itemSubtotal = $basis_quote->getItemSubtotal() ?? 0.00;
             $itemTax = $soiaR->repoItemTaxTotalForSalesOrder($copy_id);
-            $documentTaxChange = $this->refreshItemTaxRates(
+            // Added taxes are only charged without VAT registration; with
+            // it the quote's header holds none, so leave the rows alone. The
+            // test is exactly '0', as NumberHelper::calculateQuote() and
+            // calculateInv() have it: a setting that is absent counts as VAT
+            // registered there, so no header holds an added tax to refresh.
+            // The app warns that VAT and non-VAT use separate databases, so
+            // a quote was always calculated under the setting it converts
+            // under.
+            // A quote made without VAT registration and converted after
+            // the database moved to it carries added taxes that are no
+            // longer allowed: its rows were not copied (see
+            // quoteToSoQuoteTaxRates), so the header drops them as well.
+            $quoteTax = $basis_quote->getTaxTotal() ?? 0.00;
+            $withoutVat = $this->sR->getSetting(
+                VatModeGuard::VAT_SETTING
+            ) === '0';
+            $addedTaxChange = $withoutVat ? $this->refreshItemTaxRates(
                 $copy_id,
                 $sotrR,
                 $itemSubtotal + $itemTax
-            );
+            ) : -$quoteTax;
             // hydrate
             $soA->setSalesOrderId($copy_id);
             $soA->setItemSubtotal($itemSubtotal);
@@ -446,23 +467,23 @@ trait QuoteToSo
                 $basis_quote->getPackhandleshipTax() ?: 0.00
             );
             $soA->setTaxTotal(
-                ($basis_quote->getTaxTotal() ?? 0.00) + $documentTaxChange
+                $quoteTax + $addedTaxChange
             );
             $soA->setTotal(
                 ($basis_quote->getTotal() ?? 0.00)
                 + ($itemTax - ($basis_quote->getItemTaxTotal() ?? 0.00))
-                + $documentTaxChange
+                + $addedTaxChange
             );
             $soR->save($newSo);
         }
     }
 
     /**
-     * A document tax rate marked to include item tax is worked out on the
+     * An added tax rate marked to include item tax is worked out on the
      * items' subtotal plus their tax. The copied rows still hold the quote's
      * amounts, so work them out again on the recalculated items.
      *
-     * @return float how much the document tax changed by
+     * @return float how much the added tax changed by
      */
     private function refreshItemTaxRates(
         int $sales_order_id,

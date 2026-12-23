@@ -93,6 +93,7 @@ final class ChainWorld
             }
         }
         $this->instances[ORM::class] = $this->orm;
+        $this->instances[DatabaseManager::class] = $this->dbal;
         $this->instances[self::class] = $this;
     }
 
@@ -155,6 +156,31 @@ final class ChainWorld
         $manager->run();
     }
 
+    /**
+     * Store one application setting (null removes it), and build every
+     * service afresh so none keeps the old value: the settings repository
+     * reads its rows once.
+     */
+    public function useSetting(string $key, ?string $value): void
+    {
+        $table = (string) $this->orm->getSchema()
+            ->define('setting', SchemaInterface::TABLE);
+        $db = $this->dbal->database();
+        $db->execute(
+            "DELETE FROM $table WHERE setting_key = '" . $key . "'",
+        );
+        if ($value !== null) {
+            $db->execute(
+                "INSERT INTO $table (setting_key, setting_value) VALUES ('"
+                . $key . "', '" . $value . "')",
+            );
+        }
+        $this->instances = array_intersect_key(
+            $this->instances,
+            [ORM::class => 1, DatabaseManager::class => 1, self::class => 1],
+        );
+        $this->reset();
+    }
     /** Like a fresh HTTP request: nothing is carried over in memory. */
     public function reset(): void
     {

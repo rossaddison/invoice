@@ -142,10 +142,10 @@ final class WindowCleaningPresetTest
         $this->preset([])->apply();
 
         Assert::same($this->saved[BusinessType::SETTING_KEY], 'window_cleaning');
-        foreach (['no_front_webshop_page', 'no_front_gateway_status_page', 'no_front_peppol_status_page', 'no_front_hmrc_api_status_page'] as $key) {
+        foreach (['no_front_webshop_page', 'no_front_gateway_status_page', 'no_front_peppol_status_page', 'no_front_peppol_schematron_status_page', 'no_front_hmrc_api_status_page'] as $key) {
             Assert::same($this->saved[$key], '1');
         }
-        Assert::count($this->saved, 8);
+        Assert::count($this->saved, 9);
     }
 
     public function itSwitchesOnHomeCareQrAutoInvoice(): void
@@ -181,7 +181,7 @@ final class WindowCleaningPresetTest
     {
         $done = $this->preset([])->apply();
 
-        Assert::same($done, ['settings' => 8, 'areas' => 16, 'runs' => 16, 'streets' => 480, 'product' => true, 'seo' => true]);
+        Assert::same($done, ['settings' => 9, 'areas' => 16, 'runs' => 16, 'streets' => 480, 'product' => true, 'seo' => true]);
         Assert::same($this->placeholdersAskedFor, [16]);
     }
 
@@ -189,7 +189,7 @@ final class WindowCleaningPresetTest
     {
         $done = $this->preset([7 => 'A real run'])->apply();
 
-        Assert::same($done, ['settings' => 8, 'areas' => 0, 'runs' => 0, 'streets' => 0, 'product' => true, 'seo' => true]);
+        Assert::same($done, ['settings' => 9, 'areas' => 0, 'runs' => 0, 'streets' => 0, 'product' => true, 'seo' => true]);
         Assert::same($this->placeholdersAskedFor, []);
         // the settings are still applied
         Assert::same($this->saved[BusinessType::SETTING_KEY], 'window_cleaning');

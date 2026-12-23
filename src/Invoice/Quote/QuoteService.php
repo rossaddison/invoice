@@ -12,6 +12,7 @@ use App\Infrastructure\Persistence\{
 use App\Invoice\Client\ClientRepository as CR;
 use App\Invoice\Group\GroupRepository as GR;
 use App\Invoice\Setting\SettingRepository as SR;
+use App\Invoice\Setting\VatModeGuard;
 use App\User\UserRepository as UR;
 // Services
 use App\Invoice\Quote\QuoteDeletionService as QDS;
@@ -26,6 +27,7 @@ final readonly class QuoteService
         private GR $gR,
         private UR $uR,
         private QDS $deletionService,
+        private VatModeGuard $vatModeGuard,
     ) {
     }
 
@@ -71,6 +73,10 @@ final readonly class QuoteService
         SR $s,
         GR $gR
     ): Quote {
+        $isNew = !$model->hasIdentity();
+        if ($isNew) {
+            $this->vatModeGuard->assertNewDocumentAllowed();
+        }
         $previousClientId = $model->hasIdentity() ? $model->getClientId() : null;
         $this->persist($array, $model);
 
@@ -90,6 +96,12 @@ final readonly class QuoteService
             $this->initNewQuote($model, $array, $s, $gR, $user);
         } elseif ($this->clientChanged($previousClientId, $array) && !isset($array['user_id'])) {
             $this->giveToUser($model, $user);
+        }
+        // Recorded before the save: if the save fails the database is only
+        // over-protected, whereas a saved document with no marker would let
+        // a non-VAT one in later.
+        if ($isNew) {
+            $this->vatModeGuard->recordNewDocument();
         }
         $this->repository->save($model);
         return $model;

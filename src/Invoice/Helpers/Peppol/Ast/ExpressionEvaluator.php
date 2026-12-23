@@ -100,7 +100,12 @@ final class ExpressionEvaluator // NOSONAR php:S1448 — visitor pattern; each E
     ): mixed {
         return match (true) {
             $expr instanceof Literal     => $expr->value,
-            $expr instanceof Path        => $this->evalPath($expr, $xpath, $context),
+            $expr instanceof Path        => $this->evalPath(
+                $expr,
+                $xpath,
+                $context,
+                $bindings,
+            ),
 
             $expr instanceof Exists      => $this->evalExists($expr, $xpath, $context, $bindings),
             $expr instanceof NotExists   => !$this->evalExists(
@@ -159,6 +164,8 @@ final class ExpressionEvaluator // NOSONAR php:S1448 — visitor pattern; each E
             $expr instanceof Some        => $this->evalSome($expr, $xpath, $context, $bindings),
             $expr instanceof Every       => $this->evalEvery($expr, $xpath, $context, $bindings),
             $expr instanceof Union       => $this->evalUnion($expr, $xpath, $context, $bindings),
+            $expr instanceof FunctionCall
+                => $this->evalFunctionCall($expr, $xpath, $context, $bindings),
 
             default => throw new EvaluationException(
                 'Unhandled expression type: ' . $expr::class
@@ -283,11 +290,27 @@ final class ExpressionEvaluator // NOSONAR php:S1448 — visitor pattern; each E
 
     // ── Specific expression evaluators ────────────────────────────────────────
 
+    /**
+     * @param array<string, mixed> $bindings
+     */
     private function evalPath(
         Path $expr,
         DOMXPath $xpath,
         ?DOMNode $context,
+        array $bindings,
     ): mixed {
+        // libxml knows no variables: a path that starts at one ($quantity or
+        // $quantity/@unitCode) is followed from the nodes it holds.
+        if (preg_match('/^\$([\w.-]+)(?:\/(.*))?$/s', $expr->xpath, $m) === 1) {
+            return $this->followVariable($m[1], $m[2] ?? null, $xpath, $bindings);
+        }
+        // Any other use of a variable inside a path is not supported:
+        // say so, so the rule is reported as not checked, never guessed.
+        if (preg_match('/\$[A-Za-z_]/', $this->withoutQuotes($expr->xpath)) === 1) {
+            throw new EvaluationException(
+                'Variable inside a path: ' . $expr->xpath
+            );
+        }
         // DOMXPath::evaluate() returns the natural XPath type:
         //   location path  → DOMNodeList
         //   string()       → string
@@ -297,6 +320,38 @@ final class ExpressionEvaluator // NOSONAR php:S1448 — visitor pattern; each E
             : $xpath->evaluate($expr->xpath);
     }
 
+    /**
+     * @param array<string, mixed> $bindings
+     */
+    private function followVariable(
+        string $name,
+        ?string $rest,
+        DOMXPath $xpath,
+        array $bindings,
+    ): mixed {
+        if (!array_key_exists($name, $bindings)) {
+            throw new EvaluationException('Unbound variable $' . $name);
+        }
+        if ($rest === null) {
+            return $bindings[$name];
+        }
+        $found = [];
+        foreach ($this->toNodeArray($bindings[$name]) as $node) {
+            $result = $xpath->evaluate($rest, $node);
+            if (!$result instanceof DOMNodeList) {
+                return $result;
+            }
+            foreach ($result as $item) {
+                $found[] = $item;
+            }
+        }
+        return $found;
+    }
+
+    private function withoutQuotes(string $text): string
+    {
+        return (string) preg_replace('/\'[^\']*\'|"[^"]*"/', '', $text);
+    }
     /**
      * Dispatch a binary expression to the appropriate PHP operation.
      *
@@ -388,35 +443,66 @@ final class ExpressionEvaluator // NOSONAR php:S1448 — visitor pattern; each E
         ?DOMNode $context,
         array $bindings
     ): bool {
-        /** @psalm-suppress MixedAssignment */
-        $left  = $this->evaluate($left, $xpath, $context, $bindings);
-        /** @psalm-suppress MixedAssignment */
-        $right = $this->evaluate($right, $xpath, $context, $bindings);
-
-        $leftNodes  = $this->toNodeArray($left);
-        $rightNodes = $this->toNodeArray($right);
-
-        if ($leftNodes !== [] || $rightNodes !== []) {
-            $ls = $leftNodes  !== []
-                ? array_map(fn (DOMNode $n) => trim($n->nodeValue ?? ''), $leftNodes)
-                : [$this->scalarToString($left)];
-            $rs = $rightNodes !== []
-                ? array_map(fn (DOMNode $n) => trim($n->nodeValue ?? ''), $rightNodes)
-                : [$this->scalarToString($right)];
-
-            foreach ($ls as $l) {
-                foreach ($rs as $r) {
-                    if ($l === $r) {
-                        return true;
-                    }
-                }
+        // XPath's general comparison: true when any value on the left equals
+        // any value on the right, so an empty node-set equals nothing.
+        $rightValues = $this->comparisonValues($right, $xpath, $context, $bindings);
+        foreach ($this->comparisonValues($left, $xpath, $context, $bindings) as $l) {
+            if (in_array($l, $rightValues, true)) {
+                return true;
             }
-            return false;
         }
-
-        return $this->scalarToString($left) === $this->scalarToString($right);
+        return false;
     }
 
+    /**
+     * Every value an operand of = stands for: each node of a node-set, each
+     * item of a sequence such as (30, 58), or the one scalar.
+     *
+     * @param array<string, mixed> $bindings
+     * @return array<int, string>
+     */
+    private function comparisonValues(
+        Expression $expr,
+        DOMXPath $xpath,
+        ?DOMNode $context,
+        array $bindings
+    ): array {
+        if ($expr instanceof Sequence) {
+            $values = [];
+            foreach ($expr->items as $item) {
+                array_push(
+                    $values,
+                    ...$this->comparisonValues($item, $xpath, $context, $bindings)
+                );
+            }
+            return $values;
+        }
+        return $this->valuesOf(
+            $this->evaluate($expr, $xpath, $context, $bindings),
+        );
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private function valuesOf(mixed $value): array
+    {
+        if ($value instanceof DOMNodeList || $value instanceof DOMNode) {
+            return array_map(
+                static fn (DOMNode $n): string => trim($n->nodeValue ?? ''),
+                $this->toNodeArray($value)
+            );
+        }
+        if (is_array($value)) {
+            return array_map(
+                fn (mixed $v): string => $v instanceof DOMNode
+                    ? trim($v->nodeValue ?? '')
+                    : $this->scalarToString($v),
+                array_values($value)
+            );
+        }
+        return [$this->scalarToString($value)];
+    }
     /** @param array<string, mixed> $bindings */
     private function evalCount(
         Count $expr,
@@ -435,7 +521,13 @@ final class ExpressionEvaluator // NOSONAR php:S1448 — visitor pattern; each E
         array $bindings
     ): float {
         $sum = 0.0;
-        foreach ($this->evalNodes($expr->path, $xpath, $context, $bindings) as $node) {
+        // A closing /xs:decimal(.) step only casts each node to a number,
+        // which the sum does anyway; libxml cannot evaluate the step.
+        $path = $expr->path;
+        if ($path instanceof Path && str_ends_with($path->xpath, '/xs:decimal(.)')) {
+            $path = new Path(substr($path->xpath, 0, -strlen('/xs:decimal(.)')));
+        }
+        foreach ($this->evalNodes($path, $xpath, $context, $bindings) as $node) {
             $sum += (float) trim($node->nodeValue ?? '0');
         }
         return $sum;
@@ -606,6 +698,130 @@ final class ExpressionEvaluator // NOSONAR php:S1448 — visitor pattern; each E
         }
 
         return $merged;
+    }
+
+    /**
+     * The functions the Peppol schema calls that have no node class of their
+     * own. An unknown one throws, so the runner records that it skipped it.
+     *
+     * @param array<string, mixed> $bindings
+     */
+    private function evalFunctionCall(
+        FunctionCall $expr,
+        DOMXPath $xpath,
+        ?DOMNode $context,
+        array $bindings
+    ): mixed {
+        $args = $expr->arguments;
+        $string = fn (int $i): string => isset($args[$i])
+            ? $this->evalString($args[$i], $xpath, $context, $bindings) : '';
+        $number = fn (int $i): float => $this->evalNumeric(
+            $args[$i] ?? new Literal(0),
+            $xpath,
+            $context,
+            $bindings
+        );
+        return match ($expr->name) {
+            'tokenize' => $this->evalTokenize($expr, $xpath, $context, $bindings),
+            'text' => $this->ownText($context),
+            'concat' => implode('', array_map(
+                fn (Expression $a): string => $this->evalString(
+                    $a,
+                    $xpath,
+                    $context,
+                    $bindings
+                ),
+                $args
+            )),
+            'replace' => (string) @preg_replace(
+                '/' . str_replace('/', '\\/', $string(1)) . '/',
+                $string(2),
+                $string(0)
+            ),
+            'string-join' => implode($string(1), array_map(
+                static fn (mixed $item): string => $item instanceof DOMNode
+                    ? trim($item->nodeValue ?? '') : (string) $item,
+                isset($args[0])
+                    ? $this->evalSequence($args[0], $xpath, $context, $bindings) : []
+            )),
+            'ends-with' => str_ends_with($string(0), $string(1)),
+            'boolean' => isset($args[0])
+                && $this->evalBool($args[0], $xpath, $context, $bindings),
+            'xs:date' => $this->dateNumber($string(0)),
+            'u:slack' => $this->slack(
+                $number(0),
+                $number(1),
+                $number(2),
+            ),
+            default => throw new EvaluationException(
+                'Unhandled function: ' . $expr->name
+            ),
+        };
+    }
+
+    /** The text of the context element itself, not of its children. */
+    private function ownText(?DOMNode $context): string
+    {
+        $text = '';
+        if ($context === null) {
+            return $text;
+        }
+        foreach ($context->childNodes as $child) {
+            if ($child instanceof \DOMText) {
+                $text .= $child->nodeValue ?? '';
+            }
+        }
+        return $text;
+    }
+
+    /**
+     * xs:date($value) as the number yyyymmdd, so two dates compare as numbers.
+     * Not a valid date is an error, as it is in XPath 2.0.
+     */
+    private function dateNumber(string $value): float
+    {
+        if (!$this->isValidXsDate(trim($value))) {
+            throw new EvaluationException("Not an xs:date: {$value}");
+        }
+        return (float) str_replace('-', '', substr(trim($value), 0, 10));
+    }
+
+    /**
+     * u:slack($expected, $value, $slack): is the value within the slack of
+     * the expected amount; the Peppol schema's own function for rounding.
+     */
+    private function slack(float $expected, float $value, float $slack): bool
+    {
+        return $expected + $slack >= $value - 1.0E-9
+            && $expected - $slack <= $value + 1.0E-9;
+    }
+
+    /**
+     * tokenize(input, pattern): the input split where the regular
+     * expression matches. The Peppol code lists are tokenize('a b c', '\s').
+     *
+     * @param array<string, mixed> $bindings
+     * @return array<int, string>
+     */
+    private function evalTokenize(
+        FunctionCall $expr,
+        DOMXPath $xpath,
+        ?DOMNode $context,
+        array $bindings
+    ): array {
+        if (count($expr->arguments) !== 2) {
+            throw new EvaluationException('tokenize() requires 2 arguments');
+        }
+        [$first, $second] = $expr->arguments;
+        // XPath 2.0: an empty input has no tokens, but a separator at either
+        // end or two together give empty tokens, which are kept.
+        $input = $this->evalString($first, $xpath, $context, $bindings);
+        $pattern = $this->evalString($second, $xpath, $context, $bindings);
+        $parts = $input === '' ? false : @preg_split(
+            '/' . str_replace('/', '\\/', $pattern) . '/',
+            $input,
+        );
+        return $parts === false ? [] : $parts;
     }
 
     // ── Sequence helper for Some / Every ─────────────────────────────────────

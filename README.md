@@ -48,6 +48,41 @@ A professional Open Source E-Invoicing System for PHP (Yii3) with UBL 2.4 and
 Automated generation and transmission of compliant UBL 2.4 documents via the
  Peppol network.
 
+**Peppol testing quick steps**
+
+1. **See what an invoice lacks.** On `inv/view` open Options, then
+   *Peppol readiness*: one list of everything the Peppol document needs
+   (client Peppol details, postal address, delivery location, buyer
+   reference, note, purchase order number, each item's product, unit,
+   classification and tax code), each missing item with a *Fix* link.
+2. **Get a valid invoice to test with.**
+   `php yii peppol/seed-happy-path-fixture --generate-only` seeds a complete,
+   clearly labelled (`__TEST_PEPPOL_FIXTURE__`) client, product and invoice and
+   generates the UBL; `--cleanup=<inv id>` removes it again.
+   To fill the gaps of an invoice you already have, run
+   `php yii peppol/prepare-invoice <inv id>` (a dry run that lists what it
+   would set), then add `--apply`. It fills only what is missing, with invented
+   values, and never overwrites. Items with no product must be fixed by hand.
+3. **Run the Peppol chain test.**
+   `php -d memory_limit=-1 vendor/bin/testo --no-progress --path=Tests/Testo/Invoice/Chain`
+   builds invoices and credit notes through the app, generates their UBL 2.4 and
+   validates it against the Schematron. `CHAIN_SEEDS=777,31337` tries other data.
+4. **Update the Schematron (when Peppol publishes a new release).**
+   Download `rules/sch/PEPPOL-EN16931-UBL.sch` from the release at
+   <https://github.com/OpenPeppol/peppol-bis-invoice-3> (rule pages:
+   <https://docs.peppol.eu/poacc/billing/3.0/>) over
+   `resources/peppol/PEPPOL-EN16931-UBL.sch`. Its header comment names the
+   release. Then re-run step 3 and
+   `php -d memory_limit=-1 vendor/bin/testo --no-progress --suite=Unit`.
+   A rule the evaluator cannot read is reported as a *not checked* warning,
+   never silently passed. To regenerate the typed validators too, run
+   `php bin/generate-php-validators.php`
+   ([docs/PEPPOL_SCHEMATRON_CODEGEN.md](docs/PEPPOL_SCHEMATRON_CODEGEN.md)).
+5. **Check the code lists** (`DownloadedXml/`) are current:
+   `composer peppol:check` (or `make peppol-check`); it compares each file's
+   download date with the last upstream commit. This is the command that
+   checks the *code lists*; it does not fetch the Schematron.
+
 **Recent Implementations**
 
 [The Slider Widgets and the Psalm Fix, Sent to yiisoft/yii-dataview](docs/YII_DATAVIEW_UPSTREAM_PULL_REQUESTS_DECEMBER_2026.md) — the two slider widgets were offered to `yiisoft/yii-dataview` from the fork `rossaddison/yii-dataview` on 5 December 2026: **issue 373** (the proposal, with five questions for the maintainers; no reply yet) and **pull request 374** (the widgets, 57 PHPUnit tests, the delegated JavaScript for a strict content security policy, a `CHANGELOG` line and documentation; it can be closed if they would rather not take them). **Pull request 372** is separate: `yiisoft/html` 4.3.0 types its attributes as `array<string, mixed>`, so the package's plain `array` raised 75 Psalm errors, and master's own CI fails once it installs 4.3.0 (the last green run had 4.2.0). The fix is docblocks only, with no suppressions, and passes Psalm on 4.2.0 and 4.3.0 (the 14 by-reference `Html::addCssClass()` calls work on an annotated local copy, because 4.2.0 types that argument as plain `array`); 3.x was not tested. The Psalm jobs on 374 fail for that reason, not because of the widgets, and go green once 372 is merged. CodeRabbit skipped both. This application still runs its own copies of the widgets and is not switched to the fork (December 2026)

@@ -317,7 +317,7 @@ final class ConfirmTest
         $soiaS = m::mock(soIAS::class);
         /** @var SOTRR&m\MockInterface $sotrR */
         $sotrR = m::mock(SOTRR::class);
-        // No document tax rates on this sales order.
+        // No added tax rates on this sales order.
         $sotrR->shouldReceive('repoSalesOrderquery')
             ->andReturn($this->entityReaderOf([]));
         return new QuoteToSoTransferDeps(
@@ -601,7 +601,12 @@ final class ConfirmTest
             'flash_message' => 'quote.sales.order.created.from.quote',
             'redirect_url' => '/en/salesorder/view?id=42',
         ]));
-        $harness = $this->makeHarness([], $factory, $soService, urlGenerator: $urlGenerator);
+        $harness = $this->makeHarness(
+            ['enable_vat_registration' => '0'],
+            $factory,
+            $soService,
+            urlGenerator: $urlGenerator,
+        );
 
         $result = $harness->quoteToSoConfirm(
             $this->defaultRequest(),

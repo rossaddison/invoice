@@ -30,6 +30,7 @@ final class PeppolStatusPageBuilder
      *     rows: list<array{name: string, sdk_version: string|null, sandbox_status: string, sandbox_tested_at: string|null, notes: string}>,
      *     referenceProviders: list<array{name: string, regions: string, notes: string}>,
      *     as4Bilateral: array{tested: bool, tested_at: string|null, peer_party_id: string|null},
+     *     schematron: array{release: string|null, last_update: string|null},
      * }
      */
     public function build(string $currentProvider): array
@@ -69,6 +70,7 @@ final class PeppolStatusPageBuilder
             'rows' => $rows,
             'referenceProviders' => $this->surveyedAccessPointProviders(),
             'as4Bilateral' => $this->as4BilateralStatus(),
+            'schematron' => (new SchematronVersion($this->aliases))->bundled(),
         ];
     }
 

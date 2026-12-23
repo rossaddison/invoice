@@ -44,6 +44,7 @@ final readonly class WindowCleaningPreset
         AppConstants::SETTING_NO_FRONT_WEBSHOP_PAGE,
         AppConstants::SETTING_NO_FRONT_GATEWAY_STATUS_PAGE,
         AppConstants::SETTING_NO_FRONT_PEPPOL_STATUS_PAGE,
+        AppConstants::SETTING_NO_FRONT_PEPPOL_SCHEMATRON_STATUS_PAGE,
         AppConstants::SETTING_NO_FRONT_HMRC_API_STATUS_PAGE,
     ];
 

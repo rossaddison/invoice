@@ -240,6 +240,10 @@ return [
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([InvController::class, 'indexMark'])
                 ->name('inv/indexmark'),
+        Route::methods([Method::GET, Method::POST], '/inv/peppolReadiness/{id}')
+                ->middleware(RoutePermission::check(Permissions::EDIT_INV))
+                ->action([InvController::class, 'peppolReadiness'])
+                ->name('inv/peppolReadiness'),
         Route::methods([Method::GET, Method::POST], '/inv/peppolStreamToggle/{id}')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([InvController::class, 'peppolStreamToggle'])

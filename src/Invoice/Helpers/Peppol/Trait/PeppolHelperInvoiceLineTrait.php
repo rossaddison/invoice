@@ -36,8 +36,19 @@ trait PeppolHelperInvoiceLineTrait
      * aggregate the same per-line item totals, just at different levels
      * (per-line vs. whole-document).
      */
-    private function buildLegalMonetaryTotal(int $invoiceId, PeppolHelperInvDeps $inv): LegalMonetaryTotal
-    {
+    /**
+     * @param array{
+     *     allowances: float,
+     *     charges: float,
+     *     allowanceVat: float,
+     *     chargeVat: float
+     * }|null $documentTotals see documentLevelTotals(), none when null
+     */
+    private function buildLegalMonetaryTotal(
+        int $invoiceId,
+        PeppolHelperInvDeps $inv,
+        ?array $documentTotals = null,
+    ): LegalMonetaryTotal {
         $numberhelper = new NumberHelper($this->s);
         $totals_of_line_items_array =
             $numberhelper->invCalculateTotalsofItemTotals($invoiceId, $inv->iiR, $inv->iiaR);
@@ -48,24 +59,29 @@ trait PeppolHelperInvoiceLineTrait
         $subtotal = $totals_of_line_items_array['subtotal'];
         /** @var float $discountValue */
         $discountValue = $totals_of_line_items_array['discount'];
-        /** @var float $total */
-        $total = $totals_of_line_items_array['total'];
         $lineExtensionAmount = $subtotal
                                     - $discountValue;
-        $taxExclusiveAmount = $this->inv_amount->getItemSubtotal();
-
-        $taxInclusiveAmount =
-                $taxExclusiveAmount + $this->inv_amount->getItemTaxTotal();
-
-        // Early settlement discount is an allowance
-        $allowanceTotalAmount = $discountValue;
-        $payableAmount = $total;
+        // The document level allowances and charges are in the document
+        // totals, with their VAT: what the customer pays includes them.
+        $document = $documentTotals ?? [
+            'allowances' => 0.00,
+            'charges' => 0.00,
+            'allowanceVat' => 0.00,
+            'chargeVat' => 0.00,
+        ];
+        $taxExclusiveAmount = $lineExtensionAmount
+            - $document['allowances'] + $document['charges'];
+        $taxInclusiveAmount = $taxExclusiveAmount
+            + $this->inv_amount->getItemTaxTotal()
+            + $document['chargeVat'] - $document['allowanceVat'];
+        $payableAmount = $taxInclusiveAmount;
 
         return new LegalMonetaryTotal(
             $lineExtensionAmount,
             $taxExclusiveAmount,
             $taxInclusiveAmount,
-            $allowanceTotalAmount,
+            $document['allowances'],
+            $document['charges'],
             $payableAmount,
             $this->s->getSetting(self::SETTING_PEPPOL_DOCUMENT_CURRENCY),
             $this->s,
@@ -119,7 +135,10 @@ trait PeppolHelperInvoiceLineTrait
             if (!isset($inv_item_amount)) {
                 continue;
             }
-            $sub_total = $inv_item_amount->getSubtotal() ?? 0;
+            // The line's net: quantity times price, plus its charges and
+            // less its allowances, less its discount (BR-24, BR-CO-10).
+            $sub_total = ($inv_item_amount->getSubtotal() ?? 0.00)
+                - ($inv_item_amount->getDiscount() ?? 0.00);
             $convert_sub_total = $this->s->currencyConverter($sub_total);
             $unit_peppol_id = $item->getProduct()?->getUnitPeppolId();
             if (null === $unit_peppol_id) {
@@ -177,7 +196,6 @@ trait PeppolHelperInvoiceLineTrait
                         $originCountry
                     ),
                     $this->buildInvoiceLinePriceElement(
-                        $item,
                         $unit_peppol,
                         $price,
                         $discount
@@ -364,59 +382,51 @@ trait PeppolHelperInvoiceLineTrait
     }
 
     private function buildInvoiceLinePriceElement(
-        InvItem $item,
         UnitPeppol $unit_peppol,
         float $price,
         float $discount,
     ): array {
         $a = Schema::CAC;
         $b = Schema::CBC;
-        return [
-                            'name' => "{$a}Price",
-                            'value' => [
-                                [
-                                    'name' => "{$b}PriceAmount",
-                                    'value' =>
-                                            $this->s->currencyConverter($price),
-                                    'attributes' => [
-                                        'currencyID' =>
-                                        $this->documentCurrency
-                                    ]
-                                ],
-                                [
-                                    'name' => "{$b}BaseQuantity",
-                                    'value' => $item->getQuantity(),
-                                    'attributes' => [
-                                        'unitCode' => $unit_peppol->getCode()
-                                    ]
-                                ],
-                                [
-                                    'name' => "{$a}AllowanceCharge",
-                                    'value' => [
-                                        [
-                                            'name' => "{$b}ChargeIndicator",
-                                            'value' => 'false'
-                                        ],
-                                        [
-                                            'name' => "{$b}Amount",
-                                            'value' =>
-                                        $this->s->currencyConverter($discount),
-                                            'attributes' => [
-                                                'currencyID' =>
-            $this->documentCurrency
-                                            ]
-                                        ],
-                                        [
-                                            'name' => "{$b}BaseAmount",
-                                            'value' =>
-            $this->s->currencyConverter($price), 'attributes' => [
-                                            'currencyID' =>
-            $this->documentCurrency]
-                                        ],
-                                    ],
-                                ],
-                            ],
+        $value = [
+            [
+                'name' => "{$b}PriceAmount",
+                // The net price: the gross price less the discount.
+                'value' => $this->s->currencyConverter($price - $discount),
+                'attributes' => ['currencyID' => $this->documentCurrency],
+            ],
+            [
+                'name' => "{$b}BaseQuantity",
+                // The price is per one unit, never per the (signed) line
+                // quantity.
+                'value' => 1,
+                'attributes' => ['unitCode' => $unit_peppol->getCode()],
+            ],
         ];
+        // A discount of nothing is not an allowance: say none.
+        if ($discount > 0.0) {
+            $value[] = [
+                'name' => "{$a}AllowanceCharge",
+                'value' => [
+                    ['name' => "{$b}ChargeIndicator", 'value' => 'false'],
+                    [
+                        'name' => "{$b}Amount",
+                        'value' => $this->s->currencyConverter($discount),
+                        'attributes' => [
+                            'currencyID' => $this->documentCurrency,
+                        ],
+                    ],
+                    [
+                        'name' => "{$b}BaseAmount",
+                        'value' => $this->s->currencyConverter($price),
+                        'attributes' => [
+                            'currencyID' => $this->documentCurrency,
+                        ],
+                    ],
+                ],
+            ];
+        }
+        return ['name' => "{$a}Price", 'value' => $value];
     }
 
     /**
@@ -450,6 +460,18 @@ trait PeppolHelperInvoiceLineTrait
          * @var InvItemAllowanceCharge $acii
          */
         foreach ($aciis as $acii) {
+            $template = $acii->getAllowanceCharge();
+            // Only what the template really holds: a percentage or base
+            // amount of 0 would have to give an amount of 0 (PEPPOL-R040).
+            $multiplier = $template?->getMultiplierFactorNumeric() ?? 0;
+            $baseAmount = $template?->getBaseAmount() ?? 0;
+            // Shown only when they give the amount applied, else they would
+            // contradict it.
+            $consistent = $multiplier > 0 && $baseAmount > 0
+                && abs(
+                    $baseAmount * $multiplier / 100
+                    - (float) $acii->getAmount()
+                ) < 0.005;
             $itemLine[] =
             [
                 'name' =>
@@ -466,10 +488,9 @@ trait PeppolHelperInvoiceLineTrait
                     ['name' =>
                         "{$b}AllowanceChargeReason",
                         'value' => $acii->getAllowanceCharge()?->getReason()],
-                    ['name' =>
+                    ...($consistent ? [['name' =>
                         "{$b}MultiplierFactorNumeric",
-                        'value' =>
-                     $acii->getAllowanceCharge()?->getMultiplierFactorNumeric()],
+                        'value' => $multiplier]] : []),
                     [
                         'name' => "{$b}Amount",
                         'value' => $this->s->currencyConverter($acii->getAmount()),
@@ -478,16 +499,14 @@ trait PeppolHelperInvoiceLineTrait
                                 $this->documentCurrency
                         ]
                     ],
-                    [
+                    ...($consistent ? [[
                         'name' => "{$b}BaseAmount",
-                        'value' =>
-    $this->s->currencyConverter($acii->getAllowanceCharge()?->getBaseAmount()
-            ?? 0.00),
+                        'value' => $this->s->currencyConverter($baseAmount),
                         'attributes' => [
                             'currencyID' =>
                                 $this->documentCurrency
                         ]
-                    ],
+                    ]] : []),
                 ],
             ];
         }

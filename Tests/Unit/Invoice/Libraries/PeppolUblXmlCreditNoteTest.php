@@ -127,7 +127,16 @@ final class PeppolUblXmlCreditNoteTest extends TestCase
             [],
             ['supp_tax_cc_tax_amount' => 0.00, 'supp_tax_cc' => 'EUR'],
             [],
-            new LegalMonetaryTotal(100.00, 100.00, 120.00, 0.00, 120.00, 'EUR', $s),
+            new LegalMonetaryTotal(
+                100.00,
+                100.00,
+                120.00,
+                0.00,
+                0.00,
+                120.00,
+                'EUR',
+                $s,
+            ),
             [
                 ['name' => Schema::CAC . 'InvoiceLine', 'value' => [
                     ['name' => Schema::CBC . 'ID', 'value' => '1'],
@@ -193,7 +202,8 @@ final class PeppolUblXmlCreditNoteTest extends TestCase
             $xml,
         );
         $this->assertStringContainsString(
-            '<cbc:InvoiceTypeCode>' . InvoiceTypeCode::CREDIT_NOTE . '</cbc:InvoiceTypeCode>',
+            '<cbc:CreditNoteTypeCode>' . InvoiceTypeCode::CREDIT_NOTE
+            . '</cbc:CreditNoteTypeCode>',
             $xml,
         );
         $this->assertStringNotContainsString('<Invoice ', $xml);

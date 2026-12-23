@@ -23,6 +23,7 @@ use DateTimeImmutable;
 use Mockery as m;
 use Testo\Assert;
 use Testo\Test;
+use Tests\Testo\Support\VatModeGuards;
 use Yiisoft\Translator\TranslatorInterface;
 
 /**
@@ -75,6 +76,7 @@ final class InvServiceTest
             $userService,
             $auditLogRepository,
             new InvAuditFieldDiffer(),
+            VatModeGuards::allowing(),
         );
     }
 

@@ -43,6 +43,40 @@ final class PeppolPreSendValidationTest
         return array_column($this->gate()->errors($xml), 'rule');
     }
 
+    // ── check() and warningsHtml() ───────────────────────────────────────────
+
+    public function checkReturnsTheSameErrorsAsErrorsPlusTheWarnings(): void
+    {
+        $xml = $this->validInvoice();
+        $checked = $this->gate()->check($xml);
+
+        Assert::same($this->gate()->errors($xml), $checked['errors']);
+        foreach ($checked['warnings'] as $warning) {
+            Assert::true($warning !== '');
+        }
+    }
+
+    public function textThatIsNotXmlHasNoWarningsOnlyAnError(): void
+    {
+        $checked = $this->gate()->check('this is not xml');
+
+        Assert::true($checked['errors'] !== []);
+        Assert::same([], $checked['warnings']);
+    }
+
+    public function theWarningListEncodesEverythingAndListsOnlyTheFirstTen(): void
+    {
+        $warnings = ['R-1: <script>alert(1)</script>'];
+        for ($i = 2; $i <= 12; $i++) {
+            $warnings[] = 'R-' . $i . ': not checked';
+        }
+        $html = $this->gate()->warningsHtml($warnings);
+
+        Assert::false(str_contains($html, '<script>'));
+        Assert::true(str_contains($html, '&lt;script&gt;'));
+        Assert::same(10, substr_count($html, '<li>'));
+    }
+
     // ── errors() ─────────────────────────────────────────────────────────────
 
     public function aValidGeneratedInvoiceHasNoErrorsSoItIsNotBlocked(): void
@@ -116,6 +150,23 @@ final class PeppolPreSendValidationTest
     public function theSettingKeyIsTheOneTheSettingsTabSaves(): void
     {
         Assert::same(PeppolPreSendValidation::SETTING_KEY, 'peppol_validate_before_send');
+    }
+
+    public function aPeppolRuleIsLinkedToItsPageAndOtherRulesAreNot(): void
+    {
+        $html = $this->gate()->listHtml([
+            ['rule' => 'PEPPOL-EN16931-R205', 'text' => 'Missing'],
+            ['rule' => 'BR-CO-14', 'text' => 'Total'],
+        ]);
+
+        Assert::same(
+            $html,
+            '<ul><li><a href="' . PeppolPreSendValidation::RULES_URL
+            . 'PEPPOL-EN16931-R205/" target="_blank" rel="noopener">'
+            . '<code>PEPPOL-EN16931-R205</code></a> Missing</li>'
+            . '<li><code>BR-CO-14</code> Total</li></ul>',
+        );
+        Assert::null(PeppolPreSendValidation::ruleUrl('DE-R-001'));
     }
 
     // ── listHtml() ───────────────────────────────────────────────────────────

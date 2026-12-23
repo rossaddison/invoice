@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Invoice\AppConstants;
 use Yiisoft\Html\Html;
 use Yiisoft\Html\Tag\A;
 use Yiisoft\Html\Tag\Img;
@@ -55,6 +56,18 @@ $divHeight = (string) 250;
                     <?= new A()
                         ->content($translator->translate('home.peppol.access.point.status'))
                         ->href('/peppol-status')
+                        ->addAttributes(['class' => 'btn btn-outline-secondary ms-2'])
+                        ->render(); ?>
+                <?php } ?>
+                <?php
+                $schematronPageHidden = $s->getSetting(
+                    AppConstants::SETTING_NO_FRONT_PEPPOL_SCHEMATRON_STATUS_PAGE,
+                );
+                ?>
+                <?php if ($schematronPageHidden != '1') { ?>
+                    <?= new A()
+                        ->content($translator->translate('home.schematron.status'))
+                        ->href('/peppol-schematron-status')
                         ->addAttributes(['class' => 'btn btn-outline-secondary ms-2'])
                         ->render(); ?>
                 <?php } ?>

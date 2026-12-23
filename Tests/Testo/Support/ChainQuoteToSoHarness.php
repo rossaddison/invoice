@@ -85,7 +85,7 @@ final class ChainQuoteToSoHarness extends BaseController
             $translator,
             $renderer,
             $session,
-            m::mock(SettingRepository::class),
+            $world->get(SettingRepository::class),
             $flash,
         );
     }

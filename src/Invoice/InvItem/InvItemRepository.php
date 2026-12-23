@@ -149,6 +149,18 @@ final class InvItemRepository extends Select\Repository implements InvItemReposi
     }
 
     /**
+     * Whether any invoice item was created under VAT registration: the
+     * item carries belongs_to_vat_invoice = 1 (see InvItemService).
+     */
+    public function repoVatItemExists(): bool
+    {
+        return $this->select()
+                      ->where(['belongs_to_vat_invoice' => 1])
+                      ->limit(1)
+                      ->count() > 0;
+    }
+
+    /**
      * @param int $id
      * @return int
      */

@@ -16,6 +16,7 @@ use App\Invoice\Helpers\Peppol\PeppolHelper;
 use App\Invoice\Helpers\Peppol\PeppolHelperChargeDeps;
 use App\Invoice\Helpers\Peppol\PeppolHelperInvDeps;
 use App\Invoice\Helpers\Peppol\PeppolHelperNetDeps;
+use App\Invoice\Peppol\PeppolDemoData;
 use App\Invoice\Setting\SettingRepository;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -155,21 +156,9 @@ final class SeedPeppolHappyPathFixtureCommand extends Command
         $client->setPostaladdressId($postalAddress->reqId());
         $this->deps->clientRepo->save($client);
 
-        $clientPeppol = new ClientPeppol(
-            client_id: $clientId,
-            endpointid: '9999999999999',
-            endpointid_schemeid: '9999',
-            identificationid: 'ID1',
-            identificationid_schemeid: '9999',
-            taxschemecompanyid: 'GB123456789',
-            taxschemeid: 'VAT',
-            legal_entity_registration_name: self::MARKER . ' Client',
-            legal_entity_companyid: 'CO1',
-            legal_entity_companyid_schemeid: '9999',
-            legal_entity_company_legal_form: 'LTD',
-            financial_institution_branchid: 'BR1',
-            accounting_cost: 'AC1',
-            supplier_assigned_accountid: 'SA1',
+        $clientPeppol = PeppolDemoData::clientPeppol($clientId);
+        $clientPeppol->setLegalEntityRegistrationName(
+            self::MARKER . ' Client',
         );
         $this->deps->cpR->save($clientPeppol);
 
@@ -185,7 +174,7 @@ final class SeedPeppolHappyPathFixtureCommand extends Command
         $deliveryLocation->setCountry('GB');
         // Required by PeppolHelper::buildDeliveryLocationIDScheme() --
         // throws PeppolDeliveryLocationIDNotFoundException without a GLN.
-        $deliveryLocation->setGlobalLocationNumber('9999999999999');
+        $deliveryLocation->setGlobalLocationNumber(PeppolDemoData::GLN);
         $deliveryLocation->setElectronicAddressScheme('0088');
         $this->deps->dlR->save($deliveryLocation);
         $deliveryLocationId = $deliveryLocation->reqId();
@@ -229,6 +218,11 @@ final class SeedPeppolHappyPathFixtureCommand extends Command
         // "freshly-created Inv unqueryable" mystery (see the KNOWN ISSUE
         // comment on tryGenerate() below).
         $inv->setClient($client);
+        // An Inv starts with 2024 dates: date the fixture today.
+        $today = new \DateTimeImmutable('today');
+        $inv->setDateSupplied($today);
+        $inv->setDateTaxPoint($today);
+        $inv->setDateDue($this->sR);
         $inv->setGroup($this->deps->gR->repoGroupquery(self::GROUP_ID));
         $inv->setUser($this->deps->uR->findById(1));
         $this->deps->invRepo->save($inv);

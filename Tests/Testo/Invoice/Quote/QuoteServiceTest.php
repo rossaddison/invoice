@@ -18,6 +18,7 @@ use App\User\UserRepository as UR;
 use Mockery as m;
 use Testo\Assert;
 use Testo\Test;
+use Tests\Testo\Support\VatModeGuards;
 
 /**
  * Covers QuoteService::saveQuote() for both an existing draft quote (which
@@ -70,7 +71,14 @@ final class QuoteServiceTest
         $e5 = $gRParam->expects('generateNumber');
         $e5->once()->with(3, true)->andReturn('Q-0001');
 
-        $service = new QuoteService($repo, $cR, $gR, $uR, $deletionService);
+        $service = new QuoteService(
+            $repo,
+            $cR,
+            $gR,
+            $uR,
+            $deletionService,
+            VatModeGuards::allowing(),
+        );
 
         $model = new Quote();
         $model->setId(5);
@@ -132,7 +140,14 @@ final class QuoteServiceTest
         $e2 = $repo->expects('save');
         $e2->once();
 
-        $service = new QuoteService($repo, $cR, $gR, $uR, $deletionService);
+        $service = new QuoteService(
+            $repo,
+            $cR,
+            $gR,
+            $uR,
+            $deletionService,
+            VatModeGuards::allowing(),
+        );
 
         $model = new Quote();
 
@@ -192,7 +207,14 @@ final class QuoteServiceTest
         /** @var UR&m\MockInterface $uR */
         $uR = m::mock(UR::class);
 
-        $service = new QuoteService($repo, $cR, $gR, $uR, $deletionService);
+        $service = new QuoteService(
+            $repo,
+            $cR,
+            $gR,
+            $uR,
+            $deletionService,
+            VatModeGuards::allowing(),
+        );
         $service->deleteQuote($quote);
     }
 }

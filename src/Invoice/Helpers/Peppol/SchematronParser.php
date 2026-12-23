@@ -11,6 +11,8 @@ use App\Invoice\Helpers\Peppol\Exception\SchematronParseException;
 use App\Invoice\Helpers\Peppol\Exception\XPathParseException;
 use DOMDocument;
 use DOMElement;
+use DOMNameSpaceNode;
+use DOMNode;
 use DOMXPath;
 
 /**
@@ -135,11 +137,22 @@ final class SchematronParser implements SchematronParserInterface
      */
     private function collectVariables(DOMXPath $xpath): array
     {
+        // Only those of the schema and its patterns: a rule's own lets are
+        // worked out at each node the rule matches (see collectRules()).
+        $nodes = $xpath->query(
+            '/sch:schema/sch:variable | /sch:schema/sch:let'
+            . ' | //sch:pattern/sch:variable | //sch:pattern/sch:let'
+        );
+        return $nodes === false ? [] : $this->parseVariables($nodes);
+    }
+
+    /**
+     * @param iterable<DOMNameSpaceNode|DOMNode> $nodes
+     * @return array<string, Expression>
+     */
+    private function parseVariables(iterable $nodes): array
+    {
         $variables = [];
-        $nodes = $xpath->query('//sch:variable | //sch:let');
-        if ($nodes === false) {
-            return $variables;
-        }
         foreach ($nodes as $node) {
             /** @var DOMElement $node */
             $name   = $node->getAttribute('name');
@@ -182,7 +195,12 @@ final class SchematronParser implements SchematronParserInterface
             $context    = $ruleNode->getAttribute('context');
             $assertions = $this->collectAssertions($ruleNode, $xpath, $source);
             if ($assertions !== []) {
-                $rules[] = new Rule($context, $assertions);
+                $own = $xpath->query('sch:variable | sch:let', $ruleNode);
+                $rules[] = new Rule(
+                    $context,
+                    $assertions,
+                    $own === false ? [] : $this->parseVariables($own),
+                );
             }
         }
 

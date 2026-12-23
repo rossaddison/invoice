@@ -19,6 +19,7 @@ class LegalMonetaryTotal implements XmlSerializable
         private readonly float $taxExclusiveAmount,
         private readonly float $taxInclusiveAmount,
         private readonly float $allowanceTotalAmount,
+        private readonly float $chargeTotalAmount,
         private readonly float $payableAmount,
         private readonly string $document_currency,
         public SettingRepository $s,
@@ -80,6 +81,19 @@ class LegalMonetaryTotal implements XmlSerializable
                 'name' => Schema::CBC . 'AllowanceTotalAmount',
                 'value' => $this->s->currencyConverter(number_format(
                     $this->allowanceTotalAmount
+                        ?: 0.00,
+                    2,
+                    '.',
+                    ''
+                )),
+                'attributes' => [
+                    'currencyID' => $this->document_currency,
+                ],
+            ],
+            [
+                'name' => Schema::CBC . 'ChargeTotalAmount',
+                'value' => $this->s->currencyConverter(number_format(
+                    $this->chargeTotalAmount
                         ?: 0.00,
                     2,
                     '.',

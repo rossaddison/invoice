@@ -10,6 +10,7 @@ use App\Infrastructure\Persistence\Inv\Inv;
 use App\Infrastructure\Persistence\Setting\Setting;
 use App\Invoice\{
     ClientPeppol\ClientPeppolRepository as cpR,
+    Inv\InvRepository as IR,
     Inv\InvPeppolChargeDeps,
     Inv\InvPeppolCoreDeps,
     Inv\InvPeppolInvDeps,
@@ -27,6 +28,7 @@ use App\Invoice\Helpers\Peppol\Exception\PeppolBuyerPostalAddressNotFoundExcepti
 use App\Invoice\Helpers\Peppol\Exception\PeppolTaxCategoryCodeNotFoundException;
 use App\Invoice\Helpers\Peppol\Validator\ChecksumValidator;
 use App\Invoice\Peppol\PeppolPreSendValidation;
+use App\Invoice\Peppol\PeppolReadiness;
 use App\Invoice\Peppol\PeppolSendServiceInterface;
 use Yiisoft\{Html\Html, Router\HydratorAttribute\RouteArgument, User\CurrentUser
 };
@@ -215,6 +217,28 @@ trait Peppol
     } // peppol document currency toggle
 
     /**
+     * Everything the invoice's Peppol document needs, in one list, each
+     * missing item linking to the page that fixes it. Changes nothing.
+     * View: resources/views/invoice/inv/peppolreadiness.php
+     */
+    public function peppolReadiness(
+        #[RouteArgument('id')]
+        int $id,
+        CurrentUser $currentUser,
+        PeppolReadiness $readiness,
+        IR $iR,
+    ): Response {
+        $invoice = $id > 0 ? $iR->repoInvLoadedquery($id) : null;
+        if ($currentUser->isGuest() || null === $invoice) {
+            return $this->webService->getNotFoundResponse();
+        }
+        return $this->webViewRenderer->render('peppolreadiness', [
+            'invId' => $id,
+            'items' => $readiness->check($invoice),
+        ]);
+    }
+
+    /**
      * Purpose: Use the toggle button to
      * stream Ubl invoice to screen or alternatively output to file
      *
@@ -316,21 +340,7 @@ trait Peppol
      */
     private function clientPeppolRequiredFields(): array
     {
-        return [
-            'endpointid' => 'client.peppol.endpointid',
-            'endpointid_schemeid' => 'client.peppol.endpointid.schemeid',
-            'identificationid' => 'client.peppol.identificationid',
-            'identificationid_schemeid' => 'client.peppol.identificationid.schemeid',
-            'taxschemecompanyid' => 'client.peppol.taxschemecompanyid',
-            'taxschemeid' => 'client.peppol.taxschemeid',
-            'legal_entity_registration_name' => 'client.peppol.legal.entity.registration.name',
-            'legal_entity_companyid' => 'client.peppol.legal.entity.companyid',
-            'legal_entity_companyid_schemeid' => 'client.peppol.legal.entity.companyid.schemeid',
-            'legal_entity_company_legal_form' => 'client.peppol.legal.entity.company.legal.form',
-            'financial_institution_branchid' => 'client.peppol.financial.institution.branchid',
-            'accounting_cost' => 'client.peppol.accounting.cost',
-            'supplier_assigned_accountid' => 'client.peppol.supplier.assigned.account.id',
-        ];
+        return PeppolReadiness::clientPeppolFields();
     }
 
     /**
@@ -457,12 +467,32 @@ trait Peppol
         };
     }
 
+    /**
+     * A valid document can still have rules that were not checked: say so
+     * above the XML, so the preview does not read as a full pass.
+     *
+     * @param array<int, array{message: string, line: int|null,
+     *     xpath: string|null}> $warnings
+     */
+    private function notCheckedHtml(array $warnings): string
+    {
+        $items = '';
+        foreach ($warnings as $warning) {
+            $items .= '<li>' . Html::encode($warning['message']) . '</li>';
+        }
+        return $items === ''
+            ? ''
+            : '<div class="alert alert-warning"><ul>' . $items . '</ul></div>';
+    }
     private function peppolStreamOutput(string $xml, PeppolValidator $pVal): Response
     {
         $pVal->loadXML($xml);
         if ($this->sR->getSetting('peppol_debug_with_internal_validator') == '1') {
             if ($pVal->validate()) {
-                return $this->webService->getHtmlResponse('<pre>' . Html::encode($xml) . '</pre>');
+                return $this->webService->getHtmlResponse(
+                    $this->notCheckedHtml($pVal->getWarnings())
+                    . '<pre>' . Html::encode($xml) . '</pre>'
+                );
             }
             return $this->webViewRenderer->render('peppolerrors', [
                 'xmlContent' => $xml,
@@ -641,8 +671,18 @@ trait Peppol
             return false;
         }
         $gate = new PeppolPreSendValidation($this->translator);
-        $errors = $gate->errors($ublXml);
+        $checked = $gate->check($ublXml);
+        $errors = $checked['errors'];
         if ($errors === []) {
+            if ($checked['warnings'] !== []) {
+                $this->flashMessage(
+                    'warning',
+                    '⚠️ ' . $this->translator->translate(
+                        'peppol.send.warnings',
+                        ['count' => count($checked['warnings'])],
+                    ) . $gate->warningsHtml($checked['warnings'])
+                );
+            }
             return false;
         }
         $this->flashMessage(

@@ -18,6 +18,7 @@ use App\Invoice\SalesOrderAmount\SalesOrderAmountRepository as SoAR;
 use App\Invoice\SalesOrderCustom\SalesOrderCustomRepository as SoCR;
 use App\Invoice\SalesOrderItem\SalesOrderItemRepository as SoIR;
 use App\Invoice\SalesOrderTaxRate\SalesOrderTaxRateRepository as SoTRR;
+use App\Invoice\Setting\VatModeGuard;
 use App\User\UserRepository;
 // Services
 use App\Invoice\SalesOrderAmount\SalesOrderAmountService as SoAS;
@@ -35,6 +36,7 @@ final readonly class SalesOrderService
         private GroupRepository $groupRepository,
         private UserRepository $userRepository,
         private QuoteRepository $quoteRepository,
+        private VatModeGuard $vatModeGuard,
     ) {
     }
 
@@ -79,6 +81,10 @@ final readonly class SalesOrderService
         SalesOrder $model,
         array $array
     ): SalesOrder {
+        $isNew = !$model->hasIdentity();
+        if ($isNew) {
+            $this->vatModeGuard->assertNewDocumentAllowed();
+        }
         $array['user_id'] = $user->reqId();
         $this->persist($model, $array);
         // Not every SalesOrder BelongsTo an Invoice. They can be rejected.
@@ -120,6 +126,12 @@ final readonly class SalesOrderService
             $model->setStatusId(1);
             $model->setDateCreated(new \DateTimeImmutable('now'));
         }
+        // Recorded before the save: if the save fails the database is only
+        // over-protected, whereas a saved document with no marker would let
+        // a non-VAT one in later.
+        if ($isNew) {
+            $this->vatModeGuard->recordNewDocument();
+        }
         $this->repository->save($model);
         return $model;
     }
@@ -134,6 +146,10 @@ final readonly class SalesOrderService
         SalesOrder $model,
         array $array
     ): SalesOrder {
+        $isNew = !$model->hasIdentity();
+        if ($isNew) {
+            $this->vatModeGuard->assertNewDocumentAllowed();
+        }
         $this->persist($model, $array);
         // A body without inv_id (a customer's save of an order with no invoice) leaves the link as it is
         if (isset($array['inv_id'])) {
@@ -183,6 +199,12 @@ final readonly class SalesOrderService
             }
         }
 
+        // Recorded before the save: if the save fails the database is only
+        // over-protected, whereas a saved document with no marker would let
+        // a non-VAT one in later.
+        if ($isNew) {
+            $this->vatModeGuard->recordNewDocument();
+        }
         $this->repository->save($model);
         return $model;
     }

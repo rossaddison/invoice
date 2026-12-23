@@ -81,6 +81,30 @@ final class PeppolStatusPageBuilderTest
         Assert::same(self::SENT_DATE, $data['rows'][0]['sandbox_tested_at']);
     }
 
+    public function buildReadsTheSchematronReleaseFromItsHeader(): void
+    {
+        /** @var PeppolMessageRepository&m\MockInterface $pmR */
+        $pmR = m::mock(PeppolMessageRepository::class);
+        $pmR->shouldReceive('mostRecentByStatus')->andReturn(null);
+        /** @var CycleOrmAs4MessageRepository&m\MockInterface $as4R */
+        $as4R = m::mock(CycleOrmAs4MessageRepository::class);
+        $as4R->shouldReceive('mostRecentByState')->andReturn(null);
+        $fixture = $this->makeComposerLockFixture(null);
+        $builder = new PeppolStatusPageBuilder($pmR, $as4R, $fixture['aliases']);
+
+        Assert::null($builder->build('storecove')['schematron']['release']);
+
+        mkdir($fixture['dir'] . '/resources/peppol', 0777, true);
+        file_put_contents(
+            $fixture['dir'] . '/resources/peppol/PEPPOL-EN16931-UBL.sch',
+            "<?xml version=\"1.0\"?>\n<!--\n Last update: 2026 November"
+            . " release 3.1.0.\n-->\n<schema/>",
+        );
+        $schematron = $builder->build('storecove')['schematron'];
+
+        Assert::same('3.1.0', $schematron['release']);
+        Assert::same('2026 November', $schematron['last_update']);
+    }
     public function buildMarksStorecoveUntestedWhenCurrentProviderIsDifferent(): void
     {
         $peppolMessage = new PeppolMessage(status: 'SENT');

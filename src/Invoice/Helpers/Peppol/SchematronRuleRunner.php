@@ -6,6 +6,7 @@ namespace App\Invoice\Helpers\Peppol;
 
 use App\Invoice\Helpers\Peppol\Ast\ExpressionEvaluator;
 use App\Invoice\Helpers\Peppol\Ast\Rule;
+use App\Invoice\Helpers\Peppol\Ast\Assertion;
 use App\Invoice\Helpers\Peppol\Rule\Severity;
 use App\Invoice\Helpers\Peppol\Rule\ValidationViolation;
 use DOMDocument;
@@ -32,9 +33,40 @@ use DOMXPath;
 /** @psalm-suppress UnusedClass */
 final class SchematronRuleRunner implements SchematronRunnerInterface
 {
+    /** @var array<string, string> rule or assertion id => why it was skipped */
+    private array $skipped = [];
+
+    /**
+     * The skipped ids whose assertion is fatal: a document cannot be called
+     * valid while one of those is unchecked.
+     *
+     * @var array<string, string>
+     */
+    private array $skippedFatal = [];
+
+    private readonly SchematronContextMatcher $matcher;
+
     public function __construct(
         private readonly ExpressionEvaluator $evaluator,
     ) {
+        $this->matcher = new SchematronContextMatcher($evaluator);
+    }
+
+    /**
+     * The assertions the last run could not evaluate, so that a rule which
+     * never ran is not mistaken for a rule which passed.
+     *
+     * @return array<string, string> assertion id => reason
+     */
+    public function skipped(): array
+    {
+        return $this->skipped;
+    }
+
+    /** @return array<string, string> */
+    public function skippedFatal(): array
+    {
+        return $this->skippedFatal;
     }
 
     /**
@@ -45,6 +77,8 @@ final class SchematronRuleRunner implements SchematronRunnerInterface
     #[\Override]
     public function run(SchematronDocument $doc, DOMDocument $document): array
     {
+        $this->skipped = [];
+        $this->skippedFatal = [];
         $xpath = new DOMXPath($document);
         $this->registerNamespaces($xpath, $doc->namespaces);
         $bindings   = $this->buildBindings($doc, $xpath);
@@ -99,29 +133,33 @@ final class SchematronRuleRunner implements SchematronRunnerInterface
     private function runRule(Rule $rule, DOMXPath $xpath, array $bindings): array
     {
         $violations   = [];
-        $contextNodes = $xpath->query($rule->context);
+        $contextNodes = $this->contextNodes($rule, $xpath, $bindings);
 
-        if ($contextNodes === false) {
+        if ($contextNodes === null) {
             return $violations;
         }
 
         foreach ($contextNodes as $contextNode) {
-            if (!$contextNode instanceof \DOMNode) {
-                continue; // DOMNameSpaceNode can appear in DOMNodeList; skip it
-            }
+            $local = $this->ruleBindings($rule, $xpath, $contextNode, $bindings);
             foreach ($rule->assertions as $assertion) {
                 try {
-                    $passes = $this->evaluator->evaluateBool($assertion->test, $xpath, $contextNode, $bindings);
-                } catch (\RuntimeException) {
-                    // Assertion uses an XPath 2.0 feature not yet implemented (e.g. tokenize,
-                    // sequence indexing). Skip this assertion rather than crashing validation.
+                    $passes = $this->evaluator->evaluateBool(
+                        $assertion->test,
+                        $xpath,
+                        $contextNode,
+                        $local,
+                    );
+                } catch (\RuntimeException $e) {
+                    // Assertion uses an XPath 2.0 feature not yet implemented.
+                    // Skip it rather than crash validation, but record it.
+                    $this->skip($assertion, $e->getMessage());
                     continue;
                 }
                 if (!$passes) {
                     $violations[] = new ValidationViolation(
                         severity: $this->mapFlag($assertion->flag),
                         ruleId:   $assertion->id,
-                        message:  $assertion->message,
+                        message:  $this->plainMessage($assertion->message),
                         line:     (string) $contextNode->getLineNo(),
                         xpath:    XPathHelper::buildPath($contextNode),
                     );
@@ -130,6 +168,94 @@ final class SchematronRuleRunner implements SchematronRunnerInterface
         }
 
         return $violations;
+    }
+
+    /**
+     * The schema's variables plus the rule's own, the latter worked out at
+     * this context node, in order. One that cannot be evaluated is left
+     * absent, so an assertion that uses it is reported as not checked.
+     *
+     * @param array<string, mixed> $bindings
+     * @return array<string, mixed>
+     */
+    private function ruleBindings(
+        Rule $rule,
+        DOMXPath $xpath,
+        DOMNode $contextNode,
+        array $bindings
+    ): array {
+        foreach ($rule->variables as $name => $expression) {
+            try {
+                $bindings = $this->bound(
+                    $bindings,
+                    $name,
+                    $this->evaluator->evaluate(
+                        $expression,
+                        $xpath,
+                        $contextNode,
+                        $bindings
+                    ),
+                );
+            } catch (\RuntimeException) {
+                unset($bindings[$name]);
+            }
+        }
+        return $bindings;
+    }
+    /**
+     * The bindings with one more value. The value is whatever the XPath
+     * expression gave, so it is passed on without being assigned here.
+     *
+     * @param array<string, mixed> $bindings
+     * @return array<string, mixed>
+     */
+    private function bound(array $bindings, string $name, mixed $value): array
+    {
+        return [...$bindings, $name => $value];
+    }
+
+    /**
+     * The nodes a rule applies to; see SchematronContextMatcher. Null when
+     * its context cannot be evaluated, which is recorded.
+     *
+     * @param array<string, mixed> $bindings
+     * @return list<DOMNode>|null
+     */
+    private function contextNodes(
+        Rule $rule,
+        DOMXPath $xpath,
+        array $bindings
+    ): ?array {
+        try {
+            return $this->matcher->match(
+                $rule->context,
+                $xpath,
+                $xpath->document,
+                $bindings
+            );
+        } catch (\RuntimeException $e) {
+            foreach ($rule->assertions as $assertion) {
+                $this->skip($assertion, $e->getMessage());
+            }
+            return null;
+        }
+    }
+    /**
+     * The 3.1.0 messages read "[RULE-ID]-text" over several lines. The id is
+     * shown on its own beside the message, so only the text is kept.
+     */
+    private function plainMessage(string $message): string
+    {
+        $text = (string) preg_replace('/^\s*\[[^\]]+\]-\s*/', '', $message);
+        return trim((string) preg_replace('/\s+/', ' ', $text));
+    }
+
+    private function skip(Assertion $assertion, string $reason): void
+    {
+        $this->skipped[$assertion->id] = $reason;
+        if ($assertion->flag !== 'warning') {
+            $this->skippedFatal[$assertion->id] = $reason;
+        }
     }
 
     private function mapFlag(string $flag): Severity

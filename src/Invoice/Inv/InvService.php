@@ -18,6 +18,7 @@ use App\Invoice\Setting\SettingRepository as SR;
 // Helpers
 use App\Invoice\Helpers\DateHelper;
 // Ancillary
+use App\Invoice\Setting\VatModeGuard;
 use App\User\UserService;
 use Cycle\Database\DatabaseManager;
 use Yiisoft\Security\Random;
@@ -35,6 +36,7 @@ final readonly class InvService
         private UserService $userService,
         private InvAuditLogRepository $auditLogRepository,
         private InvAuditFieldDiffer $auditFieldDiffer,
+        private VatModeGuard $vatModeGuard,
     ) {
     }
 
@@ -57,6 +59,9 @@ final readonly class InvService
         // "before" getter here (reqClientId() etc.) requires an already-
         // persisted record with real, non-null values.
         $isUpdate = $model->hasIdentity();
+        if (!$isUpdate) {
+            $this->vatModeGuard->assertNewDocumentAllowed();
+        }
         $before = $isUpdate ? $this->snapshotAuditFields($model) : null;
         $beforePassword = $isUpdate ? $model->getPassword() : null;
         $movesToAnotherClient = $isUpdate
@@ -111,6 +116,12 @@ final readonly class InvService
         $this->setOptionalArrayFields($model, $array);
         if (!$model->hasIdentity()) {
             $this->initNewInvFields($model, $s, $gR, $user, $array);
+        }
+        // Recorded before the save: if the save fails the database is only
+        // over-protected, whereas a saved document with no marker would let
+        // a non-VAT one in later.
+        if (!$isUpdate) {
+            $this->vatModeGuard->recordNewDocument();
         }
         $this->repository->save($model);
         $this->recordAuditLog($model, $before, $beforePassword);
@@ -368,6 +379,7 @@ final readonly class InvService
 
     public function copyInv(User $user, Inv $model, array $array, SR $s): Inv
     {
+        $this->vatModeGuard->assertNewDocumentAllowed();
         /**
          * Follows Inv construct sequence to make sure no fields are missing.
          */
@@ -423,6 +435,10 @@ final readonly class InvService
         $model->setContractId((int) $array['contract_id']);
         $model->setClientPoNumber((string) ($array['client_po_number'] ?? ''));
         $model->setClientPoPerson((string) ($array['client_po_person'] ?? ''));
+        // Recorded before the save: if the save fails the database is only
+        // over-protected, whereas a saved document with no marker would let
+        // a non-VAT one in later.
+        $this->vatModeGuard->recordNewDocument();
         $this->repository->save($model);
         // copyInv()'s only real caller (MultipleCopy::copyInvToClient())
         // always passes a brand new Inv() -- see this method's own
@@ -486,6 +502,9 @@ final readonly class InvService
         // is still public API and Testo-tested, so it gets the same
         // coverage as every other write path.
         $isUpdate = $model->hasIdentity();
+        if (!$isUpdate) {
+            $this->vatModeGuard->assertNewDocumentAllowed();
+        }
         $before = $isUpdate ? $this->snapshotAuditFields($model) : null;
         $beforePassword = $isUpdate ? $model->getPassword() : null;
 
@@ -530,6 +549,12 @@ final readonly class InvService
             $model->setPaymentMethod(0);
             $model->setDateDue($s);
             $model->setDiscountAmount(0.00);
+        }
+        // Recorded before the save: if the save fails the database is only
+        // over-protected, whereas a saved document with no marker would let
+        // a non-VAT one in later.
+        if (!$isUpdate) {
+            $this->vatModeGuard->recordNewDocument();
         }
         $this->repository->save($model);
         $this->recordAuditLog($model, $before, $beforePassword);

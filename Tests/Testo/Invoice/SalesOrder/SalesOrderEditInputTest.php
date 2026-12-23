@@ -19,6 +19,7 @@ use Mockery as m;
 use Testo\Assert;
 use Testo\Test;
 use Tests\Testo\Support\TypedMock;
+use Tests\Testo\Support\VatModeGuards;
 
 /**
  * A customer (observer) saving salesorder/edit must not be able to move the order to another client, change
@@ -130,7 +131,15 @@ final class SalesOrderEditInputTest
         $orders = TypedMock::of(SalesOrderRepository::class);
         $orders->shouldReceive('save')->once();
 
-        (new SalesOrderService($orders, $clients, $groups, $users, $quotes))->saveSo($so, $out);
+        $service = new SalesOrderService(
+            $orders,
+            $clients,
+            $groups,
+            $users,
+            $quotes,
+            VatModeGuards::allowing(),
+        );
+        $service->saveSo($so, $out);
 
         // reqInvId() reads NULL as 0, so look at the column itself
         foreach (['inv_id', 'quote_id'] as $column) {
@@ -161,7 +170,14 @@ final class SalesOrderEditInputTest
         $orders = TypedMock::of(SalesOrderRepository::class);
         $orders->shouldReceive('save')->once()->with($so);
 
-        $service = new SalesOrderService($orders, $clients, $groups, $users, $quotes);
+        $service = new SalesOrderService(
+            $orders,
+            $clients,
+            $groups,
+            $users,
+            $quotes,
+            VatModeGuards::allowing(),
+        );
         $service->saveSo($so, SalesOrderEditInput::forObserver($this->hostileBody(), $so));
 
         Assert::same(1, $so->reqClientId());

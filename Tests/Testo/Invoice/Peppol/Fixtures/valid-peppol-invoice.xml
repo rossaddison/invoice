@@ -10,6 +10,7 @@
  <cbc:Note>__TEST_PEPPOL_FIXTURE__ Please use our latest telephone number</cbc:Note>
  <cbc:TaxPointDate>2024-01-01</cbc:TaxPointDate>
  <cbc:DocumentCurrencyCode>USD</cbc:DocumentCurrencyCode>
+ <cbc:TaxCurrencyCode>GBP</cbc:TaxCurrencyCode>
  <cbc:BuyerReference>__TEST_PEPPOL_FIXTURE__ PO Person</cbc:BuyerReference>
  <cac:InvoicePeriod>
   <cbc:StartDate>2024-01-01</cbc:StartDate>
@@ -60,7 +61,7 @@
  </cac:AccountingSupplierParty>
  <cac:AccountingCustomerParty>
   <cac:Party>
-   <cbc:EndpointID schemeID="9999">9999999999999</cbc:EndpointID>
+   <cbc:EndpointID schemeID="0060">9999999999999</cbc:EndpointID>
    <cac:PartyIdentification>
     <cbc:ID schemeID="9999">ID1</cbc:ID>
    </cac:PartyIdentification>
