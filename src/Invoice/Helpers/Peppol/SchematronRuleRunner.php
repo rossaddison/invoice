@@ -6,6 +6,7 @@ namespace App\Invoice\Helpers\Peppol;
 
 use App\Invoice\Helpers\Peppol\Ast\ExpressionEvaluator;
 use App\Invoice\Helpers\Peppol\Ast\Rule;
+use App\Invoice\Helpers\Peppol\Ast\Assertion;
 use App\Invoice\Helpers\Peppol\Rule\Severity;
 use App\Invoice\Helpers\Peppol\Rule\ValidationViolation;
 use DOMDocument;
@@ -35,6 +36,14 @@ final class SchematronRuleRunner implements SchematronRunnerInterface
     /** @var array<string, string> rule or assertion id => why it was skipped */
     private array $skipped = [];
 
+    /**
+     * The skipped ids whose assertion is fatal: a document cannot be called
+     * valid while one of those is unchecked.
+     *
+     * @var array<string, string>
+     */
+    private array $skippedFatal = [];
+
     private readonly SchematronContextMatcher $matcher;
 
     public function __construct(
@@ -54,6 +63,12 @@ final class SchematronRuleRunner implements SchematronRunnerInterface
         return $this->skipped;
     }
 
+    /** @return array<string, string> */
+    public function skippedFatal(): array
+    {
+        return $this->skippedFatal;
+    }
+
     /**
      * Validate $document against all rules in $doc and return every violation found.
      *
@@ -63,6 +78,7 @@ final class SchematronRuleRunner implements SchematronRunnerInterface
     public function run(SchematronDocument $doc, DOMDocument $document): array
     {
         $this->skipped = [];
+        $this->skippedFatal = [];
         $xpath = new DOMXPath($document);
         $this->registerNamespaces($xpath, $doc->namespaces);
         $bindings   = $this->buildBindings($doc, $xpath);
@@ -124,13 +140,19 @@ final class SchematronRuleRunner implements SchematronRunnerInterface
         }
 
         foreach ($contextNodes as $contextNode) {
+            $local = $this->ruleBindings($rule, $xpath, $contextNode, $bindings);
             foreach ($rule->assertions as $assertion) {
                 try {
-                    $passes = $this->evaluator->evaluateBool($assertion->test, $xpath, $contextNode, $bindings);
+                    $passes = $this->evaluator->evaluateBool(
+                        $assertion->test,
+                        $xpath,
+                        $contextNode,
+                        $local,
+                    );
                 } catch (\RuntimeException $e) {
                     // Assertion uses an XPath 2.0 feature not yet implemented.
                     // Skip it rather than crash validation, but record it.
-                    $this->skipped[$assertion->id] = $e->getMessage();
+                    $this->skip($assertion, $e->getMessage());
                     continue;
                 }
                 if (!$passes) {
@@ -148,6 +170,35 @@ final class SchematronRuleRunner implements SchematronRunnerInterface
         return $violations;
     }
 
+    /**
+     * The schema's variables plus the rule's own, the latter worked out at
+     * this context node, in order. One that cannot be evaluated is left
+     * absent, so an assertion that uses it is reported as not checked.
+     *
+     * @param array<string, mixed> $bindings
+     * @return array<string, mixed>
+     */
+    private function ruleBindings(
+        Rule $rule,
+        DOMXPath $xpath,
+        DOMNode $contextNode,
+        array $bindings
+    ): array {
+        foreach ($rule->variables as $name => $expression) {
+            try {
+                /** @psalm-suppress MixedAssignment */
+                $bindings[$name] = $this->evaluator->evaluate(
+                    $expression,
+                    $xpath,
+                    $contextNode,
+                    $bindings
+                );
+            } catch (\RuntimeException) {
+                unset($bindings[$name]);
+            }
+        }
+        return $bindings;
+    }
     /**
      * The nodes a rule applies to; see SchematronContextMatcher. Null when
      * its context cannot be evaluated, which is recorded.
@@ -169,7 +220,7 @@ final class SchematronRuleRunner implements SchematronRunnerInterface
             );
         } catch (\RuntimeException $e) {
             foreach ($rule->assertions as $assertion) {
-                $this->skipped[$assertion->id] = $e->getMessage();
+                $this->skip($assertion, $e->getMessage());
             }
             return null;
         }
@@ -182,6 +233,14 @@ final class SchematronRuleRunner implements SchematronRunnerInterface
     {
         $text = (string) preg_replace('/^\s*\[[^\]]+\]-\s*/', '', $message);
         return trim((string) preg_replace('/\s+/', ' ', $text));
+    }
+
+    private function skip(Assertion $assertion, string $reason): void
+    {
+        $this->skipped[$assertion->id] = $reason;
+        if ($assertion->flag !== 'warning') {
+            $this->skippedFatal[$assertion->id] = $reason;
+        }
     }
 
     private function mapFlag(string $flag): Severity

@@ -63,6 +63,19 @@ final class PreparePeppolInvoiceCommand extends Command
             return ExitCode::DATAERR;
         }
         $apply = $input->getOption('apply');
+        if ($apply === true && $input->isInteractive()) {
+            // Client, product and tax records are shared by other invoices:
+            // say so before writing invented values into them.
+            $io->warning(
+                'Invented values are written into the client, product and '
+                . 'tax records this invoice uses, one record at a time '
+                . '(not in one transaction). Use a test database only.',
+            );
+            if (!$io->confirm('Apply the changes?', false)) {
+                $io->note('Nothing was changed.');
+                return ExitCode::OK;
+            }
+        }
         $log = $this->preparer->prepare($inv, $apply);
         $io->listing($log === [] ? ['Nothing is missing.'] : $log);
         if (!$apply) {

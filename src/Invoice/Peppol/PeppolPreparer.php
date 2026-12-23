@@ -7,6 +7,7 @@ namespace App\Invoice\Peppol;
 use App\Infrastructure\Persistence\DeliveryLocation\DeliveryLocation;
 use App\Infrastructure\Persistence\Inv\Inv;
 use App\Infrastructure\Persistence\PostalAddress\PostalAddress;
+use App\Infrastructure\Persistence\Setting\Setting;
 use App\Invoice\Client\ClientRepository;
 use App\Invoice\ClientPeppol\ClientPeppolRepository;
 use App\Invoice\DeliveryLocation\DeliveryLocationRepository;
@@ -99,7 +100,9 @@ final readonly class PeppolPreparer
                 => $this->classification($item, $apply),
             'peppol.readiness.item.tax' => $this->taxRate($item, $apply),
             'peppol.readiness.item.po' => $this->orderItem($item, $apply),
-            default => null,
+            default => $item->route === 'clientpeppol/edit'
+                ? $this->clientPeppolField($item, $apply)
+                : null,
         };
         if ($text === null) {
             $detail = $item->detail === null ? '' : ' (' . $item->detail . ')';
@@ -112,14 +115,41 @@ final readonly class PeppolPreparer
 
     private function currency(bool $apply): string
     {
-        $record = $this->settings->withKey('peppol_document_currency');
-        if ($apply && $record !== null) {
+        if ($apply) {
+            $record = $this->settings->withKey('peppol_document_currency')
+                ?? new Setting();
+            $record->setSettingKey('peppol_document_currency');
             $record->setSettingValue('GBP');
             $this->settings->save($record);
+            // The repository keeps its values for the request: refresh.
+            $this->settings->setSetting('peppol_document_currency', 'GBP');
         }
         return 'set the Peppol document currency to GBP';
     }
 
+    /**
+     * One empty field of a client's existing Peppol record; the others keep
+     * what they hold.
+     */
+    private function clientPeppolField(
+        PeppolReadinessItem $item,
+        bool $apply,
+    ): ?string {
+        $property = $item->fragment ?? '';
+        $peppol = $this->clientPeppols->repoClientPeppolLoadedquery(
+            (int) ($item->routeParams['client_id'] ?? 0),
+        );
+        if ($peppol === null
+            || !array_key_exists($property, PeppolDemoData::clientPeppolValues())
+        ) {
+            return null;
+        }
+        if ($apply) {
+            PeppolDemoData::fill($peppol, $property);
+            $this->clientPeppols->save($peppol);
+        }
+        return 'give the client\'s Peppol record a virtual ' . $property;
+    }
     private function postalAddress(Inv $inv, bool $apply): string
     {
         $client = $inv->getClient();
@@ -164,8 +194,15 @@ final readonly class PeppolPreparer
                 : 'give the delivery location a virtual global location number';
         }
         if ($location !== null) {
-            $location->setGlobalLocationNumber(PeppolDemoData::GLN);
-            $location->setElectronicAddressScheme(PeppolDemoData::SCHEME);
+            // Only what is missing: the other value is kept.
+            if ($this->blank($location->getGlobalLocationNumber())) {
+                $location->setGlobalLocationNumber(PeppolDemoData::GLN);
+            }
+            if ($this->blank($location->getElectronicAddressScheme())) {
+                $location->setElectronicAddressScheme(
+                    PeppolDemoData::SCHEME,
+                );
+            }
             $this->deliveryLocations->save($location);
             return 'gave the delivery location a virtual global location '
                 . 'number';

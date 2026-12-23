@@ -163,7 +163,20 @@ final class Stage6PeppolTest
                 $run = $this->run($seed, $vat);
                 foreach ($this->documents($run, $seed, $vat) as $doc) {
                     [$seedName, $mode, $kind, $id] = $doc;
-                    $errors = ChainPeppol::document($run, $id)['errors'];
+                    $document = ChainPeppol::document($run, $id);
+                    $errors = $document['errors'];
+                    // A rule that was not checked is not a rule that passed.
+                    foreach ($document['warnings'] as $warning) {
+                        if (str_contains($warning, 'not checked')) {
+                            $unknown[] = sprintf(
+                                'seed %s vat %s %s: %s',
+                                $seedName,
+                                $mode,
+                                $kind,
+                                $warning,
+                            );
+                        }
+                    }
                     foreach (array_unique($errors) as $error) {
                         $rule = explode(' ', $error)[0];
                         if (isset(self::KNOWN[$rule])) {
@@ -207,5 +220,55 @@ final class Stage6PeppolTest
                 ),
             );
         }
+    }
+    /**
+     * Two tax rate records alike in category and percent are one VAT
+     * breakdown, not two.
+     */
+    public function equalRatesInSeparateRecordsAreOneBreakdown(): void
+    {
+        $run = $this->run(1, '1');
+        ChainPeppol::prepare($run);
+        $world = $run->world();
+        // Make two of the invoice's rate records alike in category and
+        // percent: one breakdown is wanted, not two.
+        $rates = [];
+        foreach ($world->rows(
+            'SELECT DISTINCT tax_rate_id FROM inv_item WHERE inv_id = '
+            . $run->invId . ' ORDER BY tax_rate_id',
+        ) as $row) {
+            $rates[] = (int) (is_scalar($row['tax_rate_id'])
+                ? $row['tax_rate_id'] : 0);
+        }
+        Assert::true(count($rates) >= 2);
+        $world->execute(
+            'UPDATE tax_rate SET peppol_tax_rate_code = (SELECT '
+            . 'peppol_tax_rate_code FROM tax_rate WHERE id = ' . $rates[0]
+            . '), tax_rate_percent = (SELECT tax_rate_percent FROM tax_rate '
+            . 'WHERE id = ' . $rates[0] . ') WHERE id = ' . $rates[1],
+        );
+        $world->reset();
+        $xml = ChainPeppol::document($run, $run->invId)['xml'];
+        $dom = new \DOMDocument();
+        $dom->loadXML($xml === '' ? '<x/>' : $xml);
+        $xpath = new \DOMXPath($dom);
+        $ns = ['cac' => 'CommonAggregateComponents-2',
+            'cbc' => 'CommonBasicComponents-2'];
+        foreach ($ns as $prefix => $name) {
+            $xpath->registerNamespace($prefix, self::UBL . $name);
+        }
+        $pairs = [];
+        $subtotals = $xpath->query(
+            '/*/cac:TaxTotal/cac:TaxSubtotal/cac:TaxCategory',
+        );
+        foreach ($subtotals === false ? [] : $subtotals as $category) {
+            if (!$category instanceof \DOMElement) {
+                continue;
+            }
+            $pairs[] = $xpath->evaluate('string(cbc:ID)', $category)
+                . '|' . $xpath->evaluate('number(cbc:Percent)', $category);
+        }
+        Assert::true($pairs !== []);
+        Assert::same(array_values(array_unique($pairs)), $pairs);
     }
 }

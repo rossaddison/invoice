@@ -281,9 +281,16 @@ class PeppolValidator
         );
         $violations = $runner->run($schDoc, $this->dom);
         // A rule that could not be evaluated is not a rule that passed.
+        // A fatal one is an error, so the document cannot be called valid
+        // (or sent) while it is unchecked; a warning rule only warns.
         foreach ($runner->skipped() as $id => $reason) {
+            $message = $id . ': not checked (' . $reason . ')';
+            if (isset($runner->skippedFatal()[$id])) {
+                $this->addError($message);
+                continue;
+            }
             $this->warnings[] = [
-                'message' => $id . ': not checked (' . $reason . ')',
+                'message' => $message,
                 'line'    => null,
                 'xpath'   => null,
             ];

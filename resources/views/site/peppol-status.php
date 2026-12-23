@@ -23,6 +23,7 @@ use Yiisoft\Html\Html;
  * @var array{tested: bool, tested_at: string|null, peer_party_id: string|null} $as4Bilateral
  * @var array{release: string|null, last_update: string|null} $schematron
  * @var Yiisoft\Router\UrlGeneratorInterface $urlGenerator
+ * @var Yiisoft\Translator\TranslatorInterface $translator
  * @var App\Invoice\Setting\SettingRepository $s
  */
 
@@ -76,21 +77,24 @@ $statusBadge = static function (string $status): string {
             <?= Html::closeTag('table'); ?>
         <?= Html::closeTag('div'); ?>
 
-        <?= Html::tag('h2', 'Validation rules (Schematron)',
+        <?= Html::tag('h2', $translator->translate('schematron.status.rules'),
             ['class' => 'h4 fw-bold mt-5 mb-2'])->render(); ?>
         <?= Html::tag(
             'p',
-            'The Peppol BIS Billing 3.0 rules every invoice is checked'
-                . ' against before it is sent. Updated from the official'
-                . ' OpenPeppol release.',
+            $translator->translate('schematron.status.rules.intro'),
             ['class' => 'text-muted small mb-3'],
         )->render(); ?>
         <?= Html::tag(
             'p',
             $schematron['release'] === null
-                ? 'Rules version not recorded.'
-                : 'Release ' . $schematron['release']
-                    . ', last updated ' . ($schematron['last_update'] ?? ''),
+                ? $translator->translate('schematron.status.unrecorded')
+                : $translator->translate(
+                    'schematron.status.release.line',
+                    [
+                        'release' => $schematron['release'],
+                        'date' => $schematron['last_update'] ?? '',
+                    ],
+                ),
             ['class' => 'fw-semibold'],
         )->render(); ?>
         <?php
@@ -99,7 +103,8 @@ $statusBadge = static function (string $status): string {
         );
         ?>
         <?php if ($schematronPageHidden != '1') { ?>
-            <?= Html::a('Is a newer release available?',
+            <?= Html::a(
+                $translator->translate('schematron.status.newer'),
                 $urlGenerator->generate('site/peppol-schematron-status'),
             )->render(); ?>
         <?php } ?>

@@ -33,7 +33,23 @@ final class SchematronTokenizeTest
     {
         Assert::same(
             ['ABK', 'FC', 'ZZZ'],
+            $this->evaluate("tokenize('ABK FC ZZZ', '\\s')"),
+        );
+    }
+
+    public function twoSeparatorsTogetherGiveAnEmptyToken(): void
+    {
+        Assert::same(
+            ['ABK', 'FC', '', 'ZZZ'],
             $this->evaluate("tokenize('ABK FC  ZZZ', '\\s')"),
+        );
+    }
+
+    public function aSeparatorAtEitherEndGivesAnEmptyToken(): void
+    {
+        Assert::same(
+            ['', 'AB', ''],
+            $this->evaluate("tokenize(' AB ', '\\s')"),
         );
     }
 

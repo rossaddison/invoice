@@ -91,7 +91,7 @@ final class Stage5VatSettingTest
                 }
             }
         }
-        Assert::same([], $found);
+        Assert::same($found, []);
     }
 
     public function withoutVatEveryDocumentCarriesTheAddedTax(): void
@@ -143,7 +143,7 @@ final class Stage5VatSettingTest
                 }
             }
         }
-        Assert::same([], $found);
+        Assert::same($found, []);
     }
 
     /**
@@ -188,7 +188,7 @@ final class Stage5VatSettingTest
                 }
             }
         }
-        Assert::same([], $found);
+        Assert::same($found, []);
     }
 
     /**
@@ -227,7 +227,7 @@ final class Stage5VatSettingTest
                 );
             }
         }
-        Assert::same([], $found);
+        Assert::same($found, []);
     }
 
     public function theSettingMovesOnlyTheAddedTaxAndTheTotal(): void
@@ -263,6 +263,6 @@ final class Stage5VatSettingTest
                 }
             }
         }
-        Assert::same([], $found);
+        Assert::same($found, []);
     }
 }

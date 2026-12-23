@@ -94,6 +94,33 @@ final class SchematronContextMatcherTest
         );
     }
 
+    public function aGroupedUnionMayBeFollowedByAPredicate(): void
+    {
+        $context = '(cac:Group | cac:Empty)[$on]';
+
+        Assert::same(
+            ['cac:Group', 'cac:Empty'],
+            $this->names($context, ['on' => true]),
+        );
+        Assert::same([], $this->names($context, ['on' => false]));
+    }
+
+    public function aGroupedAbsoluteUnionWithAPredicateKeepsItsRoots(): void
+    {
+        $context = '(/doc/cac:Group | /doc/cac:Line)[$on]';
+
+        Assert::same(
+            ['cac:Group', 'cac:Line'],
+            $this->names($context, ['on' => true]),
+        );
+    }
+
+    public function aQueryLibxmlCannotRunIsAnErrorNotAnEmptyMatch(): void
+    {
+        Assert::true($this->throws(
+            fn () => $this->names('cac:Line[1]/@*:'),
+        ));
+    }
     public function aPredicateMayUseXpathTwoFunctions(): void
     {
         Assert::same(
@@ -174,7 +201,27 @@ final class SchematronContextMatcherTest
         Assert::same(['T-2'], array_keys($runner->skipped()));
     }
 
-    public function aReleaseThreePointOneMessageIsShownWithoutItsIdOrLineBreaks(): void
+    public function onlyAFatalRuleThatCouldNotBeEvaluatedBlocks(): void
+    {
+        $schema = (new SchematronParser())->parseString(
+            '<schema xmlns="http://purl.oclc.org/dsdl/schematron">'
+            . '<ns prefix="cbc" uri="urn:cbc"/>'
+            . '<pattern><rule context="cbc:Code">'
+            . '<assert id="F-1" test="no-such-function(.)" '
+            . 'flag="fatal">x</assert>'
+            . '<assert id="W-1" test="no-such-function(.)" '
+            . 'flag="warning">x</assert>'
+            . '</rule></pattern></schema>',
+        );
+        $runner = new SchematronRuleRunner(new ExpressionEvaluator());
+
+        $runner->run($schema, $this->dom());
+
+        Assert::same(['F-1', 'W-1'], array_keys($runner->skipped()));
+        Assert::same(['F-1'], array_keys($runner->skippedFatal()));
+    }
+
+    public function aReleaseThreePointOneMessageHasNoIdOrLineBreaks(): void
     {
         $schema = (new SchematronParser())->parseString(
             '<schema xmlns="http://purl.oclc.org/dsdl/schematron">'

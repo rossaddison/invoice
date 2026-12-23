@@ -100,7 +100,12 @@ final class ExpressionEvaluator // NOSONAR php:S1448 — visitor pattern; each E
     ): mixed {
         return match (true) {
             $expr instanceof Literal     => $expr->value,
-            $expr instanceof Path        => $this->evalPath($expr, $xpath, $context),
+            $expr instanceof Path        => $this->evalPath(
+                $expr,
+                $xpath,
+                $context,
+                $bindings,
+            ),
 
             $expr instanceof Exists      => $this->evalExists($expr, $xpath, $context, $bindings),
             $expr instanceof NotExists   => !$this->evalExists(
@@ -285,11 +290,27 @@ final class ExpressionEvaluator // NOSONAR php:S1448 — visitor pattern; each E
 
     // ── Specific expression evaluators ────────────────────────────────────────
 
+    /**
+     * @param array<string, mixed> $bindings
+     */
     private function evalPath(
         Path $expr,
         DOMXPath $xpath,
         ?DOMNode $context,
+        array $bindings,
     ): mixed {
+        // libxml knows no variables: a path that starts at one ($quantity or
+        // $quantity/@unitCode) is followed from the nodes it holds.
+        if (preg_match('/^\$([\w.-]+)(?:\/(.*))?$/s', $expr->xpath, $m) === 1) {
+            return $this->followVariable($m[1], $m[2] ?? null, $xpath, $bindings);
+        }
+        // Any other use of a variable inside a path is not supported:
+        // say so, so the rule is reported as not checked, never guessed.
+        if (preg_match('/\$[A-Za-z_]/', $this->withoutQuotes($expr->xpath)) === 1) {
+            throw new EvaluationException(
+                'Variable inside a path: ' . $expr->xpath
+            );
+        }
         // DOMXPath::evaluate() returns the natural XPath type:
         //   location path  → DOMNodeList
         //   string()       → string
@@ -299,6 +320,40 @@ final class ExpressionEvaluator // NOSONAR php:S1448 — visitor pattern; each E
             : $xpath->evaluate($expr->xpath);
     }
 
+    /**
+     * @param array<string, mixed> $bindings
+     */
+    private function followVariable(
+        string $name,
+        ?string $rest,
+        DOMXPath $xpath,
+        array $bindings,
+    ): mixed {
+        if (!array_key_exists($name, $bindings)) {
+            throw new EvaluationException('Unbound variable $' . $name);
+        }
+        /** @psalm-suppress MixedAssignment */
+        $value = $bindings[$name];
+        if ($rest === null) {
+            return $value;
+        }
+        $found = [];
+        foreach ($this->toNodeArray($value) as $node) {
+            $result = $xpath->evaluate($rest, $node);
+            if (!$result instanceof DOMNodeList) {
+                return $result;
+            }
+            foreach ($result as $item) {
+                $found[] = $item;
+            }
+        }
+        return $found;
+    }
+
+    private function withoutQuotes(string $text): string
+    {
+        return (string) preg_replace('/\'[^\']*\'|"[^"]*"/', '', $text);
+    }
     /**
      * Dispatch a binary expression to the appropriate PHP operation.
      *
@@ -460,7 +515,13 @@ final class ExpressionEvaluator // NOSONAR php:S1448 — visitor pattern; each E
         array $bindings
     ): float {
         $sum = 0.0;
-        foreach ($this->evalNodes($expr->path, $xpath, $context, $bindings) as $node) {
+        // A closing /xs:decimal(.) step only casts each node to a number,
+        // which the sum does anyway; libxml cannot evaluate the step.
+        $path = $expr->path;
+        if ($path instanceof Path && str_ends_with($path->xpath, '/xs:decimal(.)')) {
+            $path = new Path(substr($path->xpath, 0, -strlen('/xs:decimal(.)')));
+        }
+        foreach ($this->evalNodes($path, $xpath, $context, $bindings) as $node) {
             $sum += (float) trim($node->nodeValue ?? '0');
         }
         return $sum;
@@ -746,13 +807,13 @@ final class ExpressionEvaluator // NOSONAR php:S1448 — visitor pattern; each E
             throw new EvaluationException('tokenize() requires 2 arguments');
         }
         [$first, $second] = $expr->arguments;
-        $input = trim($this->evalString($first, $xpath, $context, $bindings));
+        // XPath 2.0: an empty input has no tokens, but a separator at either
+        // end or two together give empty tokens, which are kept.
+        $input = $this->evalString($first, $xpath, $context, $bindings);
         $pattern = $this->evalString($second, $xpath, $context, $bindings);
         $parts = $input === '' ? false : @preg_split(
             '/' . str_replace('/', '\\/', $pattern) . '/',
             $input,
-            -1,
-            PREG_SPLIT_NO_EMPTY
         );
         return $parts === false ? [] : $parts;
     }

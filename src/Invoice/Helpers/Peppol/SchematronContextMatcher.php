@@ -97,8 +97,14 @@ final class SchematronContextMatcher
         $axis = $descend ? 'descendant-or-self::node()/' : '';
         $found = [];
         foreach ($from as $node) {
-            $selected = $xpath->query($axis . $name, $node);
-            foreach ($selected !== false ? $selected : [] as $candidate) {
+            $selected = @$xpath->query($axis . $name, $node);
+            if ($selected === false) {
+                // Never an empty match: the rule is reported as not checked.
+                throw new \RuntimeException(
+                    'Cannot select ' . $axis . $name
+                );
+            }
+            foreach ($selected as $candidate) {
                 if ($candidate instanceof DOMNode
                     && !in_array($candidate, $found, true)
                     && $this->passes($predicates, $candidate, $xpath, $bindings)
@@ -223,11 +229,53 @@ final class SchematronContextMatcher
                 );
                 continue;
             }
+            $grouped = $this->groupWithPredicates($part);
+            if ($grouped !== null) {
+                // (A | B)[p] is A[p] | B[p].
+                foreach ($this->alternatives($grouped[0]) as $inner) {
+                    $alternatives[] = $inner . $grouped[1];
+                }
+                continue;
+            }
             if ($part !== '') {
                 $alternatives[] = $part;
             }
         }
         return $alternatives;
+    }
+
+    /**
+     * (A | B)[p][q]: the text inside the group and the predicates after it,
+     * or null when the part is not a group followed only by predicates.
+     *
+     * @return array{0: string, 1: string}|null
+     */
+    private function groupWithPredicates(string $part): ?array
+    {
+        if (!str_starts_with($part, '(')) {
+            return null;
+        }
+        $depth = 0;
+        $quote = '';
+        foreach (str_split($part) as $i => $char) {
+            if ($quote !== '') {
+                $quote = $char === $quote ? '' : $quote;
+            } elseif ($char === '"' || $char === "'") {
+                $quote = $char;
+            } elseif ($char === '(' || $char === '[') {
+                $depth++;
+            } elseif ($char === ')' || $char === ']') {
+                $depth--;
+                if ($depth === 0) {
+                    $rest = substr($part, $i + 1);
+                    return $char === ')' && str_starts_with($rest, '[')
+                        && str_ends_with($rest, ']')
+                        ? [substr($part, 1, $i - 1), $rest]
+                        : null;
+                }
+            }
+        }
+        return null;
     }
 
     /** Whether the first ( closes at the last character. */

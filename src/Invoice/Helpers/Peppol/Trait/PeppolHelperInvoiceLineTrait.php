@@ -465,6 +465,13 @@ trait PeppolHelperInvoiceLineTrait
             // amount of 0 would have to give an amount of 0 (PEPPOL-R040).
             $multiplier = $template?->getMultiplierFactorNumeric() ?? 0;
             $baseAmount = $template?->getBaseAmount() ?? 0;
+            // Shown only when they give the amount applied, else they would
+            // contradict it.
+            $consistent = $multiplier > 0 && $baseAmount > 0
+                && abs(
+                    $baseAmount * $multiplier / 100
+                    - (float) $acii->getAmount()
+                ) < 0.005;
             $itemLine[] =
             [
                 'name' =>
@@ -481,7 +488,7 @@ trait PeppolHelperInvoiceLineTrait
                     ['name' =>
                         "{$b}AllowanceChargeReason",
                         'value' => $acii->getAllowanceCharge()?->getReason()],
-                    ...($multiplier > 0 ? [['name' =>
+                    ...($consistent ? [['name' =>
                         "{$b}MultiplierFactorNumeric",
                         'value' => $multiplier]] : []),
                     [
@@ -492,7 +499,7 @@ trait PeppolHelperInvoiceLineTrait
                                 $this->documentCurrency
                         ]
                     ],
-                    ...($baseAmount > 0 ? [[
+                    ...($consistent ? [[
                         'name' => "{$b}BaseAmount",
                         'value' => $this->s->currencyConverter($baseAmount),
                         'attributes' => [

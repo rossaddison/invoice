@@ -109,7 +109,7 @@ final readonly class PeppolReadiness
             'peppol.readiness.currency',
             trim($currency) !== '',
             null,
-            'setting/tab_index',
+            'setting/tabIndex',
             [],
             'settings[peppol_document_currency]',
         );

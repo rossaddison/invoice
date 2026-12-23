@@ -134,7 +134,7 @@ final class ChainPeppol
     /**
      * The UBL XML of one document of the run, and the validator's findings.
      *
-     * @return array{xml: string, errors: list<string>}
+     * @return array{xml: string, errors: list<string>, warnings: list<string>}
      */
     public static function document(ChainRun $run, int $invId): array
     {
@@ -208,6 +208,10 @@ final class ChainPeppol
         foreach ($validator->getErrors() as $error) {
             $errors[] = trim($error['rule']) . ' ' . $error['text'];
         }
-        return ['xml' => $xml, 'errors' => $errors];
+        $warnings = [];
+        foreach ($validator->getWarnings() as $warning) {
+            $warnings[] = $warning['message'];
+        }
+        return ['xml' => $xml, 'errors' => $errors, 'warnings' => $warnings];
     }
 }

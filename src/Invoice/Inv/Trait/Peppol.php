@@ -467,12 +467,32 @@ trait Peppol
         };
     }
 
+    /**
+     * A valid document can still have rules that were not checked: say so
+     * above the XML, so the preview does not read as a full pass.
+     *
+     * @param array<int, array{message: string, line: int|null,
+     *     xpath: string|null}> $warnings
+     */
+    private function notCheckedHtml(array $warnings): string
+    {
+        $items = '';
+        foreach ($warnings as $warning) {
+            $items .= '<li>' . Html::encode($warning['message']) . '</li>';
+        }
+        return $items === ''
+            ? ''
+            : '<div class="alert alert-warning"><ul>' . $items . '</ul></div>';
+    }
     private function peppolStreamOutput(string $xml, PeppolValidator $pVal): Response
     {
         $pVal->loadXML($xml);
         if ($this->sR->getSetting('peppol_debug_with_internal_validator') == '1') {
             if ($pVal->validate()) {
-                return $this->webService->getHtmlResponse('<pre>' . Html::encode($xml) . '</pre>');
+                return $this->webService->getHtmlResponse(
+                    $this->notCheckedHtml($pVal->getWarnings())
+                    . '<pre>' . Html::encode($xml) . '</pre>'
+                );
             }
             return $this->webViewRenderer->render('peppolerrors', [
                 'xmlContent' => $xml,

@@ -91,7 +91,12 @@ trait PeppolHelperTaxTrait
                     'value' => $reason,
                 ];
             }
-            if ($multiplier > 0) {
+            // The template's percentage and base are shown only when they
+            // give the amount applied; otherwise they would contradict it.
+            $consistent = $multiplier > 0 && $base > 0
+                && abs($base * $multiplier / 100 - ($ac->getAmount() ?? 0.00))
+                    < 0.005;
+            if ($consistent) {
                 $children[] = [
                     'name' => "{$b}MultiplierFactorNumeric",
                     'value' => $multiplier,
@@ -102,7 +107,7 @@ trait PeppolHelperTaxTrait
                 'value' => $this->s->currencyConverter($ac->getAmount() ?? 0.00),
                 'attributes' => ['currencyID' => $this->documentCurrency],
             ];
-            if ($base > 0) {
+            if ($consistent) {
                 $children[] = [
                     'name' => "{$b}BaseAmount",
                     'value' => $this->s->currencyConverter($base),
@@ -240,14 +245,18 @@ trait PeppolHelperTaxTrait
                     $this->sumItemsForTaxRate($invoice, $id, $iiaR, $taxable_amount_total, $tax_amount_total);
                 }
 
-                // each tax rate id is listed once (see $item_tax_rates above), so there is nothing to merge into
-                $array[$id] = [
-                    'TaxableAmounts' => $taxable_amount_total,
-                    'TaxAmount' => $tax_amount_total,
+                // One breakdown for each distinct category and percent:
+                // two tax rate records alike in both are one breakdown.
+                $key = $this->taxBreakdownKey($tax_category, $tax_percent);
+                $array[$key] ??= [
+                    'TaxableAmounts' => 0.00,
+                    'TaxAmount' => 0.00,
                     'TaxCategory' => $tax_category,
                     'TaxCategoryPercent' => $tax_percent,
                     'DocumentCurrency' => $this->documentCurrency,
                 ];
+                $array[$key]['TaxableAmounts'] += $taxable_amount_total;
+                $array[$key]['TaxAmount'] += $tax_amount_total;
             }
         }
         if (null !== $aciR) {
@@ -261,7 +270,7 @@ trait PeppolHelperTaxTrait
      * subtotal of its tax category, an allowance's are taken off. Its rate
      * may be one no item has.
      *
-     * @param array<int, array{
+     * @param array<int|string, array{
      *     TaxableAmounts: float|int,
      *     TaxAmount: float|int,
      *     TaxCategory: string,
@@ -288,7 +297,7 @@ trait PeppolHelperTaxTrait
             if (null === $percent) {
                 throw new TCPNf($this->t);
             }
-            $id = $taxRate->reqId();
+            $id = $this->taxBreakdownKey($category, $percent);
             $sign = $template?->getIdentifier() ? 1.00 : -1.00;
             $array[$id] ??= [
                 'TaxableAmounts' => 0.00,
@@ -302,6 +311,16 @@ trait PeppolHelperTaxTrait
         }
     }
 
+    /**
+     * The key of a VAT breakdown: its category and percent.
+     */
+    private function taxBreakdownKey(string $category, float $percent): string
+    {
+        return $category . '|' . rtrim(rtrim(
+            number_format($percent, 4, '.', ''),
+            '0',
+        ), '.');
+    }
     private function sumItemsForTaxRate(
         Inv $invoice,
         int $id,

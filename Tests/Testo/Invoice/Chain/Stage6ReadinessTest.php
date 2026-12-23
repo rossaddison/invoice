@@ -77,6 +77,7 @@ final class Stage6ReadinessTest
             }
         }
     }
+
     public function thePreparerFillsWhatIsMissingAndTheDocumentValidates(): void
     {
         $run = $this->run();
@@ -105,12 +106,73 @@ final class Stage6ReadinessTest
         $preparer->prepare($inv, true);
         $world->reset();
 
-        Assert::same([], $this->failed($this->check($run)));
+        $left = $this->failed($this->check($run));
+        Assert::same($left, [], implode(',', $left));
         // BR-S-08 is the known line charge divergence (see Stage6PeppolTest).
         $errors = ChainPeppol::document($run, $run->invId)['errors'];
-        Assert::same([], array_values(array_filter(
+        $real = array_values(array_filter(
             $errors,
             static fn (string $e): bool => !str_starts_with($e, 'BR-S-08'),
-        )));
+        ));
+        Assert::same($real, [], implode(' | ', $real));
+    }
+    public function everyFixLinkIsARegisteredRoute(): void
+    {
+        $registered = [];
+        $files = glob(dirname(__DIR__, 4) . '/config/common/routes/*.php');
+        foreach ($files === false ? [] : $files as $file) {
+            preg_match_all(
+                "/->name\('([^']+)'\)/",
+                (string) file_get_contents($file),
+                $found,
+            );
+            array_push($registered, ...$found[1]);
+        }
+        $run = $this->run();
+        $world = $run->world();
+        $world->execute("UPDATE setting SET setting_value = '' "
+            . "WHERE setting_key = 'peppol_document_currency'");
+        $world->reset();
+        $missing = [];
+        $linked = [];
+        foreach ($this->check($run) as $item) {
+            if ($item->route === null) {
+                continue;
+            }
+            $linked[] = $item->route;
+            if (!in_array($item->route, $registered, true)) {
+                $missing[] = $item->route;
+            }
+        }
+        Assert::same([], $missing);
+        Assert::true(in_array('setting/tabIndex', $linked, true));
+        Assert::true(count($registered) > 100);
+    }
+    public function thePreparerKeepsWhatIsAlreadyThere(): void
+    {
+        $run = $this->run();
+        ChainPeppol::prepare($run);
+        $world = $run->world();
+        $world->execute("UPDATE client_peppol SET endpointid = 'KEEP-ME', "
+            . "legal_entity_company_legal_form = ''");
+        $world->execute("UPDATE product SET product_icc_listid = '', "
+            . "product_icc_id = 'KEEP-CODE'");
+        $world->reset();
+        $preparer = $world->get(PeppolPreparer::class);
+        $inv = $world->load(Inv::class, $run->invId);
+        Assert::true($this->failed($this->check($run)) !== []);
+
+        $preparer->prepare($inv, true);
+        $world->reset();
+
+        Assert::same([], $this->failed($this->check($run)));
+        Assert::same(
+            'KEEP-ME',
+            $world->row('SELECT endpointid FROM client_peppol')['endpointid'],
+        );
+        Assert::same(
+            'KEEP-CODE',
+            $world->row('SELECT product_icc_id FROM product')['product_icc_id'],
+        );
     }
 }

@@ -29,10 +29,13 @@ readonly class Rule
 {
     /**
      * @param Assertion[] $assertions
+     * @param array<string, Expression> $variables the rule's own lets, each
+     *     worked out at every context node it matches
      */
     public function __construct(
         public string $context,
         public array  $assertions,
+        public array  $variables = [],
     ) {
     }
 }

@@ -963,6 +963,7 @@ if ($peppolEnabled) {
       echo ' ' . H::encode($translator->translate('peppol.stream.toggle'));
      echo H::closeTag('a');
     echo H::closeTag('li');
+    if ($invEdit) {
     echo H::openTag('li');
      echo H::openTag('a', [
          'href' => $urlGenerator->generate('inv/peppolReadiness',
@@ -977,6 +978,7 @@ if ($peppolEnabled) {
       echo ' ' . H::encode($translator->translate('peppol.readiness'));
      echo H::closeTag('a');
     echo H::closeTag('li');
+    }
     echo H::openTag('li');
      echo H::openTag('a', [
          'href' => $urlGenerator->generate('inv/peppolDocCurrencyToggle',
