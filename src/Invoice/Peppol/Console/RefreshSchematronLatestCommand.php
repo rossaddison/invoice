@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Invoice\Peppol\Console;
 
+use App\Invoice\Peppol\SchematronCacheException;
 use App\Invoice\Peppol\SchematronLatestRelease;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -55,19 +56,30 @@ final class RefreshSchematronLatestCommand extends Command
         $io = new SymfonyStyle($input, $output);
         $now = time();
         if (!$input->getOption('force') && !$this->latest->isStale($now)) {
-            if ($this->latest->latest() === null) {
-                $io->error(
-                    'The last check failed and is not retried for an hour.'
-                    . ' Use --force to ask GitHub now.'
-                );
-                return ExitCode::UNAVAILABLE;
-            }
-            $io->success('The saved answer is still fresh.');
-            return ExitCode::OK;
+            return $this->fresh($io);
         }
+        return $this->ask($io, $now);
+    }
+
+    /** The saved answer is not yet due: report it, a failed one as failure. */
+    private function fresh(SymfonyStyle $io): int
+    {
+        if ($this->latest->latest() === null) {
+            $io->error(
+                'The last check failed and is not retried for an hour.'
+                . ' Use --force to ask GitHub now.'
+            );
+            return ExitCode::UNAVAILABLE;
+        }
+        $io->success('The saved answer is still fresh.');
+        return ExitCode::OK;
+    }
+
+    private function ask(SymfonyStyle $io, int $now): int
+    {
         try {
             $found = $this->latest->refresh($now);
-        } catch (\RuntimeException $e) {
+        } catch (SchematronCacheException $e) {
             $io->error('The answer could not be saved: ' . $e->getMessage());
             return ExitCode::IOERR;
         }

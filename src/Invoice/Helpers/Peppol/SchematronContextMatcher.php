@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Invoice\Helpers\Peppol;
 
+use App\Invoice\Helpers\Peppol\Ast\EvaluationException;
 use App\Invoice\Helpers\Peppol\Ast\Expression;
 use App\Invoice\Helpers\Peppol\Ast\ExpressionEvaluator;
 use DOMDocument;
@@ -100,7 +101,7 @@ final class SchematronContextMatcher
             $selected = @$xpath->query($axis . $name, $node);
             if ($selected === false) {
                 // Never an empty match: the rule is reported as not checked.
-                throw new \RuntimeException(
+                throw new EvaluationException(
                     'Cannot select ' . $axis . $name
                 );
             }
@@ -255,25 +256,15 @@ final class SchematronContextMatcher
         if (!str_starts_with($part, '(')) {
             return null;
         }
-        $depth = 0;
-        $quote = '';
-        foreach (str_split($part) as $i => $char) {
-            if ($quote !== '') {
-                $quote = $char === $quote ? '' : $quote;
-            } elseif ($char === '"' || $char === "'") {
-                $quote = $char;
-            } elseif ($char === '(' || $char === '[') {
-                $depth++;
-            } elseif ($char === ')' || $char === ']') {
-                $depth--;
-                if ($depth === 0) {
-                    $rest = substr($part, $i + 1);
-                    return $char === ')' && str_starts_with($rest, '[')
-                        && str_ends_with($rest, ']')
-                        ? [substr($part, 1, $i - 1), $rest]
-                        : null;
-                }
+        foreach ($this->bracketSteps($part) as $i => $step) {
+            if (!$this->closesToTop($step)) {
+                continue;
             }
+            $rest = substr($part, $i + 1);
+            return $step['char'] === ')' && str_starts_with($rest, '[')
+                && str_ends_with($rest, ']')
+                ? [substr($part, 1, $i - 1), $rest]
+                : null;
         }
         return null;
     }
@@ -281,21 +272,10 @@ final class SchematronContextMatcher
     /** Whether the first ( closes at the last character. */
     private function enclosing(string $part): bool
     {
-        $depth = 0;
-        $quote = '';
         $last = strlen($part) - 1;
-        foreach (str_split($part) as $i => $char) {
-            if ($quote !== '') {
-                $quote = $char === $quote ? '' : $quote;
-            } elseif ($char === '"' || $char === "'") {
-                $quote = $char;
-            } elseif ($char === '(' || $char === '[') {
-                $depth++;
-            } elseif ($char === ')' || $char === ']') {
-                $depth--;
-                if ($depth === 0 && $i < $last) {
-                    return false;
-                }
+        foreach ($this->bracketSteps($part) as $i => $step) {
+            if ($i < $last && $this->closesToTop($step)) {
+                return false;
             }
         }
         return true;
@@ -310,29 +290,67 @@ final class SchematronContextMatcher
         bool $keepEmpty,
     ): array {
         $parts = [];
-        $depth = 0;
-        $quote = '';
         $current = '';
-        foreach (str_split($text) as $char) {
-            if ($quote !== '') {
-                $quote = $char === $quote ? '' : $quote;
-            } elseif ($char === '"' || $char === "'") {
-                $quote = $char;
-            } elseif ($char === '[' || $char === '(') {
-                $depth++;
-            } elseif ($char === ']' || $char === ')') {
-                $depth--;
-            } elseif ($char === $separator && $depth === 0) {
+        foreach ($this->bracketSteps($text) as $step) {
+            if (
+                !$step['quoted']
+                && $step['char'] === $separator
+                && $step['before'] === 0
+            ) {
                 $parts[] = trim($current);
                 $current = '';
                 continue;
             }
-            $current .= $char;
+            $current .= $step['char'];
         }
         $parts[] = trim($current);
         // The leading / of an absolute path gives one empty first part.
         return $keepEmpty && $parts[0] === ''
             ? array_slice($parts, 1)
             : $parts;
+    }
+
+    /**
+     * @param array{char: string, before: int, after: int, quoted: bool} $step
+     */
+    private function closesToTop(array $step): bool
+    {
+        return !$step['quoted']
+            && ($step['char'] === ')' || $step['char'] === ']')
+            && $step['after'] === 0;
+    }
+
+    /**
+     * Each character with its bracket depth before and after it. Quoted
+     * text, its quotes included, never changes the depth.
+     *
+     * @return list<array{char: string, before: int, after: int, quoted: bool}>
+     */
+    private function bracketSteps(string $text): array
+    {
+        $steps = [];
+        $depth = 0;
+        $quote = '';
+        foreach (str_split($text) as $char) {
+            $before = $depth;
+            $quoted = $quote !== '';
+            if ($quoted) {
+                $quote = $char === $quote ? '' : $quote;
+            } elseif ($char === '"' || $char === "'") {
+                $quote = $char;
+                $quoted = true;
+            } elseif ($char === '(' || $char === '[') {
+                $depth++;
+            } elseif ($char === ')' || $char === ']') {
+                $depth--;
+            }
+            $steps[] = [
+                'char' => $char,
+                'before' => $before,
+                'after' => $depth,
+                'quoted' => $quoted,
+            ];
+        }
+        return $steps;
     }
 }

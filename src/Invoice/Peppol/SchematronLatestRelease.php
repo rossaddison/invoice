@@ -58,7 +58,7 @@ class SchematronLatestRelease
     /**
      * Asks GitHub and saves the answer.
      *
-     * @throws \RuntimeException when the answer could not be saved
+     * @throws SchematronCacheException when the answer could not be saved
      * @return array{release: string, published: string, url: string,
      *     checked: int}|null null when GitHub could not be asked
      */
@@ -80,13 +80,13 @@ class SchematronLatestRelease
      * Writes a temporary file, checks it is complete, then renames it over
      * the saved answer, so a failed write never destroys the old one.
      *
-     * @throws \RuntimeException when the answer could not be saved
+     * @throws SchematronCacheException when the answer could not be saved
      */
     private function save(string $file, string $json): void
     {
         $dir = dirname($file);
         if (!is_dir($dir) && !@mkdir($dir, 0777, true) && !is_dir($dir)) {
-            throw new \RuntimeException('Cannot create ' . $dir);
+            throw new SchematronCacheException('Cannot create ' . $dir);
         }
         $temp = $file . '.' . bin2hex(random_bytes(4)) . '.tmp';
         if (
@@ -94,7 +94,7 @@ class SchematronLatestRelease
             || !$this->replace($temp, $file)
         ) {
             @unlink($temp);
-            throw new \RuntimeException('Cannot save ' . $file);
+            throw new SchematronCacheException('Cannot save ' . $file);
         }
     }
 

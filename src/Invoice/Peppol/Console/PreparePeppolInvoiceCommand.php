@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Invoice\Peppol\Console;
 
+use App\Infrastructure\Persistence\Inv\Inv;
 use App\Invoice\Inv\InvRepository;
 use App\Invoice\Peppol\PeppolPreparer;
 use App\Invoice\Peppol\PeppolReadiness;
@@ -62,20 +63,39 @@ final class PreparePeppolInvoiceCommand extends Command
             $io->error('No invoice ' . $id);
             return ExitCode::DATAERR;
         }
-        $apply = $input->getOption('apply');
-        if ($apply === true && $input->isInteractive()) {
-            // Client, product and tax records are shared by other invoices:
-            // say so before writing invented values into them.
-            $io->warning(
-                'Invented values are written into the client, product and '
-                . 'tax records this invoice uses, one record at a time '
-                . '(not in one transaction). Use a test database only.',
-            );
-            if (!$io->confirm('Apply the changes?', false)) {
-                $io->note('Nothing was changed.');
-                return ExitCode::OK;
-            }
+        $apply = $input->getOption('apply') === true;
+        if (!$this->confirmed($io, $input, $apply)) {
+            $io->note('Nothing was changed.');
+            return ExitCode::OK;
         }
+        return $this->prepareAndReport($io, $inv, $apply);
+    }
+
+    /** False only when an interactive --apply run was not confirmed. */
+    private function confirmed(
+        SymfonyStyle $io,
+        InputInterface $input,
+        bool $apply,
+    ): bool {
+        if (!$apply || !$input->isInteractive()) {
+            return true;
+        }
+        // Client, product and tax records are shared by other invoices:
+        // say so before writing invented values into them.
+        $io->warning(
+            'Invented values are written into the client, product and '
+            . 'tax records this invoice uses, one record at a time '
+            . '(not in one transaction). Use a test database only.',
+        );
+        return $io->confirm('Apply the changes?', false);
+    }
+
+    private function prepareAndReport(
+        SymfonyStyle $io,
+        Inv $inv,
+        bool $apply,
+    ): int
+    {
         $log = $this->preparer->prepare($inv, $apply);
         $io->listing($log === [] ? ['Nothing is missing.'] : $log);
         if (!$apply) {

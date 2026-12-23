@@ -95,7 +95,7 @@ final readonly class PeppolPreparer
                 static fn () => $inv->setNote(PeppolDemoData::NOTE),
             ),
             'peppol.readiness.po.number'
-                => $this->purchaseOrder($inv, $item, $apply),
+                => $this->purchaseOrder($inv, $apply),
             'peppol.readiness.item.unit' => $this->unit($item, $apply),
             'peppol.readiness.item.classification'
                 => $this->classification($item, $apply),
@@ -246,11 +246,8 @@ final readonly class PeppolPreparer
         return 'set a virtual ' . $what . ' on the invoice';
     }
 
-    private function purchaseOrder(
-        Inv $inv,
-        PeppolReadinessItem $item,
-        bool $apply,
-    ): string {
+    private function purchaseOrder(Inv $inv, bool $apply): string
+    {
         $soId = (int) $inv->getSoId();
         if ($soId <= 0) {
             return $this->invoiceField(

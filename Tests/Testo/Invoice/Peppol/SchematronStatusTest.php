@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Testo\Invoice\Peppol;
 
+use App\Invoice\Peppol\SchematronCacheException;
 use App\Invoice\Peppol\SchematronLatestRelease;
 use App\Invoice\Peppol\SchematronVersion;
 use Testo\Assert;
@@ -102,7 +103,7 @@ final class SchematronStatusTest
         $thrown = false;
         try {
             $source->refresh(2000);
-        } catch (\RuntimeException) {
+        } catch (SchematronCacheException) {
             $thrown = true;
         }
 

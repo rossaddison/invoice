@@ -217,18 +217,9 @@ trait PeppolHelperTaxTrait
         ?ACIR $aciR = null,
     ): array {
         $array = [];
-        $item_tax_rates = [];
         $taxable_amount_total = 0;
         $tax_amount_total = 0;
-        /**
-         * @var InvItem $item
-         */
-        foreach ($invoice->getItems() as $item) {
-            if (!in_array($item->reqTaxRateId(), $item_tax_rates)) {
-                $item_tax_rates[] = $item->reqTaxRateId();
-            }
-        }
-        foreach ($item_tax_rates as $id) {
+        foreach ($this->distinctItemTaxRateIds($invoice) as $id) {
             $taxRate = $trR->repoTaxRatequery($id);
             if (null !== $taxRate) {
                 $tax_category = $taxRate->getPeppolTaxRateCode();
@@ -263,6 +254,23 @@ trait PeppolHelperTaxTrait
             $this->addDocumentLevelToTaxSubtotals($array, $invoice, $aciR);
         }
         return $array;
+    }
+
+    /**
+     * The tax rate ids the invoice's items use, each once, in order.
+     *
+     * @return list<int>
+     */
+    private function distinctItemTaxRateIds(Inv $invoice): array
+    {
+        $ids = [];
+        /** @var InvItem $item */
+        foreach ($invoice->getItems() as $item) {
+            if (!in_array($item->reqTaxRateId(), $ids)) {
+                $ids[] = $item->reqTaxRateId();
+            }
+        }
+        return $ids;
     }
 
     /**
