@@ -1,4 +1,4 @@
-import { parsedata, getJson, ApiResponse, RequestParams, isSameOrigin } from './utils.js';
+import { parsedata, getJson, ApiResponse, RequestParams, isSameOrigin, RefusalError } from './utils.js';
 
 // Secure navigation helper to prevent Open Redirect vulnerabilities
 function secureReload(): void {
@@ -344,7 +344,9 @@ export class QuoteHandler {
             if (btn) {
                 setButtonLoadingOff(btn, originalHtml);
             }
-            alert('An error occurred while creating quote. See console for details.');
+            alert(error instanceof RefusalError
+                ? error.message
+                : 'An error occurred while creating quote. See console for details.');
         }
     }
 

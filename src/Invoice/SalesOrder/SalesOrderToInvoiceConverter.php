@@ -207,9 +207,9 @@ final readonly class SalesOrderToInvoiceConverter
         $soTax = $soA->getTaxTotal() ?? 0.00;
         $withoutVat = $d->sR->getSetting(VatModeGuard::VAT_SETTING) === '0';
         $iA->setTaxTotal($withoutVat ? $soTax : 0.00);
-        $iA->setTotal(
-            ($soA->getTotal() ?? 0.00) - ($withoutVat ? 0.00 : $soTax)
-        );
+        $total = ($soA->getTotal() ?? 0.00) - ($withoutVat ? 0.00 : $soTax);
+        $iA->setTotal($total);
+        $iA->setBalance($total - ($iA->getPaid() ?? 0.00));
         $d->iR->save($inv);
     }
 

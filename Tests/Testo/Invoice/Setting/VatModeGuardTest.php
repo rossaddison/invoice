@@ -410,6 +410,10 @@ final class VatModeGuardTest
         Assert::same($id, $saved->reqId());
         $quotes = (int) $world->row('SELECT COUNT(*) AS n FROM quote')['n'];
         Assert::same($before, $quotes);
+        $created = (string) $world->row(
+            'SELECT date_created FROM quote WHERE id = ' . $id,
+        )['date_created'];
+        Assert::true(str_starts_with($created, '2026-12-22'));
     }
 
     public function aSettingNotSetIsVatRegisteredSoItsDocumentIsMarked(): void

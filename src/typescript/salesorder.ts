@@ -1,4 +1,4 @@
-import { parsedata, getJson, ApiResponse } from './utils.js';
+import { parsedata, getJson, ApiResponse, RefusalError } from './utils.js';
 
 // Secure HTML insertion helper to prevent XSS vulnerabilities
 function secureInsertHTML(element: Element, html: string): void {
@@ -215,7 +215,9 @@ export class SalesOrderHandler {
             if (btn) {
                 btn.innerHTML = '<h6 class="text-center"><i class="bi bi-check-lg"></i></h6>';
             }
-            alert('An error occurred during conversion. Please try again.');
+            alert(error instanceof RefusalError
+                ? error.message
+                : 'An error occurred during conversion. Please try again.');
         }
     }
 

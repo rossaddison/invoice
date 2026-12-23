@@ -82,6 +82,9 @@ final class ChainRun
 
     public int $creditId = 0;
 
+    /** A cash discount on the quote's header, carried to the order and invoice. */
+    public float $discount = 0.0;
+
     public function __construct(
         public readonly int $seed,
         ?ChainWorld $world = null,
@@ -228,6 +231,7 @@ final class ChainRun
         $quote->setClient($w->load(Client::class, $this->clientId));
         $quote->setGroup($w->load(Group::class, $this->groupIds['quote']));
         $quote->setUser($w->load(User::class, $this->userId));
+        $quote->setDiscountAmount($this->discount);
         $w->save($quote);
         $this->quoteId = $quote->reqId();
 
@@ -374,6 +378,7 @@ final class ChainRun
         $so->setGroup($w->load(Group::class, $this->groupIds['so']));
         $so->setUser($w->load(User::class, $this->userId));
         $so->setQuote($w->load(Quote::class, $this->quoteId));
+        $so->setDiscountAmount($this->discount);
         $w->save($so);
         $this->soId = $so->reqId();
 
@@ -390,6 +395,7 @@ final class ChainRun
         $w->reset();
         $inv = $this->newInv('inv', 'I', 1);
         $inv->setSoId($this->soId);
+        $inv->setDiscountAmount($this->discount);
         $w->save($inv);
         $this->invId = $inv->reqId();
 

@@ -211,7 +211,11 @@ final class Stage5VatSettingTest
                 . $run->invId,
             )['n'];
             $want = $order['total'] - $order['tax_total'];
-            if ($order['tax_total'] < self::PENNY
+            $balance = (float) $run->world()->row(
+                'SELECT balance FROM inv_amount WHERE inv_id = ' . $run->invId,
+            )['balance'];
+            if (abs($balance - $want) > self::PENNY
+                || abs($order['tax_total']) < self::PENNY
                 || abs($invoice['tax_total']) > self::PENNY
                 || abs($invoice['total'] - $want) > self::PENNY
                 || $rows > 0) {
