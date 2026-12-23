@@ -35,6 +35,7 @@ use App\Invoice\Peppol\Console\PreparePeppolInvoiceCommand;
 use App\Invoice\Peppol\Console\RefreshSchematronLatestCommand;
 use App\Invoice\Peppol\Console\RetryFailedCommand;
 use App\Invoice\Peppol\Console\SeedPeppolHappyPathFixtureCommand;
+use App\Invoice\Php\Console\PhpCheckCommand;
 use App\Invoice\Setting\Console\BackupDatabaseCommand;
 use App\Invoice\Setting\Console\CheckGatewaySecretsCommand;
 use App\Invoice\Setting\Console\EnsurePeppolAccessPointProviderSettingCommand;
@@ -60,6 +61,7 @@ return [
             'as4/resend'          => As4ResendCommand::class,
             'as4/monitor'         => As4MonitorCommand::class,
             'as4/test-send'       => As4TestSendCommand::class,
+            'php/check' => PhpCheckCommand::class,
             'peppol/prepare-invoice' => PreparePeppolInvoiceCommand::class,
             'peppol/retry-failed' => RetryFailedCommand::class,
             'peppol/schematron-refresh' => RefreshSchematronLatestCommand::class,

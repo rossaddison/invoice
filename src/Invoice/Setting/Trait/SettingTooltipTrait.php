@@ -886,6 +886,15 @@ trait SettingTooltipTrait
                 . ' left-right arrow in the e-invoice as well.',
                 'where' => 'settingRepository function currencyConverter'
             ],
+            'no_front_php_status_page' => [
+                'why' => 'Hides the public PHP Status page, its menu entry'
+                . ' and its home page button when set to Yes. The page shows'
+                . ' the installed PHP, whether it still receives fixes and the'
+                . ' extensions the application needs. Shown unless saved as'
+                . ' Yes.',
+                'where' => 'src/Controller/PhpStatusController.php,'
+                . ' resources/views/site/php-status.php',
+            ],
             'peppol_validate_before_send' => [
                 'why' => 'Runs the Peppol validator on an invoice before it is'
                 . ' sent to the access point, and does not send it if the'

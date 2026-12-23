@@ -32,20 +32,33 @@ $instructions = [
     'wamp' => "REM Windows, WAMP's Apache-bundled PHP module\r\n"
         . "REM 1. Download the matching x64 Thread-Safe zip from https://windows.php.net/download/\r\n"
         . "REM 2. Extract to wamp64\\bin\\php\\phpX.Y.Z (copy php.ini from the old version)\r\n"
-        . "REM 3. Left-click WAMP tray icon -> PHP -> Version -> select the new version\r\n"
-        . 'REM 4. Restart All Services',
+        . "REM 3. Copy the extension DLLs you use (xdebug, pcov, apcu...) built\r\n"
+        . "REM    for the new PHP version and thread safety into its ext folder,\r\n"
+        . "REM    and list them in its php.ini\r\n"
+        . "REM 4. Left-click WAMP tray icon -> PHP -> Version -> new version\r\n"
+        . "REM 5. Restart All Services\r\n"
+        . 'REM 6. Verify: php yii php/check --refresh',
     'alpine' => "apk update\n"
         . "apk policy php84\n"
         . "apk upgrade \$(apk info | grep '^php84')\n"
         . "php -v\n"
         . "rc-service apache2 restart   # mod_php\n"
         . 'rc-service php-fpm84 restart # php-fpm, if used instead',
-    'linux' => "# Debian/Ubuntu (apt-based)\n"
+    'linux' => "# Ubuntu/Debian with Apache. X.Y = your branch, e.g. 8.5\n"
+        . "# Newer release of your branch:\n"
         . "sudo apt update\n"
-        . "apt list --upgradable 2>/dev/null | grep php\n"
-        . "sudo apt install --only-upgrade php8.4 php8.4-common php8.4-fpm\n"
+        . "sudo apt install --only-upgrade 'phpX.Y*'\n"
+        . "sudo systemctl restart apache2   # mod_php\n"
+        . "sudo systemctl restart phpX.Y-fpm   # php-fpm, if used\n"
+        . "# New branch: add ppa:ondrej/php if apt policy php lacks it,\n"
+        . "# install phpX.Y-* for every extension (php -m), then:\n"
+        . "sudo a2dismod phpW.Z && sudo a2enmod phpX.Y   # mod_php\n"
+        . "sudo systemctl restart apache2   # after switching modules\n"
+        . "sudo a2disconf phpW.Z-fpm && sudo a2enconf phpX.Y-fpm   # php-fpm\n"
+        . "sudo systemctl restart phpX.Y-fpm apache2   # php-fpm, if used\n"
+        . "sudo update-alternatives --set php /usr/bin/phpX.Y   # command line\n"
         . "php -v\n"
-        . 'sudo systemctl restart apache2 php8.4-fpm',
+        . 'php yii php/check --refresh',
 ];
 $platformLabels = ['yii' => 'yii serve (Windows CLI)', 'wamp' => 'WAMP', 'alpine' => 'Alpine Linux', 'linux' => 'Linux (apt)'];
 
@@ -91,6 +104,11 @@ echo H::openTag('div', $row); //1
     echo H::a(H::encode($translator->translate('system.updates.check.now')),
         $urlGenerator->generate('setting/checkPhpVersion'),
         ['class' => 'btn btn-primary mb-4']);
+
+    echo H::tag('p',
+        H::a(H::encode($translator->translate('system.updates.status.page')),
+            $urlGenerator->generate('site/php-status'))->render(),
+        ['class' => 'mb-3']);
 
     echo H::tag('p', H::encode($translator->translate('system.updates.select.platform')), ['class' => 'mb-2']);
 

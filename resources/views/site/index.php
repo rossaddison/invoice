@@ -71,6 +71,17 @@ $divHeight = (string) 250;
                         ->addAttributes(['class' => 'btn btn-outline-secondary ms-2'])
                         ->render(); ?>
                 <?php } ?>
+                <?php if ($s->getSetting(
+                    AppConstants::SETTING_NO_FRONT_PHP_STATUS_PAGE,
+                ) != '1') { ?>
+                    <?= new A()
+                        ->content($translator->translate('home.php.status'))
+                        ->href('/php-status')
+                        ->addAttributes([
+                            'class' => 'btn btn-outline-secondary ms-2',
+                        ])
+                        ->render(); ?>
+                <?php } ?>
                 <?php
                 $noFrontHmrcApiStatusPage =
                     $s->getSetting('no_front_hmrc_api_status_page');
