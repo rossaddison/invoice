@@ -142,13 +142,18 @@ final readonly class PeppolPreparer
         $peppol = $this->clientPeppols->repoClientPeppolLoadedquery(
             (int) ($item->routeParams['client_id'] ?? 0),
         );
-        if ($peppol === null
-            || !array_key_exists($property, PeppolDemoData::clientPeppolValues())
-        ) {
+        if ($peppol === null || !PeppolDemoData::canFill($peppol, $property)) {
             return null;
         }
         if ($apply) {
             PeppolDemoData::fill($peppol, $property);
+            // A blank scheme beside the new identifier is filled too.
+            $scheme = PeppolDemoData::schemeOf($property);
+            if ($scheme !== null
+                && trim(PeppolDemoData::current($peppol, $scheme)) === ''
+            ) {
+                PeppolDemoData::fill($peppol, $scheme);
+            }
             $this->clientPeppols->save($peppol);
         }
         return 'give the client\'s Peppol record a virtual ' . $property;

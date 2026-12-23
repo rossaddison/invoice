@@ -81,6 +81,64 @@ final class PeppolDemoData
     }
 
     /**
+     * Each identifier and the field holding its scheme. The virtual values
+     * are for scheme 0088 only, so an identifier is not filled under
+     * another scheme, nor a scheme beside an identifier that is not ours.
+     */
+    private const array SCHEME_OF = [
+        'endpointid' => 'endpointid_schemeid',
+        'identificationid' => 'identificationid_schemeid',
+        'legal_entity_companyid' => 'legal_entity_companyid_schemeid',
+    ];
+
+    /** The field holding the scheme of an identifier; null for any other. */
+    public static function schemeOf(string $property): ?string
+    {
+        return self::SCHEME_OF[$property] ?? null;
+    }
+
+    /** What a field of a client's Peppol record holds now. */
+    public static function current(ClientPeppol $peppol, string $property): string
+    {
+        return match ($property) {
+            'endpointid' => $peppol->getEndpointid(),
+            'endpointid_schemeid' => $peppol->getEndpointidSchemeid(),
+            'identificationid' => $peppol->getIdentificationid(),
+            'identificationid_schemeid'
+                => $peppol->getIdentificationidSchemeid(),
+            'legal_entity_companyid' => $peppol->getLegalEntityCompanyid(),
+            'legal_entity_companyid_schemeid'
+                => $peppol->getLegalEntityCompanyidSchemeid(),
+            default => '',
+        };
+    }
+
+    /**
+     * Whether the virtual value suits the record. An identifier needs its
+     * scheme blank or 0088; a scheme needs its identifier blank or ours.
+     * Anything else is the client's own data, which is not overwritten with
+     * a value the scheme would reject.
+     */
+    public static function canFill(ClientPeppol $peppol, string $property): bool
+    {
+        $values = self::clientPeppolValues();
+        if (!array_key_exists($property, $values)) {
+            return false;
+        }
+        $scheme = self::schemeOf($property);
+        if ($scheme !== null) {
+            $held = trim(self::current($peppol, $scheme));
+            return $held === '' || $held === self::SCHEME;
+        }
+        $identifier = array_search($property, self::SCHEME_OF, true);
+        if (!is_string($identifier)) {
+            return true;
+        }
+        $held = trim(self::current($peppol, $identifier));
+        return $held === '' || $held === $values[$identifier];
+    }
+
+    /**
      * Sets one field of a client's Peppol record to its virtual value.
      */
     public static function fill(ClientPeppol $peppol, string $property): void

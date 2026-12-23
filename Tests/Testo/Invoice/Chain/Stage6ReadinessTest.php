@@ -173,6 +173,63 @@ final class Stage6ReadinessTest
         ));
         Assert::same($real, [], implode(' | ', $real));
     }
+    public function aRetainedSchemeIsNotGivenAnIdentifierItWouldReject(): void
+    {
+        $run = $this->run();
+        ChainPeppol::prepare($run);
+        $world = $run->world();
+        $world->execute(
+            "UPDATE client_peppol SET endpointid = '', "
+            . "endpointid_schemeid = '0208' WHERE client_id = "
+            . '(SELECT client_id FROM inv WHERE id = ' . $run->invId . ')',
+        );
+        $world->reset();
+        $preparer = $world->get(PeppolPreparer::class);
+        $inv = $world->load(Inv::class, $run->invId);
+
+        $lines = $preparer->prepare($inv, true);
+        $world->reset();
+
+        $cannot = array_values(array_filter(
+            $lines,
+            static fn (string $l): bool
+                => str_starts_with($l, 'CANNOT FIX client.peppol.endpointid'),
+        ));
+        Assert::same(1, count($cannot), implode(' | ', $lines));
+        $row = $world->rows(
+            'SELECT endpointid, endpointid_schemeid FROM client_peppol '
+            . 'WHERE client_id = (SELECT client_id FROM inv WHERE id = '
+            . $run->invId . ')',
+        )[0];
+        Assert::same('', $row['endpointid']);
+        Assert::same('0208', $row['endpointid_schemeid']);
+    }
+
+    public function aBlankIdentifierAndSchemeAreFilledAsAPair(): void
+    {
+        $run = $this->run();
+        ChainPeppol::prepare($run);
+        $world = $run->world();
+        $world->execute(
+            "UPDATE client_peppol SET endpointid = '', "
+            . "endpointid_schemeid = '' WHERE client_id = "
+            . '(SELECT client_id FROM inv WHERE id = ' . $run->invId . ')',
+        );
+        $world->reset();
+        $preparer = $world->get(PeppolPreparer::class);
+        $inv = $world->load(Inv::class, $run->invId);
+
+        $preparer->prepare($inv, true);
+        $world->reset();
+
+        $row = $world->rows(
+            'SELECT endpointid, endpointid_schemeid FROM client_peppol '
+            . 'WHERE client_id = (SELECT client_id FROM inv WHERE id = '
+            . $run->invId . ')',
+        )[0];
+        Assert::same('7300010000018', $row['endpointid']);
+        Assert::same('0088', $row['endpointid_schemeid']);
+    }
     public function everyFixLinkIsARegisteredRoute(): void
     {
         $registered = [];

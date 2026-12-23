@@ -80,4 +80,55 @@ final class PeppolDemoDataTest
         PeppolDemoData::fill($peppol, 'no_such_field');
         Assert::same($peppol->getEndpointid(), '');
     }
+
+    public function anIdentifierIsNotFilledUnderAnotherScheme(): void
+    {
+        $peppol = new ClientPeppol(client_id: 7);
+        // A retained scheme other than 0088 (for example 0208).
+        $peppol->setEndpointidSchemeid('0208');
+
+        Assert::false(PeppolDemoData::canFill($peppol, 'endpointid'));
+        // The same pair, blank or ours, is fine.
+        $peppol->setEndpointidSchemeid('');
+        Assert::true(PeppolDemoData::canFill($peppol, 'endpointid'));
+        $peppol->setEndpointidSchemeid(PeppolDemoData::SCHEME);
+        Assert::true(PeppolDemoData::canFill($peppol, 'endpointid'));
+    }
+
+    public function aSchemeIsNotFilledBesideSomeoneElsesIdentifier(): void
+    {
+        $peppol = new ClientPeppol(client_id: 7);
+        $peppol->setLegalEntityCompanyid('VIRTUAL-OTHER-ID');
+
+        Assert::false(
+            PeppolDemoData::canFill($peppol, 'legal_entity_companyid_schemeid'),
+        );
+        $peppol->setLegalEntityCompanyid('');
+        Assert::true(
+            PeppolDemoData::canFill($peppol, 'legal_entity_companyid_schemeid'),
+        );
+        $peppol->setLegalEntityCompanyid(
+            PeppolDemoData::clientPeppolValues()['legal_entity_companyid'],
+        );
+        Assert::true(
+            PeppolDemoData::canFill($peppol, 'legal_entity_companyid_schemeid'),
+        );
+    }
+
+    public function everyPairIsCheckedAndOtherFieldsAlwaysFill(): void
+    {
+        $peppol = new ClientPeppol(client_id: 7);
+        foreach (['identificationid', 'taxschemeid', 'accounting_cost'] as $p) {
+            Assert::true(PeppolDemoData::canFill($peppol, $p));
+        }
+        $peppol->setIdentificationidSchemeid('0060');
+        Assert::false(PeppolDemoData::canFill($peppol, 'identificationid'));
+        Assert::true(PeppolDemoData::canFill($peppol, 'taxschemeid'));
+        Assert::false(PeppolDemoData::canFill($peppol, 'no_such_field'));
+        Assert::same(
+            'identificationid_schemeid',
+            PeppolDemoData::schemeOf('identificationid'),
+        );
+        Assert::null(PeppolDemoData::schemeOf('taxschemeid'));
+    }
 }
