@@ -86,6 +86,13 @@
             <file>./src/Invoice/Helpers/Peppol/Trait/PeppolHelperTaxTrait.php</file>
             <file>./src/Invoice/Helpers/Peppol/Trait/PeppolHelperInvoiceLineTrait.php</file>
             <file>./src/Invoice/Setting/VatModeGuard.php</file>
+            <!-- The PHP status page, its warning strip, the php/check command and
+                 the php.net cache are covered only by Testo tests (Tests/Testo),
+                 never PHPUnit, so PHPUnit's coverage.xml lists their lines as 0
+                 and SonarCloud counts those as uncovered. Same reason as above. -->
+            <directory>./src/Invoice/Php</directory>
+            <file>./src/Controller/PhpStatusController.php</file>
+            <file>./src/ViewInjection/PhpBannerViewInjection.php</file>
         </exclude>
     </source>
 </phpunit>
