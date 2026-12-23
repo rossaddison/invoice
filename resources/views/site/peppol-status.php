@@ -80,8 +80,9 @@ $statusBadge = static function (string $status): string {
             ['class' => 'h4 fw-bold mt-5 mb-2'])->render(); ?>
         <?= Html::tag(
             'p',
-            'The Peppol BIS Billing 3.0 rules every invoice is checked against'
-                . ' before it is sent. Updated from the official OpenPeppol release.',
+            'The Peppol BIS Billing 3.0 rules every invoice is checked'
+                . ' against before it is sent. Updated from the official'
+                . ' OpenPeppol release.',
             ['class' => 'text-muted small mb-3'],
         )->render(); ?>
         <?= Html::tag(
@@ -92,7 +93,12 @@ $statusBadge = static function (string $status): string {
                     . ', last updated ' . ($schematron['last_update'] ?? ''),
             ['class' => 'fw-semibold'],
         )->render(); ?>
-        <?php if ($s->getSetting('no_front_peppol_schematron_status_page') != '1') { ?>
+        <?php
+        $schematronPageHidden = $s->getSetting(
+            'no_front_peppol_schematron_status_page',
+        );
+        ?>
+        <?php if ($schematronPageHidden != '1') { ?>
             <?= Html::a('Is a newer release available?',
                 $urlGenerator->generate('site/peppol-schematron-status'),
             )->render(); ?>

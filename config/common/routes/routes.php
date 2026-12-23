@@ -7,7 +7,12 @@ use App\Auth\Controller\{
     ResetPasswordController, SignupController};
 use App\Auth\Permissions;
 use App\Contact\ContactController;
-use App\Controller\{Actions\ApiInfo, SchematronStatusController, SiteAuthController, SiteController};
+use App\Controller\{
+    Actions\ApiInfo,
+    SchematronStatusController,
+    SiteAuthController,
+    SiteController,
+};
 use App\Invoice\Inv\InvController;
 use App\Middleware\{ApiDataWrapper, RateLimiter, RoutePermission};
 use App\Redirect\RedirectController;

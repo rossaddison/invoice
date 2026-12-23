@@ -255,8 +255,13 @@ final readonly class PeppolPreparer
             return null;
         }
         if ($apply) {
-            $product->setProductIccListid(PeppolDemoData::ICC_LIST);
-            $product->setProductIccId(PeppolDemoData::ICC_ID);
+            // Only the part that is missing: never overwrite the other.
+            if ($this->blank($product->getProductIccListid())) {
+                $product->setProductIccListid(PeppolDemoData::ICC_LIST);
+            }
+            if ($this->blank($product->getProductIccId())) {
+                $product->setProductIccId(PeppolDemoData::ICC_ID);
+            }
             $this->products->save($product);
         }
         return 'give product ' . $product->reqId()
@@ -291,11 +296,21 @@ final readonly class PeppolPreparer
             return null;
         }
         if ($apply) {
-            $orderItem->setPeppolPoItemid('ITEM-' . $orderItem->reqId());
-            $orderItem->setPeppolPoLineid((string) $orderItem->reqId());
+            // Only what is missing: never overwrite the other number.
+            if ($this->blank($orderItem->getPeppolPoItemid())) {
+                $orderItem->setPeppolPoItemid('ITEM-' . $orderItem->reqId());
+            }
+            if ($this->blank($orderItem->getPeppolPoLineid())) {
+                $orderItem->setPeppolPoLineid((string) $orderItem->reqId());
+            }
             $this->salesOrderItems->save($orderItem);
         }
         return 'give sales order item ' . $orderItem->reqId()
             . ' virtual purchase order item and line numbers';
+    }
+
+    private function blank(?string $value): bool
+    {
+        return $value === null || $value === '';
     }
 }

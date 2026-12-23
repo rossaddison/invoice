@@ -58,7 +58,12 @@ $divHeight = (string) 250;
                         ->addAttributes(['class' => 'btn btn-outline-secondary ms-2'])
                         ->render(); ?>
                 <?php } ?>
-                <?php if ($s->getSetting('no_front_peppol_schematron_status_page') != '1') { ?>
+                <?php
+                $schematronPageHidden = $s->getSetting(
+                    'no_front_peppol_schematron_status_page',
+                );
+                ?>
+                <?php if ($schematronPageHidden != '1') { ?>
                     <?= new A()
                         ->content($translator->translate('home.schematron.status'))
                         ->href('/peppol-schematron-status')
