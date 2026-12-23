@@ -44,7 +44,9 @@ jobs:
       # moved because the image runs as the unprivileged nginx user, which
       # cannot write /run/nginx.pid (nginx -t opens it); see the next steps.
       - name: nginx accepts its configuration
-        run: docker run --rm nginx-${{ matrix.image }}:ci nginx -t -g 'pid /tmp/nginx.pid;'
+        run: |
+          docker run --rm nginx-${{ matrix.image }}:ci sh -c \
+            "sed 's#/run/nginx.pid#/tmp/nginx.pid#' /etc/nginx/nginx.conf > /tmp/nginx.conf && nginx -t -c /tmp/nginx.conf"
 
       - name: Runs as the nginx user with curl installed
         run: |
