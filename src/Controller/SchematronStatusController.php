@@ -37,7 +37,7 @@ final class SchematronStatusController
             return $webService->getNotFoundResponse();
         }
         $bundled = $version->bundled();
-        $newest = $latest->latest(time());
+        $newest = $latest->latest();
         if ($bundled['release'] === null || $newest === null) {
             $state = 'unknown';
         } elseif (version_compare($bundled['release'], $newest['release']) >= 0) {

@@ -16,7 +16,9 @@ use Yiisoft\Translator\TranslatorInterface;
  * Before this, inv/peppolSend generated the UBL and handed it straight to the access point: the validator only ran
  * in the preview, so an invoice the Schematron rejects could still be sent.
  *
- * Only errors block. Warnings never do.
+ * Only errors block. Warnings never do, but they are shown to the user (for
+ * example a rule the validator could not check), so a pass is not read as a
+ * full pass.
  *
  * It is on unless the peppol_validate_before_send setting is exactly '0', so an install that has never saved the
  * setting is protected, and an operator can still switch it off if the validator ever wrongly rejects a valid
@@ -55,12 +57,51 @@ final readonly class PeppolPreSendValidation
      */
     public function errors(string $ublXml): array
     {
+        return $this->check($ublXml)['errors'];
+    }
+
+    /**
+     * Errors block a send; warnings (including rules that could not be
+     * checked) are shown to the user but never block.
+     *
+     * @return array{
+     *     errors: list<array{rule: string, text: string}>,
+     *     warnings: list<string>,
+     * }
+     */
+    public function check(string $ublXml): array
+    {
         $validator = new PeppolValidator($this->translator);
         if (!$validator->loadXML($ublXml)) {
-            return $this->normalised($validator->getErrors());
+            return [
+                'errors' => $this->normalised($validator->getErrors()),
+                'warnings' => [],
+            ];
         }
         $validator->validate();
-        return $this->normalised($validator->getErrors());
+        $warnings = [];
+        foreach ($validator->getWarnings() as $warning) {
+            $warnings[] = $warning['message'];
+        }
+        return [
+            'errors' => $this->normalised($validator->getErrors()),
+            'warnings' => $warnings,
+        ];
+    }
+
+    /**
+     * The skipped rules as an HTML list for a flash message, every message
+     * encoded so a document cannot inject markup.
+     *
+     * @param list<string> $warnings
+     */
+    public function warningsHtml(array $warnings): string
+    {
+        $items = '';
+        foreach (array_slice($warnings, 0, self::LISTED_ERRORS) as $message) {
+            $items .= '<li>' . Html::encode($message) . '</li>';
+        }
+        return '<ul>' . $items . '</ul>';
     }
 
     /**

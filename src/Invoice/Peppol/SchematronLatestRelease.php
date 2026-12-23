@@ -8,9 +8,11 @@ use Yiisoft\Aliases\Aliases;
 
 /**
  * The newest Peppol BIS Billing release published on GitHub. A visitor
- * never waits on GitHub: the answer is kept in a cache file for a day, and
- * a failed check is kept for an hour so an outage is not retried on every
- * page view.
+ * never waits on GitHub: latest() only reads the answer saved in a cache
+ * file, however old it is. refresh() asks GitHub and saves the answer; it
+ * is run by `php yii peppol/schematron-refresh` (for example from cron).
+ * An answer is stale after a day, a failed check after an hour, so an
+ * outage is not retried on every run.
  */
 class SchematronLatestRelease
 {
@@ -26,20 +28,42 @@ class SchematronLatestRelease
     }
 
     /**
+     * The saved answer, never asking GitHub.
+     *
      * @return array{
      *     release: string,
      *     published: string,
      *     url: string,
      *     checked: int,
-     * }|null null when GitHub could not be asked
+     * }|null null when nothing is saved or GitHub could not be asked
      */
-    public function latest(int $now): ?array
+    public function latest(): ?array
     {
-        $file = $this->aliases->get('@runtime') . '/cache/schematron-latest.json';
-        $cached = $this->cached($file, $now);
-        if ($cached !== false) {
-            return $cached;
+        return $this->saved()['release'];
+    }
+
+    /** True when there is no saved answer or it is due for a new check. */
+    public function isStale(int $now): bool
+    {
+        $saved = $this->saved();
+        if ($saved['at'] === null) {
+            return true;
         }
+        $keep = $saved['release'] === null
+            ? self::KEEP_FAILED
+            : self::KEEP_FOUND;
+        return $now - $saved['at'] > $keep;
+    }
+
+    /**
+     * Asks GitHub and saves the answer.
+     *
+     * @return array{release: string, published: string, url: string,
+     *     checked: int}|null null when GitHub could not be asked
+     */
+    public function refresh(int $now): ?array
+    {
+        $file = $this->file();
         $found = $this->parse($this->download());
         if ($found !== null) {
             $found['checked'] = $now;
@@ -54,30 +78,32 @@ class SchematronLatestRelease
         return $found;
     }
 
-    /**
-     * @return array{release: string, published: string, url: string,
-     *     checked: int}|null|false false when there is nothing fresh
-     */
-    private function cached(string $file, int $now): array|null|false
+    private function file(): string
     {
+        return $this->aliases->get('@runtime') . '/cache/schematron-latest.json';
+    }
+
+    /**
+     * @return array{at: int|null, release: array{release: string,
+     *     published: string, url: string, checked: int}|null}
+     */
+    private function saved(): array
+    {
+        $file = $this->file();
         $raw = is_file($file) ? file_get_contents($file) : false;
         $data = $raw === false ? null : json_decode($raw, true);
         if (!is_array($data) || !is_int($data['at'] ?? null)) {
-            return false;
+            return ['at' => null, 'release' => null];
         }
         $release = $data['release'] ?? null;
-        $keep = is_array($release) ? self::KEEP_FOUND : self::KEEP_FAILED;
-        if ($now - $data['at'] > $keep) {
-            return false;
-        }
         if (!is_array($release)) {
-            return null;
+            return ['at' => $data['at'], 'release' => null];
         }
-        return $this->parse(json_encode([
+        return ['at' => $data['at'], 'release' => $this->parse(json_encode([
             'tag_name' => $release['release'] ?? null,
             'published_at' => $release['published'] ?? null,
             'html_url' => $release['url'] ?? null,
-        ]), $data['at']);
+        ]), $data['at'])];
     }
 
     /**

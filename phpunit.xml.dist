@@ -77,6 +77,7 @@
             <file>./src/Invoice/Peppol/PeppolReadinessItem.php</file>
             <file>./src/Invoice/Peppol/PeppolDemoData.php</file>
             <file>./src/Invoice/Peppol/Console/PreparePeppolInvoiceCommand.php</file>
+            <file>./src/Invoice/Peppol/Console/RefreshSchematronLatestCommand.php</file>
             <file>./src/Invoice/Peppol/SchematronLatestRelease.php</file>
             <file>./src/Invoice/Peppol/SchematronVersion.php</file>
             <file>./src/Invoice/Peppol/PeppolPreSendValidation.php</file>

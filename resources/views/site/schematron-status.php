@@ -87,5 +87,11 @@ $badge = match ($state) {
             ),
             ['class' => 'small text-muted'],
         )->render(); ?>
+    <?php } else { ?>
+        <?= Html::tag(
+            'p',
+            $t('schematron.status.not.checked'),
+            ['class' => 'small text-muted'],
+        )->render(); ?>
     <?php } ?>
 </div>

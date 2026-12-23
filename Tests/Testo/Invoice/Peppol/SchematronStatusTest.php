@@ -44,7 +44,7 @@ final class SchematronStatusTest
         );
     }
 
-    public function theLatestReleaseIsAskedForOnceAndThenKept(): void
+    public function aVisitorReadsTheSavedAnswerAndNeverAsksGitHub(): void
     {
         $root = $this->root();
         $aliases = new Aliases(['@root' => $root, '@runtime' => $root]);
@@ -53,28 +53,31 @@ final class SchematronStatusTest
             'published_at' => '2027-05-01T08:00:00Z',
             'html_url' => 'https://example.test/release',
         ]));
-        $first = $source->latest(1000);
-        $again = $source->latest(1000 + 3600);
+        Assert::null($source->latest());
+        Assert::true($source->isStale(1000));
+        Assert::same(0, $source->downloads);
 
-        Assert::same('3.2.0', $first['release'] ?? null);
-        Assert::same('2027-05-01', $first['published'] ?? null);
+        $saved = $source->refresh(1000);
+        Assert::same('3.2.0', $saved['release'] ?? null);
+        Assert::same('2027-05-01', $saved['published'] ?? null);
+        Assert::same($saved, $source->latest());
+        Assert::false($source->isStale(1000 + 3600));
+        // A day later it is stale, but is still served without a download.
+        Assert::true($source->isStale(1000 + 86401));
+        Assert::same($saved, $source->latest());
         Assert::same(1, $source->downloads);
-        Assert::same($first, $again);
-        // A day later it asks again.
-        $source->latest(1000 + 86401);
-        Assert::same(2, $source->downloads);
     }
 
-    public function aFailedCheckGivesNullAndIsNotRetriedForAnHour(): void
+    public function aFailedCheckGivesNullAndIsStaleAfterAnHour(): void
     {
         $root = $this->root();
         $aliases = new Aliases(['@root' => $root, '@runtime' => $root]);
         $source = new FakeSchematronLatestRelease($aliases, false);
 
-        Assert::null($source->latest(1000));
-        Assert::null($source->latest(1000 + 3000));
+        Assert::null($source->refresh(1000));
+        Assert::null($source->latest());
+        Assert::false($source->isStale(1000 + 3000));
+        Assert::true($source->isStale(1000 + 3601));
         Assert::same(1, $source->downloads);
-        Assert::null($source->latest(1000 + 3601));
-        Assert::same(2, $source->downloads);
     }
 }

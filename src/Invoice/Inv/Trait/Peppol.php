@@ -671,8 +671,18 @@ trait Peppol
             return false;
         }
         $gate = new PeppolPreSendValidation($this->translator);
-        $errors = $gate->errors($ublXml);
+        $checked = $gate->check($ublXml);
+        $errors = $checked['errors'];
         if ($errors === []) {
+            if ($checked['warnings'] !== []) {
+                $this->flashMessage(
+                    'warning',
+                    '⚠️ ' . $this->translator->translate(
+                        'peppol.send.warnings',
+                        ['count' => count($checked['warnings'])],
+                    ) . $gate->warningsHtml($checked['warnings'])
+                );
+            }
             return false;
         }
         $this->flashMessage(
