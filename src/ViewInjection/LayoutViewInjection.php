@@ -397,7 +397,7 @@ final readonly class LayoutViewInjection implements LayoutParametersInjectionInt
         // noFrontPageFlag()'s own docblock for why (SonarCloud
         // new_duplicated_lines_density).
         $settings['noFrontPagePeppolSchematronStatus'] = $this->noFrontPageFlag(
-            'no_front_peppol_schematron_status_page',
+            AppConstants::SETTING_NO_FRONT_PEPPOL_SCHEMATRON_STATUS_PAGE,
         );
         $settings['noFrontPageHmrcApiStatus'] =
             $this->noFrontPageFlag('no_front_hmrc_api_status_page');

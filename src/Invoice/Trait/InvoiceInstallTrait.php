@@ -11,6 +11,7 @@ use App\Infrastructure\Persistence\Product\Product;
 use App\Infrastructure\Persistence\Setting\Setting;
 use App\Infrastructure\Persistence\TaxRate\TaxRate;
 use App\Infrastructure\Persistence\Unit\Unit;
+use App\Invoice\AppConstants;
 use App\Invoice\Client\ClientRepository;
 use App\Invoice\Enum\ServiceType;
 use App\Invoice\Family\FamilyRepository;
@@ -293,7 +294,7 @@ trait InvoiceInstallTrait
             'no_front_peppol_status_page' => 0,
             // The Schematron release page has its own toggle, visible
             // by default for the same reason.
-            'no_front_peppol_schematron_status_page' => 0,
+            AppConstants::SETTING_NO_FRONT_PEPPOL_SCHEMATRON_STATUS_PAGE => 0,
             'no_facebook_continue_button' => 1,
             'no_github_continue_button' => 1,
             'no_google_continue_button' => 1,

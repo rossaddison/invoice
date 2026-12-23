@@ -78,6 +78,40 @@ final class Stage6ReadinessTest
         }
     }
 
+    public function anAllowanceWithoutATaxCategoryIsListed(): void
+    {
+        $run = $this->run();
+        ChainPeppol::prepare($run);
+        $world = $run->world();
+        $rows = $world->rows(
+            'SELECT allowance_charge_id FROM inv_allowance_charge '
+            . 'WHERE inv_id = ' . $run->invId,
+        );
+        Assert::true($rows !== []);
+        Assert::false(in_array(
+            'peppol.readiness.allowance.tax',
+            $this->failed($this->check($run)),
+            true,
+        ));
+        $world->execute(
+            'UPDATE allowance_charge SET tax_rate_id = 0 WHERE id IN '
+            . '(SELECT allowance_charge_id FROM inv_allowance_charge '
+            . 'WHERE inv_id = ' . $run->invId . ')',
+        );
+        $world->reset();
+        $items = $this->check($run);
+        Assert::true(in_array(
+            'peppol.readiness.allowance.tax',
+            $this->failed($items),
+            true,
+        ));
+        foreach ($items as $item) {
+            if ($item->labelKey === 'peppol.readiness.allowance.tax') {
+                Assert::same($item->route, 'invallowancecharge/edit');
+            }
+        }
+    }
+
     public function thePreparerFillsWhatIsMissingAndTheDocumentValidates(): void
     {
         $run = $this->run();

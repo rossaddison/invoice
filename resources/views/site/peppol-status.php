@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Invoice\AppConstants;
 use Yiisoft\Html\Html;
 
 /**
@@ -99,7 +100,7 @@ $statusBadge = static function (string $status): string {
         )->render(); ?>
         <?php
         $schematronPageHidden = $s->getSetting(
-            'no_front_peppol_schematron_status_page',
+            AppConstants::SETTING_NO_FRONT_PEPPOL_SCHEMATRON_STATUS_PAGE,
         );
         ?>
         <?php if ($schematronPageHidden != '1') { ?>

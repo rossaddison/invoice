@@ -332,13 +332,11 @@ final class ExpressionEvaluator // NOSONAR php:S1448 — visitor pattern; each E
         if (!array_key_exists($name, $bindings)) {
             throw new EvaluationException('Unbound variable $' . $name);
         }
-        /** @psalm-suppress MixedAssignment */
-        $value = $bindings[$name];
         if ($rest === null) {
-            return $value;
+            return $bindings[$name];
         }
         $found = [];
-        foreach ($this->toNodeArray($value) as $node) {
+        foreach ($this->toNodeArray($bindings[$name]) as $node) {
             $result = $xpath->evaluate($rest, $node);
             if (!$result instanceof DOMNodeList) {
                 return $result;
@@ -479,8 +477,16 @@ final class ExpressionEvaluator // NOSONAR php:S1448 — visitor pattern; each E
             }
             return $values;
         }
-        /** @psalm-suppress MixedAssignment */
-        $value = $this->evaluate($expr, $xpath, $context, $bindings);
+        return $this->valuesOf(
+            $this->evaluate($expr, $xpath, $context, $bindings),
+        );
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private function valuesOf(mixed $value): array
+    {
         if ($value instanceof DOMNodeList || $value instanceof DOMNode) {
             return array_map(
                 static fn (DOMNode $n): string => trim($n->nodeValue ?? ''),

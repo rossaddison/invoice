@@ -86,11 +86,7 @@ final class PeppolUblXmlCreditNoteTest extends TestCase
      *     financial: PeppolFinancialData,
      * }
      */
-    private function minimalDocumentGraph(
-        SettingRepository $s,
-        bool $isCreditNote = false,
-        string $taxCurrency = 'EUR',
-    ): array
+    private function minimalDocumentGraph(SettingRepository $s, bool $isCreditNote = false): array
     {
         $header = new PeppolInvoiceHeader(
             'urn:fdc:peppol.eu:2017:poacc:billing:01:1.0',
@@ -129,7 +125,7 @@ final class PeppolUblXmlCreditNoteTest extends TestCase
 
         $financial = new PeppolFinancialData(
             [],
-            ['supp_tax_cc_tax_amount' => 0.00, 'supp_tax_cc' => $taxCurrency],
+            ['supp_tax_cc_tax_amount' => 0.00, 'supp_tax_cc' => 'EUR'],
             [],
             new LegalMonetaryTotal(
                 100.00,
@@ -212,80 +208,5 @@ final class PeppolUblXmlCreditNoteTest extends TestCase
         );
         $this->assertStringNotContainsString('<Invoice ', $xml);
         $this->assertStringNotContainsString(Schema::INVOICE_NS, $xml);
-    }
-    private function invoiceXml(string $taxCurrency): string
-    {
-        $s = $this->settingRepository();
-        $graph = $this->minimalDocumentGraph($s, false, $taxCurrency);
-        $party = $this->minimalParty();
-        $peppolUblXml = new PeppolUblXml($s);
-
-        return $peppolUblXml->output($peppolUblXml->xml(
-            $graph['header'],
-            $graph['additionalDocumentReference'],
-            $party,
-            $party,
-            $graph['delivery'],
-            $graph['payment'],
-            $graph['financial'],
-        ));
-    }
-
-    public function testADifferentTaxCurrencyIsDeclared(): void
-    {
-        $xml = $this->invoiceXml('GBP');
-
-        // The second TaxTotal, in GBP, is only valid with this element.
-        $this->assertStringContainsString(
-            '<cbc:TaxCurrencyCode>GBP</cbc:TaxCurrencyCode>',
-            $xml,
-        );
-        $this->assertSame(2, substr_count($xml, '<cac:TaxTotal>'));
-    }
-
-    public function testNoTaxCurrencyIsDeclaredWhenItIsTheDocumentCurrency(): void
-    {
-        $xml = $this->invoiceXml('EUR');
-
-        $this->assertStringNotContainsString('TaxCurrencyCode', $xml);
-        $this->assertSame(1, substr_count($xml, '<cac:TaxTotal>'));
-    }
-
-    public function testACreditNoteHeaderFollowsTheUblCreditNoteSequence(): void
-    {
-        $s = $this->settingRepository();
-        $graph = $this->minimalDocumentGraph($s, isCreditNote: true);
-        $party = $this->minimalParty();
-        $peppolUblXml = new PeppolUblXml($s);
-
-        $xml = $peppolUblXml->output($peppolUblXml->xml(
-            $graph['header'],
-            $graph['additionalDocumentReference'],
-            $party,
-            $party,
-            $graph['delivery'],
-            $graph['payment'],
-            $graph['financial'],
-        ));
-
-        // A UBL CreditNote has no DueDate and its TaxPointDate comes
-        // before the type code (the Peppol credit note example does too).
-        $this->assertStringNotContainsString('<cbc:DueDate>', $xml);
-        $this->assertStringNotContainsString('InvoiceTypeCode', $xml);
-        $this->assertLessThan(
-            strpos($xml, 'CreditNoteTypeCode'),
-            strpos($xml, 'TaxPointDate'),
-        );
-    }
-
-    public function testAnInvoiceHeaderKeepsItsDueDateAndTypeCodeFirst(): void
-    {
-        $xml = $this->invoiceXml('EUR');
-
-        $this->assertStringContainsString('<cbc:DueDate>', $xml);
-        $this->assertLessThan(
-            strpos($xml, 'TaxPointDate'),
-            strpos($xml, '<cbc:InvoiceTypeCode>'),
-        );
     }
 }

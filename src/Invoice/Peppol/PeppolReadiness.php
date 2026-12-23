@@ -7,9 +7,11 @@ namespace App\Invoice\Peppol;
 use App\Infrastructure\Persistence\Client\Client;
 use App\Infrastructure\Persistence\ClientPeppol\ClientPeppol;
 use App\Infrastructure\Persistence\Inv\Inv;
+use App\Infrastructure\Persistence\InvAllowanceCharge\InvAllowanceCharge;
 use App\Infrastructure\Persistence\InvItem\InvItem;
 use App\Invoice\ClientPeppol\ClientPeppolRepository;
 use App\Invoice\DeliveryLocation\DeliveryLocationRepository;
+use App\Invoice\InvAllowanceCharge\InvAllowanceChargeRepository;
 use App\Invoice\PostalAddress\PostalAddressRepository;
 use App\Invoice\SalesOrder\SalesOrderRepository;
 use App\Invoice\SalesOrderItem\SalesOrderItemRepository;
@@ -36,6 +38,7 @@ final readonly class PeppolReadiness
         private SalesOrderRepository $salesOrders,
         private SalesOrderItemRepository $salesOrderItems,
         private UnitPeppolRepository $unitPeppols,
+        private InvAllowanceChargeRepository $invAllowanceCharges,
     ) {
     }
 
@@ -88,6 +91,7 @@ final readonly class PeppolReadiness
         }
         array_push($items, ...$this->invoiceItems($inv, $client));
         array_push($items, ...$this->lineItems($inv));
+        array_push($items, ...$this->allowanceChargeItems($inv));
         return $items;
     }
 
@@ -259,6 +263,41 @@ final readonly class PeppolReadiness
             ['id' => $soId > 0 ? $soId : $inv->reqId()],
             'client_po_number',
         );
+    }
+
+    /**
+     * The document level allowances and charges are in the document with
+     * their VAT category: each needs a tax rate with a Peppol category code
+     * and a percent, or the generator stops. Only failures are listed.
+     *
+     * @return list<PeppolReadinessItem>
+     */
+    private function allowanceChargeItems(Inv $inv): array
+    {
+        $failed = [];
+        /** @var InvAllowanceCharge $ac */
+        foreach ($this->invAllowanceCharges->repoACIquery($inv->reqId()) as $ac) {
+            $template = $ac->getAllowanceCharge();
+            $rate = $template?->getTaxRate();
+            $code = $rate?->getPeppolTaxRateCode();
+            if ($rate !== null && $code !== null && $code !== ''
+                && $rate->getTaxRatePercent() !== null
+            ) {
+                continue;
+            }
+            $reason = $template?->getReason() ?? '';
+            $failed[] = new PeppolReadinessItem(
+                'peppol.readiness.allowance.tax',
+                false,
+                $reason === '' ? '#' . $ac->reqId() : $reason,
+                $rate === null ? 'invallowancecharge/edit' : 'taxrate/edit',
+                $rate === null
+                    ? ['id' => $ac->reqId()]
+                    : ['tax_rate_id' => $rate->reqId()],
+                $rate === null ? null : 'peppol_tax_rate_code',
+            );
+        }
+        return $failed;
     }
 
     /**

@@ -98,7 +98,9 @@ final readonly class PeppolPreparer
             'peppol.readiness.item.unit' => $this->unit($item, $apply),
             'peppol.readiness.item.classification'
                 => $this->classification($item, $apply),
-            'peppol.readiness.item.tax' => $this->taxRate($item, $apply),
+            'peppol.readiness.item.tax',
+            'peppol.readiness.allowance.tax'
+                => $this->taxRate($item, $apply),
             'peppol.readiness.item.po' => $this->orderItem($item, $apply),
             default => $item->route === 'clientpeppol/edit'
                 ? $this->clientPeppolField($item, $apply)

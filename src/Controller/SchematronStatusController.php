@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Invoice\AppConstants;
 use App\Invoice\Peppol\SchematronLatestRelease;
 use App\Invoice\Peppol\SchematronVersion;
 use App\Invoice\Setting\SettingRepository as sR;
@@ -31,7 +32,7 @@ final class SchematronStatusController
         SchematronLatestRelease $latest,
     ): Response {
         if ($sR->getSetting(
-            'no_front_peppol_schematron_status_page',
+            AppConstants::SETTING_NO_FRONT_PEPPOL_SCHEMATRON_STATUS_PAGE,
         ) == '1') {
             return $webService->getNotFoundResponse();
         }
