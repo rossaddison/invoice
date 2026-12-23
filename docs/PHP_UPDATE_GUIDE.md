@@ -56,6 +56,94 @@ php.net when the answer is a day old.
    `vendor/bin/phpunit`, `vendor/bin/testo --suite=Unit`.
 7. **Restart** the web server or PHP-FPM, and open the home page.
 
+## Ubuntu with Apache
+
+Below, `X.Y` is the PHP branch you are moving **to** (for example `8.5`) and
+`W.Z` the one you are moving **from**. Find yours with `php -v`.
+
+Ubuntu's own repositories carry one PHP branch per Ubuntu release, and an
+older release may carry a branch below the minimum in `composer.json`. Check
+what yours offers with `apt policy php`. If it is too old, add the widely
+used `ppa:ondrej/php` repository, which carries every supported branch.
+
+### A newer release of the same branch (patch update)
+
+    sudo apt update
+    sudo apt install --only-upgrade 'php8.X*'
+    php -v
+    php yii php/check --refresh
+
+Replace `8.X` with your branch. Then restart whichever of these you use:
+
+    sudo systemctl restart apache2          # mod_php
+    sudo systemctl restart phpW.Z-fpm       # php-fpm
+
+### Moving to a new branch (for example 8.4 to 8.5)
+
+1. **Back up** the database, `php.ini` (`/etc/php/W.Z/`) and the Apache site
+   file.
+2. **Add the repository** if `apt policy php` does not offer `X.Y`:
+
+       sudo apt install software-properties-common
+       sudo add-apt-repository ppa:ondrej/php
+       sudo apt update
+
+3. **Install the new PHP with its extensions.** Extensions are separate
+   packages per branch and do not carry over. Install one for each extension
+   the old PHP had, at least the ones `php yii php/check` lists:
+
+       php -m                                  # what the old PHP has
+       sudo apt install phpX.Y-cli phpX.Y-common phpX.Y-mbstring \
+           phpX.Y-xml phpX.Y-curl phpX.Y-zip phpX.Y-gd phpX.Y-intl \
+           phpX.Y-mysql phpX.Y-bcmath
+       apt search phpX.Y- | less               # the full list
+
+   Not every extension name matches its package name (`pdo_mysql` is in
+   `phpX.Y-mysql`, `dom` in `phpX.Y-xml`).
+4. **Carry over your settings.** Compare `/etc/php/W.Z/` with
+   `/etc/php/X.Y/` (`apache2/php.ini`, `fpm/php.ini`, `cli/php.ini`) and copy
+   what you changed: `memory_limit`, `upload_max_filesize`, `date.timezone`,
+   `opcache.*`.
+5. **Point Apache at the new PHP.** Use the one that matches your setup.
+
+   *mod_php* (Apache runs PHP itself, needs the `prefork` MPM):
+
+       sudo apt install libapache2-mod-phpX.Y
+       sudo a2dismod phpW.Z
+       sudo a2enmod phpX.Y
+       sudo systemctl restart apache2
+
+   *php-fpm* (PHP runs as its own service, works with the `event` MPM):
+
+       sudo apt install phpX.Y-fpm
+       sudo a2enmod proxy_fcgi setenvif
+       sudo a2disconf phpW.Z-fpm
+       sudo a2enconf phpX.Y-fpm
+       sudo systemctl restart phpX.Y-fpm apache2
+
+   Not sure which you use? `apache2ctl -M | grep -E 'php|proxy_fcgi'` shows
+   it: a `php_module` line means mod_php.
+6. **Switch the command line.** `php yii`, cron jobs and Composer use the
+   `php` command, which is separate from Apache:
+
+       sudo update-alternatives --set php /usr/bin/phpX.Y
+       php -v
+
+7. **Update the dependencies and check.**
+
+       composer install
+       php yii php/check --refresh
+
+   It should say *up to date* and list no missing extension.
+8. **Check the site** in a browser. If it fails, read
+   `/var/log/apache2/error.log`; a blank page or download of the PHP source
+   means Apache is not yet handing requests to the new PHP.
+9. **Remove the old PHP** once everything works:
+   `sudo apt purge 'phpW.Z*'` and `sudo apt autoremove`.
+
+To go back, undo step 5 (enable the old module or configuration) and step 6.
+Keep the old packages until you are sure.
+
 ## Optional extensions
 
 `pcov` (fast code coverage) and `xdebug` (debugging, slower) are for
