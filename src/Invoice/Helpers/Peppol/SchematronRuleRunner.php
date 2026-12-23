@@ -186,12 +186,15 @@ final class SchematronRuleRunner implements SchematronRunnerInterface
     ): array {
         foreach ($rule->variables as $name => $expression) {
             try {
-                /** @psalm-suppress MixedAssignment */
-                $bindings[$name] = $this->evaluator->evaluate(
-                    $expression,
-                    $xpath,
-                    $contextNode,
-                    $bindings
+                $bindings = $this->bound(
+                    $bindings,
+                    $name,
+                    $this->evaluator->evaluate(
+                        $expression,
+                        $xpath,
+                        $contextNode,
+                        $bindings
+                    ),
                 );
             } catch (\RuntimeException) {
                 unset($bindings[$name]);
@@ -199,6 +202,18 @@ final class SchematronRuleRunner implements SchematronRunnerInterface
         }
         return $bindings;
     }
+    /**
+     * The bindings with one more value. The value is whatever the XPath
+     * expression gave, so it is passed on without being assigned here.
+     *
+     * @param array<string, mixed> $bindings
+     * @return array<string, mixed>
+     */
+    private function bound(array $bindings, string $name, mixed $value): array
+    {
+        return [...$bindings, $name => $value];
+    }
+
     /**
      * The nodes a rule applies to; see SchematronContextMatcher. Null when
      * its context cannot be evaluated, which is recorded.
