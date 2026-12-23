@@ -77,7 +77,7 @@ final class VatDocumentRefusedMiddleware implements MiddlewareInterface
             $request->getHeaderLine('X-Requested-With'),
             'XMLHttpRequest',
         ) === 0 || str_contains(
-            $request->getHeaderLine(Header::ACCEPT),
+            strtolower($request->getHeaderLine(Header::ACCEPT)),
             'application/json',
         );
     }

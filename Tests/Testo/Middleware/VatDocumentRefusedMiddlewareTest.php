@@ -117,6 +117,22 @@ final class VatDocumentRefusedMiddlewareTest
         );
     }
 
+    public function anAcceptHeaderIsMatchedWhateverItsCase(): void
+    {
+        $factory = new HttpFactory();
+        $request = $factory->createServerRequest(
+            "POST",
+            "https://example.test/quote/add",
+        )->withHeader("Accept", "Application/JSON");
+
+        $response = new VatDocumentRefusedMiddleware(
+            $factory,
+            new Flash(new Session()),
+        )->process($request, $this->refusing());
+
+        Assert::same($response->getStatusCode(), 409);
+    }
+
     public function otherRequestsPassThrough(): void
     {
         $factory = new HttpFactory();
