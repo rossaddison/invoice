@@ -47,7 +47,7 @@
         "checkout/checkout-sdk-php": "^5.3",
         "chillerlan/php-qrcode": "^6.0.1",
         "cycle/annotated": "^4.7.0",
-        "cycle/database": "^2.24.0",
+        "cycle/database": "^2.24.1",
         "cycle/entity-behavior": "^1.8.0",
         "cycle/orm": "^2.19.1",
         "cycle/schema-provider": "^1.1",

@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "9692deffbcac987ced3223c7468443e3",
+    "content-hash": "334aad18e0015e5c190fe6b5ebd4b580",
     "packages": [
         {
             "name": "adyen/php-api-library",
@@ -2003,16 +2003,16 @@
         },
         {
             "name": "cycle/database",
-            "version": "2.24.0",
+            "version": "2.24.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/cycle/database.git",
-                "reference": "45fb043a3237d9452f282fc8b1d692a0fdb308ba"
+                "reference": "9e5b43b8e449a1657609cc68d69a4f4fe5488e4e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/cycle/database/zipball/45fb043a3237d9452f282fc8b1d692a0fdb308ba",
-                "reference": "45fb043a3237d9452f282fc8b1d692a0fdb308ba",
+                "url": "https://api.github.com/repos/cycle/database/zipball/9e5b43b8e449a1657609cc68d69a4f4fe5488e4e",
+                "reference": "9e5b43b8e449a1657609cc68d69a4f4fe5488e4e",
                 "shasum": ""
             },
             "require": {
@@ -2028,14 +2028,14 @@
             },
             "require-dev": {
                 "bamarni/composer-bin-plugin": "^1.9",
-                "buggregator/trap": "^1.20",
+                "buggregator/trap": "^1.29",
                 "cycle/testing": "^0.1.2",
-                "ergebnis/composer-normalize": "^2.58",
-                "llm/skills": "^1.20",
+                "internal/dload": "^1.20",
+                "llm/skills": "^1.23",
                 "mockery/mockery": "^1.6",
                 "roxblnfk/unpoly": "^1.8",
                 "testo/bridge-mockery": "^0.1.2",
-                "testo/testo": "^0.10.60"
+                "testo/testo": "^0.10.62"
             },
             "type": "library",
             "extra": {
@@ -2063,34 +2063,33 @@
             ],
             "authors": [
                 {
-                    "name": "Anton Titov (wolfy-j)",
-                    "email": "wolfy-j@spiralscout.com"
+                    "name": "Anton Titov",
+                    "homepage": "https://github.com/wolfy-j"
                 },
                 {
-                    "name": "Aleksei Gagarin (roxblnfk)",
-                    "email": "alexey.gagarin@spiralscout.com"
+                    "name": "Aleksei Gagarin",
+                    "homepage": "https://github.com/roxblnfk"
                 },
                 {
-                    "name": "Maksim Smakouz (msmakouz)",
-                    "email": "maksim.smakouz@spiralscout.com"
+                    "name": "Maksim Smakouz",
+                    "homepage": "https://github.com/msmakouz"
                 },
                 {
-                    "name": "Pavel Butchnev (butschster)",
-                    "email": "pavel.buchnev@spiralscout.com"
+                    "name": "Pavel Butchnev",
+                    "homepage": "https://github.com/butschster"
                 }
             ],
             "description": "DBAL, schema introspection, migration and pagination",
             "homepage": "https://cycle-orm.dev",
             "keywords": [
+                "cycle-orm",
                 "database",
                 "dbal",
-                "mssql",
                 "mysql",
-                "orm",
                 "postgresql",
                 "query-builder",
-                "sql",
-                "sqlite"
+                "sqlite",
+                "sqlserver"
             ],
             "support": {
                 "chat": "https://discord.gg/spiralphp",
@@ -2104,8 +2103,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-11-21T11:29:43+00:00",
-            "published-time": "2026-11-21T11:29:58+00:00"
+            "time": "2026-12-23T08:13:00+00:00",
+            "published-time": "2026-12-23T08:13:20+00:00"
         },
         {
             "name": "cycle/entity-behavior",
@@ -11382,27 +11381,27 @@
         },
         {
             "name": "spomky-labs/pki-framework",
-            "version": "1.6.4",
+            "version": "1.6.5",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Spomky-Labs/pki-framework.git",
-                "reference": "7768557b0dfce77f4be5fa45085fedf195b3b589"
+                "reference": "4f6f5a392a0175e7a2dd90c040325b669bbcfd1f"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Spomky-Labs/pki-framework/zipball/7768557b0dfce77f4be5fa45085fedf195b3b589",
-                "reference": "7768557b0dfce77f4be5fa45085fedf195b3b589",
+                "url": "https://api.github.com/repos/Spomky-Labs/pki-framework/zipball/4f6f5a392a0175e7a2dd90c040325b669bbcfd1f",
+                "reference": "4f6f5a392a0175e7a2dd90c040325b669bbcfd1f",
                 "shasum": ""
             },
             "require": {
                 "brick/math": "^0.10|^0.11|^0.12|^0.13|^0.14|^0.15|^0.16|^0.17|^0.18|^0.19|^0.20|^1.0",
                 "ext-mbstring": "*",
-                "php": ">=8.1"
+                "php": ">=8.1",
+                "symfony/polyfill-intl-normalizer": "^1.20"
             },
             "require-dev": {
                 "ext-gmp": "*",
                 "ext-openssl": "*",
-                "roave/security-advisories": "dev-latest",
                 "symfony/string": "^6.4|^7.0|^8.0",
                 "symfony/var-dumper": "^6.4|^7.0|^8.0"
             },
@@ -11465,7 +11464,7 @@
             ],
             "support": {
                 "issues": "https://github.com/Spomky-Labs/pki-framework/issues",
-                "source": "https://github.com/Spomky-Labs/pki-framework/tree/1.6.4"
+                "source": "https://github.com/Spomky-Labs/pki-framework/tree/1.6.5"
             },
             "funding": [
                 {
@@ -11477,8 +11476,8 @@
                     "type": "patreon"
                 }
             ],
-            "time": "2026-12-05T22:21:51+00:00",
-            "published-time": "2026-12-05T22:27:39+00:00"
+            "time": "2026-12-23T17:40:10+00:00",
+            "published-time": "2026-12-23T19:57:17+00:00"
         },
         {
             "name": "standard-webhooks/standard-webhooks",
