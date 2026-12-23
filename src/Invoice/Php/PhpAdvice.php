@@ -67,13 +67,21 @@ class PhpAdvice
     public function refreshIfStale(int $now): void
     {
         if ($this->releases->isStale($now)) {
-            $this->releases->refresh($now);
+            $this->refresh($now);
         }
     }
 
+    /**
+     * True only when php.net answered and the answer was saved; the last
+     * answer is kept either way.
+     */
     public function refresh(int $now): bool
     {
-        return $this->releases->refresh($now) !== null;
+        try {
+            return $this->releases->refresh($now) !== null;
+        } catch (PhpCacheException) {
+            return false;
+        }
     }
 
     /**

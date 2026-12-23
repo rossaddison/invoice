@@ -53,7 +53,7 @@ final class PhpStatus
         $newest = self::newestBranch($releases);
         $facts = [
             'branch' => $branch,
-            'latest_patch' => $row['latest'] ?? null,
+            'latest_patch' => self::orNull($row['latest'] ?? ''),
             'newest_branch' => $newest,
             'security_end' => self::orNull($row['security_end'] ?? ''),
             'active_end' => self::orNull($row['active_end'] ?? ''),
@@ -67,7 +67,10 @@ final class PhpStatus
         if ($facts['security_end'] !== null && $facts['security_end'] < $today) {
             return ['verdict' => self::END_OF_LIFE] + $facts;
         }
-        if (version_compare($installed, $row['latest'], '<')) {
+        if (
+            $row['latest'] !== ''
+            && version_compare($installed, $row['latest'], '<')
+        ) {
             return ['verdict' => self::PATCH] + $facts;
         }
         if ($facts['active_end'] !== null && $facts['active_end'] < $today) {
@@ -106,7 +109,11 @@ final class PhpStatus
         if ($releases === null) {
             return null;
         }
-        $names = array_keys($releases['branches']);
+        // A branch with no newest patch has ended: it is never the newest.
+        $names = array_keys(array_filter(
+            $releases['branches'],
+            static fn (array $row): bool => $row['latest'] !== '',
+        ));
         usort(
             $names,
             static fn (string $a, string $b): int => version_compare($b, $a),

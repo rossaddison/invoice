@@ -88,4 +88,34 @@ final class PhpCheckCommandTest
         $tester->execute(['--refresh' => true]);
         Assert::same($world->releases->downloads(), 4);
     }
+
+    public function aFailedRefreshSaysTheAnswerIsFromTheLastCheck(): void
+    {
+        [$active, $states] = PhpWorld::answer('2099-01-01', '2099-12-31');
+        $world = new PhpWorld('{"php":"8.4"}', $active, $states);
+        $tester = new CommandTester(new PhpCheckCommand($world->advice));
+        $tester->execute([]);
+        $world->releases->failReplace = true;
+
+        $tester->execute(['--refresh' => true]);
+        // The warning block wraps its text and marks each line with !.
+        $out = (string) preg_replace(
+            '/\s+/',
+            ' ',
+            str_replace('!', ' ', $tester->getDisplay()),
+        );
+        Assert::true(str_contains($out, 'The refresh failed'));
+        Assert::true(str_contains($out, 'from the last check'));
+        Assert::true(str_contains($out, 'Last checked'));
+    }
+
+    public function theLastCheckIsShownAndNeverWhenThereIsNone(): void
+    {
+        $none = $this->tester('{"php":"8.4"}', reachable: false);
+        $none->execute([]);
+        Assert::true(str_contains($none->getDisplay(), 'never'));
+        $checked = $this->tester('{"php":"8.4"}');
+        $checked->execute([]);
+        Assert::true(str_contains($checked->getDisplay(), date('Y-m-d')));
+    }
 }

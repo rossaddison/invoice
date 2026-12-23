@@ -15,7 +15,9 @@ use Yiisoft\Yii\View\Renderer\WebViewRenderer;
 /**
  * Public page: the PHP this install runs on, whether PHP still receives
  * fixes, and the extensions it needs. Like the other status pages it is
- * hidden by its own front page setting, no_front_php_status_page.
+ * hidden from visitors by its own front page setting,
+ * no_front_php_status_page. An administrator always sees it, because the
+ * warning strip links to it.
  *
  * The page shows what was last learned from php.net and never waits on it.
  * An administrator opening it asks php.net when that answer is a day old.
@@ -33,12 +35,13 @@ final class PhpStatusController
         PhpAdvice $advice,
         PhpAdminCheck $admin,
     ): Response {
-        if ($sR->getSetting(
+        $isAdmin = $admin->isAdmin();
+        if (!$isAdmin && $sR->getSetting(
             AppConstants::SETTING_NO_FRONT_PHP_STATUS_PAGE,
         ) == '1') {
             return $webService->getNotFoundResponse();
         }
-        if ($admin->isAdmin()) {
+        if ($isAdmin) {
             $advice->refreshIfStale(time());
         }
         return $this->webViewRenderer->render('//site/php-status', [

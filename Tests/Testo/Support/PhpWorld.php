@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Testo\Support;
 
+use App\Infrastructure\Persistence\Identity\Identity;
 use App\Invoice\Php\PhpAdminCheck;
 use App\Invoice\Php\PhpAdvice;
 use Yiisoft\Aliases\Aliases;
@@ -54,15 +55,22 @@ final class PhpWorld
         return [$active, $states];
     }
 
+    /**
+     * The identity row's id (what CurrentUser::getId() gives) is made to
+     * differ from the user id (7): roles are only found for the user id.
+     */
     public static function admin(
         bool $isAdmin,
-        ?string $userId = '1',
+        ?int $userId = 7,
     ): PhpAdminCheck {
+        $identity = TypedMock::of(Identity::class);
+        $identity->shouldReceive('getUserId')->andReturn($userId);
         $currentUser = TypedMock::of(CurrentUser::class);
-        $currentUser->shouldReceive('getId')->andReturn($userId);
+        $currentUser->shouldReceive('getId')->andReturn('99');
+        $currentUser->shouldReceive('getIdentity')->andReturn($identity);
         $manager = TypedMock::of(Manager::class);
         $roles = $isAdmin ? ['admin'] : ['observer'];
-        $manager->shouldReceive('getRolesByUserId')->andReturn(
+        $manager->shouldReceive('getRolesByUserId')->with(7)->andReturn(
             array_fill_keys($roles, new \stdClass()),
         );
         return new PhpAdminCheck($currentUser, $manager);

@@ -66,12 +66,22 @@ final class PhpStatusControllerTest
         return new PhpWorld('{"php":"8.4"}', $active, $states);
     }
 
-    public function itIsHiddenByItsOwnSetting(): void
+    public function itIsHiddenFromVisitorsByItsOwnSetting(): void
     {
         $world = $this->world();
-        $response = $this->run('1', true, $world);
+        $response = $this->run('1', false, $world);
         Assert::same($response->getStatusCode(), Status::NOT_FOUND);
         Assert::same($world->releases->downloads(), 0);
+    }
+
+    public function anAdministratorStillSeesItWhenHidden(): void
+    {
+        // The warning strip links here, so the link must not be a 404.
+        $world = $this->world();
+        $response = $this->run('1', true, $world);
+        Assert::same($response->getStatusCode(), Status::OK);
+        Assert::same($response->getHeaderLine(self::RENDERED), '//site/php-status');
+        Assert::same($world->releases->downloads(), 2);
     }
 
     public function itRendersTheStatusViewWhenShown(): void

@@ -68,9 +68,11 @@ class PhpReleases
     }
 
     /**
-     * Ask php.net now. A failed answer leaves the cache as it was.
+     * Ask php.net now. A failed answer leaves the cache as it was, and is
+     * reported as null, never as the old answer.
      *
      * @return Releases|null null when php.net could not be asked
+     * @throws PhpCacheException when the answer could not be saved
      */
     public function refresh(int $now): ?array
     {
@@ -80,14 +82,40 @@ class PhpReleases
             $now,
         );
         if ($found === null) {
-            return $this->cached();
+            return null;
         }
-        $file = $this->file();
-        if (!is_dir(dirname($file))) {
-            mkdir(dirname($file), 0777, true);
-        }
-        file_put_contents($file, (string) json_encode($found));
+        $this->save((string) json_encode($found));
         return $found;
+    }
+
+    /**
+     * Writes a temporary file, checks it is complete, then renames it over
+     * the saved answer, so a reader never sees half of it and a failed
+     * write never destroys the last good answer.
+     *
+     * @throws PhpCacheException when the answer could not be saved
+     */
+    private function save(string $json): void
+    {
+        $file = $this->file();
+        $dir = dirname($file);
+        if (!is_dir($dir) && !@mkdir($dir, 0777, true) && !is_dir($dir)) {
+            throw new PhpCacheException('Cannot create ' . $dir);
+        }
+        $temp = $file . '.' . bin2hex(random_bytes(4)) . '.tmp';
+        if (
+            @file_put_contents($temp, $json) !== strlen($json)
+            || !$this->replace($temp, $file)
+        ) {
+            @unlink($temp);
+            throw new PhpCacheException('Cannot save ' . $file);
+        }
+    }
+
+    /** Moves the finished temporary file over the saved answer. */
+    protected function replace(string $from, string $to): bool
+    {
+        return @rename($from, $to);
     }
 
     /**
@@ -104,13 +132,14 @@ class PhpReleases
             return null;
         }
         $branches = [];
+        $anyPatch = false;
         foreach ($this->flatten($dates) as $branch => $row) {
+            // A branch that has ended is no longer in active.php: it is
+            // kept with no newest patch, so it is still reported as ended.
             $patch = $this->latestPatch($latest, $branch);
-            if ($patch === null) {
-                continue;
-            }
+            $anyPatch = $anyPatch || $patch !== null;
             $branches[$branch] = [
-                'latest' => $patch,
+                'latest' => $patch ?? '',
                 'state' => $this->text($row['state'] ?? null),
                 'active_end' => $this->day($row['active_support_end'] ?? null),
                 'security_end' => $this->day(
@@ -118,9 +147,10 @@ class PhpReleases
                 ),
             ];
         }
-        return $branches === []
-            ? null
-            : ['checked' => $now, 'branches' => $branches];
+        // No patch for any branch: active.php was not understood.
+        return $anyPatch
+            ? ['checked' => $now, 'branches' => $branches]
+            : null;
     }
 
     protected function download(string $url): string|false
@@ -187,12 +217,8 @@ class PhpReleases
     {
         $clean = [];
         foreach ($branches as $name => $row) {
-            $latest = $this->text($row['latest'] ?? null);
-            if ($latest === '') {
-                continue;
-            }
             $clean[(string) $name] = [
-                'latest' => $latest,
+                'latest' => $this->text($row['latest'] ?? null),
                 'state' => $this->text($row['state'] ?? null),
                 'active_end' => $this->text($row['active_end'] ?? null),
                 'security_end' => $this->text($row['security_end'] ?? null),

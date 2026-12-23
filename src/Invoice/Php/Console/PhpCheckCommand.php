@@ -57,7 +57,11 @@ final class PhpCheckCommand extends Command
         $now = time();
         if ($input->getOption('refresh') === true) {
             if (!$this->advice->refresh($now)) {
-                $io->warning('php.net could not be reached.');
+                $io->warning(
+                    'The refresh failed: php.net could not be reached or'
+                    . ' the answer could not be saved. The answer below is'
+                    . ' from the last check.'
+                );
             }
         } else {
             $this->advice->refreshIfStale($now);
@@ -65,6 +69,9 @@ final class PhpCheckCommand extends Command
         $advice = $this->advice->advice();
         $io->definitionList(
             ['Installed' => $advice['installed']],
+            ['Last checked' => $advice['checked'] === null
+                ? 'never'
+                : date('Y-m-d H:i', $advice['checked'])],
             ['Required' => '>= ' . $advice['minimum']],
             ['Newest of this branch' => $advice['latest_patch'] ?? 'unknown'],
             ['Newest PHP branch' => $advice['newest_branch'] ?? 'unknown'],

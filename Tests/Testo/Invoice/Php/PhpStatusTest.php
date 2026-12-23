@@ -127,4 +127,24 @@ final class PhpStatusTest
         Assert::same($rows[2]['required'], false);
         Assert::same($rows[2]['loaded'], false);
     }
+
+    public function anEndedBranchWithNoActivePatchIsStillEndOfLife(): void
+    {
+        $releases = $this->releases();
+        // php.net's active.php no longer lists 8.1; states.php says it ended.
+        $releases['branches']['8.1'] = ['latest' => '', 'state' => 'eol',
+            'active_end' => '2023-11-25', 'security_end' => '2025-12-31'];
+        $facts = PhpStatus::evaluate('8.1.30', $releases, '8.0', self::TODAY);
+
+        Assert::same($facts['verdict'], PhpStatus::END_OF_LIFE);
+        Assert::null($facts['latest_patch']);
+        // An ended branch is never reported as the newest.
+        $releases['branches']['9.9'] = ['latest' => '', 'state' => 'eol',
+            'active_end' => '', 'security_end' => ''];
+        Assert::same(
+            PhpStatus::evaluate('8.4.29', $releases, '8.4', self::TODAY)
+                ['newest_branch'],
+            '8.6',
+        );
+    }
 }

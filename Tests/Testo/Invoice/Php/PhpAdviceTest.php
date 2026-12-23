@@ -105,6 +105,30 @@ final class PhpAdviceTest
         Assert::false($world->advice->refresh(1));
     }
 
+    public function aFailedRefreshIsNotReportedAsSuccessWhenAnAnswerIsKept(): void
+    {
+        [$active, $states] = PhpWorld::answer('2099-01-01', '2099-12-31');
+        $world = new PhpWorld(self::REQUIRE, $active, $states);
+        Assert::true($world->advice->refresh(1000));
+
+        $world->releases->unreachable = true;
+        Assert::false($world->advice->refresh(5000));
+        // The kept answer is still what advice() shows.
+        Assert::same($world->advice->advice()['checked'], 1000);
+    }
+
+    public function aSaveThatFailsIsReportedAndNotThrown(): void
+    {
+        [$active, $states] = PhpWorld::answer('2099-01-01', '2099-12-31');
+        $world = new PhpWorld(self::REQUIRE, $active, $states);
+        $world->releases->failReplace = true;
+
+        Assert::false($world->advice->refresh(1000));
+        // A page that refreshes when stale must not fail either.
+        $world->advice->refreshIfStale(1000);
+        Assert::same($world->advice->advice()['checked'], null);
+    }
+
     public function theWarningFollowsTheVerdict(): void
     {
         Assert::same(

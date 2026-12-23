@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Testo\Invoice\Php;
 
+use App\Invoice\Php\PhpCacheException;
 use Testo\Assert;
 use Testo\Test;
 use Tests\Testo\Support\FakePhpReleases;
@@ -48,7 +49,13 @@ final class PhpReleasesTest
         $releases = $this->fake(self::ACTIVE, self::STATES);
         $found = $releases->refresh(1000);
         Assert::same($found['checked'] ?? 0, 1000);
-        Assert::same(array_keys($found['branches'] ?? []), ['8.5', '8.4']);
+        // 8.0 has ended and is not in active.php: kept, with no newest patch.
+        Assert::same(
+            array_keys($found['branches'] ?? []),
+            ['8.5', '8.4', '8.0'],
+        );
+        Assert::same($found['branches']['8.0']['latest'] ?? 'x', '');
+        Assert::same($found['branches']['8.0']['state'] ?? '', 'eol');
         Assert::same($found['branches']['8.4']['latest'] ?? '', '8.4.29');
         Assert::same(
             $found['branches']['8.4']['security_end'] ?? '',
@@ -84,8 +91,8 @@ final class PhpReleasesTest
         $this->dir = '';
         $this->fake(self::ACTIVE, self::STATES)->refresh(1000);
         $down = $this->fake(false, false);
-        $kept = $down->refresh(5000);
-        Assert::same($kept['checked'] ?? 0, 1000);
+        // Never the old answer: a failed refresh is reported as null.
+        Assert::same($down->refresh(5000), null);
         Assert::same($down->cached()['checked'] ?? 0, 1000);
     }
 
@@ -110,6 +117,47 @@ final class PhpReleasesTest
             '{"checked":1,"branches":{"8.4":{"state":"x"},'
             . '"8.5":{"latest":"8.5.1"}}}',
         );
-        Assert::same(array_keys($releases->cached()['branches'] ?? []), ['8.5']);
+        Assert::same(
+            array_keys($releases->cached()['branches'] ?? []),
+            ['8.4', '8.5'],
+        );
+    }
+
+    public function aFailedSaveThrowsKeepsTheOldAnswerAndLeavesNoTempFile(): void
+    {
+        $this->dir = '';
+        $releases = $this->fake(self::ACTIVE, self::STATES);
+        $releases->refresh(1000);
+        $file = $this->dir . '/cache/php-releases.json';
+        $before = (string) file_get_contents($file);
+
+        // The same cache path: the move over the old answer fails.
+        $releases->failReplace = true;
+        $thrown = false;
+        try {
+            $releases->refresh(2000);
+        } catch (PhpCacheException) {
+            $thrown = true;
+        }
+
+        Assert::true($thrown);
+        Assert::same($before, (string) file_get_contents($file));
+        Assert::same(1000, $releases->cached()['checked'] ?? 0);
+        Assert::same([], (array) glob($this->dir . '/cache/*.tmp'));
+    }
+
+    public function aCacheFolderThatCannotBeMadeThrows(): void
+    {
+        $this->dir = '';
+        $releases = $this->fake(self::ACTIVE, self::STATES);
+        mkdir($this->dir);
+        file_put_contents($this->dir . '/cache', 'a file where a folder belongs');
+        $thrown = false;
+        try {
+            $releases->refresh(1000);
+        } catch (PhpCacheException) {
+            $thrown = true;
+        }
+        Assert::true($thrown);
     }
 }

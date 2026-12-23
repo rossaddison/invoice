@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Invoice\Php;
 
+use App\Infrastructure\Persistence\Identity\Identity;
 use App\Invoice\AppConstants;
 use Yiisoft\Rbac\Manager;
 use Yiisoft\User\CurrentUser;
@@ -21,13 +22,18 @@ class PhpAdminCheck
 
     public function isAdmin(): bool
     {
-        $id = $this->currentUser->getId();
-        if ($id === null) {
+        // CurrentUser::getId() is the identity row's id, not the user's;
+        // roles belong to the user (see UserService::resolveUserId()).
+        $identity = $this->currentUser->getIdentity();
+        $userId = $identity instanceof Identity
+            ? $identity->getUserId()
+            : null;
+        if ($userId === null) {
             return false;
         }
         return array_key_exists(
             AppConstants::ROLE_ADMIN,
-            $this->manager->getRolesByUserId($id),
+            $this->manager->getRolesByUserId($userId),
         );
     }
 }
