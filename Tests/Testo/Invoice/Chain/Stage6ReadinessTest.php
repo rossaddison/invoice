@@ -78,6 +78,24 @@ final class Stage6ReadinessTest
         }
     }
 
+    public function aBlankClientPeppolValueCountsAsMissing(): void
+    {
+        $run = $this->run();
+        ChainPeppol::prepare($run);
+        $world = $run->world();
+        Assert::same([], $this->failed($this->check($run)));
+        $world->execute(
+            "UPDATE client_peppol SET endpointid = '   ' WHERE client_id = "
+            . '(SELECT client_id FROM inv WHERE id = ' . $run->invId . ')',
+        );
+        $world->reset();
+
+        Assert::same(
+            ['client.peppol.endpointid'],
+            $this->failed($this->check($run)),
+        );
+    }
+
     public function anAllowanceWithoutATaxCategoryIsListed(): void
     {
         $run = $this->run();

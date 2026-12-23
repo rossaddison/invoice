@@ -187,8 +187,8 @@ final readonly class PeppolReadiness
         ];
         $items = [];
         foreach (self::clientPeppolFields() as $property => $labelKey) {
-            $value = $values[$property];
-            if ($value !== '') {
+            // Blank (spaces only) counts as missing, like an empty value.
+            if (trim($values[$property]) !== '') {
                 continue;
             }
             $items[] = new PeppolReadinessItem(
