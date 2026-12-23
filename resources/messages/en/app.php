@@ -4146,5 +4146,7 @@ prior to importing and no existing documents e.g. Invoices.',
   'schematron.status.installed' => 'Installed in this application',
   'schematron.status.published' => 'Latest published by Peppol (GitHub)',
   'schematron.status.checked' => 'Checked against GitHub on {date}.',
-  'schematron.status.not.checked' => 'Not checked yet. An administrator can run: php yii peppol/schematron-refresh',
+  'schematron.status.not.checked'
+    => 'No release information is available. An administrator can run:'
+    . ' php yii peppol/schematron-refresh --force',
 ];

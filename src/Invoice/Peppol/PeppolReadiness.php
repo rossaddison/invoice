@@ -9,6 +9,7 @@ use App\Infrastructure\Persistence\ClientPeppol\ClientPeppol;
 use App\Infrastructure\Persistence\Inv\Inv;
 use App\Infrastructure\Persistence\InvAllowanceCharge\InvAllowanceCharge;
 use App\Infrastructure\Persistence\InvItem\InvItem;
+use App\Invoice\AppConstants;
 use App\Invoice\ClientPeppol\ClientPeppolRepository;
 use App\Invoice\DeliveryLocation\DeliveryLocationRepository;
 use App\Invoice\InvAllowanceCharge\InvAllowanceChargeRepository;
@@ -108,14 +109,16 @@ final readonly class PeppolReadiness
 
     private function documentCurrency(): PeppolReadinessItem
     {
-        $currency = $this->settings->getSetting('peppol_document_currency');
+        $currency = $this->settings->getSetting(
+            AppConstants::SETTING_PEPPOL_DOCUMENT_CURRENCY,
+        );
         return new PeppolReadinessItem(
             'peppol.readiness.currency',
             trim($currency) !== '',
             null,
             'setting/tabIndex',
             [],
-            'settings[peppol_document_currency]',
+            'settings[' . AppConstants::SETTING_PEPPOL_DOCUMENT_CURRENCY . ']',
         );
     }
 
@@ -286,15 +289,29 @@ final readonly class PeppolReadiness
                 continue;
             }
             $reason = $template?->getReason() ?? '';
+            if ($rate !== null) {
+                $route = 'taxrate/edit';
+                $params = ['tax_rate_id' => $rate->reqId()];
+                $fragment = 'peppol_tax_rate_code';
+            } elseif ($template !== null) {
+                // The template's own form has the tax rate select.
+                $route = $template->getIdentifier()
+                    ? 'allowancecharge/editCharge'
+                    : 'allowancecharge/editAllowance';
+                $params = ['id' => $template->reqId()];
+                $fragment = 'tax_rate_id';
+            } else {
+                $route = 'invallowancecharge/edit';
+                $params = ['id' => $ac->reqId()];
+                $fragment = null;
+            }
             $failed[] = new PeppolReadinessItem(
                 'peppol.readiness.allowance.tax',
                 false,
                 $reason === '' ? '#' . $ac->reqId() : $reason,
-                $rate === null ? 'invallowancecharge/edit' : 'taxrate/edit',
-                $rate === null
-                    ? ['id' => $ac->reqId()]
-                    : ['tax_rate_id' => $rate->reqId()],
-                $rate === null ? null : 'peppol_tax_rate_code',
+                $route,
+                $params,
+                $fragment,
             );
         }
         return $failed;

@@ -64,6 +64,34 @@ final class RefreshSchematronLatestCommandTest
         Assert::same(2, $source->downloads);
     }
 
+    public function aRecentFailedCheckIsNotReportedAsSuccess(): void
+    {
+        $source = $this->source(false);
+        $tester = new CommandTester(new RefreshSchematronLatestCommand($source));
+        $tester->execute([]);
+
+        Assert::same(ExitCode::UNAVAILABLE, $tester->execute([]));
+        Assert::true(str_contains($tester->getDisplay(), '--force'));
+        Assert::same(1, $source->downloads);
+    }
+
+    public function anAnswerThatCannotBeSavedIsReportedApartFromGitHub(): void
+    {
+        $dir = sys_get_temp_dir() . '/schematron-refresh-'
+            . bin2hex(random_bytes(6));
+        mkdir($dir);
+        file_put_contents($dir . '/cache', 'a file where a folder belongs');
+        $aliases = new Aliases(['@root' => $dir, '@runtime' => $dir]);
+        $source = new FakeSchematronLatestRelease(
+            $aliases,
+            $this->release(),
+        );
+        $tester = new CommandTester(new RefreshSchematronLatestCommand($source));
+
+        Assert::same(ExitCode::IOERR, $tester->execute([]));
+        Assert::true(str_contains($tester->getDisplay(), 'could not be saved'));
+    }
+
     public function anUnreachableGitHubIsReportedAndExitsNonZero(): void
     {
         $source = $this->source(false);

@@ -8,6 +8,7 @@ use App\Infrastructure\Persistence\DeliveryLocation\DeliveryLocation;
 use App\Infrastructure\Persistence\Inv\Inv;
 use App\Infrastructure\Persistence\PostalAddress\PostalAddress;
 use App\Infrastructure\Persistence\Setting\Setting;
+use App\Invoice\AppConstants;
 use App\Invoice\Client\ClientRepository;
 use App\Invoice\ClientPeppol\ClientPeppolRepository;
 use App\Invoice\DeliveryLocation\DeliveryLocationRepository;
@@ -118,13 +119,13 @@ final readonly class PeppolPreparer
     private function currency(bool $apply): string
     {
         if ($apply) {
-            $record = $this->settings->withKey('peppol_document_currency')
-                ?? new Setting();
-            $record->setSettingKey('peppol_document_currency');
+            $key = AppConstants::SETTING_PEPPOL_DOCUMENT_CURRENCY;
+            $record = $this->settings->withKey($key) ?? new Setting();
+            $record->setSettingKey($key);
             $record->setSettingValue('GBP');
             $this->settings->save($record);
             // The repository keeps its values for the request: refresh.
-            $this->settings->setSetting('peppol_document_currency', 'GBP');
+            $this->settings->setSetting($key, 'GBP');
         }
         return 'set the Peppol document currency to GBP';
     }

@@ -55,10 +55,22 @@ final class RefreshSchematronLatestCommand extends Command
         $io = new SymfonyStyle($input, $output);
         $now = time();
         if (!$input->getOption('force') && !$this->latest->isStale($now)) {
+            if ($this->latest->latest() === null) {
+                $io->error(
+                    'The last check failed and is not retried for an hour.'
+                    . ' Use --force to ask GitHub now.'
+                );
+                return ExitCode::UNAVAILABLE;
+            }
             $io->success('The saved answer is still fresh.');
             return ExitCode::OK;
         }
-        $found = $this->latest->refresh($now);
+        try {
+            $found = $this->latest->refresh($now);
+        } catch (\RuntimeException $e) {
+            $io->error('The answer could not be saved: ' . $e->getMessage());
+            return ExitCode::IOERR;
+        }
         if ($found === null) {
             $io->error('GitHub could not be asked. It is retried in an hour.');
             return ExitCode::UNAVAILABLE;

@@ -107,7 +107,12 @@ final class Stage6ReadinessTest
         ));
         foreach ($items as $item) {
             if ($item->labelKey === 'peppol.readiness.allowance.tax') {
-                Assert::same($item->route, 'invallowancecharge/edit');
+                // The template's own form carries the tax rate select.
+                Assert::true(in_array($item->route, [
+                    'allowancecharge/editAllowance',
+                    'allowancecharge/editCharge',
+                ], true));
+                Assert::same($item->fragment, 'tax_rate_id');
             }
         }
     }
