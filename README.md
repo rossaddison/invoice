@@ -14,7 +14,7 @@
 ![Stats](https://github-readme-stats.vercel.app/api?username=rossaddison)
 ![Hosted by Vultr](https://img.shields.io/badge/hosting-vultr%20(yii3i.online)-blue?logo=vultr&style=flat-square)
 
-**Critical PHP security updates (released 19 November 2026): update to at least the version for your branch.**
+**Critical PHP security updates (released 17 December 2026): update to at least the version for your branch.**
 [![PHP 8.4.29 critical security release](https://img.shields.io/static/v1?label=PHP%20critical%20update&message=8.4.29&color=red&logo=php)](https://www.php.net/archive/2026.php#2026-12-17-1)
 [![PHP 8.5.14 critical security release](https://img.shields.io/static/v1?label=PHP%20critical%20update&message=8.5.14&color=red&logo=php)](https://www.php.net/archive/2026.php#2026-12-17-1)
 [![PHP 8.6.1 includes the fixes](https://img.shields.io/static/v1?label=PHP%20critical%20update&message=8.6.1&color=red&logo=php)](https://www.php.net/archive/2026.php#2026-12-17-1)
