@@ -47,8 +47,10 @@ final class PhpWorld
     public static function answer(string $activeEnd, string $securityEnd): array
     {
         $branch = implode('.', array_slice(explode('.', PHP_VERSION), 0, 2));
-        $active = '{"8":{"' . $branch . '":{"version":"' . PHP_VERSION . '"}}}';
-        $states = '{"8":{"' . $branch . '":{"state":"stable",'
+        $major = explode('.', $branch)[0];
+        $active = '{"' . $major . '":{"' . $branch . '":{"version":"'
+            . PHP_VERSION . '"}}}';
+        $states = '{"' . $major . '":{"' . $branch . '":{"state":"stable",'
             . '"active_support_end":"' . $activeEnd . 'T00:00:00+00:00",'
             . '"security_support_end":"' . $securityEnd
             . 'T00:00:00+00:00"}}}';

@@ -8,7 +8,7 @@ you where your PHP stands and how to move.
 | Where | What it shows |
 |-------|---------------|
 | `/php-status` (button on the home page, menu entry *PHP Status*) | Installed version, newest release of your branch, newest PHP branch, the dates bug fixes and security fixes end, and every PHP extension the application needs. Switch it off under Settings > Front Page > *PHP Status*. |
-| A red strip above every page (administrators only) | Appears when PHP is end of life, too old for the application, a newer release of your branch exists, or a needed extension is not loaded. |
+| A red strip above every page except the public shop (administrators only) | Appears when PHP is end of life, too old for the application, a newer release of your branch exists, or a needed extension is not loaded. |
 | `php yii php/check` | The same facts in a terminal, with next steps. `--refresh` asks php.net now. Exits non-zero when PHP is end of life or too old, or an extension is missing, so a cron job can warn. |
 | Settings > System Updates | Patch release check and copy-and-paste update commands for WAMP, `yii serve`, Alpine and Linux (see `SYSTEM_UPDATES_PHP_VERSION_CHECK.md`). |
 

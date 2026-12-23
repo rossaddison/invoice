@@ -54,6 +54,8 @@ $instructions = [
         . "# install phpX.Y-* for every extension (php -m), then:\n"
         . "sudo a2dismod phpW.Z && sudo a2enmod phpX.Y   # mod_php\n"
         . "sudo systemctl restart apache2   # after switching modules\n"
+        . "sudo a2disconf phpW.Z-fpm && sudo a2enconf phpX.Y-fpm   # php-fpm\n"
+        . "sudo systemctl restart phpX.Y-fpm apache2   # php-fpm, if used\n"
         . "sudo update-alternatives --set php /usr/bin/phpX.Y   # command line\n"
         . "php -v\n"
         . 'php yii php/check --refresh',
