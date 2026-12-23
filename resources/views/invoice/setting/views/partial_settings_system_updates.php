@@ -32,8 +32,12 @@ $instructions = [
     'wamp' => "REM Windows, WAMP's Apache-bundled PHP module\r\n"
         . "REM 1. Download the matching x64 Thread-Safe zip from https://windows.php.net/download/\r\n"
         . "REM 2. Extract to wamp64\\bin\\php\\phpX.Y.Z (copy php.ini from the old version)\r\n"
-        . "REM 3. Left-click WAMP tray icon -> PHP -> Version -> select the new version\r\n"
-        . 'REM 4. Restart All Services',
+        . "REM 3. Copy the extension DLLs you use (xdebug, pcov, apcu...) built\r\n"
+        . "REM    for the new PHP version and thread safety into its ext folder,\r\n"
+        . "REM    and list them in its php.ini\r\n"
+        . "REM 4. Left-click WAMP tray icon -> PHP -> Version -> new version\r\n"
+        . "REM 5. Restart All Services\r\n"
+        . 'REM 6. Verify: php yii php/check --refresh',
     'alpine' => "apk update\n"
         . "apk policy php84\n"
         . "apk upgrade \$(apk info | grep '^php84')\n"
@@ -91,6 +95,11 @@ echo H::openTag('div', $row); //1
     echo H::a(H::encode($translator->translate('system.updates.check.now')),
         $urlGenerator->generate('setting/checkPhpVersion'),
         ['class' => 'btn btn-primary mb-4']);
+
+    echo H::tag('p',
+        H::a(H::encode($translator->translate('system.updates.status.page')),
+            $urlGenerator->generate('site/php-status'))->render(),
+        ['class' => 'mb-3']);
 
     echo H::tag('p', H::encode($translator->translate('system.updates.select.platform')), ['class' => 'mb-2']);
 
