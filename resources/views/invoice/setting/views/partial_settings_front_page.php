@@ -286,6 +286,32 @@ echo H::openTag('div', ['class' => 'row']); //1
      echo H::closeTag('div'); //6
 
      echo H::openTag('div', ['class' => 'form-check']); //6
+      $snfphp = 'settings[' . AppConstants::SETTING_NO_FRONT_PHP_STATUS_PAGE . ']';
+      $body[$snfphp] = $s->getSetting(
+       AppConstants::SETTING_NO_FRONT_PHP_STATUS_PAGE,
+      );
+      echo H::openTag('input', [
+       'type' => 'hidden',
+       'name' => $snfphp,
+       'value' => '0'
+      ]);
+      echo H::openTag('input', [
+       'type' => 'checkbox',
+       'class' => 'form-check-input',
+       'id' => AppConstants::SETTING_NO_FRONT_PHP_STATUS_PAGE,
+       'name' => $snfphp,
+       'value' => '1',
+       'checked' => ($body[$snfphp] == 1) ? 'checked' : null
+      ]);
+      echo H::openTag('label', [
+       'class' => 'form-check-label',
+       'for' => AppConstants::SETTING_NO_FRONT_PHP_STATUS_PAGE,
+      ]);
+       echo $translator->translate('menu.php.status');
+      echo H::closeTag('label');
+     echo H::closeTag('div'); //6
+
+     echo H::openTag('div', ['class' => 'form-check']); //6
       $snfhasp = 'settings[' . AppConstants::SETTING_NO_FRONT_HMRC_API_STATUS_PAGE . ']';
       $body[$snfhasp] = $s->getSetting(AppConstants::SETTING_NO_FRONT_HMRC_API_STATUS_PAGE);
       echo H::openTag('input', [

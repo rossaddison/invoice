@@ -9,6 +9,7 @@ use App\Auth\Permissions;
 use App\Contact\ContactController;
 use App\Controller\{
     Actions\ApiInfo,
+    PhpStatusController,
     SchematronStatusController,
     SiteAuthController,
     SiteController,
@@ -118,6 +119,9 @@ return [
     Route::methods([$mG, $mP], '/peppol-schematron-status')
         ->action([SchematronStatusController::class, 'index'])
         ->name('site/peppol-schematron-status'),
+    Route::methods([$mG, $mP], '/php-status')
+        ->action([PhpStatusController::class, 'index'])
+        ->name('site/php-status'),
     Route::methods([$mG, $mP], '/peppol-status')
         ->action([SiteController::class, 'peppolStatus'])
         ->name('site/peppol-status'),

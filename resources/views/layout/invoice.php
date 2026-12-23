@@ -34,6 +34,7 @@ use Yiisoft\Html\Tag\Form;
 use Yiisoft\Html\Tag\I;
 use Yiisoft\Html\Tag\Img;
 use Yiisoft\Html\Tag\Style;
+use App\Invoice\Php\PhpWarningBanner;
 use Yiisoft\Html\Html;
 use Yiisoft\Html\Tag\Meta;
 /**
@@ -53,6 +54,8 @@ use Yiisoft\Html\Tag\Meta;
  * @var bool $bootstrap5CdnNotNodeModule
  * @var bool $bootstrap5OffcanvasEnable
  * @var bool $isGuest
+ * @var string|null $phpWarning Administrators only: PHP needs attention
+ * @var string $phpWarningUrl
  * @var bool $mobilePreview Staff only: show the floating Mobile Preview button
  * @var bool $buildDatabase
  * @var bool $debugMode
@@ -179,6 +182,11 @@ echo Html::openTag(
    ['class' => 'alert alert-danger no-margin']),
  );
 $this->beginBody();
+echo PhpWarningBanner::html(
+    $phpWarning,
+    $phpWarningUrl,
+    $t->translate('php.banner.link'),
+);
 
 $offcanvasPlacement = match ($bootstrap5OffcanvasPlacement) {
     'bottom' => OffcanvasPlacement::BOTTOM,

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\ViewInjection\CommonViewInjection;
 use App\ViewInjection\LayoutViewInjection;
+use App\ViewInjection\PhpBannerViewInjection;
 use App\ViewInjection\LinkTagsViewInjection;
 use App\ViewInjection\MetaTagsViewInjection;
 use Psr\Log\LogLevel;
@@ -481,6 +482,7 @@ return [
             Reference::to(LayoutViewInjection::class),
             Reference::to(LinkTagsViewInjection::class),
             Reference::to(MetaTagsViewInjection::class),
+            Reference::to(PhpBannerViewInjection::class),
             Reference::to(SettingRepository::class),
             // Scoped to the storefront layout only (LayoutSpecificInjections
             // — see WebViewRenderer::getInjections(); the actual definition

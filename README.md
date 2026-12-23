@@ -44,6 +44,15 @@ A professional Open Source E-Invoicing System for PHP (Yii3) with UBL 2.4 and
 
 ### Multi-Currency Billing
 
+### Keeping PHP up to date
+The application tells you where your PHP stands: the public **PHP Status**
+page (`/php-status`), a red strip above every page for administrators when
+PHP is end of life, too old, behind a patch release or missing an extension,
+and `php yii php/check` in a terminal (`--refresh` asks php.net now). Settings
+> System Updates has the update commands per platform. The steps, including
+carrying PHP extensions across a version change, are in
+[docs/PHP_UPDATE_GUIDE.md](docs/PHP_UPDATE_GUIDE.md).
+
 ### Peppol UBL 2.4 E-Invoicing
 Automated generation and transmission of compliant UBL 2.4 documents via the
  Peppol network.

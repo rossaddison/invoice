@@ -157,6 +157,7 @@ final readonly class LayoutViewInjection implements LayoutParametersInjectionInt
             'noFrontPagePeppolStatus' => $bs['noFrontPagePeppolStatus'],
             'noFrontPagePeppolSchematronStatus'
                 => $bs['noFrontPagePeppolSchematronStatus'],
+            'noFrontPagePhpStatus' => $bs['noFrontPagePhpStatus'],
             'noFrontPageHmrcApiStatus' => $bs['noFrontPageHmrcApiStatus'],
             'noFrontPageWebshop' => $bs['noFrontPageWebshop'],
             'windowCleaning' => $bs['windowCleaning'],
@@ -322,6 +323,7 @@ final readonly class LayoutViewInjection implements LayoutParametersInjectionInt
      *     noFrontPageGatewayStatus: bool,
      *     noFrontPagePeppolStatus: bool,
      *     noFrontPagePeppolSchematronStatus: bool,
+     *     noFrontPagePhpStatus: bool,
      *     noFrontPageHmrcApiStatus: bool,
      *     noFrontPageWebshop: bool,
      *     windowCleaning: bool,
@@ -398,6 +400,9 @@ final readonly class LayoutViewInjection implements LayoutParametersInjectionInt
         // new_duplicated_lines_density).
         $settings['noFrontPagePeppolSchematronStatus'] = $this->noFrontPageFlag(
             AppConstants::SETTING_NO_FRONT_PEPPOL_SCHEMATRON_STATUS_PAGE,
+        );
+        $settings['noFrontPagePhpStatus'] = $this->noFrontPageFlag(
+            AppConstants::SETTING_NO_FRONT_PHP_STATUS_PAGE,
         );
         $settings['noFrontPageHmrcApiStatus'] =
             $this->noFrontPageFlag('no_front_hmrc_api_status_page');

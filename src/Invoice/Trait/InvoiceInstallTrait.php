@@ -295,6 +295,8 @@ trait InvoiceInstallTrait
             // The Schematron release page has its own toggle, visible
             // by default for the same reason.
             AppConstants::SETTING_NO_FRONT_PEPPOL_SCHEMATRON_STATUS_PAGE => 0,
+            // The PHP status page is visible by default as well.
+            'no_front_php_status_page' => 0,
             'no_facebook_continue_button' => 1,
             'no_github_continue_button' => 1,
             'no_google_continue_button' => 1,

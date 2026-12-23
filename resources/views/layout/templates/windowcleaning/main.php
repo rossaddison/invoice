@@ -8,6 +8,7 @@ use App\Asset\AppCdnAsset as AppCdn;
 use App\Asset\AppNodeModulesAsset as AppNm;
 use App\Asset\CookieConsentAsset;
 use App\Widget\PerformanceMetrics;
+use App\Invoice\Php\PhpWarningBanner;
 use Yiisoft\Html\Html;
 use Yiisoft\Html\Tag\A;
 use Yiisoft\Html\Tag\Button;
@@ -68,6 +69,9 @@ use Yiisoft\Yii\AuthClient\Asset\AuthChoiceAsset;
  * @var bool $noFrontPageGatewayStatus
  * @var bool $noFrontPagePeppolStatus
  * @var bool $noFrontPagePeppolSchematronStatus
+ * @var bool $noFrontPagePhpStatus
+ * @var string|null $phpWarning Administrators only: PHP needs attention
+ * @var string $phpWarningUrl
  * @var bool $noFrontPageHmrcApiStatus
  * @var bool $noFrontPageWebshop
  * @var bool $stopLoggingIn
@@ -175,6 +179,11 @@ echo new TagHtml()
         + ($mobilePreview ? ['data-mobile-preview' => '1'] : [])); //1
   echo Html::openTag('header', ['class' => 'mb-auto']); //2
     $this->beginBody();
+    echo PhpWarningBanner::html(
+        $phpWarning,
+        $phpWarningUrl,
+        $t->translate('php.banner.link'),
+    );
    echo NavBar::widget()
         ->addClass('navbar navbar-dark navbar-expand-sm')
         ->addCssStyle([
@@ -382,6 +391,19 @@ echo new TagHtml()
             [],
             [],
             $isGuest && !$noFrontPagePeppolSchematronStatus,
+        ),
+        NavLink::to(
+             new Label()
+            ->attributes(['class' => 'bi bi-filetype-php text-white'])
+            ->content(str_repeat(' ', 1)
+                . $t->translate('menu.php.status')),
+            $urlGenerator->generate('site/php-status'),
+            $isGuest && !$noFrontPagePhpStatus,
+            !$isGuest && $noFrontPagePhpStatus,
+            false,
+            [],
+            [],
+            $isGuest && !$noFrontPagePhpStatus,
         ),
         NavLink::to(
              new Label()

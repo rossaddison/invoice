@@ -114,6 +114,18 @@ echo new Table()
     ]),
      new Tr()
     ->dataStrings([
+        'Says where the installed PHP stands: supported or end of life, a '
+        . 'newer release, the PHP extensions the application needs, and the '
+        . 'next steps. --refresh asks php.net now; exits non-zero when PHP is '
+        . 'end of life or too old, or an extension is missing.',
+        'Finding out by chance that PHP no longer gets fixes, or that an '
+        . 'extension did not come across a PHP update.',
+        'yii php/check [--refresh]',
+        '{root}\src\Invoice\Php\Console\PhpCheckCommand.php and '
+        . 'config\console\params.php',
+    ]),
+     new Tr()
+    ->dataStrings([
         'Fills what an existing invoice lacks for its Peppol document with '
         . 'virtual values (same list as inv/view > Options > Peppol '
         . 'readiness). Dry run unless --apply is given; never overwrites.',
