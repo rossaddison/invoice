@@ -1,0 +1,50 @@
+name: docker nginx images
+
+# Builds the two nginx images and checks that nginx accepts its config, so a
+# base image upgrade (for example one suggested by Snyk) is tested before it
+# is merged. The PHP images are not built here: they are large and take long.
+
+on:
+  pull_request:
+    paths:
+      - docker/dev/nginx/**
+      - docker/prod/nginx/**
+      - public/**
+      - .github/workflows/docker-nginx.yml
+  push:
+    branches: [ main ]
+    paths:
+      - docker/dev/nginx/**
+      - docker/prod/nginx/**
+      - .github/workflows/docker-nginx.yml
+  schedule:
+    - cron: '0 7 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build ${{ matrix.image }} nginx image
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        image: [ dev, prod ]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      # the Dockerfiles COPY from the repository root, so that is the context
+      - name: Build
+        run: docker build -f docker/${{ matrix.image }}/nginx/Dockerfile -t nginx-${{ matrix.image }}:ci .
+
+      # the PHP upstream is a variable in nginx.conf, resolved per request, so
+      # the config tests clean without the PHP container
+      - name: nginx accepts its configuration
+        run: docker run --rm nginx-${{ matrix.image }}:ci nginx -t
+
+      - name: Runs as the nginx user with curl installed
+        run: |
+          test "$(docker run --rm nginx-${{ matrix.image }}:ci id -un)" = nginx
+          docker run --rm nginx-${{ matrix.image }}:ci curl --version
