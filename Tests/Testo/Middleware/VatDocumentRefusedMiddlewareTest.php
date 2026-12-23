@@ -77,6 +77,28 @@ final class VatDocumentRefusedMiddlewareTest
         Assert::same($response->getHeaderLine('Location'), '/');
     }
 
+    public function anotherSitesReferrerIsIgnored(): void
+    {
+        $factory = new HttpFactory();
+        foreach ([
+            'https://elsewhere.test/quote/index',
+            '//elsewhere.test/quote/index',
+            'http://example.test/quote/index',
+            'not a url',
+        ] as $referrer) {
+            $request = $factory->createServerRequest(
+                'POST',
+                'https://example.test/quote/add',
+            )->withHeader('Referer', $referrer);
+            $response = new VatDocumentRefusedMiddleware(
+                $factory,
+                new Flash(new Session()),
+            )->process($request, $this->refusing());
+
+            Assert::same($response->getHeaderLine('Location'), '/');
+        }
+    }
+
     public function anAjaxRequestGetsAStructuredError(): void
     {
         $factory = new HttpFactory();

@@ -45,11 +45,30 @@ final class VatDocumentRefusedMiddleware implements MiddlewareInterface
                 return $response;
             }
             $this->flash->add('danger', $e->getMessage(), true);
-            $back = $request->getHeaderLine(Header::REFERER);
             return $this->responseFactory
                 ->createResponse(Status::FOUND)
-                ->withHeader(Header::LOCATION, $back !== '' ? $back : '/');
+                ->withHeader(Header::LOCATION, $this->backTo($request));
         }
+    }
+
+    /**
+     * The page the user came from, only when it is on this site: anything
+     * else (another host, a protocol-relative or malformed address) is
+     * ignored and the user goes to the home page.
+     */
+    private function backTo(ServerRequestInterface $request): string
+    {
+        $back = $request->getHeaderLine(Header::REFERER);
+        $parts = parse_url($back);
+        $uri = $request->getUri();
+        if ($parts === false
+            || !isset($parts['scheme'], $parts['host'])
+            || strcasecmp($parts['scheme'], $uri->getScheme()) !== 0
+            || strcasecmp($parts['host'], $uri->getHost()) !== 0
+            || ($parts['port'] ?? null) !== $uri->getPort()) {
+            return '/';
+        }
+        return $back;
     }
 
     private function wantsJson(ServerRequestInterface $request): bool

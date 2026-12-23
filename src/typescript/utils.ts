@@ -41,6 +41,22 @@ export function parsedata(data: unknown): ApiResponse | Record<string, any> {
  * @param options - Additional fetch options
  * @returns Promise resolving to parsed JSON or text
  */
+/**
+ * A 409 from the server carries {"error": message}: the VAT guard refusing a
+ * document. Show it, as the callers only log or show a generic failure.
+ */
+async function announceRefusal(response: Response): Promise<void> {
+    if (response.status !== 409) return;
+    try {
+        const body = JSON.parse(await response.text()) as { error?: unknown };
+        if (typeof body.error === 'string' && body.error !== '') {
+            globalThis.alert(body.error);
+        }
+    } catch {
+        // not JSON: nothing to show
+    }
+}
+
 export async function getJson<T = unknown>(
     url: string,
     params?: RequestParams,
@@ -79,6 +95,7 @@ export async function getJson<T = unknown>(
     const response = await fetch(requestUrl, defaultOptions);
 
     if (!response.ok) {
+        await announceRefusal(response);
         throw new Error(`Network response not ok: ${response.status}`);
     }
 
