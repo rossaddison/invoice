@@ -14,6 +14,7 @@ use App\Middleware\ContentSecurityPolicyMiddleware;
 use App\Middleware\CsrfExemptMiddleware;
 use App\Middleware\EnabledLocaleMiddleware;
 use App\Middleware\PageOutOfRangeMiddleware;
+use App\Middleware\VatDocumentRefusedMiddleware;
 use App\Middleware\SecurityHeadersMiddleware;
 use App\Middleware\SessionIdleTimeout;
 use Yiisoft\Yii\Middleware\Locale;
@@ -97,6 +98,7 @@ return [
         EnabledLocaleMiddleware::class,
         Locale::class,
         PageOutOfRangeMiddleware::class,
+        VatDocumentRefusedMiddleware::class,
         Router::class,
     ],
 

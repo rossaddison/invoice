@@ -62,6 +62,7 @@
             <!-- The Security tab's language policy and its middleware are covered only by Testo tests, never PHPUnit. -->
             <file>./src/Invoice/Setting/LocalePolicy.php</file>
             <file>./src/Middleware/EnabledLocaleMiddleware.php</file>
+            <file>./src/Middleware/VatDocumentRefusedMiddleware.php</file>
             <file>./src/Auth/HomeCareKnownAddress.php</file>
             <!-- The run calendar's day screen and the area edit screen are covered by the Testo tests
                  (Tests/Testo/Invoice/HomeCareSchedule and CategoryPrimary). PHPUnit only reaches their
