@@ -44,12 +44,18 @@ $instructions = [
         . "php -v\n"
         . "rc-service apache2 restart   # mod_php\n"
         . 'rc-service php-fpm84 restart # php-fpm, if used instead',
-    'linux' => "# Debian/Ubuntu (apt-based)\n"
+    'linux' => "# Ubuntu/Debian with Apache. X.Y = your branch, e.g. 8.5\n"
+        . "# Newer release of your branch:\n"
         . "sudo apt update\n"
-        . "apt list --upgradable 2>/dev/null | grep php\n"
-        . "sudo apt install --only-upgrade php8.4 php8.4-common php8.4-fpm\n"
+        . "sudo apt install --only-upgrade 'phpX.Y*'\n"
+        . "sudo systemctl restart apache2   # mod_php\n"
+        . "sudo systemctl restart phpX.Y-fpm   # php-fpm, if used\n"
+        . "# New branch: add ppa:ondrej/php if apt policy php lacks it,\n"
+        . "# install phpX.Y-* for every extension (php -m), then:\n"
+        . "sudo a2dismod phpW.Z && sudo a2enmod phpX.Y   # mod_php\n"
+        . "sudo update-alternatives --set php /usr/bin/phpX.Y   # command line\n"
         . "php -v\n"
-        . 'sudo systemctl restart apache2 php8.4-fpm',
+        . 'php yii php/check --refresh',
 ];
 $platformLabels = ['yii' => 'yii serve (Windows CLI)', 'wamp' => 'WAMP', 'alpine' => 'Alpine Linux', 'linux' => 'Linux (apt)'];
 
