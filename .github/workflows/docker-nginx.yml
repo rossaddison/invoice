@@ -40,11 +40,28 @@ jobs:
         run: docker build -f docker/${{ matrix.image }}/nginx/Dockerfile -t nginx-${{ matrix.image }}:ci .
 
       # the PHP upstream is a variable in nginx.conf, resolved per request, so
-      # the config tests clean without the PHP container
+      # the config tests clean without the PHP container. The pid file is
+      # moved because the image runs as the unprivileged nginx user, which
+      # cannot write /run/nginx.pid (nginx -t opens it); see the next steps.
       - name: nginx accepts its configuration
-        run: docker run --rm nginx-${{ matrix.image }}:ci nginx -t
+        run: docker run --rm nginx-${{ matrix.image }}:ci nginx -t -g 'pid /tmp/nginx.pid;'
 
       - name: Runs as the nginx user with curl installed
         run: |
           test "$(docker run --rm nginx-${{ matrix.image }}:ci id -un)" = nginx
           docker run --rm nginx-${{ matrix.image }}:ci curl --version
+
+      # the real test of USER nginx: start the container as the Dockerfile
+      # builds it, then ask the health endpoint nginx itself answers
+      - name: Starts as built and answers /health
+        run: |
+          docker run -d --name web -p 8080:8080 nginx-${{ matrix.image }}:ci
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            if curl --fail --silent http://127.0.0.1:8080/health; then
+              echo
+              exit 0
+            fi
+            sleep 1
+          done
+          docker logs web
+          exit 1
