@@ -15,9 +15,9 @@
 ![Hosted by Vultr](https://img.shields.io/badge/hosting-vultr%20(yii3i.online)-blue?logo=vultr&style=flat-square)
 
 **Critical PHP security updates (released 19 November 2026): update to at least the version for your branch.**
-[![PHP 8.4.28 critical security release](https://img.shields.io/static/v1?label=PHP%20critical%20update&message=8.4.28&color=red&logo=php)](https://www.php.net/archive/2026.php#2026-11-19-3)
-[![PHP 8.5.13 critical security release](https://img.shields.io/static/v1?label=PHP%20critical%20update&message=8.5.13&color=red&logo=php)](https://www.php.net/archive/2026.php#2026-11-19-4)
-[![PHP 8.6.0 includes the fixes](https://img.shields.io/static/v1?label=PHP%20critical%20update&message=8.6.0&color=red&logo=php)](https://www.php.net/archive/2026.php#2026-11-19-5)
+[![PHP 8.4.29 critical security release](https://img.shields.io/static/v1?label=PHP%20critical%20update&message=8.4.29&color=red&logo=php)](https://www.php.net/archive/2026.php#2026-12-17-1)
+[![PHP 8.5.14 critical security release](https://img.shields.io/static/v1?label=PHP%20critical%20update&message=8.5.14&color=red&logo=php)](https://www.php.net/archive/2026.php#2026-12-17-1)
+[![PHP 8.6.1 includes the fixes](https://img.shields.io/static/v1?label=PHP%20critical%20update&message=8.6.1&color=red&logo=php)](https://www.php.net/archive/2026.php#2026-12-17-1)
 
 [![PHP in CI vs latest release](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Frossaddison%2Finvoice%2Fci-status%2Fphp-version-status.json&cacheSeconds=3600)](https://github.com/rossaddison/invoice/actions/workflows/php-version-check.yml)
 **The badge above is refreshed daily (06:30 UTC): red names what is behind, yellow means a check could not run, green means every environment runs the latest release.** It compares PHP on Ubuntu, Windows and Alpine 3.24 with the latest release listed on php.net, and the run page has the full table.
