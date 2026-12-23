@@ -92,28 +92,23 @@ final class SchematronStatusTest
             'published_at' => '2027-05-01T08:00:00Z',
             'html_url' => 'https://example.test/release',
         ]));
-        $source->refresh(1000);
+        $saved = $source->refresh(1000);
         $file = $root . '/cache/schematron-latest.json';
         $before = (string) file_get_contents($file);
 
-        // A file where the cache folder belongs: nothing can be saved there.
-        $blocked = new Aliases(['@root' => $root, '@runtime' => $root . '/x']);
-        mkdir($root . '/x');
-        file_put_contents($root . '/x/cache', 'a file where a folder belongs');
-        $broken = new FakeSchematronLatestRelease($blocked, (string) json_encode([
-            'tag_name' => 'v9.9.9',
-            'published_at' => '2027-06-01T08:00:00Z',
-            'html_url' => 'https://example.test/other',
-        ]));
+        // The same cache path: the new answer is written to a temporary
+        // file, then the move over the old answer fails.
+        $source->failReplace = true;
         $thrown = false;
         try {
-            $broken->refresh(2000);
+            $source->refresh(2000);
         } catch (\RuntimeException) {
             $thrown = true;
         }
 
         Assert::true($thrown);
         Assert::same($before, (string) file_get_contents($file));
+        Assert::same($saved, $source->latest());
         Assert::same([], (array) glob($root . '/cache/*.tmp'));
     }
 }

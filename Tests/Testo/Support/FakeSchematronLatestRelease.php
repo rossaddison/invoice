@@ -15,9 +15,18 @@ final class FakeSchematronLatestRelease extends SchematronLatestRelease
 {
     public int $downloads = 0;
 
+    /** When true the final move fails, as a full or locked disk would. */
+    public bool $failReplace = false;
+
     public function __construct(Aliases $aliases, private string|false $answer)
     {
         parent::__construct($aliases);
+    }
+
+    #[\Override]
+    protected function replace(string $from, string $to): bool
+    {
+        return !$this->failReplace && parent::replace($from, $to);
     }
 
     #[\Override]

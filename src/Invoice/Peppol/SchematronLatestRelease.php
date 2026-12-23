@@ -91,7 +91,7 @@ class SchematronLatestRelease
         $temp = $file . '.' . bin2hex(random_bytes(4)) . '.tmp';
         if (
             @file_put_contents($temp, $json) !== strlen($json)
-            || !@rename($temp, $file)
+            || !$this->replace($temp, $file)
         ) {
             @unlink($temp);
             throw new \RuntimeException('Cannot save ' . $file);
@@ -147,6 +147,12 @@ class SchematronLatestRelease
             'url' => $data['html_url'],
             'checked' => $checked,
         ];
+    }
+
+    /** Moves the finished temporary file over the saved answer. */
+    protected function replace(string $from, string $to): bool
+    {
+        return @rename($from, $to);
     }
 
     protected function download(): string|false
