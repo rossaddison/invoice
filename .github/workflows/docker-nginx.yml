@@ -40,13 +40,11 @@ jobs:
         run: docker build -f docker/${{ matrix.image }}/nginx/Dockerfile -t nginx-${{ matrix.image }}:ci .
 
       # the PHP upstream is a variable in nginx.conf, resolved per request, so
-      # the config tests clean without the PHP container. The pid file is
-      # moved because the image runs as the unprivileged nginx user, which
-      # cannot write /run/nginx.pid (nginx -t opens it); see the next steps.
+      # the config tests clean without the PHP container. Run as root here:
+      # nginx -t opens the pid file, which the unprivileged nginx user of the
+      # image cannot write. The last step starts the image as built.
       - name: nginx accepts its configuration
-        run: |
-          docker run --rm nginx-${{ matrix.image }}:ci sh -c \
-            "sed 's#/run/nginx.pid#/tmp/nginx.pid#' /etc/nginx/nginx.conf > /tmp/nginx.conf && nginx -t -c /tmp/nginx.conf"
+        run: docker run --rm --user root nginx-${{ matrix.image }}:ci nginx -t
 
       - name: Runs as the nginx user with curl installed
         run: |
