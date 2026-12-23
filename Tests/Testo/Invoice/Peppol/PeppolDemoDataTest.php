@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Testo\Invoice\Peppol;
 
+use App\Infrastructure\Persistence\ClientPeppol\ClientPeppol;
 use App\Invoice\Peppol\PeppolDemoData;
 use Testo\Assert;
 use Testo\Test;
@@ -32,21 +33,46 @@ final class PeppolDemoDataTest
         Assert::same($peppol->getTaxschemeid(), 'VAT');
     }
 
-    public function fillingAFieldSetsOnlyThatField(): void
+    /**
+     * @return array<string, string>
+     */
+    private function read(ClientPeppol $p): array
     {
-        foreach (array_keys(PeppolDemoData::clientPeppolValues()) as $name) {
-            $peppol = PeppolDemoData::clientPeppol(7);
-            $peppol->setEndpointid('');
-            $peppol->setAccountingCost('');
-            PeppolDemoData::fill($peppol, $name);
-            $filled = $name === 'endpointid' ? 1 : 0;
-            $filled += $name === 'accounting_cost' ? 1 : 0;
-            $blank = ($peppol->getEndpointid() === '' ? 1 : 0)
-                + ($peppol->getAccountingCost() === '' ? 1 : 0);
-            Assert::same($blank, 2 - $filled);
-        }
+        return [
+            'endpointid' => $p->getEndpointid(),
+            'endpointid_schemeid' => $p->getEndpointidSchemeid(),
+            'identificationid' => $p->getIdentificationid(),
+            'identificationid_schemeid' => $p->getIdentificationidSchemeid(),
+            'taxschemecompanyid' => $p->getTaxschemecompanyid(),
+            'taxschemeid' => $p->getTaxschemeid(),
+            'legal_entity_registration_name'
+                => $p->getLegalEntityRegistrationName(),
+            'legal_entity_companyid' => $p->getLegalEntityCompanyid(),
+            'legal_entity_companyid_schemeid'
+                => $p->getLegalEntityCompanyidSchemeid(),
+            'legal_entity_company_legal_form'
+                => $p->getLegalEntityCompanyLegalForm(),
+            'financial_institution_branchid'
+                => $p->getFinancialInstitutionBranchid(),
+            'accounting_cost' => $p->getAccountingCost(),
+            'supplier_assigned_accountid'
+                => $p->getSupplierAssignedAccountId(),
+        ];
     }
 
+    public function fillingAFieldSetsOnlyThatField(): void
+    {
+        $values = PeppolDemoData::clientPeppolValues();
+        foreach ($values as $name => $value) {
+            $peppol = new ClientPeppol(client_id: 7);
+            $before = $this->read($peppol);
+            PeppolDemoData::fill($peppol, $name);
+            $after = $this->read($peppol);
+            Assert::same($after[$name], $value);
+            unset($before[$name], $after[$name]);
+            Assert::same($after, $before);
+        }
+    }
     public function anUnknownFieldChangesNothing(): void
     {
         $peppol = PeppolDemoData::clientPeppol(7);
