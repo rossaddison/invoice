@@ -269,8 +269,14 @@ foreach ($soItems as $item) {
                     </td>
                     <td class="td-amount td-vert-middle">
                         <span><?= $translator->translate('subtotal'); ?></span><br/>
-                        <span name="subtotal" class="text-end" data-bs-toggle = "tooltip" title="salesorder_item_amount->subtotal">
-                            <?= $numberHelper->formatCurrency($soiaR->repoSalesOrderItemAmountquery($item->reqId())?->getSubtotal() ?? 0.00); ?>
+                        <span name="subtotal" class="text-end"
+                              data-bs-toggle = "tooltip"
+                              title="salesorder_item_amount->subtotal">
+                            <?= $numberHelper->formatCurrency(
+                                $soiaR->repoSalesOrderItemAmountquery(
+                                    $item->reqId()
+                                )?->getSubtotal() ?? 0.00
+                            ); ?>
                         </span>
                     </td>
                     <td class="td-amount td-vert-middle">
