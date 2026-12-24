@@ -101,8 +101,8 @@ final class QuotesColumnBuilder
                         'name'           => 'checkbox[]',
                         'data-bs-toggle' => 'tooltip',
                         // LooseEqualityComparison
-                        'title'          => ($quote
-                            ->getQuoteAmount()?->getTotal() ?? 0) === 0
+                        'title'          => (float) ($quote
+                            ->getQuoteAmount()?->getTotal() ?? 0) === 0.0
                             ? $translator->translate(
                                 'index.checkbox.add.some.items.to.enable'
                             )

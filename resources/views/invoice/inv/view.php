@@ -1658,7 +1658,7 @@ if ($vat === '1') {
             echo  new Option()
             ->value($key)
             // LooseEqualityComparison
-            ->selected($key === (string) $form->getStatusId())
+            ->selected((int) $key === (int) $form->getStatusId())
             ->content(H::encode((string) $status['label']));
          }
          echo H::closeTag('select');

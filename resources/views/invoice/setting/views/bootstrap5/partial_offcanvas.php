@@ -16,7 +16,7 @@ echo H::openTag('div', ['class' => 'border border-1 border-primary']); //1
   echo H::openTag('div', ['class' => 'mb-3']); //3
    echo H::openTag('div', ['class' => 'form-check']); //4
     // LooseEqualityComparison
-    $checked = $body['settings[bootstrap5_offcanvas_enable]'] === 1;
+    $checked = (string) $body['settings[bootstrap5_offcanvas_enable]'] === '1';
     echo H::openTag('input', [
       'type' => 'hidden',
       'name' => 'settings[bootstrap5_offcanvas_enable]',

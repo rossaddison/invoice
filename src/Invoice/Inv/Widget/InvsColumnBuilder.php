@@ -483,7 +483,8 @@ final class InvsColumnBuilder
                 header: $t->translate('datetime.immutable.date.modified'),
                 content: static function (Inv $m) use ($t): Label {
                     // LooseEqualityComparison
-                    $isModified = $m->getDateModified() !== $m->getDateCreated();
+                    $isModified = $m->getDateModified()->format('U.u')
+                        !== $m->getDateCreated()->format('U.u');
                     $cls = $isModified ? 'badge bg-danger' : self::BDG_BG_SCS;
                     // WCAG 1.4.1: the badge color used to be the only cue that
                     // this invoice was edited after creation -- an icon + title
