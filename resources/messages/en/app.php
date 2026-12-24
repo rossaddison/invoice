@@ -1431,6 +1431,8 @@ prior to importing and no existing documents e.g. Invoices.',
   'layout.rbac.assign-role' => 'Assign RBAC role to user',
   'layout.remember' => 'Remember me',
   'store.cove.onboarding.title' => 'Storecove: getting started',
+  'curl.store.cove.api.http.refused' =>
+    'Storecove refused the request with HTTP status',
   'store.cove.onboarding.sandbox.warning' =>
     'These buttons call Storecove with the API key saved in Settings. '
     . 'Use a sandbox key only: the second button submits a test document.',

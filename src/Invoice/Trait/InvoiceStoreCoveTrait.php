@@ -4,8 +4,40 @@ declare(strict_types=1);
 
 namespace App\Invoice\Trait;
 
+use App\Invoice\Helpers\StoreCove\StoreCoveCallOutcome;
+
 trait InvoiceStoreCoveTrait
 {
+    /**
+     * Runs the prepared request and builds the parameters for the result
+     * page. A cURL error, or an HTTP status of 400 or more, is a warning:
+     * Storecove refusing a request is not a cURL error.
+     *
+     * @return array{result: bool|string, message: string, status: string}
+     */
+    private function storeCoveCallParameters(
+        \CurlHandle $site,
+        string $successMessageKey,
+    ): array {
+        $result = curl_exec($site);
+        $error = curl_error($site);
+        $status = curl_getinfo($site, CURLINFO_RESPONSE_CODE);
+        $failed = StoreCoveCallOutcome::failed($error, $status);
+        return [
+            'result' => $result,
+            'message' => $failed
+                ? StoreCoveCallOutcome::reason(
+                    $error,
+                    $status,
+                    $this->translator->translate(
+                        'curl.store.cove.api.http.refused'
+                    )
+                )
+                : $this->translator->translate($successMessageKey),
+            'status' => StoreCoveCallOutcome::badge($error, $status),
+        ];
+    }
+
     /**
      * The page the "Make your first API call" and "Send your first" menu
      * items open. It only shows the two steps; each is a POST button, so
@@ -66,16 +98,10 @@ trait InvoiceStoreCoveTrait
                     . ' "metaScheme": "iso6523-actorid-upis",'
                     . ' "scheme": "nl:kvk", "identifier":"60881119"}';
             curl_setopt($site, CURLOPT_POSTFIELDS, $data);
-            $result = curl_exec($site);
-            $error = curl_error($site);
-            $parameters = [
-                'result' => $result,
-                'message' => $error !== '' ? $error :
-                    $this->translator->translate(
-                        'curl.store.cove.api.setup.successful'
-                    ),
-                'status' => $error !== '' ? 'warning' : 'success',
-            ];
+            $parameters = $this->storeCoveCallParameters(
+                $site,
+                'curl.store.cove.api.setup.successful'
+            );
         }
         return $this->webViewRenderer->render('curl/api_result', $parameters);
     }
@@ -185,16 +211,10 @@ trait InvoiceStoreCoveTrait
                 }
             }';
             curl_setopt($site, CURLOPT_POSTFIELDS, $data);
-            $result = curl_exec($site);
-            $error = curl_error($site);
-            $parameters = [
-                'result' => $result,
-                'message' => $error !== '' ? $error :
-                    $this->translator->translate(
-                        'curl.store.cove.api.send.test.json.invoice.successful'
-                    ),
-                'status' => $error !== '' ? 'warning' : 'success',
-            ];
+            $parameters = $this->storeCoveCallParameters(
+                $site,
+                'curl.store.cove.api.send.test.json.invoice.successful'
+            );
         }
         return $this->webViewRenderer->render('curl/api_result', $parameters);
     }
