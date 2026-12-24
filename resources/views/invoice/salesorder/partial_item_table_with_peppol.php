@@ -193,7 +193,8 @@ foreach ($soItems as $item) {
                                     <option value="<?php echo $product->reqId(); ?>"
                                             <?php if ($productId !== null
     && $productId === $product->reqId()) { ?>selected="selected"<?php } ?>>
-                                        <?php echo Html::encode($product->getProductName()); ?>
+                                        <?php echo Html::encode($product
+                                            ->getProductName()); ?>
                                     </option>
                                 <?php } ?>
                             </select>
@@ -201,31 +202,57 @@ foreach ($soItems as $item) {
                     </td>
                     <td class="td-amount td-quantity">
                         <div>
-                            <span class="text-muted"><?= $translator->translate('quantity'); ?></span>
-                            <input disabled type="text" name="item_quantity" class="form-control form-control-sm text-end" data-bs-toggle = "tooltip" title="salesorder_item->quantity"
-                                   value="<?= $numberHelper->formatAmount($item->getQuantity()); ?>">
+                            <span class="text-muted"><?= $translator
+                                ->translate('quantity'); ?></span>
+                            <input disabled type="text" name="item_quantity"
+                                class="form-control form-control-sm text-end"
+                                    data-bs-toggle = "tooltip"
+                                        title="salesorder_item->quantity"
+                                   value="<?=
+                                       $numberHelper->formatAmount(
+                                           $item->getQuantity()
+                                       ); ?>">
                         </div>
                     </td>
                     <td class="td-amount">
                         <div>
-                            <span class="text-muted"><?= $translator->translate('price'); ?></span>
-                            <input disabled type="text" name="item_price" class="form-control form-control-sm text-end" data-bs-toggle = "tooltip" title="salesorder_item->price"
-                                   value="<?= $numberHelper->formatAmount($item->getPrice()); ?>">
+                            <span class="text-muted"><?= $translator
+                                ->translate('price'); ?></span>
+                            <input disabled type="text" name="item_price"
+                                class="form-control form-control-sm text-end"
+                                    data-bs-toggle = "tooltip"
+                                        title="salesorder_item->price"
+                                   value="<?=
+                                       $numberHelper->formatAmount(
+                                           $item->getPrice()
+                                       ); ?>">
                         </div>
                     </td>
                     <td class="td-amount ">
                         <div>
-                            <span class="text-muted"><?= $translator->translate('item.discount'); ?></span>
-                            <input disabled type="text" name="item_discount_amount" class="form-control form-control-sm text-end" data-bs-toggle = "tooltip" title="salesorder_item->discount_amount"
-                                   value="<?= $numberHelper->formatAmount($item->getDiscountAmount()); ?>"
+                            <span class="text-muted"><?= $translator
+                                ->translate('item.discount'); ?></span>
+                            <input disabled type="text" name="item_discount_amount"
+                                class="form-control form-control-sm text-end"
+                                    data-bs-toggle = "tooltip"
+                                        title="salesorder_item->discount_amount"
+                                   value="<?=
+                                       $numberHelper->formatAmount(
+                                           $item->getDiscountAmount()
+                                       ); ?>"
                                    data-bs-toggle = "tooltip" data-placement="bottom"
-                                   title="<?= $s->getSetting('currency_symbol') . ' ' . $translator->translate('per.item'); ?>">
+                                   title="<?= $s->getSetting('currency_symbol') .
+                                       ' ' . $translator->translate('per.item'); ?>">
                         </div>
                     </td>
                     <td>
                         <div>
-                            <span class="text-muted"><?= $vat === '0' ? $translator->translate('tax.rate') : $translator->translate('vat.rate') ?></span>
-                            <select disabled name="item_tax_rate_id" class="form-control form-control-lg" data-bs-toggle = "tooltip" title="salesorder_item->tax_rate_id">
+                            <span class="text-muted"><?= $vat === '0' ? $translator
+                                ->translate('tax.rate') :
+                                    $translator->translate('vat.rate') ?></span>
+                            <select disabled name="item_tax_rate_id"
+                                class="form-control form-control-lg" data-bs-toggle =
+                                    "tooltip" title="salesorder_item->tax_rate_id">
                                 <?php
                     /**
                      * @var App\Infrastructure\Persistence\TaxRate\TaxRate $taxRate
@@ -234,13 +261,16 @@ foreach ($soItems as $item) {
                                     <option value="<?php echo $taxRate->reqId(); ?>"
                                         <?php
                             $taxRatePercent = $taxRate->getTaxRatePercent();
-                        $taxRatePercentNumber = $numberHelper->formatAmount($taxRatePercent);
+                        $taxRatePercentNumber =
+                            $numberHelper->formatAmount($taxRatePercent);
                         $taxRateName = $taxRate->getTaxRateName();
                         if ($item->getTaxRateId()
     === $taxRate->reqId()) { ?>selected="selected"<?php } ?>>
                                         <?php
-                        if (null !== $taxRatePercentNumber && null !== $taxRateName) {
-                            echo  Html::encode($taxRatePercentNumber . '% - ' . $taxRateName);
+                        if (null !== $taxRatePercentNumber && null !== $taxRateName)
+                            {
+                            echo  Html::encode($taxRatePercentNumber . '% - ' .
+                                $taxRateName);
                         }
                         ?>
                                     </option>
@@ -250,21 +280,32 @@ foreach ($soItems as $item) {
                     </td>
                     <td class="td-icon text-end td-vert-middle">
                     <?php if ($invEdit || $invView) { ?>
-                        <a href="<?= $urlGenerator->generate('salesorderitem/edit', ['id' => (string) $item->reqId()]) ?>" class="btn btn-md btn-link"><i class="bi bi-pencil"></i></a>
+                        <a href="<?= $urlGenerator->generate('salesorderitem/edit',
+                            ['id' => (string) $item->reqId()]) ?>"
+                            class="btn btn-md btn-link">
+                            <i class="bi bi-pencil"></i></a>
                     </td>
                     <?php } ?>
                 </tr>
                 <tr>
                     <td class="td-textarea">
                         <div>
-                            <span class="text-muted" data-bs-toggle = "tooltip" title="salesorder_item->description"><?= $translator->translate('description'); ?></span>
-                            <textarea disabled name="item_description" class="form-control form-control-lg" ><?= Html::encode($item->getDescription()); ?></textarea>
+                            <span class="text-muted" data-bs-toggle = "tooltip"
+                                title="salesorder_item->description"><?= $translator
+                                    ->translate('description'); ?></span>
+                            <textarea disabled name="item_description"
+                                class="form-control form-control-lg"
+                                    ><?= Html::encode($item
+                                        ->getDescription()); ?></textarea>
                         </div>
                     </td>
                     <td class="td-amount">
                         <div>
-                            <span class="text-muted"><?= $translator->translate('product.unit');?></span>
-                            <span class="text-muted" name="item_product_unit"><?= $item->getProductUnit();?></span>
+                            <span class="text-muted"><?= $translator
+                                ->translate('product.unit');?></span>
+                            <span class="text-muted"
+                                name="item_product_unit"><?= $item
+                                    ->getProductUnit();?></span>
                         </div>
                     </td>
                     <td class="td-amount td-vert-middle">
@@ -294,15 +335,23 @@ foreach ($soItems as $item) {
                         </span>
                     </td>
                     <td class="td-amount td-vert-middle">
-                        <span><?= $vat === '0' ? $translator->translate('tax') : $translator->translate('vat.abbreviation') ?></span><br/>
-                        <span name="item_tax_total" class="text-end" data-bs-toggle = "tooltip" title="salesorder_item_amount->tax_total">
-                            <?= $numberHelper->formatCurrency($soiaR->repoSalesOrderItemAmountquery($item->reqId())?->getTaxTotal() ?? 0.00); ?>
+                        <span><?= $vat === '0' ? $translator->translate('tax')
+                            : $translator->translate('vat.abbreviation')
+                                ?></span><br/>
+                        <span name="item_tax_total" class="text-end" data-bs-toggle =
+                            "tooltip" title="salesorder_item_amount->tax_total">
+                            <?= $numberHelper->formatCurrency($soiaR
+                                ->repoSalesOrderItemAmountquery($item->reqId())
+                                    ?->getTaxTotal() ?? 0.00); ?>
                         </span>
                     </td>
                     <td class="td-amount td-vert-middle">
                         <span><?= $translator->translate('total'); ?></span><br/>
-                        <span name="item_total" class="text-end" data-bs-toggle = "tooltip" title="salesorder_item_amount->total">
-                            <?= $numberHelper->formatCurrency($soiaR->repoSalesOrderItemAmountquery($item->reqId())?->getTotal() ?? 0.00); ?>
+                        <span name="item_total" class="text-end" data-bs-toggle =
+                            "tooltip" title="salesorder_item_amount->total">
+                            <?= $numberHelper->formatCurrency($soiaR
+                                ->repoSalesOrderItemAmountquery($item->reqId())
+                                    ?->getTotal() ?? 0.00); ?>
                         </span>
                     </td>
                 </tr>
@@ -322,21 +371,36 @@ foreach ($soItems as $item) {
         <div class="col-12 col-md-6 offset-md-2 col-lg-4 offset-lg-4">
             <table class="table table-bordered text-end">
                 <tr>
-                    <td style="width: 40%;"><?= $translator->translate('subtotal'); ?></td>
-                    <td style="width: 60%;" class="text-end" id="amount_subtotal" data-bs-toggle = "tooltip" title="salesorder_amount->item_subtotal =  salesorder_item(s)->subtotal - salesorder_item(s)->discount"><?php echo $numberHelper->formatCurrency($so_amount->getItemSubtotal() ?? 0.00); ?></td>
+                    <td style="width: 40%;"><?= $translator
+                        ->translate('subtotal'); ?></td>
+                    <td style="width: 60%;" class="text-end" id="amount_subtotal"
+                        data-bs-toggle = "tooltip"
+                            title="<?= 'salesorder_amount->item_subtotal =  '
+                                . 'salesorder_item(s)->subtotal - '
+                                . 'salesorder_item(s)->discount'; ?>">
+                            <?php echo $numberHelper->formatCurrency(
+                                $so_amount->getItemSubtotal() ?? 0.00
+                            ); ?></td>
                 </tr>
                 <tr>
                     <td>
-                    <span><?= $vat === '1' ? $translator->translate('vat.break.down') : $translator->translate('item.tax'); ?>
+                    <span><?= $vat === '1' ? $translator->translate('vat.break.down')
+                        : $translator->translate('item.tax'); ?>
                     </span>
                     </td>
-                    <td class="text-end" data-bs-toggle = "tooltip" id="amount_item_tax_total" title="quote_amount->item_tax_total"><?php echo $numberHelper->formatCurrency($so_amount->getItemTaxTotal() ?? 0.00); ?></td>
+                    <td class="text-end" data-bs-toggle = "tooltip"
+                        id="amount_item_tax_total"
+                            title="quote_amount->item_tax_total"><?php echo
+                                $numberHelper->formatCurrency(
+                                    $so_amount->getItemTaxTotal() ?? 0.00
+                                ); ?></td>
                 </tr>
                 <?php if ($vat === '0') { ?>
                 <tr>
                     <td>
                         <?php if ($invEdit) { ?>
-                            <a href="#add-quote-tax" data-bs-toggle="modal" class="btn-xs"><i class="bi bi-plus-circle"></i></a>
+                            <a href="#add-quote-tax" data-bs-toggle="modal"
+                                class="btn-xs"><i class="bi bi-plus-circle"></i></a>
                         <?php } ?>
                         <span>$translator->translate('quote.tax.rate'); ?></span>
                     </td>
@@ -344,16 +408,22 @@ foreach ($soItems as $item) {
                 <?php } ?>
                 <?php if (($so->getDiscountAmount() ?? 0.00) !== 0.00) { ?>
                 <tr>
-                    <td class="td-vert-middle"><?= $translator->translate('discount'); ?></td>
+                    <td class="td-vert-middle"><?= $translator
+                        ->translate('discount'); ?></td>
                     <td>
                         <div class="discount-field">
                             <div>
-                                <input id="quote_discount_amount" name="quote_discount_amount"
-                                       class="discount-option form-control text-end" data-bs-toggle = "tooltip" title="quote->discount_amount" disabled
+                                <input id="quote_discount_amount"
+                                    name="quote_discount_amount"
+                                       class="discount-option form-control text-end"
+                                           data-bs-toggle = "tooltip"
+                                               title="quote->discount_amount"
+                                                   disabled
                                        value="<?= $numberHelper->formatAmount(
     $so->getDiscountAmount() !== 0.0 ? $so->getDiscountAmount() : 0.00
 ); ?>">
-                                <span class="text-muted"><?= $s->getSetting('currency_symbol'); ?>
+                                <span class="text-muted"><?= $s
+                                    ->getSetting('currency_symbol'); ?>
                                 </span>
                             </div>
                         </div>
@@ -362,7 +432,10 @@ foreach ($soItems as $item) {
                 <?php } ?>
                 <tr>
                     <td><b><?= $translator->translate('total'); ?></b></td>
-                    <td class="text-end" id="amount_quote_total" data-bs-toggle = "tooltip" title="quote_amount->total"><b><?php echo $numberHelper->formatCurrency($so_amount->getTotal() ?? 0.00); ?></b></td>
+                    <td class="text-end" id="amount_quote_total" data-bs-toggle =
+                        "tooltip" title="quote_amount->total"><b><?php echo
+                            $numberHelper->formatCurrency($so_amount->getTotal() ??
+                                0.00); ?></b></td>
                 </tr>
             </table>
         </div>
