@@ -45,7 +45,10 @@ use Yiisoft\Translator\TranslatorInterface;
 #[Test]
 final class InvItemServiceTest
 {
-    /** @param list<object> $items */
+    /**
+     * @param list<object> $items
+     * @return EntityReader<array-key, array|object>
+     */
     private function readerYielding(array $items): EntityReader
     {
         /** @var EntityReader&m\MockInterface $reader */

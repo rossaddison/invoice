@@ -108,6 +108,7 @@ final class DwellingPostcodeLinkTest
         Assert::false($this->column($this->repository(null, null), false)->isVisible());
     }
 
+    /** @return DataColumn<*> */
     private function column(DwellingRepository $dwR, bool $homeCareEnabled): DataColumn
     {
         /** @var TranslatorInterface&m\MockInterface $translator */
@@ -123,6 +124,7 @@ final class DwellingPostcodeLinkTest
             {
             }
 
+            /** @return DataColumn<*> */
             public function build(DwellingRepository $dwR, bool $homeCareEnabled): DataColumn
             {
                 return $this->buildDwellingPostcodeColumn($dwR, $homeCareEnabled);
@@ -131,6 +133,7 @@ final class DwellingPostcodeLinkTest
         return $builder->build($dwR, $homeCareEnabled);
     }
 
+    /** @param DataColumn<*> $column */
     private function cell(DataColumn $column, Inv $inv): string
     {
         $content = $column->content;

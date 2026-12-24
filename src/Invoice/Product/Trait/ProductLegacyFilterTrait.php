@@ -18,6 +18,7 @@ use Yiisoft\Data\Cycle\Reader\EntityReader;
  */
 trait ProductLegacyFilterTrait
 {
+    /** @return EntityReader<array-key, array|object> */
     public function filterFamilyId(int $family_id): EntityReader
     {
         $select = $this->select();
@@ -25,6 +26,7 @@ trait ProductLegacyFilterTrait
         return $this->prepareDataReader($query);
     }
 
+    /** @return EntityReader<array-key, array|object> */
     public function filterProductSku(string $product_sku): EntityReader
     {
         $select = $this->select();
@@ -32,6 +34,7 @@ trait ProductLegacyFilterTrait
         return $this->prepareDataReader($query);
     }
 
+    /** @return EntityReader<array-key, array|object> */
     public function filterProductPrice(string $product_price): EntityReader
     {
         $select = $this->select();
@@ -39,6 +42,7 @@ trait ProductLegacyFilterTrait
         return $this->prepareDataReader($query);
     }
 
+    /** @return EntityReader<array-key, array|object> */
     public function filterProductSkuPrice(string $product_price, string $product_sku): EntityReader
     {
         $select = $this->select();

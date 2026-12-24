@@ -39,7 +39,10 @@ use Yiisoft\Translator\TranslatorInterface as Translator;
 #[Test]
 final class SalesOrderItemServiceTest
 {
-    /** @param list<SalesOrderItemAllowanceCharge> $items */
+    /**
+     * @param list<SalesOrderItemAllowanceCharge> $items
+     * @return EntityReader<array-key, array|object>
+     */
     private function readerYielding(array $items): EntityReader
     {
         /** @var EntityReader&m\MockInterface $reader */

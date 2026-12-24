@@ -23,7 +23,10 @@ use Yiisoft\Data\Cycle\Reader\EntityReader;
 #[Test]
 final class RecoveryCodeServiceTest
 {
-    /** @param list<RecoveryCode> $items */
+    /**
+     * @param list<RecoveryCode> $items
+     * @return EntityReader<array-key, array|object>
+     */
     private function readerYielding(array $items): EntityReader
     {
         /** @var EntityReader&m\MockInterface $reader */

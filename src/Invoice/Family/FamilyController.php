@@ -509,6 +509,7 @@ final class FamilyController extends BaseController
         ProductService $productService
     ): Response {
         $body = $request->getParsedBody();
+        $body = is_array($body) ? $body : [];
         if (!($request->getMethod() === Method::POST && isset($body['family_ids']))) {
             return $this->factory->createResponse(Json::encode([
                 'success' => false,

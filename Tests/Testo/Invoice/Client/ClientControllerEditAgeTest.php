@@ -54,6 +54,7 @@ final class ClientControllerEditAgeTest
     /** @var list<array{string, string}> */
     private array $flashed = [];
 
+    /** @return EntityReader<array-key, array|object> */
     private function emptyReader(): EntityReader
     {
         $reader = TypedMock::of(EntityReader::class);

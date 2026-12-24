@@ -406,7 +406,6 @@ final class SeedPeppolHappyPathFixtureCommand extends Command
 
     private function deleteItemsAndProducts(Inv $inv): void
     {
-        /** @var InvItem $item */
         foreach ($inv->getItems() as $item) {
             $itemAmount = $this->deps->iiaR->repoInvItemAmountquery($item->reqId());
             if ($itemAmount !== null) {

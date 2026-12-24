@@ -69,7 +69,7 @@ trait SalesOrderTrait2
 
     public function setStatusId(int $status_id): void
     {
-        $this->status_id = in_array($status_id, [1,2,3,4,5,6,7,8,9])
+        $this->status_id = in_array($status_id, [1,2,3,4,5,6,7,8,9], true)
             ? $status_id
             : 1;
     }

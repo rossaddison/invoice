@@ -18,12 +18,14 @@ final class OffsetPagination extends Widget
     private array $options = [];
 
     private ?Closure $urlGenerator = null;
+    /** @var Paginator<array-key, array|object>|null */
     private ?Paginator $paginator = null;
     private int $pagesCount = 0;
     private int $currentPage = 0;
     private array $pages = [];
     private bool $prepared = false;
 
+    /** @param Paginator<array-key, array|object>|null $paginator */
     public function paginator(?Paginator $paginator): self
     {
         $this->paginator = $paginator;

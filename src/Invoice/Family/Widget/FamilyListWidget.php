@@ -37,6 +37,7 @@ final class FamilyListWidget extends Widget
     private const string DIV_FLOAT = 'float-end m-3';
     private const string DWELLINGS_FORM_ID = 'generate-dwellings-form';
 
+    /** @var OffsetPaginator<array-key, array|object> */
     private ?OffsetPaginator $paginator = null;
     private ?CategoryPrimaryRepository $cpR = null;
     private ?CategorySecondaryRepository $csR = null;
@@ -58,6 +59,7 @@ final class FamilyListWidget extends Widget
     ) {
     }
 
+    /** @param OffsetPaginator<array-key, array|object> $paginator */
     public function withPaginator(OffsetPaginator $paginator): static
     {
         $new = clone $this;
@@ -326,7 +328,7 @@ final class FamilyListWidget extends Widget
             ->open() . (new Form())->close();
     }
 
-    /** @return list<CheckboxColumn|DataColumn|ActionColumn> */
+    /** @return list<CheckboxColumn|DataColumn<*>|ActionColumn> */
     private function buildColumns(): array
     {
         \assert($this->cpR !== null && $this->csR !== null);

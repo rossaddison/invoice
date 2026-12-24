@@ -31,6 +31,7 @@ final class GeneratorListWidget extends Widget
     private const string ROUTE_INDEX = 'generator/index';
     private const string BTN_CODE = 'btn btn-secondary btn-sm ms-2';
 
+    /** @var OffsetPaginator<array-key, array|object> */
     private ?OffsetPaginator $paginator = null;
     private ?GeneratorRelationRepository $grR = null;
     private string|\Stringable $csrf = '';
@@ -44,6 +45,7 @@ final class GeneratorListWidget extends Widget
     ) {
     }
 
+    /** @param OffsetPaginator<array-key, array|object> $paginator */
     public function withPaginator(OffsetPaginator $paginator): static
     {
         $new = clone $this;
@@ -150,7 +152,7 @@ final class GeneratorListWidget extends Widget
             . (new Form())->close();
     }
 
-    /** @return list<DataColumn|ActionColumn> */
+    /** @return list<DataColumn<*>|ActionColumn> */
     private function buildColumns(): array
     {
         \assert($this->grR !== null);

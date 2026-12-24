@@ -100,9 +100,9 @@ final class HomeCareAllocationActionsTest
             $session,
             $sR,
             $flash,
+            // an ordinary (non-htmx) post unless a test says otherwise
+            $this->responder(false),
         );
-        // an ordinary (non-htmx) post unless a test says otherwise
-        $harness->allocationCells = $this->responder(false);
         return $harness;
     }
 
@@ -951,7 +951,7 @@ final class HomeCareAllocationActionsTest
 
     private function dwellingRepository(?Dwelling $dwelling, bool $expectSave): DwellingRepository&m\MockInterface
     {
-        /** @var DwellingRepository<Dwelling>&m\MockInterface $dwR */
+        /** @var DwellingRepository&m\MockInterface $dwR */
         $dwR = m::mock(DwellingRepository::class);
         $dwR->shouldReceive('repoDwellingQuery')->andReturn($dwelling);
         $expectSave ? $dwR->shouldReceive('save')->once() : $dwR->shouldNotReceive('save');
@@ -960,7 +960,7 @@ final class HomeCareAllocationActionsTest
 
     private function pullPoint(bool $pull): Dwelling
     {
-        $dwelling = new Dwelling(family_id: 1, house_number_numeric: 14, postcode: 'AB12CD');
+        $dwelling = new Dwelling(family_id: 1, house_number_numeric: 14, postcode: 'ZZ11AA');
         $dwelling->setId(8);
         $dwelling->setPullPoint($pull);
         return $dwelling;

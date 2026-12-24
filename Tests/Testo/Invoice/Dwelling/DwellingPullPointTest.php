@@ -22,10 +22,10 @@ final class DwellingPullPointTest
 {
     private function service(): DwellingService
     {
-        /** @var DwellingRepository<Dwelling>&m\MockInterface $repository */
+        /** @var DwellingRepository&m\MockInterface $repository */
         $repository = m::mock(DwellingRepository::class);
         $repository->shouldReceive('save');
-        /** @var ClientDwellingRepository<\App\Infrastructure\Persistence\Client\Client>&m\MockInterface $clients */
+        /** @var ClientDwellingRepository&m\MockInterface $clients */
         $clients = m::mock(ClientDwellingRepository::class);
         return new DwellingService($repository, $clients);
     }
@@ -55,7 +55,7 @@ final class DwellingPullPointTest
         $dwelling = new Dwelling();
         $dwelling->setPullPoint(true);
 
-        $this->service()->saveDwelling($dwelling, ['postcode' => 'ab1 2cd']);
+        $this->service()->saveDwelling($dwelling, ['postcode' => 'zz1 1aa']);
 
         Assert::true($dwelling->isPullPoint());
     }
@@ -70,11 +70,11 @@ final class DwellingPullPointTest
 
     public function thePostcodeCellCarriesAPullPointBadgeOnlyForAPullPoint(): void
     {
-        $plain = new Dwelling(family_id: 1, house_number_numeric: 12, postcode: 'AB12CD');
-        $pull = new Dwelling(family_id: 1, house_number_numeric: 14, postcode: 'AB12CD');
+        $plain = new Dwelling(family_id: 1, house_number_numeric: 12, postcode: 'ZZ11AA');
+        $pull = new Dwelling(family_id: 1, house_number_numeric: 14, postcode: 'ZZ11AA');
         $pull->setPullPoint(true);
 
-        /** @var DwellingRepository<Dwelling>&m\MockInterface $dwR */
+        /** @var DwellingRepository&m\MockInterface $dwR */
         $dwR = m::mock(DwellingRepository::class);
         $dwR->shouldReceive('repoDwellingQuery')->with(1)->andReturn($plain);
         $dwR->shouldReceive('repoDwellingQuery')->with(2)->andReturn($pull);
@@ -83,7 +83,7 @@ final class DwellingPullPointTest
         $badged = DwellingPostcodeLink::html(2, $dwR, '', 'Pull point');
         Assert::true(str_contains($badged, DwellingPostcodeLink::PULL_POINT_ICON));
         Assert::true(str_contains($badged, 'title="Pull point"'));
-        Assert::true(str_contains($badged, 'https://www.google.com/maps/dir/?api=1&amp;destination=AB12CD'));
+        Assert::true(str_contains($badged, 'https://www.google.com/maps/dir/?api=1&amp;destination=ZZ11AA'));
     }
 
     public function theRunSheetRowKeepsItThroughTheWorkerAndSideCopies(): void
@@ -110,12 +110,12 @@ final class DwellingPullPointTest
 
     public function theDelegatedButtonShowsOnlyOnAPullPointWithTheTimeOfTheLastTap(): void
     {
-        $pull = new Dwelling(family_id: 1, house_number_numeric: 14, postcode: 'AB12CD');
+        $pull = new Dwelling(family_id: 1, house_number_numeric: 14, postcode: 'ZZ11AA');
         $pull->setPullPoint(true);
         $pull->markDelegated(new \DateTimeImmutable('today 10:30'));
-        $plain = new Dwelling(family_id: 1, house_number_numeric: 12, postcode: 'AB12CD');
+        $plain = new Dwelling(family_id: 1, house_number_numeric: 12, postcode: 'ZZ11AA');
 
-        /** @var DwellingRepository<Dwelling>&m\MockInterface $dwR */
+        /** @var DwellingRepository&m\MockInterface $dwR */
         $dwR = m::mock(DwellingRepository::class);
         $dwR->shouldReceive('repoDwellingQuery')->with(1)->andReturn($plain);
         $dwR->shouldReceive('repoDwellingQuery')->with(2)->andReturn($pull);
@@ -144,10 +144,10 @@ final class DwellingPullPointTest
 
     public function aStampFromAnEarlierDayShowsItsDateSoItIsNotTakenForToday(): void
     {
-        $pull = new Dwelling(family_id: 1, house_number_numeric: 14, postcode: 'AB12CD');
+        $pull = new Dwelling(family_id: 1, house_number_numeric: 14, postcode: 'ZZ11AA');
         $pull->setPullPoint(true);
         $pull->markDelegated(new \DateTimeImmutable('2026-11-02 10:30:00'));
-        /** @var DwellingRepository<Dwelling>&m\MockInterface $dwR */
+        /** @var DwellingRepository&m\MockInterface $dwR */
         $dwR = m::mock(DwellingRepository::class);
         $dwR->shouldReceive('repoDwellingQuery')->andReturn($pull);
         /** @var \Yiisoft\Router\UrlGeneratorInterface&m\MockInterface $urls */

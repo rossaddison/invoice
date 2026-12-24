@@ -91,7 +91,10 @@ final class OrderResponseAdvancedServiceTest
         return $t;
     }
 
-    /** @param list<SalesOrderItem> $items */
+    /**
+     * @param list<SalesOrderItem> $items
+     * @return EntityReader<array-key, array|object>
+     */
     private function itemReaderYielding(array $items): EntityReader
     {
         /** @var EntityReader&m\MockInterface $reader */

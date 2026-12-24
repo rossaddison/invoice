@@ -16,5 +16,24 @@ final class HomeCareAllocationTestHarness extends BaseController
 {
     use HomeCareAllocation;
 
-    public \App\Invoice\Inv\AllocationCellResponder $allocationCells;
+    public function __construct(
+        \App\Service\WebControllerService $webService,
+        \App\User\UserService $userService,
+        \Yiisoft\Translator\TranslatorInterface $translator,
+        \Yiisoft\Yii\View\Renderer\WebViewRenderer $webViewRenderer,
+        \Yiisoft\Session\SessionInterface $session,
+        \App\Invoice\Setting\SettingRepository $sR,
+        \Yiisoft\Session\Flash\Flash $flash,
+        public \App\Invoice\Inv\AllocationCellResponder $allocationCells,
+    ) {
+        parent::__construct(
+            $webService,
+            $userService,
+            $translator,
+            $webViewRenderer,
+            $session,
+            $sR,
+            $flash,
+        );
+    }
 }

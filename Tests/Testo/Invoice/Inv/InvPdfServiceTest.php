@@ -110,7 +110,10 @@ final class InvPdfServiceTest
         );
     }
 
-    /** @param list<object> $items */
+    /**
+     * @param list<object> $items
+     * @return EntityReader<array-key, array|object>
+     */
     private function reader(array $items): EntityReader
     {
         $reader = TypedMock::of(EntityReader::class);

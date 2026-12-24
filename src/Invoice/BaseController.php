@@ -161,7 +161,7 @@ abstract class BaseController
      * @param CustomValueRepository $cvR
           Repository for fetching custom values
      * @param string $tableName The custom table name (e.g. 'client_custom')
-     * @return array{customFields: EntityReader, customValues: array<array-key, mixed>}
+     * @return array{customFields: EntityReader<array-key, array|object>, customValues: array<array-key, mixed>}
      */
     protected function fetchCustomFieldsAndValues(
         CustomFieldRepository $cfR,

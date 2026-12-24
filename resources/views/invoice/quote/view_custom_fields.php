@@ -29,11 +29,11 @@ declare(strict_types=1);
                                  * @var App\Infrastructure\Persistence\CustomField\CustomField $custom_field
                                  */
                                 foreach ($custom_fields as $custom_field): ?>
-                                <?php if ($custom_field->getLocation() != 0) {
+                                <?php if ($custom_field->getLocation() !== 0) {
                                     continue;
                                 } ?>
                                 <?php $i++; ?>
-                                <?php if ($i % 2 != 0): ?>
+                                <?php if ($i % 2 !== 0): ?>
                                     <?php $cvH->printFieldForView($custom_field, $quoteCustomForm, $quote_custom_values); ?>
                                 <?php endif; ?>
                             <?php endforeach; ?>
@@ -45,11 +45,11 @@ declare(strict_types=1);
                                  * @var App\Infrastructure\Persistence\CustomField\CustomField $custom_field
                                  */
                                 foreach ($custom_fields as $custom_field): ?>
-                                <?php if ($custom_field->getLocation() != 0) {
+                                <?php if ($custom_field->getLocation() !== 0) {
                                     continue;
                                 } ?>
                                 <?php $i++; ?>
-                                <?php if ($i % 2 == 0): ?>
+                                <?php if ($i % 2 === 0): ?>
                                     <?php $cvH->printFieldForView($custom_field, $quoteCustomForm, $quote_custom_values); ?>
                                 <?php endif; ?>
                             <?php endforeach; ?>

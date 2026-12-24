@@ -64,7 +64,7 @@ final class SettingToggleWindowCleaningPresetTest
         $session->shouldReceive('getId')->andReturn('test-session-id');
         $session->shouldReceive('get')->with('tfa_verified')->andReturn(true);
 
-        /** @var SettingRepository<Setting>&m\MockInterface $sR */
+        /** @var SettingRepository&m\MockInterface $sR */
         $sR = m::mock(SettingRepository::class);
 
         /** @var Flash&m\MockInterface $flash */

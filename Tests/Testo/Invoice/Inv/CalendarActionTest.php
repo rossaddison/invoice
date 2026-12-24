@@ -54,6 +54,7 @@ final class CalendarActionTest
         return [$controller, $sR, $webViewRenderer, $flash];
     }
 
+    /** @return EntityReader<array-key, array|object>&m\MockInterface */
     private function emptyEntityReader(): EntityReader&m\MockInterface
     {
         /** @var EntityReader&m\MockInterface $entityReader */

@@ -12,7 +12,6 @@ declare(strict_types=1);
 ?>
 <?php
 
-$alerts;
 
 if (!$isGuest) {
     foreach ($tables as $table) {
@@ -33,8 +32,11 @@ if (!$isGuest) {
             echo "<td>{$column->getInternalType()}</td>";
             echo "<td>{$column->getAbstractType()}</td>";
             echo "<td>{$column->getType()}</td>";          // PHP type: int, float, string, bool
-            echo "<td>{$column->hasDefaultValue()}</td>";
-            echo "<td>{$column->getDefaultValue()}</td>";
+            echo '<td>' . ($column->hasDefaultValue() ? '1' : '') . '</td>';
+            echo '<td>'
+                . (is_scalar($column->getDefaultValue())
+                    ? (string) $column->getDefaultValue() : '')
+                . '</td>';
             echo "<td>{$column->getSize()}</td>";
             echo "<td>{$column->getPrecision()}</td>";     // Decimals only
             echo "<td>{$column->getScale()}</td><td>{$column->isNullable()}</td>";

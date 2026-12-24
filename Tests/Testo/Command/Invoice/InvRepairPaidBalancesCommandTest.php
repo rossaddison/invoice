@@ -88,6 +88,7 @@ final class InvRepairPaidBalancesCommandTest
 
     /**
      * @param list<object> $items
+     * @return EntityReader<array-key, array|object>
      */
     private function readerYielding(array $items): EntityReader
     {

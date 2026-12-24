@@ -45,6 +45,7 @@ final class ListPagingTest extends TestCase
         return $generator;
     }
 
+    /** @return IterableDataReader<array-key, array|object> */
     private function reader(int $rows): IterableDataReader
     {
         return new IterableDataReader(array_map(

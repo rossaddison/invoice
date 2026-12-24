@@ -59,6 +59,9 @@ final class SalesOrdersColumnBuilder
         );
     }
 
+    /**
+     * @return DataColumn<\App\Infrastructure\Persistence\SalesOrder\SalesOrder>
+     */
     public function buildStatusColumn(): DataColumn
     {
         $soR = $this->soR;
@@ -91,6 +94,7 @@ final class SalesOrdersColumnBuilder
         );
     }
 
+    /** @return DataColumn<*> */
     public function buildNumberColumn(): DataColumn
     {
         $ug = $this->urlGenerator;
@@ -105,6 +109,7 @@ final class SalesOrdersColumnBuilder
         );
     }
 
+    /** @return DataColumn<*> */
     public function buildQuoteColumn(): DataColumn
     {
         $ug  = $this->urlGenerator;
@@ -127,6 +132,7 @@ final class SalesOrdersColumnBuilder
         );
     }
 
+    /** @return DataColumn<*> */
     public function buildInvoiceColumn(): DataColumn
     {
         $ug  = $this->urlGenerator;
@@ -154,6 +160,7 @@ final class SalesOrdersColumnBuilder
         );
     }
 
+    /** @return DataColumn<*> */
     public function buildDateCreatedColumn(): DataColumn
     {
         $t   = $this->translator;
@@ -168,6 +175,7 @@ final class SalesOrdersColumnBuilder
         );
     }
 
+    /** @return DataColumn<*> */
     public function buildClientColumn(): DataColumn
     {
         $t    = $this->translator;
@@ -192,6 +200,7 @@ final class SalesOrdersColumnBuilder
         );
     }
 
+    /** @return DataColumn<*> */
     public function buildTotalColumn(): DataColumn
     {
         $sR   = $this->sR;

@@ -20,6 +20,7 @@ use Yiisoft\Yii\DataView\GridView\Column\DataColumn;
  */
 trait InvsDwellingHouseNumberColumnTrait
 {
+    /** @return DataColumn<*> */
     private function buildDwellingHouseNumberColumn(DwR $dwR, bool $homeCareEnabled): DataColumn
     {
         $t = $this->translator;

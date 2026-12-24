@@ -68,7 +68,6 @@ trait InvHomeCareTrait
     {
         $day = $date->format('Y-m-d');
         $matches = [];
-        /** @var Inv $inv */
         foreach ($this->select()->where('deleted_at', null)->fetchAll() as $inv) {
             if ($inv->getFirstItemCategorySecondaryId() === $categorySecondaryId
                 && $inv->getDateCreated()->format('Y-m-d') === $day

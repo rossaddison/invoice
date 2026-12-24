@@ -32,7 +32,7 @@ final class RoutePermission
         // this middleware is actually resolved. self::check() below is the
         // same, real, working RBAC gate every other protected route relies on
         // alone; see the identical fix/rationale in routes-backend.php.
-        return Group::create('/invoice')
+        return new Group('/invoice')
             ->middleware(self::check(Permissions::ENTRY_TO_BASE_CONTROLLER))
             ->middleware(ExchangeRateAutoUpdateMiddleware::class)
             ->routes(...$routes);

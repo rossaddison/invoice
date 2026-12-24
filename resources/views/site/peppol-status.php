@@ -103,7 +103,7 @@ $statusBadge = static function (string $status): string {
             AppConstants::SETTING_NO_FRONT_PEPPOL_SCHEMATRON_STATUS_PAGE,
         );
         ?>
-        <?php if ($schematronPageHidden != '1') { ?>
+        <?php if ($schematronPageHidden !== '1') { ?>
             <?= Html::a(
                 $translator->translate('schematron.status.newer'),
                 $urlGenerator->generate('site/peppol-schematron-status'),

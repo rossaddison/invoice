@@ -19,6 +19,9 @@ use DateTimeImmutable;
  */
 trait SalesOrderTrait4
 {
+    /**
+     * @return ArrayCollection<array-key, \App\Infrastructure\Persistence\SalesOrderItem\SalesOrderItem>
+     */
     public function getItems(): ArrayCollection
     {
         return $this->items;

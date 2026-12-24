@@ -159,7 +159,7 @@ final class QuoteAllowanceChargeController extends BaseController
         /** @var QuoteAllowanceCharge $quoteAllowanceCharge */
         foreach ($acqs as $quoteAllowanceCharge) {
             $quoteNumber = $quoteAllowanceCharge->getQuote()?->getNumber();
-            if (null !== $quoteNumber && !in_array($quoteNumber, $optionsDataQuoteNumbers)) {
+            if (($quoteNumber ?? '') !== '' && !in_array($quoteNumber, $optionsDataQuoteNumbers, true)) {
                 $optionsDataQuoteNumbers[$quoteNumber] = $quoteNumber;
             }
         }
@@ -276,7 +276,7 @@ final class QuoteAllowanceChargeController extends BaseController
     /**
      * @return \Yiisoft\Data\Cycle\Reader\EntityReader
      *
-     * @psalm-return \Yiisoft\Data\Cycle\Reader\EntityReader
+     * @psalm-return \Yiisoft\Data\Cycle\Reader\EntityReader<array-key, array|object>
      */
     private function quoteallowancecharges(acqR $acqR): \Yiisoft\Data\Cycle\Reader\EntityReader
     {

@@ -18,6 +18,7 @@ use Yiisoft\Data\Paginator\OffsetPaginator;
  */
 final class InvIndexComputedDeps
 {
+    /** @param OffsetPaginator<array-key, array|object> $paginator */
     public function __construct(
         public readonly OffsetPaginator $paginator,
         /** @var array<array-key, mixed> $inv_statuses */

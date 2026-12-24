@@ -29,11 +29,11 @@ use Yiisoft\Html\Html;
                             <?php
                                /** @var App\Infrastructure\Persistence\CustomField\CustomField $custom_field */
                                foreach ($custom_fields as $custom_field): ?>
-                                <?php if ($custom_field->getLocation() != 0) {
+                                <?php if ($custom_field->getLocation() !== 0) {
                                     continue;
                                 } ?>
                                 <?php $i++; ?>
-                                <?php if ($i % 2 != 0): ?>
+                                <?php if ($i % 2 !== 0): ?>
                                     <?php $cvH->printFieldForView($custom_field, $client_custom_form, $client_custom_values); ?>
                                 <?php endif; ?>
                             <?php endforeach; ?>
@@ -43,11 +43,11 @@ use Yiisoft\Html\Html;
                             <?php
                                /** @var App\Infrastructure\Persistence\CustomField\CustomField $custom_field */
                                foreach ($custom_fields as $custom_field): ?>
-                                <?php if ($custom_field->getLocation() != 0) {
+                                <?php if ($custom_field->getLocation() !== 0) {
                                     continue;
                                 } ?>
                                 <?php $i++; ?>
-                                <?php if ($i % 2 == 0): ?>
+                                <?php if ($i % 2 === 0): ?>
                                     <?php $cvH->printFieldForView($custom_field, $client_custom_form, $client_custom_values); ?>
                                 <?php endif; ?>
                             <?php endforeach; ?>

@@ -8,6 +8,7 @@ use Yiisoft\Data\Cycle\Reader\EntityReader;
 
 trait QuoteFilterTrait
 {
+    /** @return EntityReader<array-key, array|object> */
     public function filterQuoteNumber(string $quoteNumber): EntityReader
     {
         $select = $this->select();
@@ -15,6 +16,7 @@ trait QuoteFilterTrait
         return $this->prepareDataReader($query);
     }
 
+    /** @return EntityReader<array-key, array|object> */
     public function filterQuoteAmountTotal(string $quoteAmountTotal): EntityReader
     {
         $select = $this->select();
@@ -24,6 +26,7 @@ trait QuoteFilterTrait
         return $this->prepareDataReader($query);
     }
 
+    /** @return EntityReader<array-key, array|object> */
     public function filterQuoteNumberAndQuoteAmountTotal(string $quoteNumber, float $quoteAmountTotal): EntityReader
     {
         $select = $this->select();
@@ -34,6 +37,7 @@ trait QuoteFilterTrait
         return $this->prepareDataReader($query);
     }
 
+    /** @return EntityReader<array-key, array|object> */
     public function filterClient(string $fullName): EntityReader
     {
         $nameParts = explode(' ', $fullName);

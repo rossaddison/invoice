@@ -27,8 +27,10 @@ final class ClientTableDataTest extends TestCase
         '4' => ['label' => 'paid', 'class' => 'success', 'href' => 4],
     ];
 
+    /** @var EntityReader<array-key, array|object> */
     private EntityReader $allRows;
 
+    /** @var EntityReader<array-key, array|object> */
     private EntityReader $statusRows;
 
     #[\Override]

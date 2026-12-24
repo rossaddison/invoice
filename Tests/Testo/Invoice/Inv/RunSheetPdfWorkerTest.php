@@ -76,7 +76,7 @@ final class RunSheetPdfWorkerTest
         $list = m::mock(InvIndexListDeps::class);
         /** @var InvIndexNavDeps&m\MockInterface $nav */
         $nav = m::mock(InvIndexNavDeps::class);
-        /** @var FamilyRepository<\App\Infrastructure\Persistence\Family\Family>&m\MockInterface $fR */
+        /** @var FamilyRepository&m\MockInterface $fR */
         $fR = m::mock(FamilyRepository::class);
         /** @var RunSheetPdfRowBuilder&m\MockInterface $builder */
         $builder = m::mock(RunSheetPdfRowBuilder::class);

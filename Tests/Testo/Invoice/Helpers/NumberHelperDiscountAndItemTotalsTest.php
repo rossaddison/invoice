@@ -38,6 +38,7 @@ final class NumberHelperDiscountAndItemTotalsTest
 {
     /**
      * @param array<int, object> $items
+     * @return EntityReader<array-key, array|object>
      */
     private function entityReaderOf(array $items): EntityReader
     {

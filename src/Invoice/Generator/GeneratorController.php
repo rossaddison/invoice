@@ -207,7 +207,7 @@ class GeneratorController extends BaseController
         return $gR->repoGentorQuery((int) $curR->getArgument('id'));
     }
 
-    /** @psalm-return \Yiisoft\Data\Cycle\Reader\EntityReader */
+    /** @psalm-return \Yiisoft\Data\Cycle\Reader\EntityReader<array-key, array|object> */
     private function generators(GeneratorRepository $generatorRepository): \Yiisoft\Data\Cycle\Reader\EntityReader
     {
         return $generatorRepository->findAllPreloaded();

@@ -9,6 +9,7 @@ use Yiisoft\Data\Cycle\Reader\EntityReader;
 
 trait InvTrashTrait
 {
+    /** @return EntityReader<array-key, array|object> */
     public function findTrashed(): EntityReader
     {
         $query = $this->select()

@@ -23,7 +23,7 @@ trait SettingOptionsDataTrait
         foreach ($settings as $setting) {
             $settingKey = $setting->getSettingKey();
             // Remove repeats
-            if (!in_array($setting->getSettingKey(), $optionsDataSettings)) {
+            if (!in_array($setting->getSettingKey(), $optionsDataSettings, true)) {
                 $optionsDataSettings[$settingKey] = $setting->getSettingKey();
             }
         }

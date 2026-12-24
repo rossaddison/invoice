@@ -28,7 +28,7 @@ final class PaymentQueryHelper
     /**
      * @return EntityReader
      *
-     * @psalm-return \Yiisoft\Data\Cycle\Reader\EntityReader
+     * @psalm-return \Yiisoft\Data\Cycle\Reader\EntityReader<array-key, array|object>
      */
     public static function payments(PaymentRepository $payR): EntityReader
     {
@@ -65,7 +65,7 @@ final class PaymentQueryHelper
     /**
      * @return EntityReader
      *
-     * @psalm-return \Yiisoft\Data\Cycle\Reader\EntityReader
+     * @psalm-return \Yiisoft\Data\Cycle\Reader\EntityReader<array-key, array|object>
      */
     public static function merchants(MerchantRepository $merchR): EntityReader
     {

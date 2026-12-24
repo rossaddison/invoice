@@ -138,7 +138,7 @@ class GenerateCodeFileHelper
         if ($type === 'php') {
             return highlight_string($this->content, true);
         }
-        if (!in_array($type, ['jpg', 'gif', 'png', 'exe'])) {
+        if (!in_array($type, ['jpg', 'gif', 'png', 'exe'], true)) {
             return nl2br(Html::encode($this->content));
         }
 

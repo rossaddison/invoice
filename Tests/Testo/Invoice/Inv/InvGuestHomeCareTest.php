@@ -34,7 +34,7 @@ final class InvGuestHomeCareTest
         ?CategorySecondary $run = null,
         ?GuestPullPointOrder $order = null,
     ): InvGuestHomeCare {
-        /** @var DwellingRepository<\App\Infrastructure\Persistence\Dwelling\Dwelling>&m\MockInterface $dwellings */
+        /** @var DwellingRepository&m\MockInterface $dwellings */
         $dwellings = m::mock(DwellingRepository::class);
         /** @var InvWorkerAllocationService&m\MockInterface $allocations */
         $allocations = m::mock(InvWorkerAllocationService::class);
@@ -82,11 +82,11 @@ final class InvGuestHomeCareTest
     {
         $run = new CategorySecondary(null, 3, 'North 1');
         $run->setId(7);
-        $run->setStartPostcode('AB1 2CD');
+        $run->setStartPostcode('ZZ1 1AA');
 
         Assert::same(
             $this->homeCare(new HomeCareRunDay(date('Y-m-d'), 7), $run)->todayRun(),
-            ['name' => 'North 1', 'postcode' => 'AB1 2CD'],
+            ['name' => 'North 1', 'postcode' => 'ZZ1 1AA'],
         );
     }
 

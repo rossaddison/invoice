@@ -347,17 +347,12 @@ trait Calendar
     }
 
     /**
-     * DateTimeImmutable::modify() is typed to return `static|false`, but
-     * every modifier string this trait ever passes it is a fixed, known-
-     * valid relative expression -- never user input -- so the `false`
-     * branch is unreachable in practice. Narrowing it here once keeps
-     * every call site above typed as plain DateTimeImmutable instead of
-     * repeating an instanceof check (or a @psalm-suppress, which this
-     * project avoids) at every ->modify() call.
+     * DateTimeImmutable::modify() always returns a DateTimeImmutable from PHP
+     * 8.3 (an invalid modifier throws), so the call sites above stay typed as
+     * plain DateTimeImmutable without any check.
      */
     private function calendarModify(\DateTimeImmutable $date, string $modifier): \DateTimeImmutable
     {
-        $modified = $date->modify($modifier);
-        return $modified instanceof \DateTimeImmutable ? $modified : $date;
+        return $date->modify($modifier);
     }
 }

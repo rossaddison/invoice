@@ -79,6 +79,9 @@ trait QuoteTrait3
         $this->notes = $notes;
     }
 
+    /**
+     * @return ArrayCollection<array-key, \App\Infrastructure\Persistence\QuoteItem\QuoteItem>
+     */
     public function getItems(): ArrayCollection
     {
         return $this->items;

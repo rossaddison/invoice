@@ -10,6 +10,7 @@ use Yiisoft\Data\Cycle\Reader\EntityReader;
 
 trait InvFilterTrait
 {
+    /** @return EntityReader<array-key, array|object> */
     public function filterInvNumber(string $invNumber): EntityReader
     {
         $select = $this->select();
@@ -39,6 +40,7 @@ trait InvFilterTrait
         return $parentIds;
     }
 
+    /** @return EntityReader<array-key, array|object> */
     public function filterCreditInvNumber(string $creditInvNumber): EntityReader
     {
         $select = $this->select();
@@ -50,6 +52,7 @@ trait InvFilterTrait
         return $this->prepareDataReader($query);
     }
 
+    /** @return EntityReader<array-key, array|object> */
     public function filterFamilyName(string $invFamilyName): EntityReader
     {
         $trimmed = ltrim(rtrim($invFamilyName));
@@ -66,6 +69,7 @@ trait InvFilterTrait
         return $this->prepareDataReader($query);
     }
 
+    /** @return EntityReader<array-key, array|object> */
     public function filterInvAmountTotal(float $invAmountTotal): EntityReader
     {
         $select = $this->select();
@@ -76,6 +80,7 @@ trait InvFilterTrait
         return $this->prepareDataReader($query);
     }
 
+    /** @return EntityReader<array-key, array|object> */
     public function filterInvAmountPaid(float $invAmountPaid): EntityReader
     {
         $select = $this->select();
@@ -86,6 +91,7 @@ trait InvFilterTrait
         return $this->prepareDataReader($query);
     }
 
+    /** @return EntityReader<array-key, array|object> */
     public function filterInvAmountBalance(float $invAmountBalance): EntityReader
     {
         $select = $this->select();
@@ -96,6 +102,7 @@ trait InvFilterTrait
         return $this->prepareDataReader($query);
     }
 
+    /** @return EntityReader<array-key, array|object> */
     public function filterInvNumberAndInvAmountTotal(
         string $invNumber,
         float $invAmountTotal
@@ -109,6 +116,7 @@ trait InvFilterTrait
         return $this->prepareDataReader($query);
     }
 
+    /** @return EntityReader<array-key, array|object> */
     public function filterGuestClientIdNotDraft(int $clientId): EntityReader
     {
         $query = $this->select()
@@ -120,6 +128,7 @@ trait InvFilterTrait
         return $this->prepareDataReader($query);
     }
 
+    /** @return EntityReader<array-key, array|object> */
     public function filterClient(string $clientId): EntityReader
     {
         $query = $this->select()
@@ -129,6 +138,7 @@ trait InvFilterTrait
         return $this->prepareDataReader($query);
     }
 
+    /** @return EntityReader<array-key, array|object> */
     public function filterClientGroup(string $clientGroup): EntityReader
     {
         $select = $this->select()
@@ -139,6 +149,7 @@ trait InvFilterTrait
         return $this->prepareDataReader($query);
     }
 
+    /** @return EntityReader<array-key, array|object> */
     public function filterClientAddress1(string $clientAddress1): EntityReader
     {
         $select = $this->select()
@@ -152,6 +163,7 @@ trait InvFilterTrait
         return $this->prepareDataReader($query);
     }
 
+    /** @return EntityReader<array-key, array|object> */
     public function filterDateCreatedLike(string $format, string $dateCreated): EntityReader
     {
         $select = $this->select();

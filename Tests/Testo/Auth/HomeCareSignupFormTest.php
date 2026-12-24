@@ -66,7 +66,7 @@ final class HomeCareSignupFormTest
             $e4->andReturn([7 => 'Weekly Round A']);
         }
 
-        /** @var SettingRepository<Setting>&m\MockInterface $sR */
+        /** @var SettingRepository&m\MockInterface $sR */
         $sR = m::mock(SettingRepository::class);
         $sR->shouldReceive('getSetting')->with('services_offered')->andReturn($services);
 

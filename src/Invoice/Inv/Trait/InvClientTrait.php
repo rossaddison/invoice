@@ -12,7 +12,7 @@ trait InvClientTrait
 {
     /**
      * @param int $client_id
-     * @return EntityReader
+     * @return EntityReader<array-key, array|object>
      */
     public function byClient(int $client_id): EntityReader
     {
@@ -22,7 +22,7 @@ trait InvClientTrait
     /**
      * @param int $client_id
      * @param int $status_id
-     * @return EntityReader
+     * @return EntityReader<array-key, array|object>
      */
     public function byClientInvStatus(int $client_id, int $status_id): EntityReader
     {
@@ -331,7 +331,7 @@ trait InvClientTrait
      * @param int $client_id
      * @param string $from_date
      * @param string $to_date
-     * @return EntityReader
+     * @return EntityReader<array-key, array|object>
      */
     public function repoClientLoadedFromToDate(
         int $client_id,
@@ -349,7 +349,7 @@ trait InvClientTrait
 
     /**
      * @param int|null $client_id
-     * @return EntityReader
+     * @return EntityReader<array-key, array|object>
      */
     public function repoClient(?int $client_id): EntityReader
     {

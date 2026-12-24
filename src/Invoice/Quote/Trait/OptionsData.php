@@ -41,7 +41,7 @@ trait OptionsData
             $client = $quote->getClient();
             if (null !== $client) {
                 $group = $client->getClientGroup();
-                if (null !== $group && !in_array($group, $clientGroup)) {
+                if (($group ?? '') !== '' && !in_array($group, $clientGroup, true)) {
                     $clientGroup[$group] = $group;
                 }
             }
@@ -58,7 +58,7 @@ trait OptionsData
          */
         foreach ($quotes as $quote) {
             $quoteNumber = $quote->getNumber();
-            if (null !== $quoteNumber && !in_array($quoteNumber, $optionsDataQuoteNumbers)) {
+            if (($quoteNumber ?? '') !== '' && !in_array($quoteNumber, $optionsDataQuoteNumbers, true)) {
                 $optionsDataQuoteNumbers[$quoteNumber] = $quoteNumber;
             }
         }

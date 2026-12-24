@@ -232,7 +232,6 @@ final class TelegramHelper
     private function buildInvoiceParams(Inv $inv): array
     {
         $prices = [];
-        /** @var InvItem $item */
         foreach ($inv->getItems() as $item) {
             $amount = (int) round(($item->getPrice() ?? 0.0) * ($item->getQuantity() ?? 1.0) * 100);
             if ($amount > 0) {

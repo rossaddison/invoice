@@ -40,6 +40,7 @@ final class ProductsListWidget extends Widget
     private const string DOM_ID = 'ProductsGridView';
     private const string ROUTE_INDEX = 'product/index';
 
+    /** @var OffsetPaginator<array-key, array|object> */
     private ?OffsetPaginator $paginator = null;
     private ?SR $sR = null;
     private ?PcR $pcR = null;
@@ -64,6 +65,7 @@ final class ProductsListWidget extends Widget
     // Immutable setters
     // -------------------------------------------------------------------------
 
+    /** @param OffsetPaginator<array-key, array|object> $paginator */
     public function withPaginator(OffsetPaginator $paginator): static
     {
         $new = clone $this;
@@ -273,7 +275,7 @@ final class ProductsListWidget extends Widget
     // Columns
     // -------------------------------------------------------------------------
 
-    /** @return list<DataColumn|ActionColumn> */
+    /** @return list<DataColumn<*>|ActionColumn> */
     private function buildColumns(): array
     {
         \assert($this->sR !== null && $this->pcR !== null);
@@ -376,6 +378,7 @@ final class ProductsListWidget extends Widget
 
     /**
      * @psalm-param array<array-key, array<array-key, string>|string> $optionsFam
+     * @return DataColumn<*>
      */
     private function buildFamilyColumn(TranslatorInterface $t, SR $sR, array $optionsFam): DataColumn
     {
@@ -401,6 +404,7 @@ final class ProductsListWidget extends Widget
         );
     }
 
+    /** @return DataColumn<*> */
     private function buildClientAssociationsColumn(
         PcR $pcR,
         TranslatorInterface $t,
@@ -454,6 +458,7 @@ final class ProductsListWidget extends Widget
 
     /**
      * @psalm-param array<array-key, array<array-key, string>|string> $optionsProd
+     * @return DataColumn<*>
      */
     private function buildSkuColumn(TranslatorInterface $t, array $optionsProd): DataColumn
     {
@@ -478,6 +483,7 @@ final class ProductsListWidget extends Widget
         );
     }
 
+    /** @return DataColumn<*> */
     private function buildPriceColumn(SR $sR, TranslatorInterface $t): DataColumn
     {
         return new DataColumn(

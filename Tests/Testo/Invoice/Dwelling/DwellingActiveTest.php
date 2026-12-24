@@ -24,10 +24,10 @@ final class DwellingActiveTest
 {
     private function service(): DwellingService
     {
-        /** @var DwellingRepository<Dwelling>&m\MockInterface $repository */
+        /** @var DwellingRepository&m\MockInterface $repository */
         $repository = m::mock(DwellingRepository::class);
         $repository->shouldReceive('save');
-        /** @var ClientDwellingRepository<Client>&m\MockInterface $clients */
+        /** @var ClientDwellingRepository&m\MockInterface $clients */
         $clients = m::mock(ClientDwellingRepository::class);
 
         return new DwellingService($repository, $clients);

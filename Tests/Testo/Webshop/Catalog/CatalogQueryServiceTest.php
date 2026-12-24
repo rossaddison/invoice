@@ -43,7 +43,10 @@ final class CatalogQueryServiceTest
         return new CatalogQueryService($pR, $piR, $cpR, $csR);
     }
 
-    /** @param list<mixed> $rows */
+    /**
+     * @param list<mixed> $rows
+     * @return EntityReader<array-key, array|object>
+     */
     private function reader(array $rows): EntityReader
     {
         /** @var EntityReader&m\MockInterface $reader */

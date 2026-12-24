@@ -49,6 +49,10 @@ final readonly class GridComponents
                 ->render();
     }
 
+    /**
+     * @param OffsetPaginator<array-key, array|object> $sortedAndPagedPaginator
+     * @return \Yiisoft\Yii\DataView\Pagination\PaginationWidgetInterface<*>
+     */
     public function offsetPaginationWidget(OffsetPaginator $sortedAndPagedPaginator): \Yiisoft\Yii\DataView\Pagination\PaginationWidgetInterface
     {
         return OffsetPagination::widget()
@@ -66,6 +70,8 @@ final readonly class GridComponents
      * The pager of one table among several on a page: a click asks for that
      * table alone and swaps it in place, so the other tables and the open tab
      * stay as they are.
+     * @param OffsetPaginator<array-key, array|object> $paginator
+     * @return \Yiisoft\Yii\DataView\Pagination\PaginationWidgetInterface<*>
      */
     public function tablePaginationWidget(
         OffsetPaginator $paginator,
@@ -123,7 +129,6 @@ final readonly class GridComponents
         ]);
         $html .= Html::openTag('tr', ['class' => 'card-header bg-info text-black']);
 
-        /** @var \App\Infrastructure\Persistence\Inv\Inv $invoice */
         foreach ($invoices as $invoice) {
             if ($itemCount === $max_per_row) {
                 $html .= Html::closeTag('tr');
@@ -214,7 +219,6 @@ final readonly class GridComponents
         ]);
         $html .= Html::openTag('tr', ['class' => 'card-header bg-info text-black']);
 
-        /** @var \App\Infrastructure\Persistence\ProductClient\ProductClient $productClient */
         foreach ($productClients as $productClient) {
             if ($itemCount === $max_per_row) {
                 $html .= Html::closeTag('tr');
@@ -282,7 +286,6 @@ final readonly class GridComponents
         ]);
         $html .= Html::openTag('tr', ['class' => 'card-header bg-info text-black']);
 
-        /** @var \App\Infrastructure\Persistence\InvSentLog\InvSentLog $invSentLog */
         foreach ($invSentLogs as $invSentLog) {
             if ($itemCount === $max_per_row) {
                 $html .= Html::closeTag('tr');

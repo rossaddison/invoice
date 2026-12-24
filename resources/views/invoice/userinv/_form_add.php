@@ -78,7 +78,7 @@ $lLimit = $translator->translate('user.inv.list.limit');
  * @var App\Infrastructure\Persistence\UserInv\UserInv $userInv
  */
 foreach ($uiR->findAllPreloaded() as $userInv) {
-    $userInvIds[] = $userInv->reqId();
+    $userInvIds[] = $userInv->reqUserId();
 }
 
 // build an array of newly signed up users not in userinv
@@ -88,7 +88,7 @@ $optionsDataSignedUpUsersNotInUserInv = [];
  */
 foreach ($uR->findAllPreloaded() as $user) {
     $userId = $user->reqId();
-    if (!in_array($userId, $userInvIds)) {
+    if (!in_array($userId, $userInvIds, true)) {
         $optionsDataSignedUpUsersNotInUserInv[$userId] = $user->getLogin();
     }
 }

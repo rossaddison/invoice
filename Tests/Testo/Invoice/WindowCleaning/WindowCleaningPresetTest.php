@@ -56,7 +56,7 @@ final class WindowCleaningPresetTest
         $this->order = [];
         $this->ensured = [];
 
-        /** @var SettingRepository<Setting>&m\MockInterface $sR */
+        /** @var SettingRepository&m\MockInterface $sR */
         $sR = m::mock(SettingRepository::class);
         $sR->shouldReceive('withKey')->andReturn(null);
         $sR->shouldReceive('save')->andReturnUsing(function (Setting $setting): void {
@@ -65,7 +65,7 @@ final class WindowCleaningPresetTest
         $sR->shouldReceive('setSetting');
         $sR->shouldReceive('getSetting')->with('services_offered')->andReturn($previousServices);
 
-        /** @var CategorySecondaryRepository<CategorySecondary>&m\MockInterface $csR */
+        /** @var CategorySecondaryRepository&m\MockInterface $csR */
         $csR = m::mock(CategorySecondaryRepository::class);
         $csR->shouldReceive('optionsDataCategorySecondaries')->andReturn($existingRuns);
 

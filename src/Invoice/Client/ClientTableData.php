@@ -19,14 +19,14 @@ use Yiisoft\Translator\TranslatorInterface;
  * @psalm-type Statuses = array<array-key, array<string, int|string>>
  * @psalm-type QuoteTable = array{
  *     quote_count: int,
- *     quotes: EntityReader,
+ *     quotes: EntityReader<array-key, array|object>,
  *     table_key: string,
  *     carried: array<string, string|null>,
  *     page: positive-int
  * }
  * @psalm-type InvoiceTable = array{
  *     invoice_count: int,
- *     invoices: EntityReader,
+ *     invoices: EntityReader<array-key, array|object>,
  *     inv_statuses: Statuses,
  *     table_key: string,
  *     carried: array<string, string|null>,

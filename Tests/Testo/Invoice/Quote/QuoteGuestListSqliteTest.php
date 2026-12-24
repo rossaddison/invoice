@@ -124,7 +124,10 @@ final class QuoteGuestListSqliteTest
         }
     }
 
-    /** @return list<int> the quote ids a reader returns, in its own order */
+    /**
+     * @return list<int> the quote ids a reader returns, in its own order
+     * @param EntityReader<array-key, array|object> $reader
+     */
     private static function ids(EntityReader $reader): array
     {
         $ids = [];

@@ -169,7 +169,10 @@ final class InvGuestListSqliteTest
         $db->insert('inv_worker_allocation')->values(['id' => 1, 'inv_id' => 3, 'worker_id' => 9])->run();
     }
 
-    /** @return list<int> the invoice ids a reader returns, in its own order */
+    /**
+     * @return list<int> the invoice ids a reader returns, in its own order
+     * @param EntityReader<array-key, array|object> $reader
+     */
     private static function ids(EntityReader $reader): array
     {
         $ids = [];

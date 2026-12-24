@@ -56,10 +56,10 @@ final class DwellingPostcodeRuleTest
 
     public function aDwellingWithNoPostcodeSavesFromTheForm(): void
     {
-        /** @var DwellingRepository<Dwelling>&m\MockInterface $repository */
+        /** @var DwellingRepository&m\MockInterface $repository */
         $repository = m::mock(DwellingRepository::class);
         $repository->shouldReceive('save');
-        /** @var ClientDwellingRepository<Client>&m\MockInterface $clients */
+        /** @var ClientDwellingRepository&m\MockInterface $clients */
         $clients = m::mock(ClientDwellingRepository::class);
         $dwelling = new Dwelling(family_id: 5, house_number_numeric: 1);
 

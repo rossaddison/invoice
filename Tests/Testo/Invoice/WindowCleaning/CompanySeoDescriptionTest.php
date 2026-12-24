@@ -26,7 +26,7 @@ final class CompanySeoDescriptionTest
     {
         $this->saved = [];
 
-        /** @var CompanyRepository<Company>&m\MockInterface $cR */
+        /** @var CompanyRepository&m\MockInterface $cR */
         $cR = m::mock(CompanyRepository::class);
         $cR->shouldReceive('repoCompanyActivequery')->andReturn($company);
         $cR->shouldReceive('save')->andReturnUsing(function (Company $saved): void {

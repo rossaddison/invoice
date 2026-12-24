@@ -323,7 +323,6 @@ final readonly class PeppolReadiness
     private function lineItems(Inv $inv): array
     {
         $lines = [];
-        /** @var InvItem $item */
         foreach ($inv->getItems() as $item) {
             array_push($lines, ...$this->lineItem($item, $inv->reqId()));
         }

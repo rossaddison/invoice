@@ -19,6 +19,7 @@ use Yiisoft\Yii\DataView\GridView\Column\DataColumn;
  */
 trait InvsDwellingPostcodeColumnTrait
 {
+    /** @return DataColumn<*> */
     private function buildDwellingPostcodeColumn(DwR $dwR, bool $homeCareEnabled): DataColumn
     {
         $pendingTitle = $this->translator->translate('dwelling.postcode.pending');

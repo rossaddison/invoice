@@ -22,6 +22,7 @@ use Yiisoft\Yii\DataView\GridView\Column\DataColumn;
  */
 trait InvsCategorySecondaryRunColumnTrait
 {
+    /** @return DataColumn<*> */
     private function buildCategorySecondaryRunColumn(CSR $csR, bool $homeCareEnabled): DataColumn
     {
         $t = $this->translator;

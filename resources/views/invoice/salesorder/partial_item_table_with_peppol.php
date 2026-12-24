@@ -191,7 +191,7 @@ foreach ($soItems as $item) {
                      */
                     foreach ($pR->findAllPreloaded() as $product) { ?>
                                     <option value="<?php echo $product->reqId(); ?>"
-                                            <?php if ($productId !== null && $productId == $product->reqId()) { ?>selected="selected"<?php } ?>>
+                                            <?php if ($productId !== null && $productId === $product->reqId()) { ?>selected="selected"<?php } ?>>
                                         <?php echo Html::encode($product->getProductName()); ?>
                                     </option>
                                 <?php } ?>
@@ -235,7 +235,7 @@ foreach ($soItems as $item) {
                             $taxRatePercent = $taxRate->getTaxRatePercent();
                         $taxRatePercentNumber = $numberHelper->formatAmount($taxRatePercent);
                         $taxRateName = $taxRate->getTaxRateName();
-                        if ($item->getTaxRateId() == $taxRate->reqId()) { ?>selected="selected"<?php } ?>>
+                        if ($item->getTaxRateId() === $taxRate->reqId()) { ?>selected="selected"<?php } ?>>
                                         <?php
                         if (null !== $taxRatePercentNumber && null !== $taxRateName) {
                             echo  Html::encode($taxRatePercentNumber . '% - ' . $taxRateName);
@@ -298,7 +298,7 @@ foreach ($soItems as $item) {
      <br>
 
     <div class='row'>
-        <div class="col-12 col-md-4" quote_tax_rates="<?php $soTaxRates; ?>">
+        <div class="col-12 col-md-4" quote_tax_rates="">
 
         </div>
         <div class="col-12 d-block d-sm-none"><br></div>
@@ -326,7 +326,7 @@ foreach ($soItems as $item) {
                     </td>
                 </tr>
                 <?php } ?>
-                <?php if (($so->getDiscountAmount() ?? 0.00) != 0.00) { ?>
+                <?php if (($so->getDiscountAmount() ?? 0.00) !== 0.00) { ?>
                 <tr>
                     <td class="td-vert-middle"><?= $translator->translate('discount'); ?></td>
                     <td>
@@ -334,7 +334,7 @@ foreach ($soItems as $item) {
                             <div>
                                 <input id="quote_discount_amount" name="quote_discount_amount"
                                        class="discount-option form-control text-end" data-bs-toggle = "tooltip" title="quote->discount_amount" disabled
-                                       value="<?= $numberHelper->formatAmount($so->getDiscountAmount() != 0 ? $so->getDiscountAmount() : 0.00); ?>">
+                                       value="<?= $numberHelper->formatAmount($so->getDiscountAmount() !== 0.0 ? $so->getDiscountAmount() : 0.00); ?>">
                                 <span class="text-muted"><?= $s->getSetting('currency_symbol'); ?>
                                 </span>
                             </div>

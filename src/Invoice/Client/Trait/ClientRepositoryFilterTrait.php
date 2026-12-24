@@ -20,6 +20,7 @@ use Yiisoft\Data\Cycle\Reader\EntityReader;
  */
 trait ClientRepositoryFilterTrait
 {
+    /** @return EntityReader<array-key, array|object> */
     public function filterClientName(string $client_name): EntityReader
     {
         $select = $this->select();
@@ -27,6 +28,7 @@ trait ClientRepositoryFilterTrait
         return $this->prepareDataReader($query);
     }
 
+    /** @return EntityReader<array-key, array|object> */
     public function filterClientSurname(string $client_surname): EntityReader
     {
         $select = $this->select();
@@ -34,6 +36,7 @@ trait ClientRepositoryFilterTrait
         return $this->prepareDataReader($query);
     }
 
+    /** @return EntityReader<array-key, array|object> */
     public function filterClientNameSurname(string $client_name, string $client_surname): EntityReader
     {
         $select = $this->select();

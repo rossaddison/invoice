@@ -31,7 +31,7 @@ final class HomeCareInstallBannerTest
         $html = $this->html();
 
         Assert::true((bool) preg_match('/<div id="homecare-install-banner" class="([^"]*)"/', $html, $m));
-        $classes = explode(' ', $m[1] ?? '');
+        $classes = explode(' ', $m[1]);
         Assert::true(in_array('d-none', $classes, true));
         Assert::false(in_array('d-flex', $classes, true));
     }

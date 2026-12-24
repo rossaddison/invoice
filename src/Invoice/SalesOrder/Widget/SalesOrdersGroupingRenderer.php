@@ -40,6 +40,7 @@ final class SalesOrdersGroupingRenderer
     /**
      * @param callable(SalesOrder): string $getGroupValue
      * @return array<string, array{count: int, total: float}>
+     * @param OffsetPaginator<array-key, array|object> $paginator
      */
     public function computeGroupTotals(
         OffsetPaginator $paginator,
@@ -62,6 +63,8 @@ final class SalesOrdersGroupingRenderer
     /**
      * @param callable(SalesOrder): string $getGroupValue
      * @param array<string, array{count: int, total: float}> $groupTotals
+     * @param GridView<*> $gridView
+     * @return GridView<*>
      */
     public function applyGrouping(
         GridView $gridView,

@@ -143,9 +143,6 @@ final readonly class SalesOrderAmountService
                 $packHandleShipTotal = 0.00;
                 $packHandleShipTax = 0.00;
                 $taxTotal = 0.00;
-                /**
-                 * @var SoItem $item
-                 */
                 foreach ($items as $item) {
                     $salesorderItemId = (string) $item->reqId();
                     $salesorderItemAmount =

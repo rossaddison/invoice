@@ -53,7 +53,7 @@ final class ItemTaxFormulasTest
     private const float DISCOUNT = 10.0;
     private const float RATE = 20.0;
 
-    /** @return EntityReader&\Mockery\MockInterface */
+    /** @return EntityReader<array-key, array|object>&\Mockery\MockInterface */
     private function reader(array $items): object
     {
         $reader = TypedMock::of(EntityReader::class);

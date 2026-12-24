@@ -172,7 +172,7 @@ class As4Error
             'EBMS:0202',
             'EBMS:0303',
             'EBMS:0402',
-        ]);
+        ], true);
     }
 
     public function isRetriable(): bool
@@ -180,6 +180,6 @@ class As4Error
         return in_array($this->errorCode, [
             'EBMS:0202',
             'EBMS:0203',
-        ]);
+        ], true);
     }
 }

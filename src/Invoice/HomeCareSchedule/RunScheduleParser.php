@@ -68,7 +68,7 @@ final readonly class RunScheduleParser
             }
         }
 
-        return new ParsedSchedule($year, $month, $this->entries(array_values($raw), $year, $month, $rules, $warnings), $rules, $warnings);
+        return new ParsedSchedule($year, $month, $this->entries($raw, $year, $month, $rules, $warnings), $rules, $warnings);
     }
 
     /**

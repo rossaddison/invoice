@@ -261,7 +261,7 @@ final class SiteControllerTest
      */
     public function indexShowsTheProjectPageUnlessItIsAWindowCleaningInstall(): void
     {
-        /** @var CompanyRepository<Company>&m\MockInterface $cR */
+        /** @var CompanyRepository&m\MockInterface $cR */
         $cR = m::mock(CompanyRepository::class);
         $cR->shouldNotReceive('repoCompanyActivequery');
         $cpR = $this->areas([]);
@@ -277,7 +277,7 @@ final class SiteControllerTest
 
     public function indexShowsTheWindowCleaningPageWithTheCurrentCompanysDetails(): void
     {
-        /** @var CompanyRepository<Company>&m\MockInterface $cR */
+        /** @var CompanyRepository&m\MockInterface $cR */
         $cR = m::mock(CompanyRepository::class);
         $cR->shouldReceive('repoCompanyActivequery')->andReturn(
             new Company(name: 'Example Cleaning', email: 'info@example.test', web: 'https://example.test', whatsapp: '07700 900123'),
@@ -323,11 +323,11 @@ final class SiteControllerTest
 
     /**
      * @param array<array-key, string> $names the areas (primary categories): id => name
-     * @return CategoryPrimaryRepository<CategoryPrimary>&m\MockInterface
+     * @return CategoryPrimaryRepository&m\MockInterface
      */
     private function areas(array $names): CategoryPrimaryRepository&m\MockInterface
     {
-        /** @var CategoryPrimaryRepository<CategoryPrimary>&m\MockInterface $cpR */
+        /** @var CategoryPrimaryRepository&m\MockInterface $cpR */
         $cpR = m::mock(CategoryPrimaryRepository::class);
         $cpR->shouldReceive('optionsDataCategoryPrimaries')->andReturn($names);
         return $cpR;
@@ -335,7 +335,7 @@ final class SiteControllerTest
 
     public function theWindowCleaningPageStillRendersWhenThereIsNoCurrentCompany(): void
     {
-        /** @var CompanyRepository<Company>&m\MockInterface $cR */
+        /** @var CompanyRepository&m\MockInterface $cR */
         $cR = m::mock(CompanyRepository::class);
         $cR->shouldReceive('repoCompanyActivequery')->andReturn(null);
 

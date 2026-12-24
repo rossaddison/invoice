@@ -33,6 +33,7 @@ class As4SignatureVerifier
         }
     }
 
+    /** @param \DOMNodeList<\DOMNode> $signatures */
     private function verifySignatures(\DOMNodeList $signatures, DOMDocument $doc): bool
     {
         foreach ($signatures as $sig) {

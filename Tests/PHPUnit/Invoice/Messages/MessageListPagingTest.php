@@ -55,6 +55,7 @@ final class MessageListPagingTest extends TestCase
         parent::tearDown();
     }
 
+    /** @return Select<object> */
     private function select(): Select
     {
         $this->conditions = [];
