@@ -53,6 +53,12 @@ and `php yii php/check` in a terminal (`--refresh` asks php.net now). Settings
 carrying PHP extensions across a version change, are in
 [docs/PHP_UPDATE_GUIDE.md](docs/PHP_UPDATE_GUIDE.md).
 
+### Restarting your site (Alpine and Apache)
+If the site is down or still shows an older PHP after an upgrade, see
+[docs/RESTART_YOUR_SITE_ALPINE_APACHE.md](docs/RESTART_YOUR_SITE_ALPINE_APACHE.md):
+checking and restarting Apache, finding which PHP the web server loads, and
+the "two PHP modules in `conf.d`" mistake.
+
 ### Peppol UBL 2.4 E-Invoicing
 Automated generation and transmission of compliant UBL 2.4 documents via the
  Peppol network.
