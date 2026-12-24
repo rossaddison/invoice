@@ -168,7 +168,8 @@ class ReportController extends BaseController
         $sum = 0.00;
         foreach ($invamounts as $invamount) {
             if ($invamount instanceof InvAmount) {
-                $sum += ($client_id == $invamount->getInv()?->reqClientId()) ?
+                // LooseEqualityComparison
+                $sum += ($client_id === $invamount->getInv()?->reqClientId()) ?
                         ($invamount->getBalance() ?? 0.00) : 0.00;
             }
         }

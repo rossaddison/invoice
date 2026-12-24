@@ -22,7 +22,8 @@ use Yiisoft\Html\Tag\Form;
  * @var string $alert
  */
 
-echo $s->getSetting('disable_flash_messages') == '0' ? $alert : '';
+// LooseEqualityComparison
+echo $s->getSetting('disable_flash_messages') === '0' ? $alert : '';
 
 $runNames = $schedule->runNames();
 $crewNames = $schedule->crewNames();

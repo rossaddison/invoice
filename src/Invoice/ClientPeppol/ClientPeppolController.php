@@ -89,7 +89,7 @@ final class ClientPeppolController extends BaseController
             'setting' => $this->sR->getSetting('enable_client_peppol_defaults'),
             'defaults' =>
                 $this->sR->getSetting('enable_client_peppol_defaults')
-                    == '1' ? true : false,
+                    === '1' ? true : false, // LooseEqualityComparison
             'client_id' => $client_id,
             'receiver_identifier_array' =>
                 StoreCoveArrays::storeCoveReceiverIdentifierArray(),
@@ -279,7 +279,8 @@ final class ClientPeppolController extends BaseController
             'setting' =>
                 $this->sR->getSetting('enable_client_peppol_defaults'),
             'defaults' =>
-                $this->sR->getSetting('enable_client_peppol_defaults') == '1'
+                // LooseEqualityComparison
+                $this->sR->getSetting('enable_client_peppol_defaults') === '1'
                     ? true : false,
             'client_id' => $clientpeppol->reqClientId(),
             'receiver_identifier_array' =>
@@ -364,7 +365,7 @@ final class ClientPeppolController extends BaseController
     /**
      * @return \Yiisoft\Data\Cycle\Reader\EntityReader
      *
-     * @psalm-return \Yiisoft\Data\Cycle\Reader\EntityReader
+     * @psalm-return \Yiisoft\Data\Cycle\Reader\EntityReader<array-key, array|object>
      */
     private function clientpeppols(ClientPeppolRepository $clientpeppolRepository): \Yiisoft\Data\Cycle\Reader\EntityReader
     {

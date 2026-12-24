@@ -73,7 +73,8 @@ final readonly class HomeCareSignupEmailService
         $randomAndTimeToken = $this->getEmailVerificationToken($user, $d);
         $confirmUrl = $this->confirmUrl($language, $_language, $randomAndTimeToken);
         $linkText = $this->translator->translate('email.link.click.confirm');
-        if (($this->sR->getSetting('email_send_method') == 'symfony')
+        // LooseEqualityComparison
+        if (($this->sR->getSetting('email_send_method') === 'symfony')
                 || ($this->sR->mailerEnabled())) {
             $configEmail = $this->sR->getConfigAdminEmail();
             $tta = $this->translator->translate('administrator');

@@ -59,7 +59,7 @@ trait Index
         // If the language dropdown changes
         $this->session->set('_language', $_language);
         $active_clients = $d->ucR->getClientsWithUserAccounts();
-        if (!$active_clients == []) {
+        if ($active_clients !== []) { // LooseEqualityComparison
             /** @var array{page?: string, sort?: string} $query_params */
             $query_params = $request->getQueryParams();
             $page = $query_params['page'] ?? $page;
@@ -140,7 +140,9 @@ trait Index
                         ->withQR($d->quoteRepo)
                         ->withSoR($d->soR)
                         ->withSR($this->sR)
-                        ->withCsrf((string) ($request->getParsedBody()['_csrf'] ?? ''))
+                        ->withCsrf((string) (
+                            ((array) $request->getParsedBody())['_csrf'] ?? ''
+                        ))
                         ->withDecimalPlaces((int) $this->sR->getSetting('tax_rate_decimal_places'))
                         ->withVisible($this->sR->getSetting('columns_all_visible') === '1')
                         ->withGroupBy($filter->groupBy ?? 'none')
@@ -155,7 +157,8 @@ trait Index
                         ->withSortString($sortString)
                         ->withOptionsDataClientsDropdownFilter($this->optionsDataClients($d->quoteRepo))
                         ->withOptionsDataStatusDropDownFilter($this->optionsDataStatuses($d->quoteRepo))
-                        ->withStickyHeader($this->sR->getSetting('grid_sticky_header') == '1')
+                        // LooseEqualityComparison
+                        ->withStickyHeader($this->sR->getSetting('grid_sticky_header') === '1')
                         ->render()
                 );
             }
@@ -226,7 +229,7 @@ trait Index
     /**
      * @return \Yiisoft\Data\Cycle\Reader\EntityReader
      *
-     * @psalm-return \Yiisoft\Data\Cycle\Reader\EntityReader
+     * @psalm-return \Yiisoft\Data\Cycle\Reader\EntityReader<array-key, array|object>
      */
     private function quotes(QR $quoteRepo, int $status): \Yiisoft\Data\Cycle\Reader\EntityReader
     {

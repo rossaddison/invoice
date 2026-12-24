@@ -49,7 +49,8 @@ final class ContactController
         sR $sR,
         WebControllerService $webService,
     ): ResponseInterface {
-        if ($sR->getSetting('no_front_contact_interest_page') == '1') {
+        // LooseEqualityComparison
+        if ($sR->getSetting('no_front_contact_interest_page') === '1') {
             return $webService->getNotFoundResponse();
         }
 

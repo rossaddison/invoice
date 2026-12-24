@@ -44,7 +44,8 @@ use Yiisoft\Yii\DataView\YiiRouter\UrlCreator;
  * > $optionsDataFilterUserInvLoginDropDown
  */
 
-echo $s->getSetting('disable_flash_messages') == '0'
+// LooseEqualityComparison
+echo $s->getSetting('disable_flash_messages') === '0'
     ? $alert
     : '';
 
@@ -157,7 +158,8 @@ echo GridView::widget()
                 ['page' => 1, 'active' => 2]
             ))
             ->addClass(
-                'btn ' . ($active == 2 ? 'btn-primary' : 'btn-secondary')
+                // LooseEqualityComparison
+                'btn ' . ($active === '2' ? 'btn-primary' : 'btn-secondary')
             )
             ->content($translator->translate('all'))
             ->render(); ?>
@@ -167,7 +169,8 @@ echo GridView::widget()
                 ['page' => 1, 'active' => 1]
             ))
             ->addClass(
-                'btn ' . ($active == 1 ? 'btn-primary' : 'btn-secondary')
+                // LooseEqualityComparison
+                'btn ' . ($active === '1' ? 'btn-primary' : 'btn-secondary')
             )
             ->content($translator->translate('active'))
             ->render(); ?>
@@ -177,7 +180,8 @@ echo GridView::widget()
                 ['page' => 1, 'active' => 0]
             ))
             ->addClass(
-                'btn ' . ($active == 0 ? 'btn-primary' : 'btn-secondary')
+                // LooseEqualityComparison
+                'btn ' . ($active === '0' ? 'btn-primary' : 'btn-secondary')
             )
             ->content($translator->translate('inactive'))
             ->render(); ?>
@@ -375,7 +379,7 @@ $columns = [
                     ['class' => 'badge text-bg-success']
                 );
             } else {
-                if (!$model->reqUserId() == 1) {
+                if (!$model->reqUserId() === true) { // LooseEqualityComparison
                     return Html::a(
                         Html::tag(
                             'button',
@@ -616,7 +620,7 @@ $columns = [
             $translator,
             $urlGenerator,
         ): string|A {
-            return $model->getType() == 1
+            return $model->getType() === 1 // LooseEqualityComparison
                 ? Html::a(
                     Html::tag(
                         'button',

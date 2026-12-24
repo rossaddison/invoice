@@ -72,7 +72,7 @@ final readonly class QuoteAllowanceChargeService
                 && null !== $allowance_charge->getTaxRate()) {
             $allowanceChargeTaxRate = $allowance_charge->getTaxRate();
             if (null !== $allowanceChargeTaxRate) {
-                if ($array['amount'] == '') {
+                if (($array['amount'] ?? '') === '') { // LooseEqualityComparison
                     $amount = 0.00;
                 } else {
                     $amount = (float) $array['amount'];

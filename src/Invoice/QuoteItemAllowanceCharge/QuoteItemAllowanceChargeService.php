@@ -113,7 +113,7 @@ final readonly class QuoteItemAllowanceChargeService
             foreach ($acqis as $acqi) {
                 // charge add
                 if ($acqi->getAllowanceCharge()?->getIdentifier()
-                    == '1') {
+                    === true) { // LooseEqualityComparison
                     $all_charges += (float) $acqi->getAmount();
                     $all_charges_vat_or_tax +=
                         (float) $acqi->getVatOrTax();

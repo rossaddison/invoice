@@ -33,7 +33,7 @@ final class SchematronStatusController
     ): Response {
         if ($sR->getSetting(
             AppConstants::SETTING_NO_FRONT_PEPPOL_SCHEMATRON_STATUS_PAGE,
-        ) == '1') {
+        ) === '1') { // LooseEqualityComparison
             return $webService->getNotFoundResponse();
         }
         $bundled = $version->bundled();

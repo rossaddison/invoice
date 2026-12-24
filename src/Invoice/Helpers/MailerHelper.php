@@ -46,7 +46,8 @@ class MailerHelper
     public function mailerConfigured(): bool
     {
         return
-            $this->s->getSetting('email_send_method') == 'symfony'
+            // LooseEqualityComparison
+            $this->s->getSetting('email_send_method') === 'symfony'
         ;
     }
 
@@ -96,7 +97,8 @@ class MailerHelper
             );
         }
         // Ensure that the administrator exists in the userinv extension table. If the email is blank generate a flash
-        if (null !== $uiR && $uiR->repoUserInvUserIdcount(1) == 0) {
+        // LooseEqualityComparison
+        if (null !== $uiR && $uiR->repoUserInvUserIdcount(1) === 0) {
             $admin = new UserInv();
             $admin->setUserId(1);
             // Administrator's are given a type of 0, Guests eg. Accountant 1
@@ -129,8 +131,9 @@ class MailerHelper
     private function maybeAddAdminBcc(array|string|null $bcc, ?UIR $uiR): array|string|null
     {
         if (null === $uiR
-            || $this->s->getSetting('bcc_mails_to_admin') != 1
-            || $uiR->repoUserInvUserIdcount(1) == 0
+            // LooseEqualityComparison
+            || $this->s->getSetting('bcc_mails_to_admin') !== '1'
+            || $uiR->repoUserInvUserIdcount(1) === 0 // LooseEqualityComparison
         ) {
             return $bcc;
         }

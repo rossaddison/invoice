@@ -72,7 +72,8 @@ trait Add
                            ->getErrorMessagesIndexedByProperty();
         } // POST
         // show the form without a modal when using the main menu or dashboard
-        if ($origin == 'main' || $origin == 'dashboard') {
+        // LooseEqualityComparison
+        if ($origin === 'main' || $origin === 'dashboard') {
             // update the errors array with latest errors
             $bootstrap5ModalQuote->renderPartialLayoutWithFormAsString(
                 $origin,
@@ -89,7 +90,8 @@ trait Add
             );
         }
         // show the form inside a modal when engaging with a view (quote or client origin)
-        $type = ($origin == 'quote') ? 'quote' : 'client';
+        // LooseEqualityComparison
+        $type = ($origin === 'quote') ? 'quote' : 'client';
         // WCAG 2.4.6/4.1.2: modal_layout.php now renders $title (see its
         // own @var docblock) -- this second, outer render of modal_layout
         // (wrapping the already-complete modal_layout HTML string that
@@ -141,7 +143,7 @@ trait Add
             // to empty string ie. nothing.
             // Note: Clients cannot see draft quotes
             'number' => $this->sR->getSetting('generate_quote_number_for_draft')
-                == '1' ? $gR->generateNumber(
+                === '1' ? $gR->generateNumber( // LooseEqualityComparison
                     (int) $body['quote_group_id'],
                     true
                 ) : '',
@@ -170,7 +172,8 @@ trait Add
             // being made out to the correct payer
             // ie. not more than one user is associated with the client.
             $user_client_count = $ucR->repoUserquerycount($client_id);
-            if (null !== $user_client && $user_client_count == 1) {
+            // LooseEqualityComparison
+            if (null !== $user_client && $user_client_count === 1) {
                 // Only one user account per client
                 $user_id = $user_client->reqUserId();
                 $user = $uR->findById($user_id);

@@ -138,7 +138,8 @@ trait Peppol
                 // Setup itself is fine — the only problem is the missing
                 // delivery location, so that's the only message needed.
                 $this->flashDeliveryLocationMissing($id);
-            } elseif ($core->cpR->repoClientCount($client_id) == 0) {
+            // LooseEqualityComparison
+            } elseif ($core->cpR->repoClientCount($client_id) === 0) {
                 // No ClientPeppol record at all — peppolClientFullySetup()
                 // returned false without validateClientPeppolSetup() ever
                 // running, so nothing else has flashed a message yet.
@@ -172,7 +173,8 @@ trait Peppol
         }
         if ($this->sR->repoCount('peppol_doc_currency_toggle') > 0) {
             $record = $this->sR->withKey('peppol_doc_currency_toggle');
-            if ($this->sR->getSetting('peppol_doc_currency_toggle') == '1') {
+            // LooseEqualityComparison
+            if ($this->sR->getSetting('peppol_doc_currency_toggle') === '1') {
                 if ($record instanceof Setting) {
                     $record->setSettingValue('0');
                     $this->sR->save($record);
@@ -275,7 +277,7 @@ trait Peppol
 
     private function peppolClientFullySetup(int $client_id, cpR $cpR): bool
     {
-        if ($cpR->repoClientCount($client_id) == 1) {
+        if ($cpR->repoClientCount($client_id) === 1) { // LooseEqualityComparison
             $cp = $cpR->repoClientPeppolLoadedquery($client_id);
             if (null !== $cp) {
                 return $this->validateClientPeppolSetup($cp);
@@ -487,7 +489,8 @@ trait Peppol
     private function peppolStreamOutput(string $xml, PeppolValidator $pVal): Response
     {
         $pVal->loadXML($xml);
-        if ($this->sR->getSetting('peppol_debug_with_internal_validator') == '1') {
+        // LooseEqualityComparison
+        if ($this->sR->getSetting('peppol_debug_with_internal_validator') === '1') {
             if ($pVal->validate()) {
                 return $this->webService->getHtmlResponse(
                     $this->notCheckedHtml($pVal->getWarnings())
@@ -519,7 +522,8 @@ trait Peppol
         string $uploadsPath,
         PeppolValidator $pVal,
     ): Response {
-        if ($this->sR->getSetting('peppol_xml_stream') == '1' && $xml !== false && strlen($xml) > 0) {
+        // LooseEqualityComparison
+        if ($this->sR->getSetting('peppol_xml_stream') === '1' && $xml !== false && strlen($xml) > 0) {
             return $this->peppolStreamOutput($xml, $pVal);
         }
         // see https://cwe.mitre.org/data/definitions/79.html — output sanitised via Html::encode in peppolStreamOutput

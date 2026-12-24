@@ -232,7 +232,9 @@ final class SalesOrderController extends BaseController
                     ->withSoAR($soaR)
                     ->withIR($iR)
                     ->withSR($this->sR)
-                    ->withCsrf((string) ($request->getParsedBody()['_csrf'] ?? ''))
+                    ->withCsrf((string) (
+                        ((array) $request->getParsedBody())['_csrf'] ?? ''
+                    ))
                     ->withVisible($visible)
                     ->withGroupBy($queryGroupBy)
                     ->withGridSummary($gridSummary)
@@ -240,7 +242,8 @@ final class SalesOrderController extends BaseController
                     ->withStatus($status)
                     ->withSalesOrderToolbar($this->salesOrderToolbar->render())
                     ->withOptionsDataClientsDropdownFilter($optionsDataClientsDropdownFilter)
-                    ->withStickyHeader($this->sR->getSetting('grid_sticky_header') == '1')
+                    // LooseEqualityComparison
+                    ->withStickyHeader($this->sR->getSetting('grid_sticky_header') === '1')
                     ->render()
             );
         }
@@ -416,7 +419,7 @@ final class SalesOrderController extends BaseController
             $salesorder = $soR->repoUrlKeyGuestLoaded($url_key);
             if (!$salesorder) {
                 $errorMessage = $this->translator->translate('salesorder.not.found');
-            } elseif (!in_array($salesorder->getStatusId(), [3, 4])) {
+            } elseif (!in_array($salesorder->getStatusId(), [3, 4], true)) {
                 // Only allow updates when status is 3 (Client Agreed to Terms) or 4
                 // (Delivery/Completion)
                 $errorMessage = $this->translator->translate('salesorder.peppol.invalid.status');
@@ -833,7 +836,8 @@ final class SalesOrderController extends BaseController
         $user_client = $d->ucR->repoUserquery($client_id);
         $user_client_count = $d->ucR->repoUserquerycount($client_id);
         $response = null;
-        if (null !== $user_client && $user_client_count == 1) {
+        // LooseEqualityComparison
+        if (null !== $user_client && $user_client_count === 1) {
             $user_id = $user_client->reqUserId();
             $user = $d->uR->findById($user_id);
             $user_inv = $d->uiR->repoUserInvUserIdquery($user_id);
@@ -868,7 +872,7 @@ final class SalesOrderController extends BaseController
          * @psalm-suppress PossiblyNullArgument $this->userService->getUser()?->reqId()
          */
         $result = null;
-        if (in_array($salesorder->getStatusId(), [2,3,4,5,6,7,8,9,10])
+        if (in_array($salesorder->getStatusId(), [2,3,4,5,6,7,8,9,10], true)
             && $uiR->repoUserInvUserIdcount((int)
                     $this->userService->getUser()?->reqId()) === 1) {
             $result = $this->renderSalesOrderForGuest(
@@ -911,7 +915,8 @@ final class SalesOrderController extends BaseController
             $this->userService->getUser()?->reqId(),
             $salesorder->reqClientId()
         ) === 1;
-        if (!($user_inv && $user_client && $user_inv->getActive() && $user_inv->getType() == 1)) {
+        // LooseEqualityComparison
+        if (!($user_inv && $user_client && $user_inv->getActive() && $user_inv->getType() === 1)) {
             return null;
         }
         $deps->soR->save($salesorder);

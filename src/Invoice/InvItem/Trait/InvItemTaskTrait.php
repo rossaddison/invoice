@@ -113,7 +113,8 @@ trait InvItemTaskTrait
         if (isset($array['tax_rate_id'])) {
             $currentTaxRate = $model->getTaxRate();
             $model->setTaxRate(
-                $currentTaxRate?->reqId() == (int) $array['tax_rate_id'] ? $currentTaxRate : null
+                // LooseEqualityComparison
+                $currentTaxRate?->reqId() === (int) $array['tax_rate_id'] ? $currentTaxRate : null
             );
         }
         $tax_rate_id = (int) ($array['tax_rate_id'] ?? 0);
@@ -121,7 +122,8 @@ trait InvItemTaskTrait
         if (isset($array['task_id'])) {
             $currentTask = $model->getTask();
             $model->setTask(
-                $currentTask?->reqId() == (int) $array['task_id'] ? $currentTask : null
+                // LooseEqualityComparison
+                $currentTask?->reqId() === (int) $array['task_id'] ? $currentTask : null
             );
         }
         $model->setTaskId((int) ($array['task_id'] ?? 0));

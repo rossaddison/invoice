@@ -34,7 +34,8 @@ use Yiisoft\Translator\TranslatorInterface;
  * @psalm-var array<array-key, array<array-key, string>|string> $optionsDataStatusDropDownFilter
  */
 
-echo $s->getSetting('disable_flash_messages') == '0' ? $alert : '';
+// LooseEqualityComparison
+echo $s->getSetting('disable_flash_messages') === '0' ? $alert : '';
 
 $settingTabindex = 'setting/tabIndex';
 echo Breadcrumbs::widget()
@@ -99,7 +100,7 @@ echo Breadcrumbs::widget()
              attributes: [
                  'data-bs-toggle' => 'tooltip',
                  'title' => $s->getSetting('generate_quote_number_for_draft')
-                 == '1' ? '✅' : '❌',
+                 === '1' ? '✅' : '❌', // LooseEqualityComparison
              ],
              encodeLabel: false,
          ),
@@ -154,7 +155,8 @@ echo QuotesListWidget::widget()
     ->withSortString($sortString)
     ->withOptionsDataClientsDropdownFilter($optionsDataClientsDropdownFilter)
     ->withOptionsDataStatusDropDownFilter($optionsDataStatusDropDownFilter)
-    ->withStickyHeader($s->getSetting('grid_sticky_header') == '1')
+    // LooseEqualityComparison
+    ->withStickyHeader($s->getSetting('grid_sticky_header') === '1')
     ->render();
 
 echo $modal_add_quote;

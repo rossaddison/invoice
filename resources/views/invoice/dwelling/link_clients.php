@@ -20,7 +20,8 @@ use Yiisoft\Html\Tag\Form;
  * @var array<string, string> $actionUrl the query string that names the dwellings (dwelling_ids)
  */
 
-echo $s->getSetting('disable_flash_messages') == '0' ? $alert : '';
+// LooseEqualityComparison
+echo $s->getSetting('disable_flash_messages') === '0' ? $alert : '';
 
 $free = array_filter($rows, static fn (array $row): bool => null === $row['heldBy']);
 ?>

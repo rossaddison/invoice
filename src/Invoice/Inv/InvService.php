@@ -138,7 +138,7 @@ final readonly class InvService
     {
         if (!$model->hasIdentity()
             || strlen($model->getNumber() ?? '') !== 0
-            || $array['status_id'] != 2) {
+            || $array['status_id'] !== 2) { // LooseEqualityComparison
             return;
         }
         $model->setNumber((string) $gR->generateNumber((int) $array['group_id'], true));

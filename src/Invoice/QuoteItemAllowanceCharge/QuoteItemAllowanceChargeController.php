@@ -204,7 +204,7 @@ final class QuoteItemAllowanceChargeController extends BaseController
             /** @var QuoteItemAllowanceCharge $acqiItem */
             foreach ($acqis as $acqiItem) {
                 $ac = $acqiItem->getAllowanceCharge();
-                if ($ac?->getIdentifier() == '1') {
+                if ($ac?->getIdentifier() === true) { // LooseEqualityComparison
                     $all_charges += (float) $acqiItem->getAmount();
                     $all_charges_vat += (float) $acqiItem->getVatOrTax();
                 } else {
@@ -258,7 +258,7 @@ final class QuoteItemAllowanceChargeController extends BaseController
             /** @var QuoteItemAllowanceCharge $acqiItem */
             foreach ($acqis as $acqiItem) {
                 $ac = $acqiItem->getAllowanceCharge();
-                if ($ac?->getIdentifier() == '1') {
+                if ($ac?->getIdentifier() === true) { // LooseEqualityComparison
                     $all_charges += (float) $acqiItem->getAmount();
                     $all_charges_vat += (float) $acqiItem->getVatOrTax();
                 } else {

@@ -78,13 +78,15 @@ echo H::openTag('div', ['class' => 'row']); //1
         ->value('0')
         ->content($translator->translate('no'))
         ->selected(
-         $body[$tfaDisabling] == '0'
+         // LooseEqualityComparison
+         $body[$tfaDisabling] === '0'
         );
        echo  new Option()
         ->value('1')
         ->content($translator->translate('yes'))
         ->selected(
-         $body[$tfaDisabling] == '1'
+         // LooseEqualityComparison
+         $body[$tfaDisabling] === '1'
         );
       echo H::closeTag('select');
      echo H::closeTag('div'); //6

@@ -243,7 +243,7 @@ final class InvsColumnBuilder
     /**
      * Sent-log toggle, count, and inline-table columns.
      *
-     * @return DataColumn[]
+     * @return DataColumn<*>[]
      */
     private function buildSentLogColumns(ISLR $islR): array
     {
@@ -332,7 +332,7 @@ final class InvsColumnBuilder
     /**
      * Total amount column with footer total.
      *
-     * @return DataColumn[]
+     * @return DataColumn<*>[]
      */
     private function buildAmountColumns(
         SR $sR,
@@ -380,7 +380,7 @@ final class InvsColumnBuilder
     /**
      * Paid and balance columns — placed adjacent to Quick Pay in the grid.
      *
-     * @return DataColumn[]
+     * @return DataColumn<*>[]
      */
     private function buildPaidBalanceColumns(
         SR $sR,
@@ -472,7 +472,7 @@ final class InvsColumnBuilder
     /**
      * Date-modified and date-due columns.
      *
-     * @return DataColumn[]
+     * @return DataColumn<*>[]
      */
     private function buildDateColumns(): array
     {
@@ -482,7 +482,8 @@ final class InvsColumnBuilder
                 'date_modified',
                 header: $t->translate('datetime.immutable.date.modified'),
                 content: static function (Inv $m) use ($t): Label {
-                    $isModified = $m->getDateModified() <> $m->getDateCreated();
+                    // LooseEqualityComparison
+                    $isModified = $m->getDateModified() !== $m->getDateCreated();
                     $cls = $isModified ? 'badge bg-danger' : self::BDG_BG_SCS;
                     // WCAG 1.4.1: the badge color used to be the only cue that
                     // this invoice was edited after creation -- an icon + title
@@ -532,7 +533,7 @@ final class InvsColumnBuilder
      * when the matching repository is present in InvsColumnParams, and (quote and sales order) when the install
      * is not a window-cleaning business.
      *
-     * @return DataColumn[]
+     * @return DataColumn<*>[]
      */
     private function buildOptionalLinkColumns(InvsColumnParams $p): array
     {
@@ -568,6 +569,7 @@ final class InvsColumnBuilder
         return $cols;
     }
 
+    /** @return DataColumn<*> */
     private function buildQuoteLinkColumn(QR $qR): DataColumn
     {
         $ug = $this->urlGenerator;
@@ -596,6 +598,7 @@ final class InvsColumnBuilder
         );
     }
 
+    /** @return DataColumn<*> */
     private function buildSoLinkColumn(SOR $soR): DataColumn
     {
         $ug = $this->urlGenerator;
@@ -628,6 +631,7 @@ final class InvsColumnBuilder
 
     // ── Individual column builders ────────────────────────────────────────────
 
+    /** @return DataColumn<*> */
     private function buildWorkflowTypeColumn(bool $visible = true): DataColumn
     {
         $t = $this->translator;
@@ -669,6 +673,7 @@ final class InvsColumnBuilder
         );
     }
 
+    /** @return DataColumn<*> */
     private function buildFamilyNameColumn(bool $visible = true, bool $homeCare = false): DataColumn
     {
         $t = $this->translator;
@@ -689,6 +694,7 @@ final class InvsColumnBuilder
         );
     }
 
+    /** @return DataColumn<*> */
     private function buildYearMonthColumn(bool $visible = true): DataColumn
     {
         $t      = $this->translator;
@@ -712,6 +718,7 @@ final class InvsColumnBuilder
         );
     }
 
+    /** @return DataColumn<*> */
     private function buildClientActiveColumn(bool $visible = true): DataColumn
     {
         $ug = $this->urlGenerator;
@@ -759,7 +766,8 @@ final class InvsColumnBuilder
                         'id'             => $id,
                         'name'           => 'checkbox[]',
                         'data-bs-toggle' => 'tooltip',
-                        'title'          => $inv->getInvAmount()->getTotal() == 0
+                        // LooseEqualityComparison
+                        'title'          => (float) $inv->getInvAmount()->getTotal() === 0.0
                             ? $t->translate(
                                 'index.checkbox.add.some.items.to.enable'
                             )
@@ -940,6 +948,7 @@ final class InvsColumnBuilder
         );
     }
 
+    /** @return DataColumn<*> */
     private function buildInvNumberColumn(): DataColumn
     {
         $ug = $this->urlGenerator;
@@ -977,6 +986,7 @@ final class InvsColumnBuilder
         );
     }
 
+    /** @return DataColumn<*> */
     private function buildStatusColumn(IR $iR, IRR $irR, SR $sR): DataColumn
     {
         $t      = $this->translator;
@@ -1012,7 +1022,8 @@ final class InvsColumnBuilder
                 $emoji    = $iR->getSpecificStatusArrayEmoji($statusId);
                 $label    = $iR->getSpecificStatusArrayLabel((string) $statusId);
                 if ($model->getIsReadOnly()
-                    && $sR->getSetting('disable_read_only') == '0') {
+                    // LooseEqualityComparison
+                    && $sR->getSetting('disable_read_only') === '0') {
                     $label .= ' 🚫';
                 }
                 if ($irR->repoCount($model->reqId()) > 0) {
@@ -1036,6 +1047,7 @@ final class InvsColumnBuilder
         );
     }
 
+    /** @return DataColumn<*> */
     private function buildCreditNoteColumn(IR $iR, bool $visible = true): DataColumn
     {
         $ug = $this->urlGenerator;

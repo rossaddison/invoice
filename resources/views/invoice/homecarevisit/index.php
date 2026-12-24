@@ -13,7 +13,8 @@ use Yiisoft\Html\Html as H;
  * @var string $alert
  */
 
-echo $s->getSetting('disable_flash_messages') == '0' ? $alert : '';
+// LooseEqualityComparison
+echo $s->getSetting('disable_flash_messages') === '0' ? $alert : '';
 
 $outcomeBadge = static function (string $outcome): string {
     $class = match ($outcome) {

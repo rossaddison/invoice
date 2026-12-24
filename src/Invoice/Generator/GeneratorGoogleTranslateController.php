@@ -73,7 +73,8 @@ final class GeneratorGoogleTranslateController extends BaseController
             $aliases = $this->sR->getGoogleTranslateJsonFileAliases();
             $targetPath = $aliases->get('@google_translate_json_file_folder');
             $path_and_filename = $targetPath . DIRECTORY_SEPARATOR . $this->sR->getSetting('google_translate_json_filename');
-            if (strlen($this->sR->getSetting('google_translate_json_filename')) == 0 || !$this->ensureJsonExtension($path_and_filename)) {
+            // LooseEqualityComparison
+            if (strlen($this->sR->getSetting('google_translate_json_filename')) === 0 || !$this->ensureJsonExtension($path_and_filename)) {
                 throw new GoogleTranslateJsonFileNotFoundException();
             }
             $data = file_get_contents(FileHelper::normalizePath($path_and_filename));
@@ -110,7 +111,8 @@ final class GeneratorGoogleTranslateController extends BaseController
         $aliases = $this->sR->getGoogleTranslateJsonFileAliases();
         $targetPath = $aliases->get('@google_translate_json_file_folder');
         $path_and_filename = $targetPath . DIRECTORY_SEPARATOR . $this->sR->getSetting('google_translate_json_filename');
-        if (strlen($this->sR->getSetting('google_translate_json_filename')) == 0 || !$this->ensureJsonExtension($path_and_filename)) {
+        // LooseEqualityComparison
+        if (strlen($this->sR->getSetting('google_translate_json_filename')) === 0 || !$this->ensureJsonExtension($path_and_filename)) {
             throw new GoogleTranslateJsonFileNotFoundException();
         }
         $data = file_get_contents(FileHelper::normalizePath($path_and_filename));
@@ -334,7 +336,7 @@ final class GeneratorGoogleTranslateController extends BaseController
     public function googleTranslateInfo(): Response
     {
         $curlcertificate = \ini_get('curl.cainfo');
-        if ($curlcertificate == false) {
+        if ($curlcertificate === false) { // LooseEqualityComparison
             throw new CaCertFileNotFoundException();
         }
         $targetLanguage = $this->sR->getSetting('google_translate_locale');
@@ -344,11 +346,12 @@ final class GeneratorGoogleTranslateController extends BaseController
         $aliases = $this->sR->getGoogleTranslateJsonFileAliases();
         $targetPath = $aliases->get('@google_translate_json_file_folder');
         $path_and_filename = $targetPath . DIRECTORY_SEPARATOR . $this->sR->getSetting('google_translate_json_filename');
-        if (strlen($this->sR->getSetting('google_translate_json_filename')) == 0 || !$this->ensureJsonExtension($path_and_filename)) {
+        // LooseEqualityComparison
+        if (strlen($this->sR->getSetting('google_translate_json_filename')) === 0 || !$this->ensureJsonExtension($path_and_filename)) {
             throw new GoogleTranslateJsonFileNotFoundException();
         }
         $data = file_get_contents(FileHelper::normalizePath($path_and_filename));
-        if ($data == false) {
+        if ($data === false) { // LooseEqualityComparison
             $this->flashMessage('danger', 'Failed to read Google Translate JSON credentials file.');
             return $this->webService->getRedirectResponse('setting/tabIndex', ['_language' => 'en'], ['active' => 'google-translate'], 'settings[google_translate_locale]');
         }
@@ -383,7 +386,8 @@ final class GeneratorGoogleTranslateController extends BaseController
                     $translatedSegments,
                     $this->collectTranslations($translationClient, $request)
                 );
-                if ($batchNumber % 5 == 0 || $batchNumber == $totalBatches) {
+                // LooseEqualityComparison
+                if ($batchNumber % 5 === 0 || $batchNumber === $totalBatches) {
                     error_log(sprintf('Translated batch %d of %d', $batchNumber, $totalBatches));
                 }
             }

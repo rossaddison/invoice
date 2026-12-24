@@ -41,7 +41,8 @@ use Yiisoft\Html\Html as H;
 // block copy-pasted byte-for-byte).
 echo $calendarStyle;
 
-echo $s->getSetting('disable_flash_messages') == '0' ? $alert : '';
+// LooseEqualityComparison
+echo $s->getSetting('disable_flash_messages') === '0' ? $alert : '';
 
 // Live feedback: a static "$monthStart" H4 used to sit here, but it only
 // ever reflected the originally-requested month and never updated while

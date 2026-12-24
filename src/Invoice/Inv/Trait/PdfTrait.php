@@ -49,7 +49,8 @@ trait PdfTrait
 
     public function pdfArchiveMessage(): Response
     {
-        if ($this->sR->getSetting('pdf_archive_inv') == '1') {
+        // LooseEqualityComparison
+        if ($this->sR->getSetting('pdf_archive_inv') === '1') {
             return $this->factory->createResponse(
                 $this->webViewRenderer->renderPartialAsString(
                     '//invoice/setting/pdf_close',

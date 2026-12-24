@@ -97,7 +97,7 @@ class Attachment implements XmlSerializable
         if (null !== $filePath) {
             $fileContents = file_get_contents($filePath, true);
 
-            if ($fileContents != false) {
+            if ($fileContents !== false) { // LooseEqualityComparison
                 $newFileContents = base64_encode($fileContents);
                 $mimeType = $this->getFileMimeType();
 

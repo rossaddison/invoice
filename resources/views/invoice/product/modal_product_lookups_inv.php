@@ -62,7 +62,8 @@ echo H::openTag('div', [
          foreach ($families as $family) {
              $attributes = ['value' => $family->reqId()];
              if (isset($filter_family)
-                     && $family->reqId() == $filter_family) {
+                     // LooseEqualityComparison
+                     && $family->reqId() === $filter_family) {
                  $attributes['selected'] = 'selected';
              }
              echo H::openTag('option', $attributes);

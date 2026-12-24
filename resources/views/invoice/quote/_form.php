@@ -40,7 +40,8 @@ $vat = $s->getSetting('enable_vat_registration') === '1' ? true : false;
 /**
  * Related logic: see alert if there are no delivery locations associated with this quote
  */
-echo $s->getSetting('disable_flash_messages') == '0' ? $alert : '';
+// LooseEqualityComparison
+echo $s->getSetting('disable_flash_messages') === '0' ? $alert : '';
 $formControlLg = 'form-control form-control-lg';
 ?>
 <?= Html::openTag('div', ['class' => 'container-fluid py-3']); ?>
@@ -131,7 +132,8 @@ $formControlLg = 'form-control form-control-lg';
                         <?= $formFields->statusSelect($form, $optionsData, 'quoteStatus'); ?>
                         <?= Html::openTag('div'); ?>
                         <?php // If the quote is in draft status; do not show the url_key
-if ($form->getStatusId() == 1) { ?>
+// LooseEqualityComparison
+if ($form->getStatusId() === 1) { ?>
                             <?= Field::hidden($form, 'url_key')
     ->hideLabel(true);
     ?>

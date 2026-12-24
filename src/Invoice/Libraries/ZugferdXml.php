@@ -17,6 +17,12 @@ use DOMElement;
 
 final class ZugferdXml extends AbstractZugferdXml
 {
+    /**
+     * @var ArrayCollection<
+     *     array-key,
+     *     \App\Infrastructure\Persistence\InvItem\InvItem
+     * >
+     */
     public ArrayCollection $items;
     public string $currencyCode;
     public array $company;
@@ -104,12 +110,8 @@ final class ZugferdXml extends AbstractZugferdXml
         $node->appendChild($this->xmlApplicableSupplyChainTradeAgreement($doc));
         $node->appendChild($this->xmlApplicableSupplyChainTradeDelivery($doc));
         $node->appendChild($this->xmlApplicableSupplyChainTradeSettlement($doc));
-        /**
-         * @var int $index
-         * @var \App\Infrastructure\Persistence\InvItem\InvItem $item
-         */
         foreach ($this->invoice->getItems() as $index => $item) {
-            $node->appendChild($this->xmlIncludedSupplyChainTradeLineItem($doc, $index + 1, $item));
+            $node->appendChild($this->xmlIncludedSupplyChainTradeLineItem($doc, (int) $index + 1, $item));
         }
         return $node;
     }
@@ -234,11 +236,9 @@ final class ZugferdXml extends AbstractZugferdXml
     protected function itemsSubtotalGroupedByTaxPercent(): array
     {
         $result = [];
-        /**
-         * @var \App\Infrastructure\Persistence\InvItem\InvItem $item
-         */
         foreach ($this->invoice->getItems() as $item) {
-            if ($item->getTaxRate()?->getTaxRatePercent() == 0) {
+            // LooseEqualityComparison
+            if ((float) $item->getTaxRate()?->getTaxRatePercent() === 0.0) {
                 continue;
             }
             $key = (int) $item->getTaxRate()?->getTaxRatePercent();

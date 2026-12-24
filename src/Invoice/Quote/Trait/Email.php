@@ -93,7 +93,8 @@ trait Email
         foreach (array_keys($custom_tables) as $table) {
             $custom_fields[$table] = $d->custom->cfR->repoTablequery($table);
         }
-        if ($template_helper->selectEmailQuoteTemplate() == '') {
+        // LooseEqualityComparison
+        if ($template_helper->selectEmailQuoteTemplate() === '') {
             $this->flashMessage(
                 'warning',
                 $this->translator->translate('quote.email.templates.not.configured')

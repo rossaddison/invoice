@@ -25,7 +25,8 @@ use Yiisoft\Yii\DataView\YiiRouter\UrlCreator;
  * @var string $inv_item_id
  */
 
-echo $s->getSetting('disable_flash_messages') == '0' ? $alert : '';
+// LooseEqualityComparison
+echo $s->getSetting('disable_flash_messages') === '0' ? $alert : '';
 
 $toolbarReset =  new A()
     ->addAttributes(['type' => 'reset'])
@@ -61,7 +62,8 @@ $columns = [
     ),
     new DataColumn(
         content: static function (InvItemAllowanceCharge $model) use ($translator): string {
-            if ($model->getAllowanceCharge()?->getIdentifier() == 1) {
+            // LooseEqualityComparison
+            if ($model->getAllowanceCharge()?->getIdentifier() === true) {
                 return  $translator->translate('allowance.or.charge.charge');
             } else {
                 return $translator->translate('allowance.or.charge.allowance');
@@ -76,7 +78,8 @@ $columns = [
         header: $translator->translate('allowance.or.charge.amount'),
         content: static function (InvItemAllowanceCharge $model) use ($numberHelper): string {
             // show the charge in brackets
-            if ($model->getAllowanceCharge()?->getIdentifier() == 0) {
+            // LooseEqualityComparison
+            if ($model->getAllowanceCharge()?->getIdentifier() !== true) {
                 return '(' . $numberHelper->formatCurrency($model->getAmount()) . ')';
             } else {
                 return $numberHelper->formatCurrency($model->getAmount());
@@ -87,7 +90,8 @@ $columns = [
         header: $translator->translate('vat'),
         content: static function (InvItemAllowanceCharge $model) use ($numberHelper): string {
             // show the charge in brackets
-            if ($model->getAllowanceCharge()?->getIdentifier() == 0) {
+            // LooseEqualityComparison
+            if ($model->getAllowanceCharge()?->getIdentifier() !== true) {
                 return '(' . $numberHelper->formatCurrency($model->getVatOrTax()) . ')';
             } else {
                 return $numberHelper->formatCurrency($model->getVatOrTax());

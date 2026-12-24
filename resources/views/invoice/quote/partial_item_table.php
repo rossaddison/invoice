@@ -143,7 +143,8 @@ foreach ($quoteItems as $item) {
            foreach ($products as $product) {
                echo  new Option()
                    ->value($product->reqId())
-                   ->selected($productId == $product->reqId())
+                   // LooseEqualityComparison
+                   ->selected($productId === $product->reqId())
                    ->content($product->getProductName() ?? '');
            }
        }
@@ -157,7 +158,8 @@ foreach ($quoteItems as $item) {
            foreach ($tasks as $task) {
                echo  new Option()
                    ->value($task->reqId())
-                   ->selected($item->getTaskId() == $task->reqId())
+                   // LooseEqualityComparison
+                   ->selected($item->getTaskId() === $task->reqId())
                    ->content($task->getName() ?? '');
            }
        }
@@ -262,7 +264,8 @@ foreach ($quoteItems as $item) {
            }
            echo  new Option()
                ->value((string) $taxRate->reqId())
-               ->selected($item->reqTaxRateId() == $taxRate->reqId())
+               // LooseEqualityComparison
+               ->selected($item->reqTaxRateId() === $taxRate->reqId())
                ->content($taxRateContent);
        }
        echo H::closeTag('select'); //7
@@ -504,12 +507,14 @@ foreach ($quoteItems as $item) {
          */
         foreach ($acqiR->repoQuoteItemquery($item->reqId()) as $quoteItemAllowanceCharge) {
             $isCharge =
-                ($quoteItemAllowanceCharge->getAllowanceCharge()?->getIdentifier() == 1 ?
+                // LooseEqualityComparison
+                ($quoteItemAllowanceCharge->getAllowanceCharge()?->getIdentifier() === true ?
                     true : false);
             echo H::openTag('tr'); //4
              echo H::openTag('td', ['class' => 'td-amount']); //5
               echo H::openTag('b'); //6
-              echo $quoteItemAllowanceCharge->getAllowanceCharge()?->getIdentifier() == '1'
+              // LooseEqualityComparison
+              echo $quoteItemAllowanceCharge->getAllowanceCharge()?->getIdentifier() === true
                   ? $translator->translate('allowance.or.charge.charge')
                   : '(' . $translator->translate('allowance.or.charge.allowance')
                       . ')';
@@ -809,7 +814,7 @@ if ($vat === '0') {
              echo H::openTag('div', [
                  'data-bs-toggle' => 'tooltip',
                  'title' => $quoteTaxRate->getIncludeItemTax()
-                     == '1' ? $included : $excluded,
+                     === 1 ? $included : $excluded, // LooseEqualityComparison
                  'tabindex' => '0',
              ]); //7
              echo H::openTag('input', [

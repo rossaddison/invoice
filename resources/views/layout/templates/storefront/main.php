@@ -69,7 +69,7 @@ $siteName = 'Webshop';
 // row as it computes it), which the storefront has no business depending
 // on. Gates the currency tooltip below — see SettingTooltipTrait::
 // infoIcon()'s own $debug_mode parameter.
-$debugMode = $_ENV['YII_DEBUG'] == 'true';
+$debugMode = $_ENV['YII_DEBUG'] === 'true'; // LooseEqualityComparison
 
 // A root-relative path, not (string) $currentRoute->getUri() — confirmed
 // live that the latter is a *full* absolute URI (scheme+host+path) in

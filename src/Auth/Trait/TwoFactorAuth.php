@@ -236,7 +236,8 @@ trait TwoFactorAuth
         }
         $tfa = 'two.factor.authentication';
         return $translator->translate(
-            $this->sR->getSetting('enable_tfa_with_disabling') == '1'
+            // LooseEqualityComparison
+            $this->sR->getSetting('enable_tfa_with_disabling') === '1'
                 ? $tfa . '.attempt.failure.must.setup'
                 : $tfa . '.attempt.failure'
         );
@@ -349,7 +350,8 @@ trait TwoFactorAuth
         if ('' === $inputCode || !$totp->verify($inputCode)) {
             return null;
         }
-        if ($this->sR->getSetting('enable_tfa_with_disabling') == '1') {
+        // LooseEqualityComparison
+        if ($this->sR->getSetting('enable_tfa_with_disabling') === '1') {
             $user->setTotpSecret('');
             $user->set2FAEnabled(false);
             $userRepository->save($user);

@@ -80,7 +80,7 @@ echo H::openTag('div', $row); //1
         echo  new Option()
          ->value($value)
          ->selected(
-          $body[$kLocale] == $value
+          $body[$kLocale] === $value // LooseEqualityComparison
          )
          ->content($value);
         }

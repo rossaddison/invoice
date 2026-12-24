@@ -78,7 +78,7 @@ trait Oauth2
             $authChoice->getClient('developersandboxhmrc');
         /** @psalm-var \App\Auth\Client\DeveloperSandboxHmrc $developerSandboxHmrc */
 
-        if ($this->sR->getEnv() == 'dev') {
+        if ($this->sR->getEnv() === 'dev') { // LooseEqualityComparison
             $developerSandboxHmrc->setEnvironment('dev');
         } else {
             $developerSandboxHmrc->setEnvironment('prod');
@@ -90,34 +90,34 @@ trait Oauth2
     {
         $noGithubContinueButton =
             $this->sR->getSetting('no_github_continue_button')
-                == '1' ? true : false;
+                === '1' ? true : false; // LooseEqualityComparison
         $noGoogleContinueButton =
             $this->sR->getSetting('no_google_continue_button')
-                == '1' ? true : false;
+                === '1' ? true : false; // LooseEqualityComparison
         $noGovUkContinueButton =
             $this->sR->getSetting('no_govuk_continue_button')
-                == '1' ? true : false;
+                === '1' ? true : false; // LooseEqualityComparison
         $noFacebookContinueButton =
             $this->sR->getSetting('no_facebook_continue_button')
-                == '1' ? true : false;
+                === '1' ? true : false; // LooseEqualityComparison
         $noLinkedInContinueButton =
             $this->sR->getSetting('no_linkedin_continue_button')
-                == '1' ? true : false;
+                === '1' ? true : false; // LooseEqualityComparison
         $noMicrosoftOnlineContinueButton =
             $this->sR->getSetting('no_microsoftonline_continue_button')
-                == '1' ? true : false;
+                === '1' ? true : false; // LooseEqualityComparison
         $noOidcContinueButton =
             $this->sR->getSetting('no_openidconnect_continue_button')
-                == '1' ? true : false;
+                === '1' ? true : false; // LooseEqualityComparison
         $noVKontakteContinueButton =
             $this->sR->getSetting('no_vkontakte_continue_button')
-                == '1' ? true : false;
+                === '1' ? true : false; // LooseEqualityComparison
         $noXContinueButton =
             $this->sR->getSetting('no_x_continue_button')
-                == '1' ? true : false;
+                === '1' ? true : false; // LooseEqualityComparison
         $noYandexContinueButton =
             $this->sR->getSetting('no_yandex_continue_button')
-                == '1' ? true : false;
+                === '1' ? true : false; // LooseEqualityComparison
         return [
             'facebook' => [
                 'noflag' => $noFacebookContinueButton,

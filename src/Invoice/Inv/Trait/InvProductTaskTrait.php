@@ -29,7 +29,7 @@ trait InvProductTaskTrait
      * @param int $product_id
      * @param string $from_date
      * @param string $to_date
-     * @return EntityReader
+     * @return EntityReader<array-key, array|object>
      */
     public function repoProductWithInvItemsFromToDate(
         int $product_id,
@@ -67,11 +67,9 @@ trait InvProductTaskTrait
          */
         foreach ($invoices as $invoice) {
             $items = $invoice->getItems();
-            /**
-             * @var InvItem $item
-             */
             foreach ($items as $item) {
-                if ($item->getProductId() == $product_id) {
+                // LooseEqualityComparison
+                if ($item->getProductId() === $product_id) {
                     $inv_item_amount = $iiaR->repoInvItemAmountquery($item->reqId());
                     if (null !== $inv_item_amount) {
                         $sum += ($inv_item_amount->getSubtotal() ?? 0.00);
@@ -106,11 +104,9 @@ trait InvProductTaskTrait
          */
         foreach ($invoices as $invoice) {
             $items = $invoice->getItems();
-            /**
-             * @var InvItem $item
-             */
             foreach ($items as $item) {
-                if ($item->getProductId() == $product_id) {
+                // LooseEqualityComparison
+                if ($item->getProductId() === $product_id) {
                     $inv_item_amount =
                             $iiaR->repoInvItemAmountquery($item->reqId());
                     if (null !== $inv_item_amount) {
@@ -145,11 +141,9 @@ trait InvProductTaskTrait
          */
         foreach ($invoices as $invoice) {
             $items = $invoice->getItems();
-            /**
-             * @var InvItem $item
-             */
             foreach ($items as $item) {
-                if ($item->getProductId() == $product_id) {
+                // LooseEqualityComparison
+                if ($item->getProductId() === $product_id) {
                     $inv_item_amount =
                         $iiaR->repoInvItemAmountquery($item->reqId());
                     if (null !== $inv_item_amount) {
@@ -179,7 +173,7 @@ trait InvProductTaskTrait
      * @param int $task_id
      * @param string $from_date
      * @param string $to_date
-     * @return EntityReader
+     * @return EntityReader<array-key, array|object>
      */
     public function repoTaskWithInvItemsFromToDate(
         int $task_id,
@@ -216,11 +210,9 @@ trait InvProductTaskTrait
          */
         foreach ($invoices as $invoice) {
             $items = $invoice->getItems();
-            /**
-             * @var InvItem $item
-             */
             foreach ($items as $item) {
-                if ($item->getTaskId() == (string) $task_id) {
+                // LooseEqualityComparison
+                if ((string) $item->getTaskId() === (string) $task_id) {
                     $inv_item_amount = $iiaR->repoInvItemAmountquery($item->reqId());
                     if (null !== $inv_item_amount) {
                         $sum += ($inv_item_amount->getSubtotal() ?? 0.00);
@@ -251,11 +243,9 @@ trait InvProductTaskTrait
          */
         foreach ($invoices as $invoice) {
             $items = $invoice->getItems();
-            /**
-             * @var InvItem $item
-             */
             foreach ($items as $item) {
-                if ($item->getTaskId() == (string) $task_id) {
+                // LooseEqualityComparison
+                if ((string) $item->getTaskId() === (string) $task_id) {
                     $inv_item_amount = $iiaR->repoInvItemAmountquery($item->reqId());
                     if (null !== $inv_item_amount) {
                         $sum += ($inv_item_amount->getTaxTotal() ?? 0.00);
@@ -288,11 +278,9 @@ trait InvProductTaskTrait
          */
         foreach ($invoices as $invoice) {
             $items = $invoice->getItems();
-            /**
-             * @var InvItem $item
-             */
             foreach ($items as $item) {
-                if ($item->getTaskId() == (string) $task_id) {
+                // LooseEqualityComparison
+                if ((string) $item->getTaskId() === (string) $task_id) {
                     $inv_item_amount = $iiaR->repoInvItemAmountquery($item->reqId());
                     if (null !== $inv_item_amount) {
                         $sum += ($inv_item_amount->getTotal() ?? 0.00);

@@ -25,7 +25,7 @@ class ClientHelper
 
             return match(true) {
                 $ls > 0              => $ns,
-                $ls == 0 && $ln > 0  => $trimmedName,
+                $ls === 0 && $ln > 0  => $trimmedName, // LooseEqualityComparison
                 default              => '',
             };
         }
@@ -78,11 +78,11 @@ class ClientHelper
     }
     public function formatGender(int $gender, Translator $t): string
     {
-        if ($gender == 0) {
+        if ($gender === 0) { // LooseEqualityComparison
             return $t->translate('gender.male');
         }
 
-        if ($gender == 1) {
+        if ($gender === 1) { // LooseEqualityComparison
             return $t->translate('gender.female');
         }
 

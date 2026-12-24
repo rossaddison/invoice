@@ -83,7 +83,7 @@ foreach ($orm_schema->getColumns() as $column) {
      * Related logic: see #[Column(type: 'integer(11)', nullable: true)]
      * Related logic: see private ?int $family_id = null;
      */
-    if (substr($column->getName(), -3) <> '_id') {
+    if (substr($column->getName(), -3) !== '_id') { // LooseEqualityComparison
         /**
          * Related logic: see src/Invoice/Entity/Client
          * Related logic: see #[Column(type: 'bool', default: false)]
@@ -122,14 +122,16 @@ foreach ($orm_schema->getColumns() as $column) {
          * Related logic: see #[Column(type: 'longText', nullable:false)]
          * Related logic: see private string $note =  '';
          */
-        if (($column->getType() === 'string') && ($column->getAbstractType() <> 'date')) {
+        // LooseEqualityComparison
+        if (($column->getType() === 'string') && ($column->getAbstractType() !== 'date')) {
             echo '    <?php ReadOnlyField::render(' . "\n";
             echo '        $translator->translate(\'' . $column->getName() . '\'),' . "\n";
             echo '        $form->get' . $toPascalCase($column->getName()) . '(),' . "\n";
             echo '    ); ?>' . "\n";
         }
 
-        if (($column->getType() === 'int') && ($column->getAbstractType() <> 'date') && ($column->getAbstractType() <> 'primary')) {
+        // LooseEqualityComparison
+        if (($column->getType() === 'int') && ($column->getAbstractType() !== 'date') && ($column->getAbstractType() !== 'primary')) {
             echo '    <?php ReadOnlyField::render(' . "\n";
             echo '        $translator->translate(\'' . $column->getName() . '\'),' . "\n";
             echo '        $form->get' . $toPascalCase($column->getName()) . '() !== null ? (string) $form->get' . $toPascalCase($column->getName()) . '() : \'\',' . "\n";

@@ -259,7 +259,7 @@ final readonly class LayoutViewInjection implements LayoutParametersInjectionInt
          * @var Company $company
          */
         foreach ($companies as $company) {
-            if ($company->getCurrent() == '1') {
+            if ($company->getCurrent() === 1) { // LooseEqualityComparison
                 $data['brandLabel'] = $company->getName() ?? '';
                 $data['companyWeb'] = $company->getWeb() ?? '';
                 $data['companySlack'] = $company->getSlack() ?? '';
@@ -336,13 +336,15 @@ final readonly class LayoutViewInjection implements LayoutParametersInjectionInt
             'bootstrap5OffcanvasPlacement' =>
                 $s->getSetting('bootstrap5_offcanvas_placement') ?: 'top',
             'bootstrap5OffcanvasEnable' =>
-                $s->getSetting('bootstrap5_offcanvas_enable') == '1',
+                // LooseEqualityComparison
+                $s->getSetting('bootstrap5_offcanvas_enable') === '1',
             'bootstrap5LayoutInvoiceNavbarFont' =>
                 $s->getSetting('bootstrap5_layout_invoice_navbar_font') ?: 'Arial',
             'bootstrap5LayoutInvoiceNavbarFontSize' =>
                 $s->getSetting('bootstrap5_layout_invoice_navbar_font_size') ?: '10',
             'bootstrap5LayoutInvoiceNavbarSticky' =>
-                $s->getSetting('bootstrap5_layout_invoice_navbar_sticky') == '1',
+                // LooseEqualityComparison
+                $s->getSetting('bootstrap5_layout_invoice_navbar_sticky') === '1',
             'bootstrap5LayoutGuestNavbarFont' =>
                 $s->getSetting('bootstrap5_layout_guest_navbar_font') ?: 'Arial',
             'bootstrap5LayoutGuestNavbarFontSize' =>
@@ -352,11 +354,14 @@ final readonly class LayoutViewInjection implements LayoutParametersInjectionInt
             'bootstrap5LayoutMainNavbarFontSize' =>
                 $s->getSetting('bootstrap5_layout_main_navbar_font_size') ?: '10',
             'appCdnNotNodeModule' =>
-                $s->getSetting('app_cdn_not_node_module') == '1',
+                // LooseEqualityComparison
+                $s->getSetting('app_cdn_not_node_module') === '1',
             'invCdnNotNodeModule' =>
-                $s->getSetting('inv_cdn_not_node_module') == '1',
+                // LooseEqualityComparison
+                $s->getSetting('inv_cdn_not_node_module') === '1',
             'bootstrap5CdnNotNodeModule' =>
-                $s->getSetting('bootstrap5_cdn_not_node_module') == '1',
+                // LooseEqualityComparison
+                $s->getSetting('bootstrap5_cdn_not_node_module') === '1',
             'bootstrap5FormFontSize' =>
                 (int) ($s->getSetting('bootstrap5_form_font_size') ?: 16),
             'bootstrap5FormInputHeight' =>
@@ -364,35 +369,48 @@ final readonly class LayoutViewInjection implements LayoutParametersInjectionInt
             'bootstrap5SliderThickness' =>
                 max(20, min(48, (int) ($s->getSetting('bootstrap5_slider_thickness') ?: 32))),
             'stopSigningUp' =>
-                $s->getSetting('stop_signing_up') == '1',
+                $s->getSetting('stop_signing_up') === '1', // LooseEqualityComparison
             'stopLoggingIn' =>
-                $s->getSetting('stop_logging_in') == '1',
+                $s->getSetting('stop_logging_in') === '1', // LooseEqualityComparison
             'stopHomecareSigningUp' =>
-                $s->getSetting('stop_homecare_signing_up') == '1',
+                // LooseEqualityComparison
+                $s->getSetting('stop_homecare_signing_up') === '1',
             'noFrontPageAbout' =>
-                $s->getSetting('no_front_about_page') == '1',
+                // LooseEqualityComparison
+                $s->getSetting('no_front_about_page') === '1',
             'noFrontPageGallery' =>
-                $s->getSetting('no_front_gallery_page') == '1',
+                // LooseEqualityComparison
+                $s->getSetting('no_front_gallery_page') === '1',
             'noFrontPageAccreditations' =>
-                $s->getSetting('no_front_accreditations_page') == '1',
+                // LooseEqualityComparison
+                $s->getSetting('no_front_accreditations_page') === '1',
             'noFrontPageTeam' =>
-                $s->getSetting('no_front_team_page') == '1',
+                // LooseEqualityComparison
+                $s->getSetting('no_front_team_page') === '1',
             'noFrontPagePricing' =>
-                $s->getSetting('no_front_pricing_page') == '1',
+                // LooseEqualityComparison
+                $s->getSetting('no_front_pricing_page') === '1',
             'noFrontPageTestimonial' =>
-                $s->getSetting('no_front_testimonial_page') == '1',
+                // LooseEqualityComparison
+                $s->getSetting('no_front_testimonial_page') === '1',
             'noFrontPagePrivacyPolicy' =>
-                $s->getSetting('no_front_privacy_policy_page') == '1',
+                // LooseEqualityComparison
+                $s->getSetting('no_front_privacy_policy_page') === '1',
             'noFrontPageTermsOfService' =>
-                $s->getSetting('no_front_terms_of_service_page') == '1',
+                // LooseEqualityComparison
+                $s->getSetting('no_front_terms_of_service_page') === '1',
             'noFrontPageContactUs' =>
-                $s->getSetting('no_front_contact_us_page') == '1',
+                // LooseEqualityComparison
+                $s->getSetting('no_front_contact_us_page') === '1',
             'noFrontPageGatewayStatus' =>
-                $s->getSetting('no_front_gateway_status_page') == '1',
+                // LooseEqualityComparison
+                $s->getSetting('no_front_gateway_status_page') === '1',
             'noFrontPagePeppolStatus' =>
-                $s->getSetting('no_front_peppol_status_page') == '1',
+                // LooseEqualityComparison
+                $s->getSetting('no_front_peppol_status_page') === '1',
             'noFrontPageWebshop' =>
-                $s->getSetting('no_front_webshop_page') == '1',
+                // LooseEqualityComparison
+                $s->getSetting('no_front_webshop_page') === '1',
         ];
         // Deliberately assigned outside the array literal above, not as
         // one more 'key' => $s->getSetting(...) == '1', entry -- see
@@ -437,7 +455,8 @@ final readonly class LayoutViewInjection implements LayoutParametersInjectionInt
      */
     private function noFrontPageFlag(string $settingKey): bool
     {
-        return $this->settingRepository->getSetting($settingKey) == '1';
+        // LooseEqualityComparison
+        return $this->settingRepository->getSetting($settingKey) === '1';
     }
 
     /** @return array<string, mixed> */
@@ -462,8 +481,9 @@ final readonly class LayoutViewInjection implements LayoutParametersInjectionInt
          * Related logic: see .env.php $_ENV['YII_DEBUG'] and $_ENV['BUILD_DATABASE'] in root folder
          * Related logic: see {root} autoload.php
          */
-        $debugMode = $_ENV['YII_DEBUG'] == 'true';
-        $buildDatabase = $_ENV['BUILD_DATABASE'] == 'true';
+        $debugMode = $_ENV['YII_DEBUG'] === 'true'; // LooseEqualityComparison
+        // LooseEqualityComparison
+        $buildDatabase = $_ENV['BUILD_DATABASE'] === 'true';
         $this->settingRepository->debugMode($debugMode);
 
         $status = '';

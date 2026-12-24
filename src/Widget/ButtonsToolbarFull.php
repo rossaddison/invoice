@@ -200,7 +200,7 @@ final readonly class ButtonsToolbarFull
         if ($invEdit
             && $vat === '0'
             // Only allow adding if the invoice is in draft mode
-            && $inv->reqStatusId() == 1) {
+            && $inv->reqStatusId() === 1) { // LooseEqualityComparison
             $buttons[] = $this->createModalButton(
                 'add-tax',
                 '#add-inv-tax',
@@ -212,7 +212,7 @@ final readonly class ButtonsToolbarFull
 
         if ($invEdit
             // Only allow adding if the invoice is in draft mode
-            && $inv->reqStatusId() == 1) {
+            && $inv->reqStatusId() === 1) { // LooseEqualityComparison
             $buttons[] = $this->createModalButton(
                 'allowance-charge',
                 '#add-inv-allowance-charge',

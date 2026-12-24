@@ -126,10 +126,11 @@ $assetManager->register($appCdnNotNodeModule ? AppCdnAsset::class
 $assetManager->register($bootstrap5CdnNotNodeModule ? BsCdn::class : BsNm::class);
 $assetManager->register($invCdnNotNodeModule ? InvCdn::class : InvNm::class);
 $assetManager->register(NProgressAsset::class);
-$s->getSetting('monospace_amounts') == 1 ?
+$s->getSetting('monospace_amounts') === '1' ? // LooseEqualityComparison
     $assetManager->register(MonospaceAsset::class) : '';
 $assetManager->register(BraintreeDropInOneThirtyThreeSevenAsset::class);
-$vat = ($s->getSetting('enable_vat_registration') == '0');
+// LooseEqualityComparison
+$vat = ($s->getSetting('enable_vat_registration') === '0');
 $this->addCssFiles($assetManager->getCssFiles());
 $this->addCssStrings($assetManager->getCssStrings());
 $this->addJsFiles($assetManager->getJsFiles());
@@ -377,10 +378,12 @@ $displaySubmenu = '<span class="dropdown-item dropdown-submenu-toggle" tabindex=
     . '<div class="form-check form-switch">'
     . '<input type="checkbox" class="form-check-input" role="switch"'
     . ' id="grid-sticky-header-toggle"'
-    . ' aria-checked="' . ($s->getSetting('grid_sticky_header') == '1' ? 'true' : 'false') . '"'
+    // LooseEqualityComparison
+    . ' aria-checked="' . ($s->getSetting('grid_sticky_header') === '1' ? 'true' : 'false') . '"'
     . ' hx-get="' . Html::encode($urlGenerator->generate('setting/gridStickyHeader', ['origin' => 'inv'])) . '"'
     . ' hx-swap="none"'
-    . ($s->getSetting('grid_sticky_header') == '1' ? ' checked' : '')
+    // LooseEqualityComparison
+    . ($s->getSetting('grid_sticky_header') === '1' ? ' checked' : '')
     . '></div></div></li>'
     // Pulled out of Settings > Bootstrap5 (see
     // SettingToggleController::navbarSticky()'s own docblock) and placed
@@ -412,18 +415,22 @@ $displaySubmenu = '<span class="dropdown-item dropdown-submenu-toggle" tabindex=
     . Html::encode($t->translate('view'))
     . '</a></li>'
     . '<li><a class="dropdown-item'
-    . (($s->getSetting('install_test_data') == '1' && $s->getSetting('use_test_data') == '1') ? ' active' : '')
-    . '" ' . (($s->getSetting('install_test_data') == '1' && $s->getSetting('use_test_data') == '1') ? 'aria-current="true" ' : '')
+    // LooseEqualityComparison
+    . (($s->getSetting('install_test_data') === '1' && $s->getSetting('use_test_data') === '1') ? ' active' : '')
+    // LooseEqualityComparison
+    . '" ' . (($s->getSetting('install_test_data') === '1' && $s->getSetting('use_test_data') === '1') ? 'aria-current="true" ' : '')
     . 'href="'
     . Html::encode(
-        ($s->getSetting('install_test_data') == '1' && $s->getSetting('use_test_data') == '1')
+        // LooseEqualityComparison
+        ($s->getSetting('install_test_data') === '1' && $s->getSetting('use_test_data') === '1')
             ? $urlGenerator->generate('invoice/index')
             : $urlGenerator->generate('setting/tabIndex')
     ) . '"'
     . ' style="font-size: ' . $bootstrap5LayoutInvoiceNavbarFontSize . 'px;'
     . ' font-family: ' . Html::encode($bootstrap5LayoutInvoiceNavbarFont) . ';">'
     . Html::encode($t->translate(
-        ($s->getSetting('install_test_data') == '1' && $s->getSetting('use_test_data') == '1')
+        // LooseEqualityComparison
+        ($s->getSetting('install_test_data') === '1' && $s->getSetting('use_test_data') === '1')
             ? 'install.test.data' : 'install.test.data.goto.tab.index'
     ))
     . '</a></li>'
@@ -476,7 +483,7 @@ if ((null !== $currentPath) && !$isGuest) {
             // FAQ's
             Dropdown::widget()
             ->addTogglerCssStyle([
-                'color: cornflowerblue;',
+                'color' => 'cornflowerblue',
                 'font-size' => $bootstrap5LayoutInvoiceNavbarFontSize . 'px',
                 'font-family' => $bootstrap5LayoutInvoiceNavbarFont,
             ])
@@ -801,29 +808,33 @@ if ((null !== $currentPath) && !$isGuest) {
                 DropdownItem::text(
                     'php.ini (line 425): max_execution_time (pref 400) = '
                     . (ini_get('max_execution_time') ?: 'unknown')
-                    . ((ini_get('max_execution_time')  == 400 ?
+                    // LooseEqualityComparison
+                    . ((ini_get('max_execution_time')  === '400' ?
                     '✅' : '❌')), itemAttributes: $itemFontArray),
                 DropdownItem::text(
                     'php.ini: (line 1788): opcache.jit (pref see nothing) = '
                     . ((string) ini_get('opcache.jit') ?: 'unknown')
-                    . (((string) ini_get('opcache.jit')  == '' ?
+                    // LooseEqualityComparison
+                    . (((string) ini_get('opcache.jit')  === '' ?
                     '✅' : '❌')), itemAttributes: $itemFontArray),
                 DropdownItem::text(
                     'php.ini: (line 1791): opcache.enable (pref 1) = '
                     . ((string) ini_get('opcache.enable') ?: 'unknown')
-                    . (((string) ini_get('opcache.enable')  == 1 ?
+                    // LooseEqualityComparison
+                    . (((string) ini_get('opcache.enable')  === '1' ?
                     '✅' : '❌')), itemAttributes: $itemFontArray),
                 DropdownItem::text(
                     'php.ini (line 1794): opcache.enable_cli (pref 1) = '
                     . ((string) ini_get('opcache.enable_cli') ?: 'unknown')
-                    . (((string) ini_get('opcache.enable_cli') == 1 ?
+                    // LooseEqualityComparison
+                    . (((string) ini_get('opcache.enable_cli') === '1' ?
                     '✅' : '❌')), itemAttributes: $itemFontArray),
                 DropdownItem::text(
                     'php.ini (line 1797): opcache.memory_consumption (pref 128) = '
                     . ((string) ini_get('opcache.memory_consumption') ?:
                             'unknown')
                     . (((string) ini_get('opcache.memory_consumption')
-                            == 128 ?
+                            === '128' ? // LooseEqualityComparison
                     '✅' : '❌')), itemAttributes: $itemFontArray +
                     ['data-bs-toggle' => 'tooltip',
                             'title' =>
@@ -838,7 +849,7 @@ if ((null !== $currentPath) && !$isGuest) {
                     . ((string) ini_get('opcache.interned_strings_buffer')
                             ?: 'unknown')
                     . (((string) ini_get('opcache.interned_strings_buffer')
-                            == 16 ? '✅' : '❌')),
+                            === '16' ? '✅' : '❌')), // LooseEqualityComparison
                     itemAttributes: $itemFontArray),
                 DropdownItem::text(
                     'php.ini (line 1804): opcache.max_accelerated_files'
@@ -846,16 +857,16 @@ if ((null !== $currentPath) && !$isGuest) {
                     . ((string) ini_get('opcache.max_accelerated_files')
                     ?: 'unknown')
                     . (((string) ini_get('opcache.max_accelerated_files')
-                            == 10000 ? '✅' : '❌')),
+                            === '10000' ? '✅' : '❌')), // LooseEqualityComparison
                     itemAttributes: $itemFontArray),
                 DropdownItem::text(
                     'php.ini: (line 1818): opcache.validate_timestamps'
                     . ' (pref 0 for production'
                     . ' and 1 for development i.e. files checked on change) = '
                     . ((string) ini_get('opcache.validate_timestamps')
-                        == 1 ? '1' : 'unknown')
+                        === '1' ? '1' : 'unknown') // LooseEqualityComparison
                     . (((string) ini_get('opcache.validate_timestamps')
-                        == 1 ? '✅' : '❌')),
+                        === '1' ? '✅' : '❌')), // LooseEqualityComparison
                     itemAttributes: $itemFontArray),
                 DropdownItem::text(
                     'php.ini: (line 1822): opcache.revalidate_freq'
@@ -863,9 +874,9 @@ if ((null !== $currentPath) && !$isGuest) {
                     . ' for changes every 60 sec, development:'
                     . ' 0 immediate updates) = '
                     . ((string) ini_get('opcache.revalidate_freq')
-                            == 0 ? '0' : 'unknown')
+                            === '0' ? '0' : 'unknown') // LooseEqualityComparison
                     . (((string) ini_get('opcache.revalidate_freq')
-                            == 0 ? '✅' : '❌')),
+                            === '0' ? '✅' : '❌')), // LooseEqualityComparison
                         itemAttributes: $itemFontArray),
                 DropdownItem::divider(),
                     // https://tideways.com/profiler/blog/
@@ -886,7 +897,8 @@ if ((null !== $currentPath) && !$isGuest) {
                 DropdownItem::text(
                     'php.ini (line 451): memory_limit (pref 1024 M) = '
                     . (ini_get('memory_limit') ?: 'unknown')
-                    . ((ini_get('memory_limit') == '1024M' ? '✅' : '❌')),
+                    // LooseEqualityComparison
+                    . ((ini_get('memory_limit') === '1024M' ? '✅' : '❌')),
                     itemAttributes: $itemFontArray),
                 DropdownItem::divider(),
                 DropdownItem::text(

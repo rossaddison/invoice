@@ -36,7 +36,8 @@ use Yiisoft\Yii\DataView\GridView\Column\DataColumn;
  * @var string $modal_create_client
  */
 
-echo $s->getSetting('disable_flash_messages') == '0' ? $alert : '';
+// LooseEqualityComparison
+echo $s->getSetting('disable_flash_messages') === '0' ? $alert : '';
 
 $columns = [
     new DataColumn(
@@ -209,17 +210,20 @@ $toolbarString
             $gridComponents->toolbarReset($urlGenerator)
             .  new A()
             ->href($urlGenerator->generate('client/index', ['page' => 1, 'active' => 2]))
-            ->addClass('btn ' . ($active == 2 ? 'btn-primary' : 'btn-info'))
+            // LooseEqualityComparison
+            ->addClass('btn ' . ($active === '2' ? 'btn-primary' : 'btn-info'))
             ->content($translator->translate('all'))
             ->render()
             .  new A()
             ->href($urlGenerator->generate('client/index', ['page' => 1, 'active' => 1]))
-            ->addClass('btn ' . ($active == 1 ? 'btn-primary' : 'btn-info'))
+            // LooseEqualityComparison
+            ->addClass('btn ' . ($active === '1' ? 'btn-primary' : 'btn-info'))
             ->content($translator->translate('active'))
             ->render()
             .  new A()
             ->href($urlGenerator->generate('client/index', ['page' => 1, 'active' => 0]))
-            ->addClass('btn ' . ($active == 0 ? 'btn-primary' : 'btn-info'))
+            // LooseEqualityComparison
+            ->addClass('btn ' . ($active === '0' ? 'btn-primary' : 'btn-info'))
             ->content($translator->translate('inactive'))
             ->render(),
         )

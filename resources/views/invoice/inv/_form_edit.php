@@ -19,8 +19,8 @@ use Yiisoft\Html\Tag\Form;
  * @var Yiisoft\Router\UrlGeneratorInterface $urlGenerator
  * @var array $customFields
  * @var array $customValues
- * @var array $editInputAttributesPaymentMethod
- * @var array $editInputAttributesUrlKey
+ * @var array<string, mixed> $editInputAttributesPaymentMethod
+ * @var array<string, mixed> $editInputAttributesUrlKey
  * @var array $invCustomValues
  * @var array $invs
  * @var array $users
@@ -49,7 +49,8 @@ use Yiisoft\Html\Tag\Form;
  * @psalm-var array<array-key, array<array-key, string>|string> $optionsData['postalAddress']
  */
 
-$vat = $s->getSetting('enable_vat_registration') == '1' ? true : false;
+// LooseEqualityComparison
+$vat = $s->getSetting('enable_vat_registration') === '1' ? true : false;
 if ($vat) {
     echo $noteOnTaxPoint;
 }
@@ -133,7 +134,7 @@ if ($vat) {
             ->hint($translator->translate('hint.this.field.is.not.required'));
                                 ?>
                                 <?= Html::closeTag('div'); ?>
-                                <?php if (null !== $form->delivery_location_id && $form->delivery_location_id <> '0') { ?>
+                                <?php if (null !== $form->delivery_location_id && $form->delivery_location_id !== 0) { ?>
 
                                     <span class="btn btn-sm btn-outline-secondary mt-1">
                                     <a href="<?= $urlGenerator->generate(
@@ -208,7 +209,7 @@ if ($vat) {
                 ->hint($translator->translate('hint.this.field.is.not.required'));
                             ?>
                                 <?= Html::closeTag('div'); ?>
-                                <?php if (null !== $form->postal_address_id && $form->postal_address_id <> '0') { ?>
+                                <?php if (null !== $form->postal_address_id && $form->postal_address_id !== 0) { ?>
                                     <span class="btn btn-sm btn-outline-secondary mt-1">
                                     <a href="<?= $urlGenerator->generate(
                                         'postaladdress/edit',

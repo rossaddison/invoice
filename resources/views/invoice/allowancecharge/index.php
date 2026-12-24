@@ -97,13 +97,13 @@ $columns = [
             $base = $model->getBaseAmount();
 
             // R041: percentage present but no base → warn
-            if ($m > 0 && $base == 0) {
+            if ($m > 0 && $base === 0) { // LooseEqualityComparison
                 return ($m === 100 ? '100 % (= Base)' : $m . ' %')
                     . ' <span class="badge bg-danger" title="R041: base amount required">R041</span>';
             }
             // R042: base present but no percentage → warn (shown in Base Amount column,
             // but also flag here for visibility)
-            if ($m == 0 && $base > 0) {
+            if ($m === 0 && $base > 0) { // LooseEqualityComparison
                 return '— Fixed <span class="badge bg-danger" title="R042: percentage required">R042</span>';
             }
             if ($m === 0)   { return '— Fixed'; }
@@ -169,7 +169,8 @@ $columns = [
     ),
 ];
 
-echo $s->getSetting('disable_flash_messages') == '0' ? $alert : '';
+// LooseEqualityComparison
+echo $s->getSetting('disable_flash_messages') === '0' ? $alert : '';
 
 $gridSummary = $s->gridSummary(
     $paginator,

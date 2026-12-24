@@ -102,7 +102,6 @@ final class OpenBankingPaymentService
             return ['success' => false, 'data' => []];
         }
         $activeCompanyPrivate = null;
-        /** @var CompanyPrivate $companyPrivate */
         foreach ($company->getCompanyPrivates() as $companyPrivate) {
             if ($companyPrivate->isActiveToday()) {
                 $activeCompanyPrivate = $companyPrivate;
@@ -127,7 +126,7 @@ final class OpenBankingPaymentService
             ]);
             $tokenData = (array) json_decode($tokenResponse->getBody()->getContents(), true);
             $accessToken = (string) ($tokenData['access_token'] ?? '');
-            if (strlen($accessToken) == 0) {
+            if (strlen($accessToken) === 0) { // LooseEqualityComparison
                 throw new OpenBankingPaymentException('Unable to fetch access token');
             }
             // Step 2: Create payment request

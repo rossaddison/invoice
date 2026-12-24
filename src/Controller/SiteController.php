@@ -94,7 +94,7 @@ final class SiteController
         sR $sR,
         WebControllerService $webService,
     ): Response {
-        if ($sR->getSetting($settingKey) == '1') {
+        if ($sR->getSetting($settingKey) === '1') { // LooseEqualityComparison
             return $webService->getNotFoundResponse();
         }
         return $this->webViewRenderer->render($view);
@@ -208,7 +208,8 @@ final class SiteController
         WebControllerService $webService,
         GatewayStatusFilter $filter,
     ): Response {
-        if ($sR->getSetting('no_front_gateway_status_page') == '1') {
+        // LooseEqualityComparison
+        if ($sR->getSetting('no_front_gateway_status_page') === '1') {
             return $webService->getNotFoundResponse();
         }
 
@@ -309,7 +310,8 @@ final class SiteController
         sR $sR,
         WebControllerService $webService,
     ): Response {
-        if ($sR->getSetting('no_front_peppol_status_page') == '1') {
+        // LooseEqualityComparison
+        if ($sR->getSetting('no_front_peppol_status_page') === '1') {
             return $webService->getNotFoundResponse();
         }
 
@@ -336,7 +338,8 @@ final class SiteController
      */
     public function hmrcApiStatus(sR $sR, WebControllerService $webService): Response
     {
-        if ($sR->getSetting('no_front_hmrc_api_status_page') == '1') {
+        // LooseEqualityComparison
+        if ($sR->getSetting('no_front_hmrc_api_status_page') === '1') {
             return $webService->getNotFoundResponse();
         }
 

@@ -43,7 +43,8 @@ final readonly class QuotePdfService
             return '';
         }
         $quoteCustomValues = $this->customValues($quoteId);
-        if ($this->s->getSetting('mark_quotes_sent_pdf') == 1) {
+        // LooseEqualityComparison
+        if ($this->s->getSetting('mark_quotes_sent_pdf') === '1') {
             $this->markSentIfApplicable($quoteId);
             $this->s->quoteMarkSent($quoteId, $this->coreDeps->qR);
         }
@@ -177,7 +178,7 @@ final readonly class QuotePdfService
             'quote_amount' => $quoteAmount,
             'cldr' => array_search(
                 $this->printLanguage($quote),
-                $this->s->localeLanguageArray(),
+                $this->s->localeLanguageArray(), true
             ),
         ];
         return $this->webViewRenderer->renderPartialAsString(
@@ -244,7 +245,8 @@ final readonly class QuotePdfService
 
     private function generateNumber(int $groupId): mixed
     {
-        if ($this->s->getSetting('generate_quote_number_for_draft') == '0') {
+        // LooseEqualityComparison
+        if ($this->s->getSetting('generate_quote_number_for_draft') === '0') {
             return $this->coreDeps->qR->getQuoteNumber($groupId, $this->coreDeps->gR);
         }
         return '';

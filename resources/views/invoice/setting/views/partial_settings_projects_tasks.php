@@ -45,7 +45,7 @@ echo H::openTag('div', ['class' => 'row']); //1
         echo  new Option()
          ->value($value)
          ->selected(
-          $value == ($body[$pe] ?? '0')
+          $value === ($body[$pe] ?? '0') // LooseEqualityComparison
          )
          ->content($label);
         }

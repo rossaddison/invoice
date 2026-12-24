@@ -272,7 +272,8 @@ final class AuthController
                 'sessionExpired' => SessionExpiredNotice::isRequested($request->getQueryParams()),
                 'openBankChoice' => $openBankChoice,
                 'noOpenBankingContinueButton' =>
-                $this->sR->getSetting('no_openbanking_continue_button') == '1',
+                // LooseEqualityComparison
+                $this->sR->getSetting('no_openbanking_continue_button') === '1',
                 'openBankingAuthUrl' => $openBankingAuthUrl,
                 //Fade-out CSS for TFA badge
                 'styleTagFadeOut' =>  new Style()->content(
@@ -423,8 +424,10 @@ final class AuthController
         $userId = $identity instanceof Identity ? $identity->getUserId() : null;
         // if enable_tfa_with_disabling setting has changed during login of admin
         // make sure this is reflected in the user setting.
-        if ($this->sR->getSetting('enable_tfa_with_disabling') == '1'
-                && $this->sR->getSetting('enable_tfa') == '1') {
+        // LooseEqualityComparison
+        if ($this->sR->getSetting('enable_tfa_with_disabling') === '1'
+                // LooseEqualityComparison
+                && $this->sR->getSetting('enable_tfa') === '1') {
             $this->clearTfaOnLogout(null !== $userId ? (string) $userId : null, $uR, $uiR);
             $this->session->remove('verified_2fa_user_id');
         }
@@ -565,7 +568,8 @@ final class AuthController
         // 2FA is mandatory for admins regardless of the global enable_tfa setting: an admin without
         // TOTP set up is routed into setup by handleTfaPath(), same as any other 2FA-required user.
         $goesThroughTfa = ($userInv->getActive() || $isAdmin)
-            && ($this->sR->getSetting('enable_tfa') == '1' || $isAdmin);
+            // LooseEqualityComparison
+            && ($this->sR->getSetting('enable_tfa') === '1' || $isAdmin);
         return $goesThroughTfa
             ? $this->handleTfaPath($userIdString, $user, $loginForm)
             : $this->handleNonTfaPath($userIdString, $userInv, $cookieLogin, $loginForm, $tR);

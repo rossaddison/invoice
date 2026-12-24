@@ -34,7 +34,8 @@ use Yiisoft\Yii\DataView\YiiRouter\UrlCreator;
  * @psalm-var positive-int $page
  */
 
-echo $s->getSetting('disable_flash_messages') == '0' ? $alert : '';
+// LooseEqualityComparison
+echo $s->getSetting('disable_flash_messages') === '0' ? $alert : '';
 
 $toolbarReset =
     new A()
@@ -57,7 +58,8 @@ echo new Div();
         new DataColumn(
             'active',
             header: $translator->translate('active'),
-            content: static fn (Qa $model) => Html::encode($model->getActive() == '1' ?
+            // LooseEqualityComparison
+            content: static fn (Qa $model) => Html::encode($model->getActive() === 1 ?
                         ($translator->translate('active')
                             . ' '
                             . '✔️') : 

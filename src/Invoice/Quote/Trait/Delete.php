@@ -33,8 +33,8 @@ trait Delete
             $quote = $this->quote($id, $quoteRepo);
             // Quotes cannot be deleted if either a corresponding Sales Order
             // or Invoice is derived from it
-            if ($quote && (($quote->getSoId() == 0)
-                    && ($quote->getInvId() == 0))) {
+            if ($quote && (($quote->getSoId() === 0) // LooseEqualityComparison
+                    && ($quote->getInvId() === 0))) { // LooseEqualityComparison
                 $this->quote_service
                      ->deleteQuote($quote);
                 $this->flashMessage('success', $this->translator->translate(

@@ -43,7 +43,8 @@ final class WebshopAvailabilityMiddleware implements MiddlewareInterface
         ServerRequestInterface $request,
         RequestHandlerInterface $handler,
     ): ResponseInterface {
-        if ($this->settingRepository->getSetting('no_front_webshop_page') == '1') {
+        // LooseEqualityComparison
+        if ($this->settingRepository->getSetting('no_front_webshop_page') === '1') {
             return $this->webService->getNotFoundResponse();
         }
 

@@ -119,7 +119,7 @@ final readonly class QuoteService
     {
         if ($model->hasIdentity()
             && 0 === strlen($model->getNumber() ?? '')
-            && 1 == $array['status_id']) {
+            && 1 === $array['status_id']) { // LooseEqualityComparison
             $model->setNumber((string) $gR->generateNumber((int) $array['group_id'], true));
         }
     }

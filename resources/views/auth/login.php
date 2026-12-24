@@ -27,7 +27,6 @@ use Yiisoft\Yii\AuthClient\Widget\AuthChoice;
  * @var bool                                        $sessionExpired
  */
 
-$styleTagFadeOut;
 
 $turnstileSiteKey = $s->getSetting('turnstile_site_key');
 if ($turnstileSiteKey !== '') {
@@ -75,7 +74,7 @@ echo H::openTag('div', ['class' => (string) $class[1]]);
      */
     foreach ($idpList as $provider => $info) {
         $noContinueButton = $info['noflag'];
-        if ($noContinueButton == false) {
+        if ($noContinueButton === false) { // LooseEqualityComparison
             echo '<br><br>';
             echo $authChoice->authRoutedButtons(
                 'auth/authclient',
@@ -95,7 +94,7 @@ echo H::openTag('div', ['class' => (string) $class[1]]);
     }
 
     echo H::closeTag('div');
-    if (($s->getSetting('enable_tfa') == '1')) {
+    if (($s->getSetting('enable_tfa') === '1')) { // LooseEqualityComparison
       echo H::openTag('div', [
           'id' => 'tfa-badge', 'class' => (string) $class[8]]);
         echo  new Span()
@@ -104,7 +103,8 @@ echo H::openTag('div', ['class' => (string) $class[1]]);
                  'style' => 'white-space:normal;word-break:break-word;'
                 . 'max-width:100%;display:inline-block;',
                  'data-bs-toggle' => 'tooltip',
-                 'title' => $s->getSetting('enable_tfa_with_disabling') == '1'
+                 // LooseEqualityComparison
+                 'title' => $s->getSetting('enable_tfa_with_disabling') === '1'
                 ? $translator->translate($tfaEnabled . '.with.disabling')
                 : $translator->translate($tfaEnabled . '.without.disabling'
              )])

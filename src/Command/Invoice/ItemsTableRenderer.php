@@ -186,7 +186,8 @@ final class ItemsTableRenderer
     ): array {
         $quantity = $invItem->getQuantity() ?? 0;
         $price = $invItem->getPrice() ?? 0;
-        $percentage = $invItem->reqTaxRateId() == '1' ? 15 : 20;
+        // LooseEqualityComparison
+        $percentage = $invItem->reqTaxRateId() === 1 ? 15 : 20;
         $subTotal = $quantity * $price;
         $discount = 1;
         $netDiscount = ($quantity * ($price - $discount));
@@ -196,7 +197,8 @@ final class ItemsTableRenderer
 
         $hasAllowancesOrCharges = false;
         foreach ($this->invItemAllowanceCharges as $invItemAllowanceCharge) {
-            if ($invItemAllowanceCharge->reqInvItemId() == $itemId) {
+            // LooseEqualityComparison
+            if ($invItemAllowanceCharge->reqInvItemId() === $itemId) {
                 $hasAllowancesOrCharges = true;
                 break;
             }
@@ -267,7 +269,8 @@ final class ItemsTableRenderer
         $itemChargeTax       = 0.0;
 
         foreach ($this->invItemAllowanceCharges as $invItemAllowanceCharge) {
-            if ($invItemAllowanceCharge->reqInvItemId() != $itemId) {
+            // LooseEqualityComparison
+            if ($invItemAllowanceCharge->reqInvItemId() !== $itemId) {
                 continue;
             }
             $allowanceChargeId = $invItemAllowanceCharge->reqAllowanceChargeId();

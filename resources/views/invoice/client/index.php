@@ -40,7 +40,8 @@ use Yiisoft\Yii\DataView\GridView\Column\DataColumn;
  * @psalm-var array<array-key, array<array-key, string>|string> $optionsDataClientSurnameDropdownFilter
  */
 
-echo $s->getSetting('disable_flash_messages') == '0' ? $alert : '';
+// LooseEqualityComparison
+echo $s->getSetting('disable_flash_messages') === '0' ? $alert : '';
 
 $allVisible =  new A()
         ->addAttributes(['type' => 'reset', 'data-bs-toggle' => 'tooltip',
@@ -336,19 +337,22 @@ $toolbarString
             .  new A()
             ->href($urlGenerator->generate('client/index',
                     ['page' => 1, 'active' => 2]))
-            ->addClass('btn ' . ($active == 2 ? 'btn-primary' : 'btn-info'))
+            // LooseEqualityComparison
+            ->addClass('btn ' . ($active === 2 ? 'btn-primary' : 'btn-info'))
             ->content($translator->translate('all'))
             ->render()
             .  new A()
             ->href($urlGenerator->generate('client/index',
                     ['page' => 1, 'active' => 1]))
-            ->addClass('btn ' . ($active == 1 ? 'btn-primary' : 'btn-info'))
+            // LooseEqualityComparison
+            ->addClass('btn ' . ($active === 1 ? 'btn-primary' : 'btn-info'))
             ->content($translator->translate('active'))
             ->render()
             .  new A()
             ->href($urlGenerator->generate('client/index',
                     ['page' => 1, 'active' => 0]))
-            ->addClass('btn ' . ($active == 0 ? 'btn-primary' : 'btn-info'))
+            // LooseEqualityComparison
+            ->addClass('btn ' . ($active === 0 ? 'btn-primary' : 'btn-info'))
             ->content($translator->translate('inactive'))
             ->render()
             .  new A()

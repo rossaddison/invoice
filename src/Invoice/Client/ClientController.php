@@ -596,7 +596,8 @@ final class ClientController extends BaseController
                 $this->optionsDataClientSurnameDropdownFilter($d->cR),
             'urlCreator' => $urlCreator,
             'visible' =>
-                $this->sR->getSetting('columns_all_visible') == '0' ? false : true,
+                // LooseEqualityComparison
+                $this->sR->getSetting('columns_all_visible') === '0' ? false : true,
         ];
         return $this->webViewRenderer->render('index', $parameters);
     }

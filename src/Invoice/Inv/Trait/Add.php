@@ -95,7 +95,8 @@ trait Add
                 $form->getValidationResult()->getErrorMessagesIndexedByProperty();
         } // POST
         // show the form without a modal when using the main menu
-        if (($origin == 'main') || ($origin == 'dashboard')) {
+        // LooseEqualityComparison
+        if (($origin === 'main') || ($origin === 'dashboard')) {
             // update the errors array with latest errors
             $bootstrap5ModalInv->renderPartialLayoutWithFormAsString(
                 $origin,
@@ -109,7 +110,7 @@ trait Add
             return $this->webViewRenderer->render('modal_add_inv_form', $parameters);
         }
         // show the form inside a modal when engaging with a view (inv or client origin)
-        $type = ($origin == 'inv') ? 'inv' : 'client';
+        $type = ($origin === 'inv') ? 'inv' : 'client'; // LooseEqualityComparison
         // WCAG 2.4.6/4.1.2: modal_layout.php now renders $title (see its
         // own @var docblock) -- this second, outer render of modal_layout
         // (wrapping the already-complete modal_layout HTML string that

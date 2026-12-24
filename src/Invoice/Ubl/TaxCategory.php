@@ -43,7 +43,7 @@ class TaxCategory implements XmlSerializable
         return match (true) {
             $this->percent >= 21 => 'S',
             $this->percent >= 6  => 'AA',
-            $this->percent == 0  => 'Z',
+            $this->percent === 0.0 => 'Z', // LooseEqualityComparison
             default              => null,
         };
     }

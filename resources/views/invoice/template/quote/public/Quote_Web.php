@@ -84,7 +84,7 @@ echo H::openTag('html', ['lang' => $translator->translate('cldr')]); //0
       echo $quote->getNumber();
      echo H::closeTag('h2'); //5
      echo H::openTag('div', $btnGroup); //5
-      if (in_array($quote->reqStatusId(), [2, 3, 5]) && $quote->getSoId() === 0) :
+      if (in_array($quote->reqStatusId(), [2, 3, 5], true) && $quote->getSoId() === 0) :
        echo $modal_purchase_order_number;
        echo H::openTag('a', ['href' => '#purchase-order-number', 'data-bs-toggle' => 'modal', 'class' => 'btn btn-warning']); //6
         echo H::tag('i', '', ['class' => 'bi bi-check-lg']);
@@ -194,7 +194,8 @@ echo H::openTag('html', ['lang' => $translator->translate('cldr')]); //0
        echo H::openTag('table', $tableCondensed); //7
         echo H::openTag('tbody'); //8
          echo H::openTag('tr'); //9
-          echo H::tag('td', $vat == '1' ? $translator->translate('date.issued') : $translator->translate('quote.date'));
+          // LooseEqualityComparison
+          echo H::tag('td', $vat === '1' ? $translator->translate('date.issued') : $translator->translate('quote.date'));
           echo H::tag('td', $quote->getDateCreated()->format('Y-m-d'), ['style' => 'text-align:right;']);
          echo H::closeTag('tr'); //9
          echo H::openTag('tr', ['class' => $has_expired ? 'overdue' : '']); //9
@@ -224,17 +225,19 @@ echo H::openTag('html', ['lang' => $translator->translate('cldr')]); //0
          * @var App\Infrastructure\Persistence\InvItem\InvItem $item
          */
         foreach ($items as $item) :
-         if ($s->getSetting('enable_peppol') == '1') {
+         if ($s->getSetting('enable_peppol') === '1') { // LooseEqualityComparison
           $itemId = $item->reqId();
           $quoteItemAllowanceCharges = $acqiR->repoQuoteItemquery($itemId);
           /**
            * @var App\Infrastructure\Persistence\QuoteItemAllowanceCharge\QuoteItemAllowanceCharge $quoteItemAllowanceCharge
            */
           foreach ($quoteItemAllowanceCharges as $quoteItemAllowanceCharge) {
-           $isCharge = ($quoteItemAllowanceCharge->getAllowanceCharge()?->getIdentifier() == 1 ? true : false);
+           // LooseEqualityComparison
+           $isCharge = ($quoteItemAllowanceCharge->getAllowanceCharge()?->getIdentifier() === true ? true : false);
            echo H::openTag('tr'); //9
             echo H::openTag('td', ['colspan' => '5']); //10
-             echo $quoteItemAllowanceCharge->getAllowanceCharge()?->getIdentifier() == '1'
+             // LooseEqualityComparison
+             echo $quoteItemAllowanceCharge->getAllowanceCharge()?->getIdentifier() === true
               ? $translator->translate('allowance.or.charge.charge')
               : '(' . $translator->translate('allowance.or.charge.allowance') . ')';
              echo $translator->translate('allowance.or.charge.reason.code') . ': ' . ($quoteItemAllowanceCharge->getAllowanceCharge()?->getReasonCode() ?? '#');
@@ -284,8 +287,9 @@ echo H::openTag('html', ['lang' => $translator->translate('cldr')]); //0
            $amtClass);
          echo H::closeTag('tr'); //9
         endif;
-        if ($s->getSetting('enable_peppol') == '1') {
-         if ($quote_amount->getPackhandleshipTotal() != 0.00) :
+        if ($s->getSetting('enable_peppol') === '1') { // LooseEqualityComparison
+         // LooseEqualityComparison
+         if ($quote_amount->getPackhandleshipTotal() !== 0.00) :
           echo H::openTag('tr'); //9
            echo H::tag('td', '', $noBB4);
            echo H::tag('td', $translator->translate('allowance.or.charge.shipping.handling.packaging'), $textRight);
@@ -294,11 +298,13 @@ echo H::openTag('html', ['lang' => $translator->translate('cldr')]); //0
             $amtClass);
           echo H::closeTag('tr'); //9
          endif;
-         if ($quote_amount->getPackhandleshipTax() != 0.00) :
+         // LooseEqualityComparison
+         if ($quote_amount->getPackhandleshipTax() !== 0.00) :
           echo H::openTag('tr'); //9
            echo H::tag('td', '', $noBB4);
            echo H::openTag('td', $textRight); //10
-            echo $vat == '1'
+            // LooseEqualityComparison
+            echo $vat === '1'
              ? $translator->translate('allowance.or.charge.shipping.handling.packaging.vat')
              : $translator->translate('allowance.or.charge.shipping.handling.packaging.tax');
            echo H::closeTag('td'); //10
@@ -308,7 +314,7 @@ echo H::openTag('html', ['lang' => $translator->translate('cldr')]); //0
           echo H::closeTag('tr'); //9
          endif;
         }
-        if (!empty($quote_tax_rates) && $vat == '0') :
+        if (!empty($quote_tax_rates) && $vat === '0') : // LooseEqualityComparison
          /**
           * @var App\Infrastructure\Persistence\QuoteTaxRate\QuoteTaxRate $quote_tax_rate
           */

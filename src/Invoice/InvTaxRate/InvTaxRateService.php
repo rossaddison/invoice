@@ -95,9 +95,9 @@ final readonly class InvTaxRateService
                     ->reqTaxRateId()
             );
             if ($basis_invoice_tax_rate
-                    ->getIncludeItemTax() == 1
+                    ->getIncludeItemTax() === 1 // LooseEqualityComparison
                 || ($basis_invoice_tax_rate
-                    ->getIncludeItemTax() == 0)) {
+                    ->getIncludeItemTax() === 0)) { // LooseEqualityComparison
                 $new_invoice_tax_rate->setIncludeItemTax(
                     $basis_invoice_tax_rate
                         ->getIncludeItemTax() ?? 0

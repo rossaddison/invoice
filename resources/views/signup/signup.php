@@ -51,7 +51,7 @@ echo H::openTag('div', ['class' => (string) $class[1]]);
      */
     foreach ($idpList as $provider => $info) {
         $noContinueButton = $info['noflag'];
-        if ($noContinueButton == false) {
+        if ($noContinueButton === false) { // LooseEqualityComparison
             echo '<br><br>';
             echo $authChoice->absoluteButtons(
                 $request,

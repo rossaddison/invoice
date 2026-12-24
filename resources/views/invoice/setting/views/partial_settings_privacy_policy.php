@@ -49,7 +49,8 @@ echo H::openTag('div', ['class' => 'row']); //1
       'id' => 'no_front_privacy_policy_page',
       'name' => $snfppp,
       'value' => '1',
-      'checked' => ($body[$snfppp] == 1) ? 'checked' : null,
+      // LooseEqualityComparison
+      'checked' => ($body[$snfppp] === '1') ? 'checked' : null,
      ]);
      echo H::openTag('label', ['class' => 'form-check-label', 'for' => 'no_front_privacy_policy_page']);
       echo $translator->translate('setting.hide.from.front.page');

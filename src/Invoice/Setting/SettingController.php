@@ -352,13 +352,15 @@ final class SettingController extends BaseController
         // Set thousands_separator and decimal_point according to number_format
         $number_formats = $this->sR->numberFormats();
         if (strlen($value) > 0 && is_array($number_formats[$value])) {
-            if ($this->sR->repoCount('decimal_point') == 1) {
+            // LooseEqualityComparison
+            if ($this->sR->repoCount('decimal_point') === 1) {
                 $this->tabIndexSettingsSave(
                     'decimal_point',
                     (string) $number_formats[$value]['decimal_point'],
                 );
             }
-            if ($this->sR->repoCount('thousands_separator') == 1) {
+            // LooseEqualityComparison
+            if ($this->sR->repoCount('thousands_separator') === 1) {
                 $this->tabIndexSettingsSave(
                     'thousands_separator',
                     (string) $number_formats[$value]['thousands_separator'],
@@ -437,8 +439,9 @@ final class SettingController extends BaseController
         ];
         if ($request->getMethod() === Method::POST) {
             $body = $request->getParsedBody() ?? [];
+            $body = is_array($body) ? $body : [];
             $key = (string) ($body['setting_key'] ?? '');
-            if ($this->sR->repoCount($key) == 1) {
+            if ($this->sR->repoCount($key) === 1) { // LooseEqualityComparison
                 $this->flashMessage(
                     'danger',
                     $this->translator->translate('setting.duplicate.key')
@@ -566,7 +569,7 @@ final class SettingController extends BaseController
     /**
      * @return \Yiisoft\Data\Cycle\Reader\EntityReader
      *
-     * @psalm-return \Yiisoft\Data\Cycle\Reader\EntityReader
+     * @psalm-return \Yiisoft\Data\Cycle\Reader\EntityReader<array-key, array|object>
      */
     private function settings(): \Yiisoft\Data\Cycle\Reader\EntityReader
     {
@@ -633,7 +636,9 @@ final class SettingController extends BaseController
         } else {
             $this->tabIndexSettingsSave($key, $value);
         }
-        if ($key == 'number_format' && in_array($value, $this->sR->numberFormats())) {
+        // LooseEqualityComparison
+        if ($key === 'number_format'
+            && array_key_exists($value, $this->sR->numberFormats())) {
             $this->tabIndexNumberFormat($value);
         }
     }

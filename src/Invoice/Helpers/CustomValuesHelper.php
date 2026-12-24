@@ -34,7 +34,7 @@ class CustomValuesHelper
 
     public function formatDate(mixed $txt): string
     {
-        if ($txt == null) {
+        if (($txt ?? '') === '') { // LooseEqualityComparison
             return '';
         }
         /** @var \DateTimeImmutable $txt */
@@ -47,7 +47,7 @@ class CustomValuesHelper
      */
     public function formatText(?string $txt): string
     {
-        if ($txt == null) {
+        if (($txt ?? '') === '') { // LooseEqualityComparison
             return '';
         }
         return $txt;
@@ -115,7 +115,8 @@ class CustomValuesHelper
         $leftArrowCfEditableAt = '⬅️ '. $cfEditableAt;
         switch ($custom_field->getType()) {
             case 'DATE':
-                $dateValue = $fieldValue == '' ? '' : $fieldValue;
+                // LooseEqualityComparison
+                $dateValue = $fieldValue === '' ? '' : $fieldValue;
                 echo Field::date($formModel, 'custom_field_id')
                 ->label($label)
                 ->addInputAttributes([
@@ -124,7 +125,8 @@ class CustomValuesHelper
                     'data-action' => 'show-picker',
                 ])
                 ->required($custom_field->getRequired())
-                ->hint($custom_field->getRequired() == 1
+                // LooseEqualityComparison
+                ->hint($custom_field->getRequired() === true
                        ? $translator->translate('hint.this.field.is.required')
                        : $translator->translate('hint.this.field.is.not.required'))
                 ->value($dateValue) . $upArrowCfEditableAt;
@@ -168,7 +170,8 @@ class CustomValuesHelper
                 ->maxlength($custom_field->getEmailMaxLength() ?? 100)
                 ->multiple($custom_field->getEmailMultiple() ?: false)
                 ->required($custom_field->getRequired())
-                ->hint($custom_field->getRequired() == 1
+                // LooseEqualityComparison
+                ->hint($custom_field->getRequired() === true
                    ? $translator->translate('hint.this.field.is.required')
                    : $translator->translate('hint.this.field.is.not.required'))
                 ->value($this->stringOrEmpty($fieldValue)) . $upArrowCfEditableAt;
@@ -194,7 +197,8 @@ class CustomValuesHelper
                 ->minlength($minLength)
                 ->maxlength($maxLength)
                 ->required($custom_field->getRequired())
-                ->hint($custom_field->getRequired() == 1
+                // LooseEqualityComparison
+                ->hint($custom_field->getRequired() === true
                    ? $translator->translate('hint.this.field.is.required')
                    : $translator->translate('hint.this.field.is.not.required'))
                 ->disabled(false)
@@ -213,7 +217,8 @@ class CustomValuesHelper
                 ->minlength($minLength)
                 ->maxlength($maxLength)
                 ->required($custom_field->getRequired())
-                ->hint($custom_field->getRequired() == 1
+                // LooseEqualityComparison
+                ->hint($custom_field->getRequired() === true
                    ? $translator->translate('hint.this.field.is.required')
                    : $translator->translate('hint.this.field.is.not.required'))
                 ->disabled(false)
@@ -364,7 +369,7 @@ class CustomValuesHelper
         ->min($custom_field->getNumberMin() ?? 0)
         ->max($custom_field->getNumberMax() ?? 100)
         ->required($custom_field->getRequired())
-        ->hint($custom_field->getRequired() == 1
+        ->hint($custom_field->getRequired() === true // LooseEqualityComparison
             ? $translator->translate('hint.this.field.is.required')
             : $translator->translate('hint.this.field.is.not.required'))
         ->value((int) $fieldValue ?: 0) . $upArrowCfEditableAt;
@@ -393,7 +398,7 @@ class CustomValuesHelper
         ->wrap($custom_field->getTextAreaWrap() ?? 'hard')
         ->disabled(false)
         ->required($custom_field->getRequired())
-        ->hint($custom_field->getRequired() == 1
+        ->hint($custom_field->getRequired() === true // LooseEqualityComparison
            ? $translator->translate('hint.this.field.is.required')
            : $translator->translate('hint.this.field.is.not.required'))
         ->value($this->stringOrEmpty($fieldValue)) . $upArrowCfEditableAt;
@@ -411,7 +416,8 @@ class CustomValuesHelper
         $customBracketCustomField = 'custom[' . $customFieldId . ']';
         switch ($custom_field->getType()) {
             case 'DATE':
-                $dateValue = $fieldValue == '' ? '' : $fieldValue;
+                // LooseEqualityComparison
+                $dateValue = $fieldValue === '' ? '' : $fieldValue;
 
                 echo Field::date($formModel, 'custom_field_id')
                 ->label($custom_field->getLabel())
@@ -557,7 +563,8 @@ class CustomValuesHelper
         echo Html::openTag('div');
         switch ($custom_field->getType()) {
             case 'DATE':
-                $dateValue = $fieldValue == '' ? '' : $fieldValue;
+                // LooseEqualityComparison
+                $dateValue = $fieldValue === '' ? '' : $fieldValue;
                 echo  new Label()
                 ->content((string) $dateValue);
                 echo  new Br();

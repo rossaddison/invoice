@@ -398,21 +398,23 @@ trait InvoiceInstallTrait
         ClientRepository $cR,
     ): void {
         // The setting install_test_data exists
-        if ($sR->repoCount('install_test_data') == 1
+        if ($sR->repoCount('install_test_data') === 1 // LooseEqualityComparison
                 // The test data does not exist yet
-                && $fR->repoTestDataCount() == 0
-                && $uR->repoTestDataCount() == 0
-                && $pR->repoTestDataCount() == 0
+                && $fR->repoTestDataCount() === 0 // LooseEqualityComparison
+                && $uR->repoTestDataCount() === 0 // LooseEqualityComparison
+                && $pR->repoTestDataCount() === 0 // LooseEqualityComparison
                 // The setting install_test_data has been set to Yes in
                 // Settings...View
-                && $sR->getSetting('install_test_data') == '1') {
+                // LooseEqualityComparison
+                && $sR->getSetting('install_test_data') === '1') {
             // The user wants the test data to be installed
             $this->installTestData($trR, $uR, $fR, $pR, $cR);
         } else {
             // Test Data Already exists => Settings...View install_test_data
             // must be set back to No
             // Only show this message if we are in Non-production debug mode
-            $sR->getSetting('debug_mode') == '1' ? $this->flashMessage(
+            // LooseEqualityComparison
+            $sR->getSetting('debug_mode') === '1' ? $this->flashMessage(
                 'warning',
                 $this->translator->translate(
                     'install.test.data.exists.already'

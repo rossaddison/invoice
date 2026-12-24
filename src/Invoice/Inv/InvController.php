@@ -143,7 +143,7 @@ final class InvController extends BaseController
         $user_client = $ucR->repoUserquery($client_id);
         if (null !== $user_client) {
             $user_client_count = $ucR->repoUserquerycount($client_id);
-            if ($user_client_count == 1) {
+            if ($user_client_count === 1) { // LooseEqualityComparison
                 $user_id = $user_client->reqUserId();
                 $user = $uR->findById($user_id);
                 $user_inv = $uiR->repoUserInvUserIdquery($user_id);
@@ -165,7 +165,8 @@ final class InvController extends BaseController
             $taxrates = $trR->findAllPreloaded();
             /** @var TaxRate $taxrate */
             foreach ($taxrates as $taxrate) {
-                $taxrate->getTaxRateDefault() == 1 ? $this->defaultTaxInv(
+                // LooseEqualityComparison
+                $taxrate->getTaxRateDefault() === true ? $this->defaultTaxInv(
                     $taxrate,
                     $inv,
                     $formHydrator
@@ -189,7 +190,8 @@ final class InvController extends BaseController
         *  ..\resources\views\invoice\setting\views partial_settings_taxes.php
         */
         $inv_tax_rate['include_item_tax'] = (
-            $this->sR->getSetting('default_include_item_tax') == '1' ? 1 : 0
+            // LooseEqualityComparison
+            $this->sR->getSetting('default_include_item_tax') === '1' ? 1 : 0
         );
 
         $inv_tax_rate['inv_tax_rate_amount'] = 0;
@@ -289,7 +291,8 @@ final class InvController extends BaseController
         GR $gR
     ): mixed {
         $inv_number = '';
-        if ($sR->getSetting('generate_invoice_number_for_draft') == '0') {
+        // LooseEqualityComparison
+        if ($sR->getSetting('generate_invoice_number_for_draft') === '0') {
             /** @var mixed $inv_number */
             $inv_number = $iR->getInvNumber($group_id, $gR);
         }
@@ -433,13 +436,14 @@ final class InvController extends BaseController
                 ['_language' => $_language, 'setting_id' => $setting_id]
             );
         }
-        $level = $mark_sent == '0' ? 'success' : 'danger';
-        $on_off = $mark_sent == '0' ? 'off' : 'on';
+        // LooseEqualityComparison
+        $level = $mark_sent === '0' ? 'success' : 'danger';
+        $on_off = $mark_sent === '0' ? 'off' : 'on'; // LooseEqualityComparison
         /**
          * @link https://emojipedia.or/check-mark
          * @link https://emojipedia.org/cross-mark  ️
          */
-        $message = ($mark_sent == '0' ? '✔' : '❌')
+        $message = ($mark_sent === '0' ? '✔' : '❌') // LooseEqualityComparison
             . $this->translator->translate('mark.sent.'
             . $on_off) . str_repeat('&nbsp;', 2)
             . (!empty($setting_url) ? (string) Html::a(

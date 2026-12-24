@@ -59,7 +59,8 @@ echo H::openTag('div', ['class' => 'table-responsive']);
     * @var App\Infrastructure\Persistence\Payment\Payment  $payment
     */
    foreach ($payments as $payment) {
-       if ($payment->getInv()?->reqClientId() == $client->reqId()) {
+       // LooseEqualityComparison
+       if ($payment->getInv()?->reqClientId() === $client->reqId()) {
            echo H::openTag('tr');
             echo H::openTag('td');
              echo !is_string($paymentDate = $payment->getPaymentDate()) ?

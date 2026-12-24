@@ -86,7 +86,7 @@ echo H::openTag('div', $row); //1
          ->content($translator->translate('no'));
         echo  new Option()
          ->value('1')
-         ->selected($body[$kStopLoggingIn] == '1')
+         ->selected($body[$kStopLoggingIn] === '1') // LooseEqualityComparison
          ->content($translator->translate('yes'));
        echo H::closeTag('select');
       echo H::closeTag('div'); //7
@@ -110,7 +110,7 @@ echo H::openTag('div', $row); //1
          ->content($translator->translate('no'));
         echo  new Option()
          ->value('1')
-         ->selected($body[$kStopSigningUp] == '1')
+         ->selected($body[$kStopSigningUp] === '1') // LooseEqualityComparison
          ->content($translator->translate('yes'));
        echo H::closeTag('select');
       echo H::closeTag('div'); //7
@@ -135,7 +135,8 @@ echo H::openTag('div', $row); //1
          ->content($translator->translate('no'));
         echo  new Option()
          ->value('1')
-         ->selected($body[$kStopHomecareSigningUp] == '1')
+         // LooseEqualityComparison
+         ->selected($body[$kStopHomecareSigningUp] === '1')
          ->content($translator->translate('yes'));
        echo H::closeTag('select');
       echo H::closeTag('div'); //7
@@ -189,7 +190,7 @@ echo H::openTag('div', $row); //1
          ->content($translator->translate('no'));
         echo  new Option()
          ->value('1')
-         ->selected($body[$kAppCdn] == '1')
+         ->selected($body[$kAppCdn] === '1') // LooseEqualityComparison
          ->content($translator->translate('yes'));
        echo H::closeTag('select');
       echo H::closeTag('div'); //7
@@ -213,7 +214,7 @@ echo H::openTag('div', $row); //1
          ->content($translator->translate('no'));
         echo  new Option()
          ->value('1')
-         ->selected($body[$kInvCdn] == '1')
+         ->selected($body[$kInvCdn] === '1') // LooseEqualityComparison
          ->content($translator->translate('yes'));
        echo H::closeTag('select');
       echo H::closeTag('div'); //7
@@ -238,7 +239,7 @@ echo H::openTag('div', $row); //1
          ->content($translator->translate('no'));
         echo  new Option()
          ->value('1')
-         ->selected($body[$kInstallTest] == '1')
+         ->selected($body[$kInstallTest] === '1') // LooseEqualityComparison
          ->content($translator->translate('yes'));
        echo H::closeTag('select');
       echo H::closeTag('div'); //7
@@ -262,7 +263,7 @@ echo H::openTag('div', $row); //1
          ->content($translator->translate('no'));
         echo  new Option()
          ->value('1')
-         ->selected($body[$kUseTest] == '1')
+         ->selected($body[$kUseTest] === '1') // LooseEqualityComparison
          ->content($translator->translate('yes'));
        echo H::closeTag('select');
       echo H::closeTag('div'); //7
@@ -292,7 +293,7 @@ echo H::openTag('div', $row); //1
         echo  new Option()
          ->value($language)
          ->selected(
-          $body[$kDefaultLanguage] == $language
+          $body[$kDefaultLanguage] === $language // LooseEqualityComparison
          )
          ->content(ucfirst($language));
         }
@@ -322,7 +323,7 @@ echo H::openTag('div', $row); //1
         foreach ($time_zones as $value) {
         echo  new Option()
          ->value($value)
-         ->selected($body[$kTimeZone] == $value)
+         ->selected($body[$kTimeZone] === $value) // LooseEqualityComparison
          ->content($value);
         }
        echo H::closeTag('select');
@@ -359,7 +360,7 @@ echo H::openTag('div', $row); //1
         echo  new Option()
          ->value($cldr)
          ->selected(
-          $body[$kDefaultCountry] == $cldr
+          $body[$kDefaultCountry] === $cldr // LooseEqualityComparison
          )
          ->content($country);
         }
@@ -408,7 +409,8 @@ echo H::openTag('div', $row); //1
         echo  new Option()
          ->value('1')
          ->selected(
-          $body[$kDisableFlash] == '1'
+          // LooseEqualityComparison
+          $body[$kDisableFlash] === '1'
          )
          ->content($translator->translate('yes'));
        echo H::closeTag('select');
@@ -434,7 +436,8 @@ echo H::openTag('div', $row); //1
         echo  new Option()
          ->value('1')
          ->selected(
-          $body[$kSignupAssignClient] == '1'
+          // LooseEqualityComparison
+          $body[$kSignupAssignClient] === '1'
         )
          ->content($translator->translate('yes'));
        echo H::closeTag('select');
@@ -462,7 +465,8 @@ echo H::openTag('div', $row); //1
         echo  new Option()
          ->value('1')
          ->selected(
-          $body[$kSignupAgeMin] == '1'
+          // LooseEqualityComparison
+          $body[$kSignupAgeMin] === '1'
         )
          ->content($translator->translate('yes'));
        echo H::closeTag('select');
@@ -517,19 +521,22 @@ echo H::openTag('div', $row); //1
         echo  new Option()
          ->value('before')
          ->selected(
-          $body[$kCurrencySymbolPlacement] == 'before'
+          // LooseEqualityComparison
+          $body[$kCurrencySymbolPlacement] === 'before'
         )
          ->content($translator->translate('before.amount'));
         echo  new Option()
          ->value('after')
          ->selected(
-          $body[$kCurrencySymbolPlacement] == 'after'
+          // LooseEqualityComparison
+          $body[$kCurrencySymbolPlacement] === 'after'
         )
          ->content($translator->translate('after.amount'));
         echo  new Option()
          ->value('afterspace')
          ->selected(
-          $body[$kCurrencySymbolPlacement] == 'afterspace'
+          // LooseEqualityComparison
+          $body[$kCurrencySymbolPlacement] === 'afterspace'
         )
          ->content(
           $translator->translate('after.amount.space')
@@ -565,7 +572,7 @@ echo H::openTag('div', $row); //1
         echo  new Option()
          ->value($key)
          ->selected(
-          $body[$kCurrencyCode] == $key
+          $body[$kCurrencyCode] === $key // LooseEqualityComparison
          )
          ->content($key);
         }
@@ -595,13 +602,15 @@ echo H::openTag('div', $row); //1
         echo  new Option()
          ->value('2')
          ->selected(
-          $body[$kTaxDecimal] == '2'
+          // LooseEqualityComparison
+          $body[$kTaxDecimal] === '2'
          )
          ->content('2');
         echo  new Option()
          ->value('3')
          ->selected(
-          $body[$kTaxDecimal] == '3'
+          // LooseEqualityComparison
+          $body[$kTaxDecimal] === '3'
          )
          ->content('3');
        echo H::closeTag('select');
@@ -636,7 +645,7 @@ echo H::openTag('div', $row); //1
         echo  new Option()
          ->value($key)
          ->selected(
-          $body[$kNumberFormat] ==
+          $body[$kNumberFormat] === // LooseEqualityComparison
           $value['label']
          )
          ->content(
@@ -677,37 +686,43 @@ echo H::openTag('div', $row); //1
         echo  new Option()
          ->value('this-month')
          ->selected(
-          $body[$kQuotePeriod] == 'this-month'
+          // LooseEqualityComparison
+          $body[$kQuotePeriod] === 'this-month'
         )
          ->content($translator->translate('this.month'));
         echo  new Option()
          ->value('last-month')
          ->selected(
-          $body[$kQuotePeriod] == 'last-month'
+          // LooseEqualityComparison
+          $body[$kQuotePeriod] === 'last-month'
         )
          ->content($translator->translate('last.month'));
         echo  new Option()
          ->value('this-quarter')
          ->selected(
-          $body[$kQuotePeriod] == 'this-quarter'
+          // LooseEqualityComparison
+          $body[$kQuotePeriod] === 'this-quarter'
         )
          ->content($translator->translate('this.quarter'));
         echo  new Option()
          ->value('last-quarter')
          ->selected(
-          $body[$kQuotePeriod] == 'last-quarter'
+          // LooseEqualityComparison
+          $body[$kQuotePeriod] === 'last-quarter'
         )
          ->content($translator->translate('last.quarter'));
         echo  new Option()
          ->value('this-year')
          ->selected(
-          $body[$kQuotePeriod] == 'this-year'
+          // LooseEqualityComparison
+          $body[$kQuotePeriod] === 'this-year'
         )
          ->content($translator->translate('this.year'));
         echo  new Option()
          ->value('last-year')
          ->selected(
-          $body[$kQuotePeriod] == 'last-year'
+          // LooseEqualityComparison
+          $body[$kQuotePeriod] === 'last-year'
         )
          ->content($translator->translate('last.year'));
        echo H::closeTag('select');
@@ -735,37 +750,43 @@ echo H::openTag('div', $row); //1
         echo  new Option()
          ->value('this-month')
          ->selected(
-          $body[$kInvoicePeriod] == 'this-month'
+          // LooseEqualityComparison
+          $body[$kInvoicePeriod] === 'this-month'
         )
          ->content($translator->translate('this.month'));
         echo  new Option()
          ->value('last-month')
          ->selected(
-          $body[$kInvoicePeriod] == 'last-month'
+          // LooseEqualityComparison
+          $body[$kInvoicePeriod] === 'last-month'
         )
          ->content($translator->translate('last.month'));
         echo  new Option()
          ->value('this-quarter')
          ->selected(
-          $body[$kInvoicePeriod] == 'this-quarter'
+          // LooseEqualityComparison
+          $body[$kInvoicePeriod] === 'this-quarter'
         )
          ->content($translator->translate('this.quarter'));
         echo  new Option()
          ->value('last-quarter')
          ->selected(
-          $body[$kInvoicePeriod] == 'last-quarter'
+          // LooseEqualityComparison
+          $body[$kInvoicePeriod] === 'last-quarter'
         )
          ->content($translator->translate('last.quarter'));
         echo  new Option()
          ->value('this-year')
          ->selected(
-          $body[$kInvoicePeriod] == 'this-year'
+          // LooseEqualityComparison
+          $body[$kInvoicePeriod] === 'this-year'
         )
          ->content($translator->translate('this.year'));
         echo  new Option()
          ->value('last-year')
          ->selected(
-          $body[$kInvoicePeriod] == 'last-year'
+          // LooseEqualityComparison
+          $body[$kInvoicePeriod] === 'last-year'
         )
          ->content($translator->translate('last.year'));
        echo H::closeTag('select');
@@ -795,7 +816,8 @@ echo H::openTag('div', $row); //1
         echo  new Option()
          ->value('1')
          ->selected(
-          $body[$kDisableQuickactions] == '1'
+          // LooseEqualityComparison
+          $body[$kDisableQuickactions] === '1'
          )
          ->content($translator->translate('yes'));
        echo H::closeTag('select');
@@ -831,7 +853,8 @@ echo H::openTag('div', $row); //1
         echo  new Option()
          ->value('1')
          ->selected(
-          $body[$kDisableSidebar] == '1'
+          // LooseEqualityComparison
+          $body[$kDisableSidebar] === '1'
          )
          ->content($translator->translate('yes'));
        echo H::closeTag('select');
@@ -881,7 +904,8 @@ echo H::openTag('div', $row); //1
         echo  new Option()
          ->value('1')
          ->selected(
-          $body[$kMonospaceAmounts] == '1'
+          // LooseEqualityComparison
+          $body[$kMonospaceAmounts] === '1'
          )
          ->content($translator->translate('yes'));
        echo H::closeTag('select');
@@ -919,7 +943,8 @@ echo H::openTag('div', $row); //1
         echo  new Option()
          ->value('1')
          ->selected(
-          $body[$kOpenReports] == '1'
+          // LooseEqualityComparison
+          $body[$kOpenReports] === '1'
          )
          ->content($translator->translate('yes'));
        echo H::closeTag('select');
@@ -955,7 +980,8 @@ echo H::openTag('div', $row); //1
         echo  new Option()
          ->value('1')
          ->selected(
-          $body[$kBccMails] == '1'
+          // LooseEqualityComparison
+          $body[$kBccMails] === '1'
          )
          ->content($translator->translate('yes'));
        echo H::closeTag('select');

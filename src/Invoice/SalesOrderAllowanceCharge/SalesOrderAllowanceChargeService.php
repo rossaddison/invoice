@@ -58,7 +58,7 @@ final readonly class SalesOrderAllowanceChargeService
         ) {
             $allowanceChargeTaxRate = $ac->getTaxRate();
             if (null !== $allowanceChargeTaxRate) {
-                if ($array['amount'] == '') {
+                if (($array['amount'] ?? '') === '') { // LooseEqualityComparison
                     $amount = 0.00;
                 } else {
                     $amount = (float) $array['amount'];

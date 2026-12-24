@@ -127,7 +127,6 @@ trait PeppolHelperInvoiceLineTrait
         $isCreditNote = $this->isCreditNote($invoice);
         $lineTag = $isCreditNote ? 'CreditNoteLine' : 'InvoiceLine';
         $quantityTag = $isCreditNote ? 'CreditedQuantity' : 'InvoicedQuantity';
-        /** @var InvItem $item */
         foreach ($invoice->getItems() as $item) {
             [$peppol_po_itemid, $peppol_po_lineid] = $this->validateInvItem($item, $soiR);
             $item_id = $item->reqId();
@@ -214,15 +213,17 @@ trait PeppolHelperInvoiceLineTrait
             throw new ProductUnitCodeNf($this->t, $product);
         }
         $peppol_po_itemid = $this->peppolPoItemid($item, $soiR);
-        if (null == $peppol_po_itemid && $item->getSoItemId() > 0) {
+        // LooseEqualityComparison
+        if (($peppol_po_itemid ?? '') === '' && $item->getSoItemId() > 0) {
             throw new SOIPOINNe($this->t);
         }
         $peppol_po_lineid = $this->peppolPoLineid($item, $soiR);
-        if (null == $peppol_po_lineid && $item->getSoItemId() > 0) {
+        // LooseEqualityComparison
+        if (($peppol_po_lineid ?? '') === '' && $item->getSoItemId() > 0) {
             throw new SOIPOLNNe($this->t);
         }
         $listid = $product?->getProductIccListid();
-        if (null == $listid && null !== $product) {
+        if (($listid ?? '') === '' && null !== $product) { // LooseEqualityComparison
             throw new PICCSINf($this->t, $product);
         }
         return [$peppol_po_itemid, $peppol_po_lineid];
@@ -251,12 +252,12 @@ trait PeppolHelperInvoiceLineTrait
                 'value' => [['name' => "{$b}IdentificationCode",
                              'value' => $originCode]]]]
             : [];
-        $orderLineRef = ($peppol_po_lineid !== null && $peppol_po_lineid !== '')
+        $orderLineRef = (($peppol_po_lineid ?? '') !== '')
             ? [['name' => "{$a}OrderLineReference",
                 'value' => [['name' => "{$b}LineID",
                              'value' => $peppol_po_lineid]]]]
             : [];
-        $buyersItemId = ($peppol_po_itemid !== null && $peppol_po_itemid !== '')
+        $buyersItemId = (($peppol_po_itemid ?? '') !== '')
             ? [['name' => "{$a}BuyersItemIdentification",
                 'value' => [['name' => "{$b}ID",
                              'value' => $peppol_po_itemid]]]]
@@ -480,7 +481,8 @@ trait PeppolHelperInvoiceLineTrait
                     ['name' =>
                         "{$b}ChargeIndicator",
                         'value' => $acii->getAllowanceCharge()?->getIdentifier()
-                                                        == 0 ? 'false' : 'true'
+                                                        // LooseEqualityComparison
+                                                        !== true ? 'false' : 'true'
                     ],
                     ['name' =>
                         "{$b}AllowanceChargeReasonCode",
@@ -528,7 +530,7 @@ trait PeppolHelperInvoiceLineTrait
             $sales_order_item = $soiR->repoSalesOrderItemquery($sales_order_item_id);
             if (null !== $sales_order_item) {
                 $peppol_po_itemid = $sales_order_item->getPeppolPoItemid();
-                if (null !== $peppol_po_itemid) {
+                if (($peppol_po_itemid ?? '') !== '') {
                     return $peppol_po_itemid;
                 }
                 throw new SOIPOINNe($this->t);
@@ -555,7 +557,7 @@ trait PeppolHelperInvoiceLineTrait
             $sales_order_item = $soiR->repoSalesOrderItemquery($sales_order_item_id);
             if (null !== $sales_order_item) {
                 $peppol_po_lineid = $sales_order_item->getPeppolPoLineid();
-                if (null !== $peppol_po_lineid) {
+                if (($peppol_po_lineid ?? '') !== '') {
                     return $peppol_po_lineid;
                 }
                 throw new SOIPOLNNe($this->t);

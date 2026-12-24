@@ -72,7 +72,8 @@ $settingTabIndex = 'setting/tabIndex';
 // which doesn't need this file at all.
 $assetManager->register(YiiDataViewNoInlineJsAsset::class);
 
-echo $s->getSetting('disable_flash_messages') == '0' ? $alert : '';
+// LooseEqualityComparison
+echo $s->getSetting('disable_flash_messages') === '0' ? $alert : '';
 
 echo Breadcrumbs::widget()
  ->links(
@@ -151,7 +152,7 @@ echo Breadcrumbs::widget()
          attributes: [
              'data-bs-toggle' => 'tooltip',
              'title' => $s->getSetting('generate_invoice_number_for_draft')
-                == '1' ? '✅' : '❌',
+                === '1' ? '✅' : '❌', // LooseEqualityComparison
          ],
          encodeLabel: false,
      ),
@@ -167,7 +168,7 @@ echo Breadcrumbs::widget()
          attributes: [
              'data-bs-toggle' => 'tooltip',
              'title' => $s->getSetting('homecare_auto_invoice_enabled')
-                == '1' ? '✅' : '❌',
+                === '1' ? '✅' : '❌', // LooseEqualityComparison
          ],
          encodeLabel: false,
      ),
@@ -227,7 +228,8 @@ if ($homeCareEnabled && $cardView) {
     ->withVisibleInvSentLogColumn($visibleToggleInvSentLogColumn)
     ->withGroupBy($groupBy ?? 'none')
     ->withClientCount($clientCount)
-    ->withGridDisplayOptions($gridSummary, $sortString, $s->getSetting('grid_sticky_header') == '1')
+    // LooseEqualityComparison
+    ->withGridDisplayOptions($gridSummary, $sortString, $s->getSetting('grid_sticky_header') === '1')
     ->withFilterOptions(new InvsFilterOptions([
         'invNumber'       => $optionsInvNumberDropDownFilter,
         'creditInvNumber' => $optionsCreditInvNumberDropDownFilter,

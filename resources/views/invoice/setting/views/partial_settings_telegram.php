@@ -56,8 +56,10 @@ $yesNo = static function (string $setting, string $labelKey) use ($s, $translato
     $value = $s->getSetting($setting);
     return '<div class="mb-3"><label class="form-label" for="' . $name . '">' . $t($labelKey) . '</label>'
         . H::openTag('select', ['name' => $name, 'id' => $name, 'class' => 'form-select'])
-        . new Option()->value('0')->selected($value == '0')->content($translator->translate('no'))->render()
-        . new Option()->value('1')->selected($value == '1')->content($translator->translate('yes'))->render()
+        // LooseEqualityComparison
+        . new Option()->value('0')->selected($value === '0')->content($translator->translate('no'))->render()
+        // LooseEqualityComparison
+        . new Option()->value('1')->selected($value === '1')->content($translator->translate('yes'))->render()
         . H::closeTag('select') . '</div>';
 };
 
@@ -75,7 +77,8 @@ echo '<div class="form-check mb-3">'
     . H::checkbox('settings[enable_telegram]', '1')
         ->id('enable_telegram')
         ->addClass('form-check-input')
-        ->checked($s->getSetting('enable_telegram') == '1')
+        // LooseEqualityComparison
+        ->checked($s->getSetting('enable_telegram') === '1')
         ->render()
     . '<label class="form-check-label" for="enable_telegram">'
     . H::a($translator->translate('telegram.bot.api.enable'), 'https://core.telegram.org/bots/api', ['class' => 'text-decoration-none'])->render()

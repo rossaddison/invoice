@@ -91,7 +91,7 @@ trait Email
             $custom_fields[$table] = $d->cfR->repoTablequery($table);
         }
         $emailTemplateName = $template_helper->selectEmailInvoiceTemplate($invoice);
-        if ($emailTemplateName == '') {
+        if ($emailTemplateName === '') { // LooseEqualityComparison
             $this->flashMessage(
                 'warning',
                 $this->translator->translate('email.template.not.configured')
@@ -278,8 +278,10 @@ trait Email
         if (!$invoice->blocksSending()) {
             $invoice->setStatusId(2);
         }
-        if (($this->sR->getSetting('read_only_toggle') == '2')
-            && ($this->sR->getSetting('disable_read_only') == '0')) {
+        // LooseEqualityComparison
+        if (($this->sR->getSetting('read_only_toggle') === '2')
+            // LooseEqualityComparison
+            && ($this->sR->getSetting('disable_read_only') === '0')) {
             $invoice->setIsReadOnly(true);
         }
         $this->emailedThereforeAddLog($invoice, $d->core->islR);

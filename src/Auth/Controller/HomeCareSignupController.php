@@ -635,7 +635,7 @@ final class HomeCareSignupController
         $user_client = $ucR->repoUserquery($client_id);
         if (null !== $user_client) {
             $user_client_count = $ucR->repoUserquerycount($client_id);
-            if ($user_client_count == 1) {
+            if ($user_client_count === 1) { // LooseEqualityComparison
                 $user_id = $user_client->reqUserId();
                 $user = $uR->findById($user_id);
                 $user_inv = $uiR->repoUserInvUserIdquery($user_id);

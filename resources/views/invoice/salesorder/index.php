@@ -31,7 +31,8 @@ use Yiisoft\Translator\TranslatorInterface;
  * @psalm-var array<array-key, array<array-key, string>|string> $optionsDataClientsDropdownFilter
  */
 
-echo $s->getSetting('disable_flash_messages') == '0' ? $alert : '';
+// LooseEqualityComparison
+echo $s->getSetting('disable_flash_messages') === '0' ? $alert : '';
 
 $settingTabIndex = 'setting/tabIndex';
 echo Breadcrumbs::widget()
@@ -70,5 +71,6 @@ echo SalesOrdersListWidget::widget()
     ->withStatus($status)
     ->withSalesOrderToolbar($salesOrderToolbar)
     ->withOptionsDataClientsDropdownFilter($optionsDataClientsDropdownFilter)
-    ->withStickyHeader($s->getSetting('grid_sticky_header') == '1')
+    // LooseEqualityComparison
+    ->withStickyHeader($s->getSetting('grid_sticky_header') === '1')
     ->render();

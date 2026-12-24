@@ -301,7 +301,8 @@ $tabs = [
  ]
 ];
 
-echo $s->getSetting('disable_flash_messages') == '0' ? $alert : '';
+// LooseEqualityComparison
+echo $s->getSetting('disable_flash_messages') === '0' ? $alert : '';
 
 echo H::openTag('div', [
     'style' => 'font-size: ' . ($fontSize + 2 ?: 10) . 'px; font-family: ' . $font,
@@ -339,7 +340,7 @@ echo H::openTag('ul', ['id' => 'settings-tabs',
     'class' => 'nav nav-tabs justify-content-center',
     'role'  => 'tablist']); //0
  foreach ($tabs as $key => $tab) {
-  $isActive = $active == $key;
+  $isActive = $active === $key; // LooseEqualityComparison
   echo H::openTag('li', ['class' => 'nav-item']); //2
    echo H::openTag('button', [
     'id'             => 'tab-' . $key,
@@ -377,7 +378,7 @@ echo H::openTag('form', [
  echo H::openTag('div', []); //1
   echo H::openTag('div', ['class' => 'tab-content']); //2
    foreach ($tabs as $key => $tab) {
-    $isActive   = $active == $key;
+    $isActive   = $active === $key; // LooseEqualityComparison
     $paneAttrs  = [
         'id'               => 'settings-' . $key,
         'class'            => 'tab-pane' . ($isActive ? ' active' : ''),

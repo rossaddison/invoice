@@ -170,7 +170,7 @@ final class InvItemHtmxController extends BaseController
                 ->withHeader('HX-Refresh', 'true');
         }
 
-        $draft        = $inv->reqStatusId() == '1';
+        $draft        = $inv->reqStatusId() === 1; // LooseEqualityComparison
         $showButtons  = !$inv->getIsReadOnly()
             || $this->sR->getSetting('disable_read_only') === '1';
         $userCanEdit  = $this->userService->hasPermission(Permissions::EDIT_INV);

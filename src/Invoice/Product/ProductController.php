@@ -316,13 +316,16 @@ final class ProductController extends BaseController
                     ->withPaginator($paginator)
                     ->withSR($this->sR)
                     ->withPcR($pcR)
-                    ->withCsrf((string) ($request->getParsedBody()['_csrf'] ?? ''))
+                    ->withCsrf((string) (
+                        ((array) $request->getParsedBody())['_csrf'] ?? ''
+                    ))
                     ->withVisible($visible)
                     ->withGridSummary($gridSummary)
                     ->withSortString($sortString)
                     ->withOptionsDataProductsDropdownFilter($optionsDataProductsDropdownFilter)
                     ->withOptionsDataFamiliesDropdownFilter($optionsDataFamiliesDropdownFilter)
-                    ->withStickyHeader($this->sR->getSetting('grid_sticky_header') == '1')
+                    // LooseEqualityComparison
+                    ->withStickyHeader($this->sR->getSetting('grid_sticky_header') === '1')
                     ->render()
             );
         }
@@ -374,7 +377,8 @@ final class ProductController extends BaseController
         /** @var string $rt */
         $rt = $queryparams['rt'] ?? '';
 
-        $useAllProducts = $rt || ($ff == '' && $fp == '');
+        // LooseEqualityComparison
+        $useAllProducts = $rt || ($ff === '' && $fp === '');
         $products       = $useAllProducts
             ? $pR->findAllPreloadedWithPrice()
             : $pR->repoProductwithfamilyquery($fp, $ff);

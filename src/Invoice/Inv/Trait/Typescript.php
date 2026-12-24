@@ -78,7 +78,7 @@ trait Typescript
             return false;
         }
         $inv->setStatusId(2);
-        if (strlen($inv->getNumber() ?? '') == 0) {
+        if (strlen($inv->getNumber() ?? '') === 0) { // LooseEqualityComparison
             $inv->setNumber((string) $gR->generateNumber($inv->reqGroupId(), true));
         }
         if ($this->shouldMarkReadOnly('0')) {
@@ -110,7 +110,7 @@ trait Typescript
                      * Only invoices with a 'sent' status are targeted to be
                      * set to draft
                      */
-                    if ($inv->reqStatusId() == 2) {
+                    if ($inv->reqStatusId() === 2) { // LooseEqualityComparison
                         $inv->setStatusId(1);
                     }
                     /**
@@ -143,8 +143,10 @@ trait Typescript
 
     private function shouldMarkReadOnly(string $disableReadOnlyValue): bool
     {
-        return $this->sR->getSetting('read_only_toggle') == '2'
-            && $this->sR->getSetting('disable_read_only') == $disableReadOnlyValue;
+        // LooseEqualityComparison
+        return $this->sR->getSetting('read_only_toggle') === '2'
+            // LooseEqualityComparison
+            && $this->sR->getSetting('disable_read_only') === $disableReadOnlyValue;
     }
 
     // invoice\src\typescript\invoice.ts handleAddInvoiceTax

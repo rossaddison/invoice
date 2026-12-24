@@ -33,7 +33,8 @@ use Yiisoft\Yii\DataView\YiiRouter\UrlCreator;
  * @var string $status
  */
 
-echo $s->getSetting('disable_flash_messages') == '0' ? $alert : '';
+// LooseEqualityComparison
+echo $s->getSetting('disable_flash_messages') === '0' ? $alert : '';
 
 /**
  * @var ColumnInterface[] $columns

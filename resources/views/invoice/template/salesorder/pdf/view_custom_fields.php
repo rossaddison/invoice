@@ -22,7 +22,7 @@ echo H::openTag('div', $row); //0
  * @var App\Infrastructure\Persistence\CustomField\CustomField $custom_field
  */
 foreach ($custom_fields as $custom_field) {
- if ($custom_field->getLocation() == 1) {
+ if ($custom_field->getLocation() === 1) { // LooseEqualityComparison
   continue;
  }
  echo H::openTag('div', $colMd4); //1

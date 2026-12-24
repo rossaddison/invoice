@@ -64,7 +64,8 @@ use Yiisoft\Json\Json;
     ->open()
 ?>
 <?=
-    $s->getSetting('disable_flash_messages') == '0' ? $alert : '';
+    // LooseEqualityComparison
+    $s->getSetting('disable_flash_messages') === '0' ? $alert : '';
 ?>
 <?php /**
  * Previously restricted via ->onlyProperties(...) to just

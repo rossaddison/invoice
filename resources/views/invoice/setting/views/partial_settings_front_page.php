@@ -56,7 +56,8 @@ echo H::openTag('div', ['class' => 'row']); //1
        'id' => 'no_front_about_page',
        'name' => $snfap,
        'value' => '1',
-       'checked' => ($body[$snfap] == 1) ? 'checked' : null
+       // LooseEqualityComparison
+       'checked' => ($body[$snfap] === '1') ? 'checked' : null
       ]);
       echo H::openTag('label', ['class' => 'form-check-label', 'for' => 'no_front_about_page']);
        echo $translator->translate('menu.about');
@@ -77,7 +78,8 @@ echo H::openTag('div', ['class' => 'row']); //1
        'id' => 'no_front_accreditations_page',
        'name' => $snfacp,
        'value' => '1',
-       'checked' => ($body[$snfacp] == 1) ? 'checked' : null
+       // LooseEqualityComparison
+       'checked' => ($body[$snfacp] === '1') ? 'checked' : null
       ]);
       echo H::openTag('label', ['class' => 'form-check-label', 'for' => 'no_front_accreditations_page']);
        echo $translator->translate('menu.accreditations');
@@ -98,7 +100,8 @@ echo H::openTag('div', ['class' => 'row']); //1
        'id' => 'no_front_contact_us_page',
        'name' => $snfcup,
        'value' => '1',
-       'checked' => ($body[$snfcup] == 1) ? 'checked' : null
+       // LooseEqualityComparison
+       'checked' => ($body[$snfcup] === '1') ? 'checked' : null
       ]);
       echo H::openTag('label', ['class' => 'form-check-label', 'for' => 'no_front_contact_us_page']);
        echo $translator->translate('menu.contact.us');
@@ -125,7 +128,8 @@ echo H::openTag('div', ['class' => 'row']); //1
        'id' => 'no_front_contact_interest_page',
        'name' => $snfcip,
        'value' => '1',
-       'checked' => ($body[$snfcip] == 1) ? 'checked' : null
+       // LooseEqualityComparison
+       'checked' => ($body[$snfcip] === '1') ? 'checked' : null
       ]);
       echo H::openTag('label', ['class' => 'form-check-label', 'for' => 'no_front_contact_interest_page']);
        echo $translator->translate('menu.contact.interest');
@@ -146,7 +150,8 @@ echo H::openTag('div', ['class' => 'row']); //1
        'id' => 'no_front_gallery_page',
        'name' => $snfgp,
        'value' => '1',
-       'checked' => ($body[$snfgp] == 1) ? 'checked' : null
+       // LooseEqualityComparison
+       'checked' => ($body[$snfgp] === '1') ? 'checked' : null
       ]);
       echo H::openTag('label', ['class' => 'form-check-label', 'for' => 'no_front_gallery_page']);
        echo $translator->translate('menu.gallery');
@@ -167,7 +172,8 @@ echo H::openTag('div', ['class' => 'row']); //1
        'id' => 'no_front_pricing_page',
        'name' => $snfpp,
        'value' => '1',
-       'checked' => ($body[$snfpp] == 1) ? 'checked' : null
+       // LooseEqualityComparison
+       'checked' => ($body[$snfpp] === '1') ? 'checked' : null
       ]);
       echo H::openTag('label', ['class' => 'form-check-label', 'for' => 'no_front_pricing_page']);
        echo $translator->translate('menu.pricing');
@@ -188,7 +194,8 @@ echo H::openTag('div', ['class' => 'row']); //1
        'id' => 'no_front_team_page',
        'name' => $snftp,
        'value' => '1',
-       'checked' => ($body[$snftp] == 1) ? 'checked' : null
+       // LooseEqualityComparison
+       'checked' => ($body[$snftp] === '1') ? 'checked' : null
       ]);
       echo H::openTag('label', ['class' => 'form-check-label', 'for' => 'no_front_team_page']);
        echo $translator->translate('menu.team');
@@ -209,7 +216,8 @@ echo H::openTag('div', ['class' => 'row']); //1
        'id' => 'no_front_testimonial_page',
        'name' => $snftep,
        'value' => '1',
-       'checked' => ($body[$snftep] == 1) ? 'checked' : null
+       // LooseEqualityComparison
+       'checked' => ($body[$snftep] === '1') ? 'checked' : null
       ]);
       echo H::openTag('label', ['class' => 'form-check-label', 'for' => 'no_front_testimonial_page']);
        echo $translator->translate('menu.testimonial');
@@ -230,7 +238,8 @@ echo H::openTag('div', ['class' => 'row']); //1
        'id' => AppConstants::SETTING_NO_FRONT_GATEWAY_STATUS_PAGE,
        'name' => $snfgsp,
        'value' => '1',
-       'checked' => ($body[$snfgsp] == 1) ? 'checked' : null
+       // LooseEqualityComparison
+       'checked' => ($body[$snfgsp] === '1') ? 'checked' : null
       ]);
       echo H::openTag('label', ['class' => 'form-check-label', 'for' => AppConstants::SETTING_NO_FRONT_GATEWAY_STATUS_PAGE]);
        echo $translator->translate('menu.gateway.status');
@@ -251,7 +260,8 @@ echo H::openTag('div', ['class' => 'row']); //1
        'id' => AppConstants::SETTING_NO_FRONT_PEPPOL_STATUS_PAGE,
        'name' => $snfpsp,
        'value' => '1',
-       'checked' => ($body[$snfpsp] == 1) ? 'checked' : null
+       // LooseEqualityComparison
+       'checked' => ($body[$snfpsp] === '1') ? 'checked' : null
       ]);
       echo H::openTag('label', ['class' => 'form-check-label', 'for' => AppConstants::SETTING_NO_FRONT_PEPPOL_STATUS_PAGE]);
        echo $translator->translate('menu.peppol.status');
@@ -275,7 +285,8 @@ echo H::openTag('div', ['class' => 'row']); //1
        'id' => AppConstants::SETTING_NO_FRONT_PEPPOL_SCHEMATRON_STATUS_PAGE,
        'name' => $snfpssp,
        'value' => '1',
-       'checked' => ($body[$snfpssp] == 1) ? 'checked' : null
+       // LooseEqualityComparison
+       'checked' => ($body[$snfpssp] === '1') ? 'checked' : null
       ]);
       echo H::openTag('label', [
        'class' => 'form-check-label',
@@ -301,7 +312,8 @@ echo H::openTag('div', ['class' => 'row']); //1
        'id' => AppConstants::SETTING_NO_FRONT_PHP_STATUS_PAGE,
        'name' => $snfphp,
        'value' => '1',
-       'checked' => ($body[$snfphp] == 1) ? 'checked' : null
+       // LooseEqualityComparison
+       'checked' => ($body[$snfphp] === '1') ? 'checked' : null
       ]);
       echo H::openTag('label', [
        'class' => 'form-check-label',
@@ -325,7 +337,8 @@ echo H::openTag('div', ['class' => 'row']); //1
        'id' => AppConstants::SETTING_NO_FRONT_HMRC_API_STATUS_PAGE,
        'name' => $snfhasp,
        'value' => '1',
-       'checked' => ($body[$snfhasp] == 1) ? 'checked' : null
+       // LooseEqualityComparison
+       'checked' => ($body[$snfhasp] === '1') ? 'checked' : null
       ]);
       echo H::openTag('label', [
        'class' => 'form-check-label',
@@ -349,7 +362,8 @@ echo H::openTag('div', ['class' => 'row']); //1
        'id' => AppConstants::SETTING_NO_FRONT_WEBSHOP_PAGE,
        'name' => $snfwsp,
        'value' => '1',
-       'checked' => ($body[$snfwsp] == 1) ? 'checked' : null
+       // LooseEqualityComparison
+       'checked' => ($body[$snfwsp] === '1') ? 'checked' : null
       ]);
       echo H::openTag('label', ['class' => 'form-check-label', 'for' => AppConstants::SETTING_NO_FRONT_WEBSHOP_PAGE]);
        echo $translator->translate('menu.webshop');
@@ -370,7 +384,8 @@ echo H::openTag('div', ['class' => 'row']); //1
        'id' => 'no_front_site_slider_page',
        'name' => $snfssp,
        'value' => '1',
-       'checked' => ($body[$snfssp] == 1) ? 'checked' : null
+       // LooseEqualityComparison
+       'checked' => ($body[$snfssp] === '1') ? 'checked' : null
       ]);
       echo H::openTag('label', ['class' => 'form-check-label', 'for' => 'no_front_site_slider_page']);
        echo $translator->translate('home');

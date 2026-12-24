@@ -65,7 +65,8 @@ class Contact implements XmlSerializable
             ]);
         }
 
-        if ($this->name == null && ($this->firstname !== null ||
+        // LooseEqualityComparison
+        if ($this->name === null && ($this->firstname !== null ||
                 $this->lastname !== null)) {
             $writer->write([
                 Schema::CBC . 'Name' => ($this->firstname ?? '')

@@ -451,7 +451,8 @@ final class ItemsCommand extends Command
         $invItemAmount->setSubtotal($subTotal);
         $invItemAmount->setDiscount(1 * $quantity);
         $netDiscount = $subTotal - (1 * $quantity);
-        $taxtotal = ($chosenTaxRateId == 1 ? $netDiscount * 15 / 100 : $netDiscount *  20 / 100);
+        // LooseEqualityComparison
+        $taxtotal = ($chosenTaxRateId === 1 ? $netDiscount * 15 / 100 : $netDiscount *  20 / 100);
         $invItemAmount->setTaxTotal($taxtotal);
         // Initial total without charges/allowances
         $invItemAmount->setTotal($netDiscount + $taxtotal);

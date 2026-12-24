@@ -60,9 +60,6 @@ final readonly class StoreCoveInvoiceLineBuilder
             $client_peppol = $inv->cpR->repoClientPeppolLoadedquery($client->reqId());
             if ($client_peppol) {
                 $invoiceLines = [];
-                /**
-                 * @var InvItem $item
-                 */
                 foreach ($invoice->getItems() as $item) {
                     $price = ($item->getPrice() ?? 0.00);
                     $peppol_po_itemid = $this->peppolPoItemid($item, $charge->soiR);
@@ -195,7 +192,7 @@ final readonly class StoreCoveInvoiceLineBuilder
             $id = $taxRate->reqId();
             $tax_category = $taxRate->getPeppolTaxRateCode();
             $tax_percent = $taxRate->getTaxRatePercent();
-            if (null == $tax_category) {
+            if (($tax_category ?? '') === '') { // LooseEqualityComparison
                 throw new PeppolTaxCategoryCodeNotFoundException($this->t, $id);
             }
             if (null === $tax_percent) {
@@ -231,7 +228,6 @@ final readonly class StoreCoveInvoiceLineBuilder
     {
         $taxable = 0.0;
         $tax = 0.0;
-        /** @var InvItem $item */
         foreach ($invoice->getItems() as $item) {
             if ($taxRateId === $item->getTaxRate()?->reqId()) {
                 $itemAmount = $iiaR->repoInvItemAmountquery($item->reqId());
@@ -311,7 +307,8 @@ final readonly class StoreCoveInvoiceLineBuilder
      */
     private function unitCode(?int $unit_id, unpR $unpR): ?string
     {
-        if (null !== $unit_id && ($unpR->repoUnitCount($unit_id) == 1)) {
+        // LooseEqualityComparison
+        if (null !== $unit_id && ($unpR->repoUnitCount($unit_id) === 1)) {
             $unit_peppol = $unpR->repoUnit($unit_id);
             return $unit_peppol?->getCode();
         }

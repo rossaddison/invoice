@@ -43,7 +43,7 @@ trait PeppolHelperDeliveryTrait
     public function buildDeliveryLocationIDScheme(): array
     {
         $id = $this->delivery_location->getGlobalLocationNumber();
-        if (null == $id) {
+        if (($id ?? '') === '') { // LooseEqualityComparison
             throw new DelLocIdNf($this->t);
         }
         return [

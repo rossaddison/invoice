@@ -607,7 +607,7 @@ final class UserInvController extends BaseController
      *
      * @return \Yiisoft\Data\Cycle\Reader\EntityReader|\Yiisoft\Data\Reader\SortableDataInterface
      *
-     * @psalm-return \Yiisoft\Data\Reader\SortableDataInterface|\Yiisoft\Data\Cycle\Reader\EntityReader
+     * @psalm-return \Yiisoft\Data\Reader\SortableDataInterface|\Yiisoft\Data\Cycle\Reader\EntityReader<array-key, array|object>
      */
     private function userinvsActiveWithSort(uiR $uiR, int $active, Sort $sort): \Yiisoft\Data\Reader\SortableDataInterface|\Yiisoft\Data\Cycle\Reader\EntityReader
     {
@@ -678,7 +678,8 @@ final class UserInvController extends BaseController
         UserInv $userInv,
         UserInvSignupDeps $d,
     ): void {
-        if ($this->sR->getSetting('signup_automatically_assign_client') != '1') {
+        // LooseEqualityComparison
+        if ($this->sR->getSetting('signup_automatically_assign_client') !== '1') {
             $this->flashMessage('warning', 'Client not signed up automatically because setting not on. As Admin you should click on this button to enable clients to be assigned to users automatically.' . ' '
                 . Button::setOrUnsetAssignClientToUserAutomatically($this->urlGenerator, $_language));
             return;
@@ -687,7 +688,8 @@ final class UserInvController extends BaseController
         $client->setClientActive(true);
         $client->setClientEmail($email);
         $client->setClientLanguage($language);
-        $client->setClientAge($this->sR->getSetting('signup_default_age_minimum_eighteen') == '1' ? 18 : 0);
+        // LooseEqualityComparison
+        $client->setClientAge($this->sR->getSetting('signup_default_age_minimum_eighteen') === '1' ? 18 : 0);
         $d->cR->save($client);
         $this->flashMessage('info', $this->translator->translate('assign.client.on.signup.done'));
         $userClient = new UserClient();

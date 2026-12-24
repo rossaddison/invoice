@@ -195,7 +195,7 @@ final class InvoiceController extends BaseController
         )) {
             return $this->webService->getNotFoundResponse();
         }
-        if (($this->sR->getSetting('debug_mode') == '1')
+        if (($this->sR->getSetting('debug_mode') === '1') // LooseEqualityComparison
                 && $this->userService->hasPermission(Permissions::EDIT_INV)) {
             // Load language-specific info file from locale subfolder
             // (e.g., ru/invoice.php)
@@ -271,7 +271,8 @@ final class InvoiceController extends BaseController
         InvRepository $iR,
     ): \Psr\Http\Message\ResponseInterface {
         if ($sR->repoCount('use_test_data') > 0
-                                && $sR->getSetting('use_test_data') == '0') {
+                                // LooseEqualityComparison
+                                && $sR->getSetting('use_test_data') === '0') {
             // Only remove the test data if the user's test quotes and
             // invoices have been removed FIRST else integrity constraint
             // violations
@@ -316,7 +317,7 @@ final class InvoiceController extends BaseController
     ): \Psr\Http\Message\ResponseInterface {
         if ($this->sR->repoCount('install_test_data') > 0 && $this->sR->getSetting(
             'install_test_data'
-        ) == 1) {
+        ) === '1') { // LooseEqualityComparison
             // Only remove the test data if the user's test quotes and invoices
             // have been removed FIRST else integrity constraint violations
             if (($qR->repoCountAll() > 0) || ($iR->repoCountAll() > 0)) {

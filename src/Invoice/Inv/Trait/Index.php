@@ -36,7 +36,6 @@ use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 
 /**
- * @property \App\Invoice\Inv\AllocationCellResponder $allocationCells
  */
 trait Index
 {
@@ -173,7 +172,7 @@ trait Index
      * @param positive-int $pageSize
      * @param string $language the route's `_language` argument: every route is under it, and a URL made without it
      * fails ("expects at least argument values for [_language]")
-     * @return array{0: OffsetPaginator, 1: PullPointMapDownload|null}
+     * @return array{0: OffsetPaginator<array-key, array|object>, 1: PullPointMapDownload|null}
      */
     private function indexCards(
         iterable $invs,
@@ -185,6 +184,7 @@ trait Index
         string $language,
     ): array {
         $ordered   = $cards->order($invs);
+        /** @var OffsetPaginator<array-key, array|object> $paginator */
         $paginator = (new OffsetPaginator($ordered))
             ->withPageSize($pageSize)
             ->withCurrentPage($currentPage)
@@ -244,7 +244,9 @@ trait Index
                     ->withPaginator($computed->paginator)
                     ->withSR($this->sR)
                     ->withCards($nav->homeCareCards)
-                    ->withCsrf((string) ($request->getParsedBody()['_csrf'] ?? ''))
+                    ->withCsrf((string) (
+                        ((array) $request->getParsedBody())['_csrf'] ?? ''
+                    ))
                     ->withGridSummary($computed->gridSummary)
                     ->withGpsEnabled($this->homeCareAdminControls())
                     ->withPullPointMapDownload($computed->pullPointMapDownload)
@@ -263,7 +265,9 @@ trait Index
                 ->withAllocationCell($this->adminAllocationCell())
                 ->withCategorySecondaryRepository($nav->csR)
                 ->withDwellingRepository($nav->dwR)
-                ->withCsrf((string) ($request->getParsedBody()['_csrf'] ?? ''))
+                ->withCsrf((string) (
+                    ((array) $request->getParsedBody())['_csrf'] ?? ''
+                ))
                 ->withDecimalPlaces(
                     (int) $this->sR->getSetting('tax_rate_decimal_places')
                 )
@@ -276,7 +280,8 @@ trait Index
                 ->withGridDisplayOptions(
                     $computed->gridSummary,
                     $computed->sortString,
-                    $this->sR->getSetting('grid_sticky_header') == '1'
+                    // LooseEqualityComparison
+                    $this->sR->getSetting('grid_sticky_header') === '1'
                 )
                 ->withFilterOptions(new InvsFilterOptions([
                     'invNumber'       => $this->optionsDataInvNumberFilter($list->invRepo),
@@ -419,6 +424,7 @@ trait Index
         );
     }
 
+    /** @param OffsetPaginator<array-key, array|object> $paginator */
     private function indexGridSummary(
         OffsetPaginator $paginator,
         int $pageSize,
@@ -457,12 +463,14 @@ trait Index
 
     private function disableReadOnlyStatusMessage(): void
     {
-        if ($this->sR->getSetting('disable_read_only') == '') {
+        // LooseEqualityComparison
+        if ($this->sR->getSetting('disable_read_only') === '') {
             $this->flashMessage('warning', $this->translator->translate(
                 'security.disable.read.only.empty'
             ));
         }
-        if ($this->sR->getSetting('disable_read_only') == '1') {
+        // LooseEqualityComparison
+        if ($this->sR->getSetting('disable_read_only') === '1') {
             $this->flashMessage('warning', $this->translator->translate(
                 'security.disable.read.only.warning'
             ));
@@ -499,8 +507,8 @@ trait Index
                 ['_language' => $_language, 'setting_id' => $setting_id],
             );
         }
-        $level  = $draft == '0' ? 'warning' : 'info';
-        $on_off = $draft == '0' ? 'off' : 'on';
+        $level  = $draft === '0' ? 'warning' : 'info'; // LooseEqualityComparison
+        $on_off = $draft === '0' ? 'off' : 'on'; // LooseEqualityComparison
         $message = $this->translator->translate('draft.number.' . $on_off)
             . str_repeat('&nbsp;', 2)
             . (!empty($setting_url)

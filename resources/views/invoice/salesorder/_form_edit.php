@@ -94,7 +94,7 @@ echo H::openTag('div', ['class' => 'card-header']); //4
         ->hint($translator->translate('hint.this.field.is.required'));
       echo H::closeTag('div'); //9
       // If there is no delivery location for this client, create one now
-      if ($delCount == 0) {
+      if ($delCount === 0) { // LooseEqualityComparison
        echo H::a(
         $translator->translate('delivery.location.add'),
         $urlGenerator->generate('del/add', $actionArgumentsDelAdd),
@@ -163,7 +163,7 @@ echo H::openTag('div', ['class' => 'card-header']); //4
         ->hint($translator->translate('hint.this.field.is.not.required'));
       echo H::closeTag('div'); //9
       echo H::openTag('div'); //9
-       if ($form->getStatusId() == 1) {
+       if ($form->getStatusId() === 1) { // LooseEqualityComparison
         echo Field::hidden($form, 'url_key')->hideLabel(true);
        }
        if ($form->getStatusId() > 1) {

@@ -33,7 +33,7 @@ trait Callback
         #[Query('state')]
         ?string $state = null,
     ): ResponseInterface {
-        if ($code == null || $state == null) {
+        if ($code === null || $state === null) { // LooseEqualityComparison
             return $this->redirectToOauth2AuthError(
                 $d->translator->translate('oauth2.missing.authentication.code'
                         . '.or.state.parameter')
@@ -50,12 +50,12 @@ trait Callback
         /**
          * @psalm-suppress DocblockTypeContradiction $code
          */
-        if (strlen($code) == 0) {
+        if (strlen($code) === 0) { // LooseEqualityComparison
             $authorizationUrl = $developerSandboxHmrc->buildAuthUrl($request, []);
             $response = $this->webService->getRedirectResponse($authorizationUrl);
-        } elseif ($code == 401) {
+        } elseif ($code === '401') { // LooseEqualityComparison
             $response = $this->redirectToOauth2CallbackResultUnAuthorised();
-        } elseif (strlen($state) == 0) {
+        } elseif (strlen($state) === 0) { // LooseEqualityComparison
             /**
              * @psalm-suppress DocblockTypeContradiction $state
              * State is invalid, possible cross-site request forgery.
@@ -64,7 +64,7 @@ trait Callback
                 $d->translator->translate('oauth2.missing.state'
                             . '.parameter.possible.csrf.attack')
             );
-        } elseif ($this->sR->getEnv() != 'dev') {
+        } elseif ($this->sR->getEnv() !== 'dev') { // LooseEqualityComparison
             $response = $this->redirectToOauth2AuthError(
                 $d->translator->translate('oauth2.test.user.creation.not.allowed.prod')
             );
@@ -183,7 +183,8 @@ trait Callback
         $errorReason = $query['error_reason'] ?? null;
         if ($code === null || $state === null) {
             // e.g. User presses cancel button: callbackFacebook?error=access_denied&error_code=200&error_description=Permissions+error&error_reason=user_denied&state=
-            return (($errorCode == 200) && ($error == 'access_denied') && ($errorReason == 'user_denied'))
+            // LooseEqualityComparison
+            return (($errorCode === '200') && ($error === 'access_denied') && ($errorReason === 'user_denied'))
                 ? $this->redirectToUserCancelledOauth2()
                 : $this->redirectToOauth2AuthError(
                     $d->translator->translate('oauth2.missing.authentication.code.'
@@ -198,15 +199,15 @@ trait Callback
         $userArray = [];
         $response = null;
 
-        if (strlen($code) == 0) {
+        if (strlen($code) === 0) { // LooseEqualityComparison
             // If we don't have an authorization code then get one
             // and use the protected function oauth2->generateAuthState to generate state param
             // which has a session id built into it
             $authorizationUrl = $facebook->buildAuthUrl($request, []);
             $response = $this->webService->getRedirectResponse($authorizationUrl);
-        } elseif ($code == 401) {
+        } elseif ($code === '401') { // LooseEqualityComparison
             $response = $this->redirectToOauth2CallbackResultUnAuthorised();
-        } elseif (strlen($state) == 0) {
+        } elseif (strlen($state) === 0) { // LooseEqualityComparison
             // State is invalid, possible cross-site request forgery.
             $response = $this->redirectToOauth2AuthError(
                 $d->translator->translate('oauth2.missing.state.parameter.'
@@ -219,7 +220,7 @@ trait Callback
             /** @var int $facebookId */
             $facebookId = $userArray['id'] ?? 0;
             $facebookLogin = strtolower((string) ($userArray['name'] ?? ''));
-            if ($facebookId <= 0 || strlen($facebookLogin) == 0) {
+            if ($facebookId <= 0 || strlen($facebookLogin) === 0) {
                 $this->authService->logout();
                 $response = $this->redirectToMain();
             }
@@ -272,7 +273,7 @@ trait Callback
         #[Query('state')]
         ?string $state = null,
     ): ResponseInterface {
-        if ($code == null || $state == null) {
+        if ($code === null || $state === null) { // LooseEqualityComparison
             return $this->redirectToOauth2AuthError(
                 $d->translator->translate('oauth2.missing.authentication.code.'
                         . 'or.state.parameter')
@@ -282,12 +283,15 @@ trait Callback
         $this->blockInvalidState('github', $state);
         $github = (AuthChoice::widget())->getClient('github');
         /** @psalm-suppress DocblockTypeContradiction $code */
-        if (strlen($code) == 0 || $code == 401 || strlen($state) == 0) {
+        // LooseEqualityComparison
+        if (strlen($code) === 0 || $code === '401' || strlen($state) === 0) {
             return match(true) {
-                strlen($code) == 0 => $this->webService->getRedirectResponse(
+                // LooseEqualityComparison
+                strlen($code) === 0 => $this->webService->getRedirectResponse(
                     $github->buildAuthUrl($request, [])
                 ),
-                $code == 401 => $this->redirectToOauth2CallbackResultUnAuthorised(),
+                // LooseEqualityComparison
+                $code === '401' => $this->redirectToOauth2CallbackResultUnAuthorised(),
                 default => $this->redirectToOauth2AuthError(
                     $d->translator->translate('oauth2.missing.state.parameter'
                         . '.possible.csrf.attack')
@@ -355,7 +359,7 @@ trait Callback
         #[Query('state')]
         ?string $state = null,
     ): ResponseInterface {
-        if ($code == null || $state == null) {
+        if ($code === null || $state === null) { // LooseEqualityComparison
             return $this->redirectToOauth2AuthError(
                 $d->translator->translate(
                     'oauth2.missing.authentication.code.or.state.parameter'
@@ -370,12 +374,15 @@ trait Callback
          * @psalm-suppress DocblockTypeContradiction $code
          * @psalm-suppress DocblockTypeContradiction $state
          */
-        if (strlen($code) == 0 || $code == 401 || strlen($state) == 0) {
+        // LooseEqualityComparison
+        if (strlen($code) === 0 || $code === '401' || strlen($state) === 0) {
             return match(true) {
-                strlen($code) == 0 => $this->webService->getRedirectResponse(
+                // LooseEqualityComparison
+                strlen($code) === 0 => $this->webService->getRedirectResponse(
                     $google->buildAuthUrl($request, [])
                 ),
-                $code == 401 => $this->redirectToOauth2CallbackResultUnAuthorised(),
+                // LooseEqualityComparison
+                $code === '401' => $this->redirectToOauth2CallbackResultUnAuthorised(),
                 default => $this->redirectToOauth2AuthError(
                     $d->translator->translate(
                         'oauth2.missing.state.parameter.possible.csrf.attack'
@@ -422,7 +429,7 @@ trait Callback
         #[Query('state')]
         ?string $state = null,
     ): ResponseInterface {
-        if ($code == null || $state == null) {
+        if ($code === null || $state === null) { // LooseEqualityComparison
             return $this->redirectToOauth2AuthError(
                 $d->translator->translate('oauth2.missing.'
                             . 'authentication.code.or.state.parameter')
@@ -436,12 +443,15 @@ trait Callback
          * @psalm-suppress DocblockTypeContradiction $code
          * @psalm-suppress DocblockTypeContradiction $state
          */
-        if (strlen($code) == 0 || $code == 401 || strlen($state) == 0) {
+        // LooseEqualityComparison
+        if (strlen($code) === 0 || $code === '401' || strlen($state) === 0) {
             return match(true) {
-                strlen($code) == 0 => $this->webService->getRedirectResponse(
+                // LooseEqualityComparison
+                strlen($code) === 0 => $this->webService->getRedirectResponse(
                     $govUk->buildAuthUrl($request, [])
                 ),
-                $code == 401 => $this->redirectToOauth2CallbackResultUnAuthorised(),
+                // LooseEqualityComparison
+                $code === '401' => $this->redirectToOauth2CallbackResultUnAuthorised(),
                 default => $this->redirectToOauth2AuthError(
                     $d->translator->translate(
                         'oauth2.missing.state.parameter.possible.csrf.attack'
@@ -486,7 +496,7 @@ trait Callback
         #[Query('state')]
         ?string $state = null,
     ): ResponseInterface {
-        if ($code == null || $state == null) {
+        if ($code === null || $state === null) { // LooseEqualityComparison
             return $this->redirectToOauth2AuthError(
                 $d->translator->translate(
                     'oauth2.missing.authentication.code.or.state.parameter'
@@ -501,12 +511,15 @@ trait Callback
          * @psalm-suppress DocblockTypeContradiction $code
          * @psalm-suppress DocblockTypeContradiction $state
          */
-        if (strlen($code) == 0 || $code == 401 || strlen($state) == 0) {
+        // LooseEqualityComparison
+        if (strlen($code) === 0 || $code === '401' || strlen($state) === 0) {
             return match(true) {
-                strlen($code) == 0 => $this->webService->getRedirectResponse(
+                // LooseEqualityComparison
+                strlen($code) === 0 => $this->webService->getRedirectResponse(
                     $linkedIn->buildAuthUrl($request, [])
                 ),
-                $code == 401 => $this->redirectToOauth2CallbackResultUnAuthorised(),
+                // LooseEqualityComparison
+                $code === '401' => $this->redirectToOauth2CallbackResultUnAuthorised(),
                 default => $this->redirectToOauth2AuthError(
                     $d->translator->translate(
                         'oauth2.missing.state.parameter.possible.csrf.attack'
@@ -528,7 +541,7 @@ trait Callback
         );
         /** @var string $userArray['sub'] e.g. P1c9jkRFSy — sub is returned instead of an id */
         $linkedInSub = $userArray['sub'] ?? '';
-        if (strlen($linkedInSub) == 0) {
+        if (strlen($linkedInSub) === 0) { // LooseEqualityComparison
             $this->authService->logout();
         }
         /** @var string $linkedInName */
@@ -537,7 +550,7 @@ trait Callback
         /** @var string $email */
         $email = $userArray['email'] ?? 'noemail' . $login . '@linkedin.com';
         $password = Random::string(32);
-        return strlen($linkedInSub) == 0
+        return strlen($linkedInSub) === 0 // LooseEqualityComparison
             ? $this->redirectToMain()
             : $this->oauthRegisterAndProceed(
                 'linkedin',
@@ -562,7 +575,8 @@ trait Callback
         #[Query('session_state')]
         ?string $sessionState = null,
     ): ResponseInterface {
-        if ($code == null || $state == null || $sessionState == null) {
+        // LooseEqualityComparison
+        if ($code === null || $state === null || $sessionState === null) {
             return $this->redirectToOauth2AuthError(
                 $d->translator->translate(
                     'oauth2.missing.authentication.code.or.state.parameter'
@@ -578,15 +592,18 @@ trait Callback
          * @psalm-suppress DocblockTypeContradiction $state
          * @psalm-suppress DocblockTypeContradiction $sessionState
          */
-        if (strlen($code) == 0 || $code == '401' || strlen($state) == 0 || strlen($sessionState) == 0) {
+        // LooseEqualityComparison
+        if (strlen($code) === 0 || $code === '401' || strlen($state) === 0 || strlen($sessionState) === 0) {
             return match(true) {
-                strlen($code) == 0 => $this->webService->getRedirectResponse(
+                // LooseEqualityComparison
+                strlen($code) === 0 => $this->webService->getRedirectResponse(
                     $microsoftOnline->buildAuthUrl(
                         $request,
                         ['redirect_uri' => 'https://yii3i.online/callbackMicrosoftOnline']
                     )
                 ),
-                $code == '401' => $this->redirectToOauth2CallbackResultUnAuthorised(),
+                // LooseEqualityComparison
+                $code === '401' => $this->redirectToOauth2CallbackResultUnAuthorised(),
                 default => $this->redirectToOauth2AuthError(
                     $d->translator->translate(
                         'oauth2.missing.state.parameter.possible.csrf.attack'
@@ -648,12 +665,14 @@ trait Callback
         $this->blockInvalidState('openbanking', $state);
         $openBanking = (AuthChoice::widget())->getClient('openbanking');
 
-        if (strlen($code) === 0 || $code == 401 || strlen($state) === 0) {
+        // LooseEqualityComparison
+        if (strlen($code) === 0 || $code === '401' || strlen($state) === 0) {
             return match(true) {
                 strlen($code) === 0 => $this->webService->getRedirectResponse(
                     $openBanking->buildAuthUrl($request, [])
                 ),
-                $code == 401 => $this->redirectToOauth2CallbackResultUnAuthorised(),
+                // LooseEqualityComparison
+                $code === '401' => $this->redirectToOauth2CallbackResultUnAuthorised(),
                 default => $this->redirectToOauth2AuthError(
                     $translator->translate(
                         'oauth2.missing.state.parameter.possible.csrf.attack'
@@ -721,7 +740,7 @@ trait Callback
         #[Query('state')]
         ?string $state = null,
     ): ResponseInterface {
-        if ($code == null || $state == null) {
+        if ($code === null || $state === null) { // LooseEqualityComparison
             return $this->redirectToOauth2AuthError(
                 $d->translator->translate('oauth2.missing.authentication.code.'
                     . 'or.state.parameter')
@@ -739,7 +758,7 @@ trait Callback
         /**
          * @psalm-suppress DocblockTypeContradiction $code
          */
-        if (strlen($code) == 0) {
+        if (strlen($code) === 0) { // LooseEqualityComparison
             $codeVerifier = Random::string(128);
             $codeChallenge = strtr(rtrim(base64_encode(hash(
                 'sha256',
@@ -756,9 +775,9 @@ trait Callback
                 ],
             );
             $response = $this->webService->getRedirectResponse($authorizationUrl);
-        } elseif ($code == 401) {
+        } elseif ($code === '401') { // LooseEqualityComparison
             $response = $this->redirectToOauth2CallbackResultUnAuthorised();
-        } elseif (strlen($state) == 0) {
+        } elseif (strlen($state) === 0) { // LooseEqualityComparison
             /**
              * @psalm-suppress DocblockTypeContradiction $state
              */
@@ -789,7 +808,7 @@ trait Callback
             /** @var int $xId */
             $xId = $data['id'] ?? 0;
             $xLogin = (string) ($data['username'] ?? '');
-            if ($xId <= 0 || strlen($xLogin) == 0) {
+            if ($xId <= 0 || strlen($xLogin) === 0) { // LooseEqualityComparison
                 $this->authService->logout();
                 $response = $this->redirectToMain();
             } else {
@@ -825,7 +844,7 @@ trait Callback
         #[Query('device_id')]
         ?string $device_id = null,
     ): ResponseInterface {
-        if ($code == null || $state == null) {
+        if ($code === null || $state === null) { // LooseEqualityComparison
             return $this->redirectToOauth2AuthError(
                 $d->translator->translate('oauth2.missing.authentication.code.'
                     . 'or.state.parameter')
@@ -838,7 +857,7 @@ trait Callback
 
         $earlyResponse = null;
         /** @psalm-suppress DocblockTypeContradiction $code */
-        if (strlen($code) == 0) {
+        if (strlen($code) === 0) { // LooseEqualityComparison
             $codeVerifier = Random::string(128);
             $codeChallenge = strtr(rtrim(base64_encode(hash(
                 'sha256',
@@ -855,9 +874,9 @@ trait Callback
                 ],
             );
             $earlyResponse = $this->webService->getRedirectResponse($authorizationUrl);
-        } elseif ($code == 401) {
+        } elseif ($code === '401') { // LooseEqualityComparison
             $earlyResponse = $this->redirectToOauth2CallbackResultUnAuthorised();
-        } elseif (strlen($state) == 0) {
+        } elseif (strlen($state) === 0) { // LooseEqualityComparison
             /** @psalm-suppress DocblockTypeContradiction $state */
             $earlyResponse = $this->redirectToOauth2AuthError(
                 $d->translator->translate('oauth2.missing.state.parameter.'
@@ -964,7 +983,7 @@ trait Callback
         #[Query('state')]
         ?string $state = null,
     ): ResponseInterface {
-        if ($code == null || $state == null) {
+        if ($code === null || $state === null) { // LooseEqualityComparison
             return $this->redirectToOauth2AuthError(
                 $d->translator->translate('oauth2.missing.authentication.code.'
                         . 'or.state.parameter')
@@ -978,7 +997,8 @@ trait Callback
          * @psalm-suppress DocblockTypeContradiction $code
          * @psalm-suppress DocblockTypeContradiction $state
          */
-        if (strlen($code) == 0 || $code == 401 || strlen($state) == 0) {
+        // LooseEqualityComparison
+        if (strlen($code) === 0 || $code === '401' || strlen($state) === 0) {
             return $this->yandexCodeGuard($yandex, $request, $code, $d->translator);
         }
 
@@ -1114,7 +1134,7 @@ trait Callback
         string $code,
         TranslatorInterface $translator,
     ): ResponseInterface {
-        if (strlen($code) == 0) {
+        if (strlen($code) === 0) { // LooseEqualityComparison
             /** @psalm-var \Yiisoft\Yii\AuthClient\Client\Yandex $yandex */
             $codeVerifier = Random::string(128);
             $codeChallenge = strtr(
@@ -1130,7 +1150,8 @@ trait Callback
                 ])
             );
         }
-        return $code == 401
+        // LooseEqualityComparison
+        return $code === '401'
             ? $this->redirectToOauth2CallbackResultUnAuthorised()
             : $this->redirectToOauth2AuthError(
                 $translator->translate(
@@ -1189,7 +1210,8 @@ trait Callback
             $this->authService->logout();
             return $this->redirectToMain();
         }
-        $role = $d->uR->repoCount() == 1 ? AppConstants::ROLE_ADMIN : AppConstants::ROLE_OBSERVER;
+        // LooseEqualityComparison
+        $role = $d->uR->repoCount() === 1 ? AppConstants::ROLE_ADMIN : AppConstants::ROLE_OBSERVER;
         if (!$this->assignRoleAndVerify($userId, $role, $d->urlR, $d->uiR)) {
             return $this->redirectToMain();
         }

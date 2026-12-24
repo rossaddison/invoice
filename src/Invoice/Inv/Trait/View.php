@@ -541,7 +541,7 @@ trait View
     ): string {
         $inv = $this->inv($id, $service->core->iR, false);
         if ($inv) {
-            $draft = $inv->reqStatusId() == '1';
+            $draft = $inv->reqStatusId() === 1; // LooseEqualityComparison
             $inv_tax_rates = (($service->allowance->itrR->repoCount(
                 (int) $this->session->get('inv_id')
             ) > 0) ?

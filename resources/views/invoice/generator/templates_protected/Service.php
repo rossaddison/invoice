@@ -42,7 +42,7 @@ final class <?= $generator->getCamelcaseCapitalName(); ?>Service
  * @var Cycle\Database\Schema\AbstractColumn $column
  */
 foreach ($orm_schema->getColumns() as $column) {
-    if ($column->getAbstractType() <> 'primary') {
+    if ($column->getAbstractType() !== 'primary') { // LooseEqualityComparison
         switch ($column->getAbstractType()) {
             //case 'primary':
             //
@@ -134,7 +134,7 @@ foreach ($orm_schema->getColumns() as $column) {
             default:
                 break;
         }
-        if ($column->getAbstractType() <> $TYPE_DATE) {
+        if ($column->getAbstractType() !== $TYPE_DATE) { // LooseEqualityComparison
             echo '   isset($array[' . "'" . $column->getName() . "']) ? " . $MODEL_SET . ucfirst($toPascalCase($column->getName())) . '(' . $typecast . '$array[' . "'" . $column->getName() . "']) : '';" . "\n";
         }
         if ($column->getAbstractType() === $TYPE_DATE) {

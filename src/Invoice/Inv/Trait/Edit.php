@@ -175,7 +175,7 @@ trait Edit
         ];
         // do not display the url key if it is a draft invoice otherwise
         // display the url key
-        if ($form->getStatusId() == 1) {
+        if ($form->getStatusId() === 1) { // LooseEqualityComparison
             $inputAttributesUrlKey['hidden'] = 'hidden';
         } else {
             $inputAttributesUrlKey['placeholder'] =
@@ -186,7 +186,8 @@ trait Edit
 
     private function editInputAttributesPaymentMethod(InvForm $form): array
     {
-        if ($form->is_read_only && $form->getStatusId() == 4) {
+        // LooseEqualityComparison
+        if ($form->is_read_only && $form->getStatusId() === 4) {
             $inputAttributesPaymentMethod = [
                 'class' => 'form-control form-control-lg',
                 'disabled' => 'disabled',
