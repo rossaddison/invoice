@@ -202,6 +202,27 @@ final class StoreCoveOnboardingRoutesTest
         );
     }
 
+    public function everyStorecoveMessageKeyTheTraitUsesIsInEnglish(): void
+    {
+        $trait = (string) file_get_contents($this->root() . self::TRAIT_FILE);
+        preg_match_all(
+            "/'(curl\\.store\\.cove\\.[a-z.]+)'/",
+            $trait,
+            $matches,
+        );
+        /** @var array<string, string> $english */
+        $english = require dirname(__DIR__, 4)
+            . '/resources/messages/en/app.php';
+
+        Assert::true(count($matches[1]) >= 3);
+        foreach ($matches[1] as $key) {
+            Assert::true(
+                array_key_exists($key, $english),
+                $key . ' is not defined in the English messages',
+            );
+        }
+    }
+
     public function theApiResultPageEscapesWhatStorecoveReturns(): void
     {
         $html = $this->renderApiResult([

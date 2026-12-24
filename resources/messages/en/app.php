@@ -591,6 +591,8 @@ return [
     'Store Cove Setup Api Call - Legal Entity Successful',
   'curl.store.cove.api.setup.successful' =>
     'Store Cove Setup Api Call Successful',
+  'curl.store.cove.api.send.test.json.invoice.successful' =>
+    'Store Cove Send Test Json Invoice Successful',
   'currency' => 'Currency',
   'currency.and.number.settings' => 'Currency and Number Settings',
   'currency.code' => 'Currency Code',
