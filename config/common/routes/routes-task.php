@@ -7,34 +7,53 @@ use App\Invoice\Task\TaskController;
 use App\Middleware\RoutePermission;
 use Yiisoft\Http\Method;
 use Yiisoft\Router\Route;
+use Yiisoft\Router\Route\Get;
 
 return [
     RoutePermission::invoiceGroup(
-        Route::get('/task[/page/{page:\d+}]')
+        new Get('/task[/page/{page:\d+}]')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([TaskController::class, 'index'])
                 ->name('task/index'),
-        Route::methods([Method::GET, Method::POST], '/task/add')
+        new Route(
+            pattern: '/task/add',
+            methods: [Method::GET, Method::POST],
+        )
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([TaskController::class, 'add'])
                 ->name('task/add'),
-        Route::methods([Method::GET, Method::POST], '/task/selection_inv')
+        new Route(
+            pattern: '/task/selection_inv',
+            methods: [Method::GET, Method::POST],
+        )
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([TaskController::class, 'selectionInv'])
                 ->name('task/selectionInv'),
-        Route::methods([Method::GET, Method::POST], '/task/selection_quote')
+        new Route(
+            pattern: '/task/selection_quote',
+            methods: [Method::GET, Method::POST],
+        )
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([TaskController::class, 'selectionQuote'])
                 ->name('task/selectionQuote'),
-        Route::methods([Method::GET, Method::POST], '/task/edit/{id}')
+        new Route(
+            pattern: '/task/edit/{id}',
+            methods: [Method::GET, Method::POST],
+        )
                 ->name('task/edit')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([TaskController::class, 'edit']),
-        Route::methods([Method::GET, Method::POST], '/task/delete/{id}')
+        new Route(
+            pattern: '/task/delete/{id}',
+            methods: [Method::GET, Method::POST],
+        )
                 ->name('task/delete')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([TaskController::class, 'delete']),
-        Route::methods([Method::GET, Method::POST], '/task/view/{id}')
+        new Route(
+            pattern: '/task/view/{id}',
+            methods: [Method::GET, Method::POST],
+        )
                 ->name('task/view')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([TaskController::class, 'view']),

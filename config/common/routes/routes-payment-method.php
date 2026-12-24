@@ -7,26 +7,39 @@ use App\Invoice\PaymentMethod\PaymentMethodController;
 use App\Middleware\RoutePermission;
 use Yiisoft\Http\Method;
 use Yiisoft\Router\Route;
+use Yiisoft\Router\Route\Get;
 
 return [
     RoutePermission::invoiceGroup(
-        Route::get('/paymentmethod')
+        new Get('/paymentmethod')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([PaymentMethodController::class, 'index'])
                 ->name('paymentmethod/index'),
-        Route::methods([Method::GET, Method::POST], '/paymentmethod/add')
+        new Route(
+            pattern: '/paymentmethod/add',
+            methods: [Method::GET, Method::POST],
+        )
                 ->name('paymentmethod/add')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([PaymentMethodController::class, 'add']),
-        Route::methods([Method::GET, Method::POST], '/paymentmethod/edit/{id}')
+        new Route(
+            pattern: '/paymentmethod/edit/{id}',
+            methods: [Method::GET, Method::POST],
+        )
                 ->name('paymentmethod/edit')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([PaymentMethodController::class, 'edit']),
-        Route::methods([Method::GET, Method::POST], '/paymentmethod/delete/{id}')
+        new Route(
+            pattern: '/paymentmethod/delete/{id}',
+            methods: [Method::GET, Method::POST],
+        )
                 ->name('paymentmethod/delete')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([PaymentMethodController::class, 'delete']),
-        Route::methods([Method::GET, Method::POST], '/paymentmethod/view/{id}')
+        new Route(
+            pattern: '/paymentmethod/view/{id}',
+            methods: [Method::GET, Method::POST],
+        )
                 ->name('paymentmethod/view')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([PaymentMethodController::class, 'view']),

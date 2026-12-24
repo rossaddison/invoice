@@ -12,23 +12,38 @@ return [
     RoutePermission::invoiceGroup(
 
         // ProductClient
-        Route::methods([Method::GET, Method::POST], '/productclient/add')
+        new Route(
+            pattern: '/productclient/add',
+            methods: [Method::GET, Method::POST],
+        )
             ->middleware(RoutePermission::check(Permissions::EDIT_INV))
             ->action([ProductClientController::class, 'add'])
             ->name('productclient/add'),
-        Route::methods([Method::GET, Method::POST], '/productclient/associate-multiple')
+        new Route(
+            pattern: '/productclient/associate-multiple',
+            methods: [Method::GET, Method::POST],
+        )
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([ProductClientController::class, 'associateMultiple'])
                 ->name('productclient/associate-multiple'),
-        Route::methods([Method::GET, Method::POST], '/productclient/edit/{id}')
+        new Route(
+            pattern: '/productclient/edit/{id}',
+            methods: [Method::GET, Method::POST],
+        )
                 ->name('productclient/edit')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([ProductClientController::class, 'edit']),
-        Route::methods([Method::GET, Method::POST], '/productclient/delete/{id}')
+        new Route(
+            pattern: '/productclient/delete/{id}',
+            methods: [Method::GET, Method::POST],
+        )
                 ->name('productclient/delete')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([ProductClientController::class, 'delete']),
-        Route::methods([Method::GET, Method::POST], '/productclient/view/{id}')
+        new Route(
+            pattern: '/productclient/view/{id}',
+            methods: [Method::GET, Method::POST],
+        )
                 ->name('productclient/view')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([ProductClientController::class, 'view']),

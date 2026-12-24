@@ -7,26 +7,39 @@ use App\Invoice\GeneratorRelation\GeneratorRelationController;
 use App\Middleware\RoutePermission;
 use Yiisoft\Http\Method;
 use Yiisoft\Router\Route;
+use Yiisoft\Router\Route\Get;
 
 return [
     RoutePermission::invoiceGroup(
-        Route::get('/generatorrelation')
+        new Get('/generatorrelation')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([GeneratorRelationController::class, 'index'])
                 ->name('generatorrelation/index'),
-        Route::methods([Method::GET, Method::POST], '/generatorrelation/add')
+        new Route(
+            pattern: '/generatorrelation/add',
+            methods: [Method::GET, Method::POST],
+        )
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([GeneratorRelationController::class, 'add'])
                 ->name('generatorrelation/add'),
-        Route::methods([Method::GET, Method::POST], '/generatorrelation/edit/{id}')
+        new Route(
+            pattern: '/generatorrelation/edit/{id}',
+            methods: [Method::GET, Method::POST],
+        )
                 ->name('generatorrelation/edit')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([GeneratorRelationController::class, 'edit']),
-        Route::methods([Method::GET, Method::POST], '/generatorrelation/delete/{id}')
+        new Route(
+            pattern: '/generatorrelation/delete/{id}',
+            methods: [Method::GET, Method::POST],
+        )
                 ->name('generatorrelation/delete')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([GeneratorRelationController::class, 'delete']),
-        Route::methods([Method::GET, Method::POST], '/generatorrelation/view/{id}')
+        new Route(
+            pattern: '/generatorrelation/view/{id}',
+            methods: [Method::GET, Method::POST],
+        )
                 ->name('generatorrelation/view')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([GeneratorRelationController::class, 'view']),

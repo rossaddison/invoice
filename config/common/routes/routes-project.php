@@ -7,26 +7,39 @@ use App\Invoice\Project\ProjectController;
 use App\Middleware\RoutePermission;
 use Yiisoft\Http\Method;
 use Yiisoft\Router\Route;
+use Yiisoft\Router\Route\Get;
 
 return [
     RoutePermission::invoiceGroup(
-        Route::get('/project[/page/{page:\d+}]')
+        new Get('/project[/page/{page:\d+}]')
                 ->name('project/index')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([ProjectController::class, 'index']),
-        Route::methods([Method::GET, Method::POST], '/project/add')
+        new Route(
+            pattern: '/project/add',
+            methods: [Method::GET, Method::POST],
+        )
                 ->name('project/add')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([ProjectController::class, 'add']),
-        Route::methods([Method::GET, Method::POST], '/project/edit/{id}')
+        new Route(
+            pattern: '/project/edit/{id}',
+            methods: [Method::GET, Method::POST],
+        )
                 ->name('project/edit')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([ProjectController::class, 'edit']),
-        Route::methods([Method::GET, Method::POST], '/project/delete/{id}')
+        new Route(
+            pattern: '/project/delete/{id}',
+            methods: [Method::GET, Method::POST],
+        )
                 ->name('project/delete')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([ProjectController::class, 'delete']),
-        Route::methods([Method::GET, Method::POST], '/project/view/{id}')
+        new Route(
+            pattern: '/project/view/{id}',
+            methods: [Method::GET, Method::POST],
+        )
                 ->name('project/view')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([ProjectController::class, 'view']),

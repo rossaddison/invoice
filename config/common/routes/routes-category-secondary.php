@@ -7,30 +7,43 @@ use App\Invoice\CategorySecondary\CategorySecondaryController;
 use App\Middleware\RoutePermission;
 use Yiisoft\Http\Method;
 use Yiisoft\Router\Route;
+use Yiisoft\Router\Route\Get;
 
 return [
     RoutePermission::invoiceGroup(
-        Route::get('/categorysecondary[/page/{page:\d+}]')
+        new Get('/categorysecondary[/page/{page:\d+}]')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([CategorySecondaryController::class, 'index'])
                 ->name('categorysecondary/index'),
 
         // Add
-        Route::methods([Method::GET, Method::POST], '/categorysecondary/add')
+        new Route(
+            pattern: '/categorysecondary/add',
+            methods: [Method::GET, Method::POST],
+        )
             ->middleware(RoutePermission::check(Permissions::EDIT_INV))
             ->action([CategorySecondaryController::class, 'add'])
             ->name('categorysecondary/add'),
 
         // Edit
-        Route::methods([Method::GET, Method::POST], '/categorysecondary/edit/{id}')
+        new Route(
+            pattern: '/categorysecondary/edit/{id}',
+            methods: [Method::GET, Method::POST],
+        )
             ->middleware(RoutePermission::check(Permissions::EDIT_INV))
             ->action([CategorySecondaryController::class, 'edit'])
             ->name('categorysecondary/edit'),
-        Route::methods([Method::GET, Method::POST], '/categorysecondary/delete/{id}')
+        new Route(
+            pattern: '/categorysecondary/delete/{id}',
+            methods: [Method::GET, Method::POST],
+        )
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([CategorySecondaryController::class, 'delete'])
                 ->name('categorysecondary/delete'),
-        Route::methods([Method::GET, Method::POST], '/categorysecondary/view/{id}')
+        new Route(
+            pattern: '/categorysecondary/view/{id}',
+            methods: [Method::GET, Method::POST],
+        )
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([CategorySecondaryController::class, 'view'])
                 ->name('categorysecondary/view'),

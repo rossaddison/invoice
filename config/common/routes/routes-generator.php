@@ -7,50 +7,75 @@ use App\Invoice\Generator\GeneratorController;
 use App\Middleware\RoutePermission;
 use Yiisoft\Http\Method;
 use Yiisoft\Router\Route;
+use Yiisoft\Router\Route\Get;
 
 return [
     RoutePermission::invoiceGroup(
-        Route::get('/generator')
+        new Get('/generator')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([GeneratorController::class, 'index'])
                 ->name('generator/index'),
-        Route::methods([Method::GET, Method::POST], '/generator/add')
+        new Route(
+            pattern: '/generator/add',
+            methods: [Method::GET, Method::POST],
+        )
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([GeneratorController::class, 'add'])
                 ->name('generator/add'),
-        Route::methods([Method::GET, Method::POST], '/generator/edit/{id}')
+        new Route(
+            pattern: '/generator/edit/{id}',
+            methods: [Method::GET, Method::POST],
+        )
                 ->name('generator/edit')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([GeneratorController::class, 'edit']),
-        Route::methods([Method::GET, Method::POST], '/generator/delete/{id}')
+        new Route(
+            pattern: '/generator/delete/{id}',
+            methods: [Method::GET, Method::POST],
+        )
                 ->name('generator/delete')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([GeneratorController::class, 'delete']),
-        Route::methods([Method::GET, Method::POST], '/generator/view/{id}')
+        new Route(
+            pattern: '/generator/view/{id}',
+            methods: [Method::GET, Method::POST],
+        )
                 ->name('generator/view')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([GeneratorController::class, 'view']),
-        Route::methods([Method::GET, Method::POST], '/generator/mapper/{id}')
+        new Route(
+            pattern: '/generator/mapper/{id}',
+            methods: [Method::GET, Method::POST],
+        )
                 ->name('generator/mapper')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([GeneratorController::class, 'mapper']),
-        Route::methods([Method::GET, Method::POST], '/generator/scope/{id}')
+        new Route(
+            pattern: '/generator/scope/{id}',
+            methods: [Method::GET, Method::POST],
+        )
                 ->name('generator/scope')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([GeneratorController::class, 'scope']),
-        Route::methods([Method::GET, Method::POST], '/generator/_index_adv_paginator/{id}')
+        new Route(
+            pattern: '/generator/_index_adv_paginator/{id}',
+            methods: [Method::GET, Method::POST],
+        )
                 ->name('generator/_index_adv_paginator')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([GeneratorController::class, '_index_adv_paginator']),
-        Route::methods(
-            [Method::GET, Method::POST],
-            '/generator/_index_adv_paginator_with_filter/{id}'
+        new Route(
+            pattern: '/generator/_index_adv_paginator_with_filter/{id}',
+            methods: [Method::GET, Method::POST],
         )
                 ->name('generator/_index_adv_paginator_with_filter')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([GeneratorController::class,
                     '_index_adv_paginator_with_filter']),
-        Route::methods([Method::GET, Method::POST], '/generator/quickViewSchema')
+        new Route(
+            pattern: '/generator/quickViewSchema',
+            methods: [Method::GET, Method::POST],
+        )
                 ->name('generator/quickViewSchema')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([GeneratorController::class, 'quickViewSchema']),

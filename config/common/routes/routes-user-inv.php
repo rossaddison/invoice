@@ -9,6 +9,7 @@ use App\Middleware\RateLimiter;
 use App\Middleware\RoutePermission;
 use Yiisoft\Http\Method;
 use Yiisoft\Router\Route;
+use Yiisoft\Router\Route\Get;
 
 // Two shape-identical route families below (each differing only in
 // path/name/action) -- extracted rather than repeated, per this repo's
@@ -20,20 +21,29 @@ use Yiisoft\Router\Route;
 // -- an observer manages their own preferences, not the admin userinv/*
 // CRUD screens.
 $adminUserInvRoute = static fn(string $path, string $name, string $action): Route =>
-    Route::methods([Method::GET, Method::POST], $path)
+    new Route(
+        pattern: $path,
+        methods: [Method::GET, Method::POST],
+    )
         ->name($name)
         ->middleware(RoutePermission::check(Permissions::EDIT_INV))
         ->action([UserInvController::class, $action]);
 
 $guestUserInvRoute = static fn(string $path, string $name, string $action): Route =>
-    Route::methods([Method::GET, Method::POST], $path)
+    new Route(
+        pattern: $path,
+        methods: [Method::GET, Method::POST],
+    )
         ->name($name)
         ->middleware(RoutePermission::check(Permissions::EDIT_USER_INV))
         ->action([UserInvController::class, $action]);
 
 // The profile page's Telegram link and unlink: same permission, their own controller.
 $guestTelegramRoute = static fn(string $path, string $name, string $action): Route =>
-    Route::methods([Method::GET, Method::POST], $path)
+    new Route(
+        pattern: $path,
+        methods: [Method::GET, Method::POST],
+    )
         ->name($name)
         ->middleware(RoutePermission::check(Permissions::EDIT_USER_INV))
         ->action([UserInvTelegramController::class, $action]);
@@ -42,19 +52,25 @@ return [
     RoutePermission::invoiceGroup(
 
         // UserInv
-        Route::get('/userinv[/page/{page:\d+}[/active/{active}]]')
+        new Get('/userinv[/page/{page:\d+}[/active/{active}]]')
             ->middleware(RoutePermission::check(Permissions::EDIT_INV))
             ->action([UserInvController::class, 'index'])
             ->name('userinv/index'),
 
         // Add
-        Route::methods([Method::GET, Method::POST], '/userinv/add')
+        new Route(
+            pattern: '/userinv/add',
+            methods: [Method::GET, Method::POST],
+        )
             ->middleware(RoutePermission::check(Permissions::EDIT_INV))
             ->action([UserInvController::class, 'add'])
             ->name('userinv/add'),
 
         // Edit
-        Route::methods([Method::GET, Method::POST], '/userinv/edit/{id}')
+        new Route(
+            pattern: '/userinv/edit/{id}',
+            methods: [Method::GET, Method::POST],
+        )
             ->name('userinv/edit')
             ->middleware(RoutePermission::check(Permissions::EDIT_INV))
             ->action([UserInvController::class, 'edit']),
@@ -98,9 +114,9 @@ return [
     // time-limited token in the URL itself, not RBAC — the group's
     // Authentication middleware would otherwise reject every call before
     // the token is ever checked.
-    Route::methods(
-        [Method::GET, Method::POST],
-        '/userinv/signup/{language}/{token}/{tokenType}'
+    new Route(
+        pattern: '/userinv/signup/{language}/{token}/{tokenType}',
+        methods: [Method::GET, Method::POST],
     )
         // Throttled on GET too (the emailed link is a GET): 10 per 60 s per real IP, 120 across everyone.
         ->middleware(RateLimiter::globalAnyMethod(120))

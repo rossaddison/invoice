@@ -12,7 +12,10 @@ return [
     // Peppol/AS4 transport layer, not RBAC — the group's Authentication
     // middleware would otherwise reject every call before it's ever
     // processed.
-    Route::methods([Method::GET, Method::POST], '/peppol/inbound/delivery')
+    new Route(
+        pattern: '/peppol/inbound/delivery',
+        methods: [Method::GET, Method::POST],
+    )
         ->action([PeppolInboundController::class, 'delivery'])
         ->name('peppol/inbound/delivery'),
 ];

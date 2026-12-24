@@ -10,11 +10,17 @@ use Yiisoft\Router\Route;
 
 return [
     RoutePermission::invoiceGroup(
-        Route::methods([Method::GET, Method::POST], '/image/{product_image_id}')
+        new Route(
+            pattern: '/image/{product_image_id}',
+            methods: [Method::GET, Method::POST],
+        )
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([ProductAttachmentController::class, 'downloadImageFile'])
                 ->name('product/downloadImageFile'),
-        Route::methods([Method::GET, Method::POST], '/image_attachment/{id}')
+        new Route(
+            pattern: '/image_attachment/{id}',
+            methods: [Method::GET, Method::POST],
+        )
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([ProductAttachmentController::class, 'imageAttachment'])
                 ->name('product/imageAttachment'),

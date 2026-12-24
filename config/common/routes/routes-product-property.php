@@ -7,32 +7,45 @@ use App\Invoice\ProductProperty\ProductPropertyController;
 use App\Middleware\RoutePermission;
 use Yiisoft\Http\Method;
 use Yiisoft\Router\Route;
+use Yiisoft\Router\Route\Get;
 
 return [
     RoutePermission::invoiceGroup(
 
         // ProductProperty
-        Route::get('/productproperty')
+        new Get('/productproperty')
             ->name('productproperty/index')
             ->middleware(RoutePermission::check(Permissions::EDIT_INV))
             ->action([ProductPropertyController::class, 'index']),
 
         // Add
-        Route::methods([Method::GET, Method::POST], '/productproperty/add/{product_id}')
+        new Route(
+            pattern: '/productproperty/add/{product_id}',
+            methods: [Method::GET, Method::POST],
+        )
             ->name('productproperty/add')
             ->middleware(RoutePermission::check(Permissions::EDIT_INV))
             ->action([ProductPropertyController::class, 'add']),
 
         // Edit
-        Route::methods([Method::GET, Method::POST], '/productproperty/edit/{id}')
+        new Route(
+            pattern: '/productproperty/edit/{id}',
+            methods: [Method::GET, Method::POST],
+        )
             ->name('productproperty/edit')
             ->middleware(RoutePermission::check(Permissions::EDIT_INV))
             ->action([ProductPropertyController::class, 'edit']),
-        Route::methods([Method::GET, Method::POST], '/productproperty/delete/{id}')
+        new Route(
+            pattern: '/productproperty/delete/{id}',
+            methods: [Method::GET, Method::POST],
+        )
                 ->name('productproperty/delete')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([ProductPropertyController::class, 'delete']),
-        Route::methods([Method::GET, Method::POST], '/productproperty/view/{id}')
+        new Route(
+            pattern: '/productproperty/view/{id}',
+            methods: [Method::GET, Method::POST],
+        )
                 ->name('productproperty/view')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([ProductPropertyController::class, 'view']),

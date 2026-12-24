@@ -122,7 +122,7 @@ final class OfflinePwaInstallabilityTest
     private function extractRoutePath(string $suffix): string
     {
         $routes = (string) file_get_contents(self::ROUTES_FILE);
-        $pattern = '#Route::get\(\'(/client_invoices/' . preg_quote($suffix, '#') . ')\'\)#';
+        $pattern = '#new Get\(\'(/client_invoices/' . preg_quote($suffix, '#') . ')\'\)#';
         $matched = preg_match($pattern, $routes, $matches) === 1;
         Assert::true($matched, 'Could not find the ' . $suffix . ' route in routes-inv.php — has it moved?');
         return $matches[1];

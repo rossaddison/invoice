@@ -7,38 +7,60 @@ use App\Invoice\QuoteItem\QuoteItemController;
 use App\Middleware\RoutePermission;
 use Yiisoft\Http\Method;
 use Yiisoft\Router\Route;
+use Yiisoft\Router\Route\Get;
 
 return [
     RoutePermission::invoiceGroup(
-        Route::get('/quoteitem')
+        new Get('/quoteitem')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([QuoteItemController::class, 'index'])
                 ->name('quoteitem/index'),
-        Route::methods([Method::POST], '/quoteitem/addProduct')
+        new Route(
+            pattern: '/quoteitem/addProduct',
+            methods: [Method::POST],
+        )
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([QuoteItemController::class, 'addProduct'])
                 ->name('quoteitem/addProduct'),
-        Route::methods([Method::POST], '/quoteitem/addTask')
+        new Route(
+            pattern: '/quoteitem/addTask',
+            methods: [Method::POST],
+        )
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([QuoteItemController::class, 'addTask'])
                 ->name('quoteitem/addTask'),
-        Route::methods([Method::GET, Method::POST], '/quoteitem/editProduct/{id}')
+        new Route(
+            pattern: '/quoteitem/editProduct/{id}',
+            methods: [Method::GET, Method::POST],
+        )
                 ->name('quoteitem/editProduct')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([QuoteItemController::class, 'editProduct']),
-        Route::methods([Method::GET, Method::POST], '/quoteitem/editTask/{id}')
+        new Route(
+            pattern: '/quoteitem/editTask/{id}',
+            methods: [Method::GET, Method::POST],
+        )
                 ->name('quoteitem/editTask')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([QuoteItemController::class, 'editTask']),
-        Route::methods([Method::GET, Method::POST], '/quoteitem/delete/{id}')
+        new Route(
+            pattern: '/quoteitem/delete/{id}',
+            methods: [Method::GET, Method::POST],
+        )
                 ->name('quoteitem/delete')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([QuoteItemController::class, 'delete']),
-        Route::methods([Method::GET, Method::POST], '/quoteitem/multiple')
+        new Route(
+            pattern: '/quoteitem/multiple',
+            methods: [Method::GET, Method::POST],
+        )
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([QuoteItemController::class, 'multiple'])
                 ->name('quoteitem/deleteMultiple'),
-        Route::methods([Method::GET, Method::POST], '/quoteitem/view/{id}')
+        new Route(
+            pattern: '/quoteitem/view/{id}',
+            methods: [Method::GET, Method::POST],
+        )
                 ->name('quoteitem/view')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([QuoteItemController::class, 'view']),

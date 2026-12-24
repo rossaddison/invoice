@@ -8,30 +8,35 @@ use App\Invoice\HomeCareSchedule\RunCodesAction;
 use App\Middleware\RoutePermission;
 use Yiisoft\Http\Method;
 use Yiisoft\Router\Route;
+use Yiisoft\Router\Route\Post;
+use Yiisoft\Router\Route\Get;
 
 return [
     RoutePermission::invoiceGroup(
-        Route::get('/homecareschedule')
+        new Get('/homecareschedule')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([HomeCareScheduleController::class, 'index'])
                 ->name('homecareschedule/index'),
-        Route::post('/homecareschedule/preview')
+        new Post('/homecareschedule/preview')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([HomeCareScheduleController::class, 'preview'])
                 ->name('homecareschedule/preview'),
-        Route::post('/homecareschedule/save')
+        new Post('/homecareschedule/save')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([HomeCareScheduleController::class, 'save'])
                 ->name('homecareschedule/save'),
-        Route::methods([Method::GET, Method::POST], '/homecareschedule/day')
+        new Route(
+            pattern: '/homecareschedule/day',
+            methods: [Method::GET, Method::POST],
+        )
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([HomeCareScheduleController::class, 'day'])
                 ->name('homecareschedule/day'),
-        Route::post('/homecareschedule/clear')
+        new Post('/homecareschedule/clear')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([HomeCareScheduleController::class, 'clear'])
                 ->name('homecareschedule/clear'),
-        Route::get('/homecareschedule/codes')
+        new Get('/homecareschedule/codes')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action(RunCodesAction::class)
                 ->name('homecareschedule/codes'),

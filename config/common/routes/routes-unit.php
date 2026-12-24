@@ -7,26 +7,39 @@ use App\Invoice\Unit\UnitController;
 use App\Middleware\RoutePermission;
 use Yiisoft\Http\Method;
 use Yiisoft\Router\Route;
+use Yiisoft\Router\Route\Get;
 
 return [
     RoutePermission::invoiceGroup(
-        Route::get('/unit')
+        new Get('/unit')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([UnitController::class, 'index'])
                 ->name('unit/index'),
-        Route::methods([Method::GET, Method::POST], '/unit/add')
+        new Route(
+            pattern: '/unit/add',
+            methods: [Method::GET, Method::POST],
+        )
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([UnitController::class, 'add'])
                 ->name('unit/add'),
-        Route::methods([Method::GET, Method::POST], '/unit/edit/{unit_id}')
+        new Route(
+            pattern: '/unit/edit/{unit_id}',
+            methods: [Method::GET, Method::POST],
+        )
                 ->name('unit/edit')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([UnitController::class, 'edit']),
-        Route::methods([Method::GET, Method::POST], '/unit/delete/{unit_id}')
+        new Route(
+            pattern: '/unit/delete/{unit_id}',
+            methods: [Method::GET, Method::POST],
+        )
                 ->name('unit/delete')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([UnitController::class, 'delete']),
-        Route::methods([Method::GET, Method::POST], '/unit/view/{unit_id}')
+        new Route(
+            pattern: '/unit/view/{unit_id}',
+            methods: [Method::GET, Method::POST],
+        )
                 ->name('unit/view')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([UnitController::class, 'view']),

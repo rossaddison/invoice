@@ -7,26 +7,39 @@ use App\Invoice\Contract\ContractController;
 use App\Middleware\RoutePermission;
 use Yiisoft\Http\Method;
 use Yiisoft\Router\Route;
+use Yiisoft\Router\Route\Get;
 
 return [
     RoutePermission::invoiceGroup(
-        Route::methods([Method::GET, Method::POST], '/contract/view/{id}')
+        new Route(
+            pattern: '/contract/view/{id}',
+            methods: [Method::GET, Method::POST],
+        )
                 ->name('contract/view')
                 ->middleware(RoutePermission::check(Permissions::VIEW_INV))
                 ->action([ContractController::class, 'view']),
-        Route::get('/contract')
+        new Get('/contract')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([ContractController::class, 'index'])
                 ->name('contract/index'),
-        Route::methods([Method::GET, Method::POST], '/contract/add/{client_id}')
+        new Route(
+            pattern: '/contract/add/{client_id}',
+            methods: [Method::GET, Method::POST],
+        )
                 ->name('contract/add')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([ContractController::class, 'add']),
-        Route::methods([Method::GET, Method::POST], '/contract/edit/{id}')
+        new Route(
+            pattern: '/contract/edit/{id}',
+            methods: [Method::GET, Method::POST],
+        )
                 ->name('contract/edit')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([ContractController::class, 'edit']),
-        Route::methods([Method::GET, Method::POST], '/contract/delete/{id}')
+        new Route(
+            pattern: '/contract/delete/{id}',
+            methods: [Method::GET, Method::POST],
+        )
                 ->name('contract/delete')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([ContractController::class, 'delete']),

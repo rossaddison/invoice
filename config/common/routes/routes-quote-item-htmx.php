@@ -10,11 +10,17 @@ use Yiisoft\Router\Route;
 
 return [
     RoutePermission::invoiceGroup(
-        Route::methods([Method::POST], '/quoteitemhtmx/addProduct')
+        new Route(
+            pattern: '/quoteitemhtmx/addProduct',
+            methods: [Method::POST],
+        )
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([QuoteItemHtmxController::class, 'addProduct'])
                 ->name('quoteitemhtmx/addProduct'),
-        Route::methods([Method::POST], '/quoteitemhtmx/addTask')
+        new Route(
+            pattern: '/quoteitemhtmx/addTask',
+            methods: [Method::POST],
+        )
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([QuoteItemHtmxController::class, 'addTask'])
                 ->name('quoteitemhtmx/addTask'),

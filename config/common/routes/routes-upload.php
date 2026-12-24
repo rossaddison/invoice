@@ -7,37 +7,38 @@ use App\Invoice\Upload\UploadController;
 use App\Middleware\RoutePermission;
 use Yiisoft\Http\Method;
 use Yiisoft\Router\Route;
+use Yiisoft\Router\Route\Get;
 
 return [
     RoutePermission::invoiceGroup(
-        Route::get('/upload')
+        new Get('/upload')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([UploadController::class, 'index'])
                 ->name('upload/index'),
-        Route::methods(
-            [Method::GET, Method::POST],
-            '/upload/add[/{origin}/{origin_id}/{action}]'
+        new Route(
+            pattern: '/upload/add[/{origin}/{origin_id}/{action}]',
+            methods: [Method::GET, Method::POST],
         )
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([UploadController::class, 'add'])
                 ->name('upload/add'),
-        Route::methods(
-            [Method::GET, Method::POST],
-            '/upload/edit/{id}[/{origin}/{origin_id}/{action}]'
+        new Route(
+            pattern: '/upload/edit/{id}[/{origin}/{origin_id}/{action}]',
+            methods: [Method::GET, Method::POST],
         )
                 ->name('upload/edit')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([UploadController::class, 'edit']),
-        Route::methods(
-            [Method::GET, Method::POST],
-            '/upload/delete/{id}[/{origin}/{origin_id}/{action}]'
+        new Route(
+            pattern: '/upload/delete/{id}[/{origin}/{origin_id}/{action}]',
+            methods: [Method::GET, Method::POST],
         )
                 ->name('upload/delete')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([UploadController::class, 'delete']),
-        Route::methods(
-            [Method::GET, Method::POST],
-            '/upload/view/{id}[/{origin}/{origin_id}/{action}]'
+        new Route(
+            pattern: '/upload/view/{id}[/{origin}/{origin_id}/{action}]',
+            methods: [Method::GET, Method::POST],
         )
                 ->name('upload/view')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))

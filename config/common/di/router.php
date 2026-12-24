@@ -48,7 +48,7 @@ return [
             ->middleware(CsrfExemptMiddleware::class)
             ->middleware(DataResponseMiddleware::class)
             ->addRoute(
-                Group::create('/{_language}')
+                new Group('/{_language}')
                     ->routes(...$routes),
             );
         return new RouteCollection($collector);

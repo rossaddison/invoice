@@ -8,50 +8,75 @@ use App\Middleware\RoutePermission;
 use Yiisoft\Auth\Middleware\Authentication;
 use Yiisoft\Http\Method;
 use Yiisoft\Router\Route;
+use Yiisoft\Router\Route\Get;
 
 return [
     RoutePermission::invoiceGroup(
 
         // InvRecurring
-        Route::get('/invrecurring')
+        new Get('/invrecurring')
             ->middleware(RoutePermission::check(Permissions::EDIT_INV))
             ->action([InvRecurringController::class, 'index'])
             ->name('invrecurring/index'),
 
         // Add
-        Route::methods([Method::GET, Method::POST], '/invrecurring/add/{inv_id}')
+        new Route(
+            pattern: '/invrecurring/add/{inv_id}',
+            methods: [Method::GET, Method::POST],
+        )
             ->middleware(RoutePermission::check(Permissions::EDIT_INV))
             ->action([InvRecurringController::class, 'add'])
             ->name('invrecurring/add'),
 
         // Create via inv.js create_recurring_confirm
-        Route::methods([Method::GET, Method::POST], '/invrecurring/multiple')
+        new Route(
+            pattern: '/invrecurring/multiple',
+            methods: [Method::GET, Method::POST],
+        )
             ->middleware(RoutePermission::check(Permissions::EDIT_INV))
             ->action([InvRecurringController::class, 'multiple'])
             ->name('invrecurring/multiple'),
-        Route::methods([Method::GET, Method::POST], '/invrecurring/getRecurStartDate')
+        new Route(
+            pattern: '/invrecurring/getRecurStartDate',
+            methods: [Method::GET, Method::POST],
+        )
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([InvRecurringController::class, 'getRecurStartDate'])
                 ->name('invrecurring/getRecurStartDate'),
 
         // Edit
-        Route::methods([Method::GET, Method::POST], '/invrecurring/start/{id}')
+        new Route(
+            pattern: '/invrecurring/start/{id}',
+            methods: [Method::GET, Method::POST],
+        )
             ->name('invrecurring/start')
             ->middleware(RoutePermission::check(Permissions::EDIT_INV))
             ->action([InvRecurringController::class, 'start']),
-        Route::methods([Method::GET, Method::POST], '/invrecurring/delete/{id}')
+        new Route(
+            pattern: '/invrecurring/delete/{id}',
+            methods: [Method::GET, Method::POST],
+        )
                 ->name('invrecurring/delete')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([InvRecurringController::class, 'delete']),
-        Route::methods([Method::GET, Method::POST], '/invrecurring/stop/{id}')
+        new Route(
+            pattern: '/invrecurring/stop/{id}',
+            methods: [Method::GET, Method::POST],
+        )
                 ->name('invrecurring/stop')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([InvRecurringController::class, 'stop']),
-        Route::methods([Method::GET, Method::POST], '/invrecurring/view/{id}')
+        new Route(
+            pattern: '/invrecurring/view/{id}',
+            methods: [Method::GET, Method::POST],
+        )
                 ->name('invrecurring/view')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([InvRecurringController::class, 'view']),
-        Route::methods([Method::GET, Method::POST], '/invrecurring/create-from-productclient/{client_id}')
+        new Route(
+            pattern: '/invrecurring/create-from-productclient/{client_id}',
+            methods: [Method::GET, Method::POST],
+        )
                 ->name('invrecurring/create-from-productclient')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([InvRecurringController::class, 'createFromProductClient']),
@@ -68,7 +93,7 @@ return [
     // docs/INVRECURRING_CRON_BEARER_AUTH_AUGUST_2026.md for the full
     // before/after story (this route used to check a `cron_key` query
     // parameter by hand, with no real HTTP semantics on failure).
-    Route::get('/invrecurring/cron')
+    new Get('/invrecurring/cron')
         ->middleware(Authentication::class)
         ->action([InvRecurringController::class, 'cron'])
         ->name('invrecurring/cron'),

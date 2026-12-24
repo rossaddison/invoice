@@ -7,10 +7,11 @@ use App\Invoice\WhatsApp\WhatsAppController;
 use App\Middleware\RoutePermission;
 use Yiisoft\Http\Method;
 use Yiisoft\Router\Route;
+use Yiisoft\Router\Route\Get;
 
 return [
     RoutePermission::invoiceGroup(
-        Route::get('/whatsapp')
+        new Get('/whatsapp')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([WhatsAppController::class, 'index'])
                 ->name('whatsapp/index'),
@@ -22,7 +23,10 @@ return [
     // whatsapp_webhook_verify_token on the GET handshake only — the group's
     // Authentication middleware would otherwise reject every call before
     // that check ever runs. Mirrors routes-telegram.php's webhook route.
-    Route::methods([Method::GET, Method::POST], '/whatsapp/webhook')
+    new Route(
+        pattern: '/whatsapp/webhook',
+        methods: [Method::GET, Method::POST],
+    )
         ->action([WhatsAppController::class, 'webhook'])
         ->name('whatsapp/webhook'),
 ];

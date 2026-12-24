@@ -7,30 +7,43 @@ use App\Invoice\ClientPeppol\ClientPeppolController;
 use App\Middleware\RoutePermission;
 use Yiisoft\Http\Method;
 use Yiisoft\Router\Route;
+use Yiisoft\Router\Route\Get;
 
 return [
     RoutePermission::invoiceGroup(
-        Route::get('/clientpeppol')
+        new Get('/clientpeppol')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([ClientPeppolController::class, 'index'])
                 ->name('clientpeppol/index'),
 
         // Add
-        Route::methods([Method::GET, Method::POST], '/clientpeppol/add/{client_id}')
+        new Route(
+            pattern: '/clientpeppol/add/{client_id}',
+            methods: [Method::GET, Method::POST],
+        )
             ->middleware(RoutePermission::check(Permissions::EDIT_CLIENT_PEPPOL))
             ->action([ClientPeppolController::class, 'add'])
             ->name('clientpeppol/add'),
 
         // Edit
-        Route::methods([Method::GET, Method::POST], '/clientpeppol/edit/{client_id}')
+        new Route(
+            pattern: '/clientpeppol/edit/{client_id}',
+            methods: [Method::GET, Method::POST],
+        )
             ->name('clientpeppol/edit')
             ->middleware(RoutePermission::check(Permissions::EDIT_CLIENT_PEPPOL))
             ->action([ClientPeppolController::class, 'edit']),
-        Route::methods([Method::GET, Method::POST], '/clientpeppol/delete/{client_id}')
+        new Route(
+            pattern: '/clientpeppol/delete/{client_id}',
+            methods: [Method::GET, Method::POST],
+        )
                 ->name('clientpeppol/delete')
                 ->middleware(RoutePermission::check(Permissions::EDIT_CLIENT_PEPPOL))
                 ->action([ClientPeppolController::class, 'delete']),
-        Route::methods([Method::GET, Method::POST], '/clientpeppol/view/{client_id}')
+        new Route(
+            pattern: '/clientpeppol/view/{client_id}',
+            methods: [Method::GET, Method::POST],
+        )
                 ->name('clientpeppol/view')
                 ->middleware(RoutePermission::check(Permissions::EDIT_CLIENT_PEPPOL))
                 ->action([ClientPeppolController::class, 'view']),

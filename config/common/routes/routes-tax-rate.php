@@ -7,26 +7,39 @@ use App\Invoice\TaxRate\TaxRateController;
 use App\Middleware\RoutePermission;
 use Yiisoft\Http\Method;
 use Yiisoft\Router\Route;
+use Yiisoft\Router\Route\Get;
 
 return [
     RoutePermission::invoiceGroup(
-        Route::get('/taxrate')
+        new Get('/taxrate')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([TaxRateController::class, 'index'])
                 ->name('taxrate/index'),
-        Route::methods([Method::GET, Method::POST], '/taxrate/add')
+        new Route(
+            pattern: '/taxrate/add',
+            methods: [Method::GET, Method::POST],
+        )
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([TaxRateController::class, 'add'])
                 ->name('taxrate/add'),
-        Route::methods([Method::GET, Method::POST], '/taxrate/edit/{tax_rate_id}')
+        new Route(
+            pattern: '/taxrate/edit/{tax_rate_id}',
+            methods: [Method::GET, Method::POST],
+        )
                 ->name('taxrate/edit')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([TaxRateController::class, 'edit']),
-        Route::methods([Method::GET, Method::POST], '/taxrate/delete/{tax_rate_id}')
+        new Route(
+            pattern: '/taxrate/delete/{tax_rate_id}',
+            methods: [Method::GET, Method::POST],
+        )
                 ->name('taxrate/delete')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([TaxRateController::class, 'delete']),
-        Route::methods([Method::GET, Method::POST], '/taxrate/view/{tax_rate_id}')
+        new Route(
+            pattern: '/taxrate/view/{tax_rate_id}',
+            methods: [Method::GET, Method::POST],
+        )
                 ->name('taxrate/view')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([TaxRateController::class, 'view']),

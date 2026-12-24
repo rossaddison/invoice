@@ -24,149 +24,149 @@ use Yiisoft\Router\Route;
 
 return [
     RoutePermission::invoiceGroup(
-        Route::methods(
-            [Method::GET, Method::POST],
-            '/paymentinformation/adyenInForm/{url_key}'
+        new Route(
+            pattern: '/paymentinformation/adyenInForm/{url_key}',
+            methods: [Method::GET, Method::POST],
         )
                 ->middleware(RoutePermission::check(Permissions::VIEW_PAYMENT))
                 ->action([APICLR::class, 'adyenInForm'])
                 ->name('paymentinformation/adyenInForm'),
-        Route::methods(
-            [Method::GET, Method::POST],
-            '/paymentinformation/adyenComplete/{url_key}'
+        new Route(
+            pattern: '/paymentinformation/adyenComplete/{url_key}',
+            methods: [Method::GET, Method::POST],
         )
                 ->middleware(RoutePermission::check(Permissions::VIEW_PAYMENT))
                 ->action([APICLR::class, 'adyenComplete'])
                 ->name('paymentinformation/adyenComplete'),
-        Route::methods(
-            [Method::GET, Method::POST],
-            '/paymentinformation/goCardlessInForm/{url_key}'
+        new Route(
+            pattern: '/paymentinformation/goCardlessInForm/{url_key}',
+            methods: [Method::GET, Method::POST],
         )
                 ->middleware(RoutePermission::check(Permissions::VIEW_PAYMENT))
                 ->action([GCPICLR::class, 'goCardlessInForm'])
                 ->name('paymentinformation/goCardlessInForm'),
-        Route::methods(
-            [Method::GET, Method::POST],
-            '/paymentinformation/goCardlessComplete/{url_key}'
+        new Route(
+            pattern: '/paymentinformation/goCardlessComplete/{url_key}',
+            methods: [Method::GET, Method::POST],
         )
                 ->middleware(RoutePermission::check(Permissions::VIEW_PAYMENT))
                 ->action([GCPICLR::class, 'goCardlessComplete'])
                 ->name('paymentinformation/goCardlessComplete'),
-        Route::methods(
-            [Method::GET, Method::POST],
-            '/paymentinformation/robokassaInForm/{url_key}'
+        new Route(
+            pattern: '/paymentinformation/robokassaInForm/{url_key}',
+            methods: [Method::GET, Method::POST],
         )
                 ->middleware(RoutePermission::check(Permissions::VIEW_PAYMENT))
                 ->action([RPICLR::class, 'robokassaInForm'])
                 ->name('paymentinformation/robokassaInForm'),
-        Route::methods(
-            [Method::GET, Method::POST],
-            '/paymentinformation/robokassaComplete/{url_key}'
+        new Route(
+            pattern: '/paymentinformation/robokassaComplete/{url_key}',
+            methods: [Method::GET, Method::POST],
         )
                 ->middleware(RoutePermission::check(Permissions::VIEW_PAYMENT))
                 ->action([RPICLR::class, 'robokassaComplete'])
                 ->name('paymentinformation/robokassaComplete'),
-        Route::methods(
-            [Method::GET, Method::POST],
-            '/paymentinformation/yookassaInForm/{url_key}'
+        new Route(
+            pattern: '/paymentinformation/yookassaInForm/{url_key}',
+            methods: [Method::GET, Method::POST],
         )
                 ->middleware(RoutePermission::check(Permissions::VIEW_PAYMENT))
                 ->action([YKPICLR::class, 'yookassaInForm'])
                 ->name('paymentinformation/yookassaInForm'),
-        Route::methods(
-            [Method::GET, Method::POST],
-            '/paymentinformation/yookassaComplete/{url_key}'
+        new Route(
+            pattern: '/paymentinformation/yookassaComplete/{url_key}',
+            methods: [Method::GET, Method::POST],
         )
                 ->middleware(RoutePermission::check(Permissions::VIEW_PAYMENT))
                 ->action([YKPICLR::class, 'yookassaComplete'])
                 ->name('paymentinformation/yookassaComplete'),
-        Route::methods(
-            [Method::GET, Method::POST],
-            '/paymentinformation/paystackInForm/{url_key}'
+        new Route(
+            pattern: '/paymentinformation/paystackInForm/{url_key}',
+            methods: [Method::GET, Method::POST],
         )
                 ->middleware(RoutePermission::check(Permissions::VIEW_PAYMENT))
                 ->action([PSPICLR::class, 'paystackInForm'])
                 ->name('paymentinformation/paystackInForm'),
-        Route::methods(
-            [Method::GET, Method::POST],
-            '/paymentinformation/paystackComplete/{url_key}'
+        new Route(
+            pattern: '/paymentinformation/paystackComplete/{url_key}',
+            methods: [Method::GET, Method::POST],
         )
                 ->middleware(RoutePermission::check(Permissions::VIEW_PAYMENT))
                 ->action([PSPICLR::class, 'paystackComplete'])
                 ->name('paymentinformation/paystackComplete'),
-        Route::methods(
-            [Method::GET, Method::POST],
-            '/paymentinformation/razorpayInForm/{url_key}'
+        new Route(
+            pattern: '/paymentinformation/razorpayInForm/{url_key}',
+            methods: [Method::GET, Method::POST],
         )
                 ->middleware(RoutePermission::check(Permissions::VIEW_PAYMENT))
                 ->action([RZPICLR::class, 'razorpayInForm'])
                 ->name('paymentinformation/razorpayInForm'),
-        Route::methods(
-            [Method::GET, Method::POST],
-            '/paymentinformation/razorpayComplete/{url_key}'
+        new Route(
+            pattern: '/paymentinformation/razorpayComplete/{url_key}',
+            methods: [Method::GET, Method::POST],
         )
                 ->middleware(RoutePermission::check(Permissions::VIEW_PAYMENT))
                 ->action([RZPICLR::class, 'razorpayComplete'])
                 ->name('paymentinformation/razorpayComplete'),
-        Route::methods(
-            [Method::GET, Method::POST],
-            '/paymentinformation/mercadoPagoInForm/{url_key}'
+        new Route(
+            pattern: '/paymentinformation/mercadoPagoInForm/{url_key}',
+            methods: [Method::GET, Method::POST],
         )
                 ->middleware(RoutePermission::check(Permissions::VIEW_PAYMENT))
                 ->action([MERPICLR::class, 'mercadoPagoInForm'])
                 ->name('paymentinformation/mercadoPagoInForm'),
-        Route::methods(
-            [Method::GET, Method::POST],
-            '/paymentinformation/mercadoPagoComplete/{url_key}'
+        new Route(
+            pattern: '/paymentinformation/mercadoPagoComplete/{url_key}',
+            methods: [Method::GET, Method::POST],
         )
                 ->middleware(RoutePermission::check(Permissions::VIEW_PAYMENT))
                 ->action([MERPICLR::class, 'mercadoPagoComplete'])
                 ->name('paymentinformation/mercadoPagoComplete'),
-        Route::methods(
-            [Method::GET, Method::POST],
-            '/paymentinformation/paypalInForm/{url_key}'
+        new Route(
+            pattern: '/paymentinformation/paypalInForm/{url_key}',
+            methods: [Method::GET, Method::POST],
         )
                 ->middleware(RoutePermission::check(Permissions::VIEW_PAYMENT))
                 ->action([PPPICLR::class, 'paypalInForm'])
                 ->name('paymentinformation/paypalInForm'),
-        Route::methods(
-            [Method::GET, Method::POST],
-            '/paymentinformation/paypalComplete/{url_key}'
+        new Route(
+            pattern: '/paymentinformation/paypalComplete/{url_key}',
+            methods: [Method::GET, Method::POST],
         )
                 ->middleware(RoutePermission::check(Permissions::VIEW_PAYMENT))
                 ->action([PPPICLR::class, 'paypalComplete'])
                 ->name('paymentinformation/paypalComplete'),
-        Route::methods(
-            [Method::GET, Method::POST],
-            '/paymentinformation/squareInForm/{url_key}'
+        new Route(
+            pattern: '/paymentinformation/squareInForm/{url_key}',
+            methods: [Method::GET, Method::POST],
         )
                 ->middleware(RoutePermission::check(Permissions::VIEW_PAYMENT))
                 ->action([SQPICLR::class, 'squareInForm'])
                 ->name('paymentinformation/squareInForm'),
-        Route::methods(
-            [Method::GET, Method::POST],
-            '/paymentinformation/squareComplete/{url_key}'
+        new Route(
+            pattern: '/paymentinformation/squareComplete/{url_key}',
+            methods: [Method::GET, Method::POST],
         )
                 ->middleware(RoutePermission::check(Permissions::VIEW_PAYMENT))
                 ->action([SQPICLR::class, 'squareComplete'])
                 ->name('paymentinformation/squareComplete'),
-        Route::methods(
-            [Method::GET, Method::POST],
-            '/paymentinformation/checkoutComInForm/{url_key}'
+        new Route(
+            pattern: '/paymentinformation/checkoutComInForm/{url_key}',
+            methods: [Method::GET, Method::POST],
         )
                 ->middleware(RoutePermission::check(Permissions::VIEW_PAYMENT))
                 ->action([CKPICLR::class, 'checkoutComInForm'])
                 ->name('paymentinformation/checkoutComInForm'),
-        Route::methods(
-            [Method::GET, Method::POST],
-            '/paymentinformation/checkoutComComplete/{url_key}'
+        new Route(
+            pattern: '/paymentinformation/checkoutComComplete/{url_key}',
+            methods: [Method::GET, Method::POST],
         )
                 ->middleware(RoutePermission::check(Permissions::VIEW_PAYMENT))
                 ->action([CKPICLR::class, 'checkoutComComplete'])
                 ->name('paymentinformation/checkoutComComplete'),
-        Route::methods(
-            [Method::GET, Method::POST],
-            '/paymentinformation/trueLayerInForm/{url_key}'
+        new Route(
+            pattern: '/paymentinformation/trueLayerInForm/{url_key}',
+            methods: [Method::GET, Method::POST],
         )
                 ->middleware(RoutePermission::check(Permissions::VIEW_PAYMENT))
                 ->action([TLPICLR::class, 'trueLayerInForm'])
@@ -178,16 +178,16 @@ return [
         // URL; the invoice is resolved from the payment_id query
         // parameter TrueLayer appends automatically instead. See
         // TrueLayerPaymentController's own class docblock.
-        Route::methods(
-            [Method::GET, Method::POST],
-            '/paymentinformation/trueLayerComplete'
+        new Route(
+            pattern: '/paymentinformation/trueLayerComplete',
+            methods: [Method::GET, Method::POST],
         )
             ->middleware(RoutePermission::check(Permissions::VIEW_PAYMENT))
             ->action([TLPICLR::class, 'trueLayerComplete'])
             ->name('paymentinformation/trueLayerComplete'),
-        Route::methods(
-            [Method::GET, Method::POST],
-            '/paymentinformation/bitPayInForm/{url_key}'
+        new Route(
+            pattern: '/paymentinformation/bitPayInForm/{url_key}',
+            methods: [Method::GET, Method::POST],
         )
                 ->middleware(RoutePermission::check(Permissions::VIEW_PAYMENT))
                 ->action([BPPICLR::class, 'bitPayInForm'])
@@ -206,76 +206,79 @@ return [
         // an unrelated underlying reason. The invoice itself is resolved
         // from the ?url_key= query string BitPayPaymentController appends
         // when building this URL — see its own docblock.
-        Route::methods(
-            [Method::GET, Method::POST],
-            '/paymentinformation/bitPayComplete'
+        new Route(
+            pattern: '/paymentinformation/bitPayComplete',
+            methods: [Method::GET, Method::POST],
         )
                 ->middleware(RoutePermission::check(Permissions::VIEW_PAYMENT))
                 ->action([BPPICLR::class, 'bitPayComplete'])
                 ->name('paymentinformation/bitPayComplete'),
-        Route::methods(
-            [Method::GET, Method::POST],
-            '/paymentinformation/braintreeComplete/{url_key}'
+        new Route(
+            pattern: '/paymentinformation/braintreeComplete/{url_key}',
+            methods: [Method::GET, Method::POST],
         )
                 ->middleware(RoutePermission::check(Permissions::VIEW_PAYMENT))
                 ->action([PICLR::class, 'braintreeComplete'])
                 ->name('paymentinformation/braintreeComplete'),
-        Route::methods(
-            [Method::GET, Method::POST],
-            '/paymentinformation/mollieComplete/{url_key}'
+        new Route(
+            pattern: '/paymentinformation/mollieComplete/{url_key}',
+            methods: [Method::GET, Method::POST],
         )
                 ->middleware(RoutePermission::check(Permissions::VIEW_PAYMENT))
                 ->action([PICLR::class, 'mollieComplete'])
                 ->name('paymentinformation/mollieComplete'),
-        Route::methods(
-            [Method::GET, Method::POST],
-            '/paymentinformation/openbankingOauthComplete/{url_key}'
+        new Route(
+            pattern: '/paymentinformation/openbankingOauthComplete/{url_key}',
+            methods: [Method::GET, Method::POST],
         )
                 ->middleware(RoutePermission::check(Permissions::VIEW_PAYMENT))
                 ->action([PICLR::class, 'openbankingOauthComplete'])
                 ->name('paymentinformation/openbankingOauthComplete'),
-        Route::methods(
-            [Method::GET, Method::POST],
-            '/paymentinformation/openbankingTokenComplete/{url_key}'
+        new Route(
+            pattern: '/paymentinformation/openbankingTokenComplete/{url_key}',
+            methods: [Method::GET, Method::POST],
         )
                 ->middleware(RoutePermission::check(Permissions::VIEW_PAYMENT))
                 ->action([PICLR::class, 'openbankingTokenComplete'])
                 ->name('paymentinformation/openbankingTokenComplete'),
-        Route::methods(
-            [Method::GET, Method::POST],
-            '/paymentinformation/stripeComplete/{url_key}'
+        new Route(
+            pattern: '/paymentinformation/stripeComplete/{url_key}',
+            methods: [Method::GET, Method::POST],
         )
                 ->middleware(RoutePermission::check(Permissions::VIEW_PAYMENT))
                 ->action([PICLR::class, 'stripeComplete'])
                 ->name('paymentinformation/stripeComplete'),
-        Route::methods(
-            [Method::GET, Method::POST],
-            '/paymentinformation/wonderfulComplete/{url_key}/{ref}'
+        new Route(
+            pattern: '/paymentinformation/wonderfulComplete/{url_key}/{ref}',
+            methods: [Method::GET, Method::POST],
         )
                 ->middleware(RoutePermission::check(Permissions::VIEW_PAYMENT))
                 ->action([PICLR::class, 'wonderfulComplete'])
                 ->name('paymentinformation/wonderfulComplete'),
-        Route::methods(
-            [Method::GET, Method::POST],
-            '/paymentinformation/tinkComplete/{url_key}/{payment_request_id}'
+        new Route(
+            pattern: '/paymentinformation/tinkComplete/{url_key}/{payment_request_id}',
+            methods: [Method::GET, Method::POST],
         )
                 ->middleware(RoutePermission::check(Permissions::VIEW_PAYMENT))
                 ->action([PICLR::class, 'tinkComplete'])
                 ->name('paymentinformation/tinkComplete'),
-        Route::methods([Method::GET, Method::POST], '/paymentinformation/fetch')
+        new Route(
+            pattern: '/paymentinformation/fetch',
+            methods: [Method::GET, Method::POST],
+        )
                 ->middleware(RoutePermission::check(Permissions::VIEW_PAYMENT))
                 ->action([PICLR::class, 'fetch'])
                 ->name('paymentinformation/fetch'),
-        Route::methods(
-            [Method::GET, Method::POST],
-            '/paymentinformation/inform/{url_key}/{gateway}'
+        new Route(
+            pattern: '/paymentinformation/inform/{url_key}/{gateway}',
+            methods: [Method::GET, Method::POST],
         )
                 ->middleware(RoutePermission::check(Permissions::VIEW_PAYMENT))
                 ->action([PICLR::class, 'inform'])
                 ->name('paymentinformation/inform'),
-        Route::methods(
-            [Method::GET, Method::POST],
-            '/paymentinformation/refund/{payment_id}/{gateway}'
+        new Route(
+            pattern: '/paymentinformation/refund/{payment_id}/{gateway}',
+            methods: [Method::GET, Method::POST],
         )
                 ->middleware(RoutePermission::check(Permissions::EDIT_PAYMENT))
                 ->action([PRCLR::class, 'refund'])
@@ -289,7 +292,10 @@ return [
     // App\Middleware\CsrfExemptMiddleware (this path is also exempt from the
     // global CSRF check, which would otherwise reject every such call before
     // it reaches the controller).
-    Route::methods([Method::POST], '/paymentinformation/stripeWebhook')
+    new Route(
+        pattern: '/paymentinformation/stripeWebhook',
+        methods: [Method::POST],
+    )
         ->action([PICLR::class, 'stripeWebhook'])
         ->name('paymentinformation/stripeWebhook'),
 
@@ -298,7 +304,10 @@ return [
     // verification in the controller, not RBAC — see
     // AdyenPaymentService::verifyWebhookNotification() and
     // App\Middleware\CsrfExemptMiddleware.
-    Route::methods([Method::POST], '/paymentinformation/adyenWebhook')
+    new Route(
+        pattern: '/paymentinformation/adyenWebhook',
+        methods: [Method::POST],
+    )
         ->action([APICLR::class, 'adyenWebhook'])
         ->name('paymentinformation/adyenWebhook'),
 
@@ -307,7 +316,10 @@ return [
     // Webhook-Signature verification in the handler, not RBAC — see
     // GoCardlessPaymentService::isValidWebhookSignature() and
     // App\Middleware\CsrfExemptMiddleware.
-    Route::methods([Method::POST], '/paymentinformation/goCardlessWebhook')
+    new Route(
+        pattern: '/paymentinformation/goCardlessWebhook',
+        methods: [Method::POST],
+    )
         ->action([GCPICLR::class, 'goCardlessWebhook'])
         ->name('paymentinformation/goCardlessWebhook'),
 
@@ -316,7 +328,10 @@ return [
     // verification in the controller, not RBAC — see
     // RobokassaPaymentService::verifyResultUrlCallback() and
     // App\Middleware\CsrfExemptMiddleware.
-    Route::methods([Method::POST], '/paymentinformation/robokassaWebhook')
+    new Route(
+        pattern: '/paymentinformation/robokassaWebhook',
+        methods: [Method::POST],
+    )
         ->action([RPICLR::class, 'robokassaWebhook'])
         ->name('paymentinformation/robokassaWebhook'),
 
@@ -327,7 +342,10 @@ return [
     // mandatory authenticated GET-back confirmation before trusting the
     // notification, not RBAC. See YookassaWebhookIpVerifier's docblock and
     // App\Middleware\CsrfExemptMiddleware.
-    Route::methods([Method::POST], '/paymentinformation/yookassaWebhook')
+    new Route(
+        pattern: '/paymentinformation/yookassaWebhook',
+        methods: [Method::POST],
+    )
         ->action([YKPICLR::class, 'yookassaWebhook'])
         ->name('paymentinformation/yookassaWebhook'),
 
@@ -337,7 +355,10 @@ return [
     // GET /payments/{id} with this app's own API key and trusting only
     // that response, never the POST body itself, not RBAC. See
     // MollieWebhookHandler's docblock and App\Middleware\CsrfExemptMiddleware.
-    Route::methods([Method::POST], '/paymentinformation/mollieWebhook')
+    new Route(
+        pattern: '/paymentinformation/mollieWebhook',
+        methods: [Method::POST],
+    )
         ->action([MPICLR::class, 'mollieWebhook'])
         ->name('paymentinformation/mollieWebhook'),
 
@@ -346,7 +367,10 @@ return [
     // verification in the handler, not RBAC — see
     // PaystackSignatureService::verifyWebhookSignature() and
     // App\Middleware\CsrfExemptMiddleware.
-    Route::methods([Method::POST], '/paymentinformation/paystackWebhook')
+    new Route(
+        pattern: '/paymentinformation/paystackWebhook',
+        methods: [Method::POST],
+    )
         ->action([PSPICLR::class, 'paystackWebhook'])
         ->name('paymentinformation/paystackWebhook'),
 
@@ -355,7 +379,10 @@ return [
     // verification in the handler, not RBAC — see
     // RazorpaySignatureService::verifyWebhookSignature() and
     // App\Middleware\CsrfExemptMiddleware.
-    Route::methods([Method::POST], '/paymentinformation/razorpayWebhook')
+    new Route(
+        pattern: '/paymentinformation/razorpayWebhook',
+        methods: [Method::POST],
+    )
         ->action([RZPICLR::class, 'razorpayWebhook'])
         ->name('paymentinformation/razorpayWebhook'),
 
@@ -364,7 +391,10 @@ return [
     // x-signature/x-request-id HMAC verification in the handler, not RBAC —
     // see MercadoPagoSignatureService::verifyWebhookSignature() and
     // App\Middleware\CsrfExemptMiddleware.
-    Route::methods([Method::POST], '/paymentinformation/mercadoPagoWebhook')
+    new Route(
+        pattern: '/paymentinformation/mercadoPagoWebhook',
+        methods: [Method::POST],
+    )
         ->action([MERPICLR::class, 'mercadoPagoWebhook'])
         ->name('paymentinformation/mercadoPagoWebhook'),
 
@@ -373,7 +403,10 @@ return [
     // Verify Webhook Signature API call in the handler, not RBAC — see
     // PaypalPaymentService::verifyWebhookSignature() and
     // App\Middleware\CsrfExemptMiddleware.
-    Route::methods([Method::POST], '/paymentinformation/paypalWebhook')
+    new Route(
+        pattern: '/paymentinformation/paypalWebhook',
+        methods: [Method::POST],
+    )
         ->action([PPPICLR::class, 'paypalWebhook'])
         ->name('paymentinformation/paypalWebhook'),
 
@@ -382,7 +415,10 @@ return [
     // x-square-hmacsha256-signature verification in the handler, not RBAC —
     // see SquareSignatureService::verifyWebhookSignature() and
     // App\Middleware\CsrfExemptMiddleware.
-    Route::methods([Method::POST], '/paymentinformation/squareWebhook')
+    new Route(
+        pattern: '/paymentinformation/squareWebhook',
+        methods: [Method::POST],
+    )
         ->action([SQPICLR::class, 'squareWebhook'])
         ->name('paymentinformation/squareWebhook'),
 
@@ -391,7 +427,10 @@ return [
     // Cko-Signature HMAC verification in the handler, not RBAC — see
     // CheckoutComSignatureService::verifyWebhookSignature() and
     // App\Middleware\CsrfExemptMiddleware.
-    Route::methods([Method::POST], '/paymentinformation/checkoutComWebhook')
+    new Route(
+        pattern: '/paymentinformation/checkoutComWebhook',
+        methods: [Method::POST],
+    )
         ->action([CKPICLR::class, 'checkoutComWebhook'])
         ->name('paymentinformation/checkoutComWebhook'),
 
@@ -400,7 +439,10 @@ return [
     // JWS verification in the handler (against TrueLayer's own published
     // JWKS, not a shared secret), not RBAC — see TrueLayerWebhookHandler
     // and App\Middleware\CsrfExemptMiddleware.
-    Route::methods([Method::POST], '/paymentinformation/trueLayerWebhook')
+    new Route(
+        pattern: '/paymentinformation/trueLayerWebhook',
+        methods: [Method::POST],
+    )
         ->action([TLPICLR::class, 'trueLayerWebhook'])
         ->name('paymentinformation/trueLayerWebhook'),
 
@@ -409,7 +451,10 @@ return [
     // verification in the handler, not RBAC — see
     // BitPayPaymentService::verifyWebhookSignature() and
     // App\Middleware\CsrfExemptMiddleware.
-    Route::methods([Method::POST], '/paymentinformation/bitPayWebhook')
+    new Route(
+        pattern: '/paymentinformation/bitPayWebhook',
+        methods: [Method::POST],
+    )
         ->action([BPPICLR::class, 'bitPayWebhook'])
         ->name('paymentinformation/bitPayWebhook'),
 ];
