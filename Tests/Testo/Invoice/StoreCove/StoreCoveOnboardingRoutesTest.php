@@ -31,11 +31,12 @@ final class StoreCoveOnboardingRoutesTest
     /**
      * Renders a view with the given variables, the way the renderer does.
      *
-     * @param array{
-     *     translator: TranslatorInterface,
-     *     urlGenerator: UrlGeneratorInterface,
-     *     csrf: string
-     * } $variables
+     * The values are the translator, the URL generator and the CSRF token.
+     * The parameter is deliberately not an array shape: with one, Psalm
+     * types the view's variables and reports the view's own @var lines as
+     * unnecessary, and the view is also analysed on its own.
+     *
+     * @param array<string, object|string|bool> $variables
      */
     private function renderOnboarding(array $variables): string
     {
@@ -50,7 +51,10 @@ final class StoreCoveOnboardingRoutesTest
     }
 
     /**
-     * @param array{result: string, message: string, status: string} $variables
+     * The values are the result, the message and the status. Not an array
+     * shape, for the reason given on renderOnboarding().
+     *
+     * @param array<string, object|string|bool> $variables
      */
     private function renderApiResult(array $variables): string
     {
