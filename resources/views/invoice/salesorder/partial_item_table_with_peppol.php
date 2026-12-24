@@ -280,9 +280,17 @@ foreach ($soItems as $item) {
                         </span>
                     </td>
                     <td class="td-amount td-vert-middle">
-                        <span class="text-muted"><?= $vat === '0' ? $translator->translate('item.discount') : $translator->translate('cash.discount'); ?></span>
-                        <span name="item_discount_total" class="text-end" data-bs-toggle = "tooltip" title="salesorder_item_amount->discount">
-                            <?= $numberHelper->formatCurrency($soiaR->repoSalesOrderItemAmountquery($item->reqId())?->getDiscount() ?? 0.00); ?>
+                        <span class="text-muted"><?= $vat === '0'
+    ? $translator->translate('item.discount')
+    : $translator->translate('cash.discount'); ?></span>
+                        <span name="item_discount_total" class="text-end"
+                              data-bs-toggle = "tooltip"
+                              title="salesorder_item_amount->discount">
+                            <?= $numberHelper->formatCurrency(
+                                $soiaR->repoSalesOrderItemAmountquery(
+                                    $item->reqId()
+                                )?->getDiscount() ?? 0.00
+                            ); ?>
                         </span>
                     </td>
                     <td class="td-amount td-vert-middle">
