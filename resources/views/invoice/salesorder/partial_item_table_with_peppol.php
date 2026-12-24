@@ -265,10 +265,10 @@ foreach ($soItems as $item) {
                             $numberHelper->formatAmount($taxRatePercent);
                         $taxRateName = $taxRate->getTaxRateName();
                         if ($item->getTaxRateId()
-    === $taxRate->reqId()) { ?>selected="selected"<?php } ?>>
+                            === $taxRate->reqId()) { ?>selected="selected"<?php } ?>>
                                         <?php
-                        if (null !== $taxRatePercentNumber && null !== $taxRateName)
-                            {
+                        if (null !== $taxRatePercentNumber
+                            && null !== $taxRateName) {
                             echo  Html::encode($taxRatePercentNumber . '% - ' .
                                 $taxRateName);
                         }
