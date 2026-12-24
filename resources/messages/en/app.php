@@ -1430,6 +1430,10 @@ prior to importing and no existing documents e.g. Invoices.',
   'layout.password.otp.use.6.digit.code' => 'Use your 6-digit code instead',
   'layout.rbac.assign-role' => 'Assign RBAC role to user',
   'layout.remember' => 'Remember me',
+  'store.cove.onboarding.title' => 'Storecove: getting started',
+  'store.cove.onboarding.sandbox.warning' =>
+    'These buttons call Storecove with the API key saved in Settings. '
+    . 'Use a sandbox key only: the second button submits a test document.',
   'session.expired' => 'Your session has expired',
   'session.expired.log.in.again' => 'For your security you were signed out. Please log in again to continue.',
   'layout.reset' => 'Reset',

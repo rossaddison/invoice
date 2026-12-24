@@ -1341,10 +1341,10 @@ if ((null !== $currentPath) && !$isGuest) {
                     [], ['active' => 'peppol_access_point'], 'settings[storecove_api_key]'),
                 itemAttributes: $itemFontArray),
             DropdownItem::link($t->translate('peppol.store.cove.1.1.3'),
-                $urlGenerator->generate('invoice/storeCoveCallApi'),
+                $urlGenerator->generate('invoice/storeCoveOnboarding'),
                 itemAttributes: $itemFontArray),
             DropdownItem::link($t->translate('peppol.store.cove.1.1.4'),
-                $urlGenerator->generate('invoice/storeCoveSendTestJsonInvoice'),
+                $urlGenerator->generate('invoice/storeCoveOnboarding'),
                 itemAttributes: $itemFontArray
             ),
             // Both message logs previously had no nav link at all — only

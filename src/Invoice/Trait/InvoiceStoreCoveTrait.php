@@ -7,6 +7,20 @@ namespace App\Invoice\Trait;
 trait InvoiceStoreCoveTrait
 {
     /**
+     * The page the "Make your first API call" and "Send your first" menu
+     * items open. It only shows the two steps; each is a POST button, so
+     * the calls to Storecove (made with the stored API key) never run on a
+     * plain GET.
+     */
+    public function storeCoveOnboarding(): \Psr\Http\Message\ResponseInterface
+    {
+        return $this->webViewRenderer->render(
+            'curl/store_cove_onboarding',
+            []
+        );
+    }
+
+    /**
      * Use curL to call the store_cove api ... 1.1.3. Make your first API call
      * Tab: ERP or Accounting System, NOT: Individual Company, NOT: Reseller or
      * Systems Integrator
@@ -52,121 +66,15 @@ trait InvoiceStoreCoveTrait
                     . ' "metaScheme": "iso6523-actorid-upis",'
                     . ' "scheme": "nl:kvk", "identifier":"60881119"}';
             curl_setopt($site, CURLOPT_POSTFIELDS, $data);
-            $message = curl_error($site) ?:
-            $this->translator->translate('curl.store.cove.api.setup.successful');
+            $result = curl_exec($site);
+            $error = curl_error($site);
             $parameters = [
-                'result' => curl_exec($site),
-                'message' => $message,
-                'status' => curl_error($site) ? 'warning' : 'success',
-            ];
-        }
-        return $this->webViewRenderer->render('curl/api_result', $parameters);
-    }
-
-    /**
-     * Use curL to call the store_cove api ... 1.1.4a. Create a sender: Get the
-     * Legal Entity Id
-     * Related logic:
-     *   see config\common\routes\routes.php api-store-cove-get-legal-entity-id
-     * Related logic: see https://www.storecove.com/docs/
-     * @return \Psr\Http\Message\ResponseInterface
-     */
-    public function storeCoveCallApiGetLegalEntityId(): \Psr\Http\Message\ResponseInterface
-    {
-        $parameters = [
-            'result' => '',
-            'message' => '',
-            'status' => '',
-        ];
-        $store_cove = 'https://api.storecove.com/api/v2/legal_entities';
-        /**
-         * @var mixed $api_key_here
-         */
-        $api_key_here = $this->sR->decode($this->sR->getSetting(
-            'storecove_api_key'
-        ));
-        $site = curl_init();
-        if ($site) {
-            curl_setopt($site, CURLOPT_URL, $store_cove);
-            curl_setopt($site, CURLOPT_POST, true);
-            curl_setopt($site, CURLOPT_RETURNTRANSFER, true);
-            curl_setopt(
-                $site,
-                CURLOPT_HTTPHEADER,
-                ['Accept: application/json',
-                        'Authorization: Bearer ' . (string) $api_key_here,
-                            'Content-Type: application/json']
-            );
-            curl_setopt($site, CURLOPT_HEADER, true);
-            $country_code_identifier = 'GB';
-            $data = '{"party_name": "Test Party", "line1": "Test Street 1",'
-                    . ' "city": "Test City", "zip": "Zippy", "country": "'
-                    . $country_code_identifier . '"}';
-            curl_setopt($site, CURLOPT_POSTFIELDS, $data);
-            $message = curl_error($site) ?: $this->translator->translate(
-                'curl.store.cove.api.get.legal.entity.id.successful'
-            );
-            $parameters = [
-                'result' => curl_exec($site),
-                'message' => $message,
-                'status' => curl_error($site) ? 'warning' : 'success',
-            ];
-        }
-        return $this->webViewRenderer->render('curl/api_result', $parameters);
-    }
-
-    /**
-     * Use curL to call the store_cove api ... 1.1.4b Create a Sender: Create
-     * an Identifier
-     * Related logic: see config\common\routes\routes.php api-store-cove-legal-entity-identifier
-     * Related logic: see https://www.storecove.com/docs/
-     * @return \Psr\Http\Message\ResponseInterface
-     */
-    public function storeCoveCallApiLegalEntityIdentifier(): \Psr\Http\Message\ResponseInterface
-    {
-        // Obtain from above A)
-        // store-cove regex: ^GB(\d{9}(\d{3})?$|^[A-Z]{2}\d{3})$ will match eg.
-        // GB000123456 eg. GB obtained from setting view storecove
-        $legal = $this->sR->getSetting('storecove_country');
-        // Must be a 9 digit number including preceding zeros or a
-        // 12 digit number eg. 000217688
-        $id = '000217793';
-        $scheme_tax_identifier = 'GB:VAT';
-        $combo_id = $legal . $id;
-        $store_cove = "https://api.storecove.com/api/v2/legal_entities/"
-                . "$id/peppol_identifiers";
-        /**
-         * @var mixed $api_key_here
-         */
-        $api_key_here = $this->sR->decode(
-            $this->sR->getSetting('storecove_api_key')
-        );
-        $parameters = [
-            'result' => '',
-            'message' => '',
-            'status' => '',
-        ];
-        $site = curl_init();
-        if ($site) {
-            curl_setopt($site, CURLOPT_URL, $store_cove);
-            curl_setopt($site, CURLOPT_POST, true);
-            curl_setopt($site, CURLOPT_RETURNTRANSFER, true);
-            curl_setopt($site, CURLOPT_HTTPHEADER, [
-                'Accept: application/json',
-                'Authorization: Bearer ' . (string) $api_key_here,
-                'Content-Type: application/json']);
-            curl_setopt($site, CURLOPT_HEADER, true);
-            $data = '{"superscheme": "iso6523-actorid-upis", "scheme": "'
-                    . $scheme_tax_identifier . '", "identifier": "'
-                    . $combo_id . '"}';
-            curl_setopt($site, CURLOPT_POSTFIELDS, $data);
-            $message = curl_error($site) ?: $this->translator->translate(
-                'curl.store.cove.api.legal.entity.identifier.successful'
-            );
-            $parameters = [
-                'result' => curl_exec($site),
-                'message' => $message,
-                'status' => curl_error($site) ? 'warning' : 'success',
+                'result' => $result,
+                'message' => $error !== '' ? $error :
+                    $this->translator->translate(
+                        'curl.store.cove.api.setup.successful'
+                    ),
+                'status' => $error !== '' ? 'warning' : 'success',
             ];
         }
         return $this->webViewRenderer->render('curl/api_result', $parameters);
@@ -277,13 +185,15 @@ trait InvoiceStoreCoveTrait
                 }
             }';
             curl_setopt($site, CURLOPT_POSTFIELDS, $data);
-            $message = curl_error($site) ?: $this->translator->translate(
-                'curl.store.cove.api.send.test.json.invoice.successful'
-            );
+            $result = curl_exec($site);
+            $error = curl_error($site);
             $parameters = [
-                'result' => curl_exec($site),
-                'message' => $message,
-                'status' => curl_error($site) ? 'warning' : 'success',
+                'result' => $result,
+                'message' => $error !== '' ? $error :
+                    $this->translator->translate(
+                        'curl.store.cove.api.send.test.json.invoice.successful'
+                    ),
+                'status' => $error !== '' ? 'warning' : 'success',
             ];
         }
         return $this->webViewRenderer->render('curl/api_result', $parameters);
