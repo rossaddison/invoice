@@ -10,11 +10,17 @@ Use the steps in order: stop at the first one that fixes it.
 ## 1. Is Apache running?
 
 ```bash
-ps aux | grep '[h]ttpd'
+rc-service apache2 status
+ps | grep '[h]ttpd'
 ```
 
-* Output lines: Apache is running. Go to step 3 if the site is still wrong.
-* No output: Apache is stopped. Go to step 2.
+Alpine uses BusyBox tools: `ps` takes no `aux`, and inside some containers
+it shows nothing even when Apache is running. If you are unsure, ask the
+server itself: `wget -qO- http://localhost/ | head -n 5`.
+
+* Apache answers or is listed: it is running. Go to step 3 if the site is
+  still wrong.
+* No answer: Apache is stopped. Go to step 2.
 
 ## 2. Check the configuration, then start or restart
 
@@ -32,12 +38,16 @@ Then start or restart Apache, using whichever your machine has:
 
 ```bash
 rc-service apache2 restart     # Alpine with OpenRC
-httpd -k graceful              # container with no init system (running)
+httpd -k restart               # container with no init system (running)
 httpd                          # container, Apache not running at all
 ```
 
-`graceful` lets requests that are in progress finish. Use a full `restart`
-when you changed the loaded PHP module or `php.ini`.
+If neither works in a container, restart the container itself.
+
+`httpd -k graceful` lets requests in progress finish, but it does **not**
+reliably load a different PHP module. After changing the loaded PHP module,
+upgrading the PHP packages or editing `php.ini`, always do a full restart
+with one of the commands above.
 
 ## 3. Which PHP does the web server use?
 
@@ -68,13 +78,18 @@ keeps the first and skips the rest, and the first is the lowest number, so the
 Leave only one PHP module file active:
 
 ```bash
-cd /etc/apache2/conf.d
-ls | grep -i php
-mv php83-module.conf php83-module.conf.disabled
-mv php84-module.conf php84-module.conf.disabled
+(
+  cd /etc/apache2/conf.d &&
+  ls | grep -i php &&
+  mv php83-module.conf php83-module.conf.disabled &&
+  mv php84-module.conf php84-module.conf.disabled
+)
 httpd -t
-rc-service apache2 restart       # or: httpd -k graceful
+rc-service apache2 restart       # or: httpd -k restart
 ```
+
+The brackets run the `cd` in a subshell, so you stay in your application
+folder for the later commands.
 
 Only the file for the PHP you want (for example `php85-module.conf`) should
 end in `.conf`. Files ending in `.disabled` or `.bak` are not loaded.
@@ -105,6 +120,9 @@ do not run `composer update` there.
 
 ## 6. After a PHP change
 
+* **Fully restart Apache** (step 2). `php -v` only shows the command-line
+  PHP; a running Apache keeps the old module until it is restarted. Then
+  check the web-served version as in step 3.
 * Compare the old and new `php.ini` and the files in
   `/etc/php85/conf.d/` (memory limit, upload size, timezone, sessions, opcache,
   apcu). Settings do not carry over by themselves.
@@ -119,8 +137,8 @@ do not run `composer update` there.
 |-----------|---------|
 | Test the configuration | `httpd -t` |
 | Restart Apache (OpenRC) | `rc-service apache2 restart` |
-| Reload without dropping requests | `httpd -k graceful` |
-| Is Apache running? | `ps aux \| grep '[h]ttpd'` |
+| Full restart in a container | `httpd -k restart` |
+| Is Apache running? | `rc-service apache2 status` |
 | Which PHP modules does Apache load? | `httpd -M \| grep -i php` |
 | Command-line PHP version | `php -v` |
 | Installed PHP packages | `apk list --installed \| grep -i '^php'` |
