@@ -14,13 +14,12 @@ use Yiisoft\Data\Cycle\Reader\EntityReader;
 use Yiisoft\Data\Cycle\Writer\EntityWriter;
 
 /**
- * @template TEntity of Company
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<Company>
  */
 final class CompanyRepository extends Select\Repository
 {
     /**
-     * @param Select<TEntity> $select
+     * @param Select<Company> $select
      * @param EntityWriter $entityWriter
      */
     public function __construct(Select $select, private readonly EntityWriter $entityWriter)
@@ -31,7 +30,7 @@ final class CompanyRepository extends Select\Repository
     /**
      * Get companys  without filter
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function findAllPreloaded(): EntityReader
     {
@@ -40,7 +39,7 @@ final class CompanyRepository extends Select\Repository
     }
 
     /**
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function getReader(): EntityReader
     {
@@ -73,6 +72,10 @@ final class CompanyRepository extends Select\Repository
         $this->entityWriter->delete([$company]);
     }
 
+    /**
+     * @param Select<object> $query
+     * @return EntityReader<array-key, array|object>
+     */
     private function prepareDataReader(Select $query): EntityReader
     {
         return (new EntityReader($query))->withSort(
@@ -84,7 +87,7 @@ final class CompanyRepository extends Select\Repository
     /**
      * @return Company|null
      *
-     * @psalm-return TEntity|null
+     * @psalm-return Company|null
      */
     public function repoCompanyquery(int $id): ?Company
     {
@@ -95,7 +98,7 @@ final class CompanyRepository extends Select\Repository
     /**
      * @return Company|null
      *
-     * @psalm-return TEntity|null
+     * @psalm-return Company|null
      */
     public function repoCompanyActivequery(): ?Company
     {

@@ -13,13 +13,12 @@ use Yiisoft\Data\Cycle\Reader\EntityReader;
 use Yiisoft\Data\Cycle\Writer\EntityWriter;
 
 /**
- * @template TEntity of QuoteItem
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<QuoteItem>
  */
 final class QuoteItemRepository extends Select\Repository
 {
     /**
-     * @param Select<TEntity> $select
+     * @param Select<QuoteItem> $select
      * @param EntityWriter $entityWriter
      */
     public function __construct(Select $select, private readonly EntityWriter $entityWriter)
@@ -30,7 +29,7 @@ final class QuoteItemRepository extends Select\Repository
     /**
      * Get quoteitems  without filter
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function findAllPreloaded(): EntityReader
     {
@@ -40,7 +39,7 @@ final class QuoteItemRepository extends Select\Repository
     }
 
     /**
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function getReader(): EntityReader
     {
@@ -73,6 +72,10 @@ final class QuoteItemRepository extends Select\Repository
         $this->entityWriter->delete([$quoteitem]);
     }
 
+    /**
+     * @param Select<object> $query
+     * @return EntityReader<array-key, array|object>
+     */
     private function prepareDataReader(Select $query): EntityReader
     {
         return (new EntityReader($query))->withSort(
@@ -84,7 +87,7 @@ final class QuoteItemRepository extends Select\Repository
     /**
      * @return QuoteItem|null
      *
-     * @psalm-return TEntity|null
+     * @psalm-return QuoteItem|null
      */
     public function repoQuoteItemquery(int $id): ?QuoteItem
     {
@@ -95,7 +98,7 @@ final class QuoteItemRepository extends Select\Repository
     /**
      * Get all items id's that belong to a specific quote
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function repoQuoteItemIdquery(int $quote_id): EntityReader
     {
@@ -108,7 +111,7 @@ final class QuoteItemRepository extends Select\Repository
     /**
      * Get all items belonging to quote
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function repoQuotequery(int $quote_id): EntityReader
     {
@@ -120,7 +123,7 @@ final class QuoteItemRepository extends Select\Repository
      * exists — used to merge a repeat "add product" action into the
      * existing line's quantity instead of creating a second one.
      *
-     * @psalm-return TEntity|null
+     * @psalm-return QuoteItem|null
      */
     public function repoQuoteProductquery(int $quote_id, int $product_id): ?QuoteItem
     {
@@ -147,7 +150,7 @@ final class QuoteItemRepository extends Select\Repository
      * Get selection of quote items from all quote_items
      *
      * @param array $item_ids
-     * @return EntityReader
+     * @return EntityReader<array-key, array|object>
      */
     public function findinQuoteItems(array $item_ids): EntityReader
     {

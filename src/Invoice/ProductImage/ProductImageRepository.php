@@ -12,13 +12,12 @@ use Yiisoft\Data\Cycle\Reader\EntityReader;
 use Yiisoft\Data\Cycle\Writer\EntityWriter;
 
 /**
- * @template TEntity of ProductImage
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<ProductImage>
  */
 final class ProductImageRepository extends Select\Repository
 {
     /**
-     * @param Select<TEntity> $select
+     * @param Select<ProductImage> $select
      * @param EntityWriter $entityWriter
      */
     public function __construct(Select $select, private readonly EntityWriter $entityWriter)
@@ -56,7 +55,7 @@ final class ProductImageRepository extends Select\Repository
     /**
      * Get productimages  without filter
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function findAllPreloaded(): EntityReader
     {
@@ -66,7 +65,7 @@ final class ProductImageRepository extends Select\Repository
     }
 
     /**
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function getReader(): EntityReader
     {
@@ -102,6 +101,10 @@ final class ProductImageRepository extends Select\Repository
         $this->entityWriter->delete([$productimage]);
     }
 
+    /**
+     * @param Select<object> $query
+     * @return EntityReader<array-key, array|object>
+     */
     private function prepareDataReader(Select $query): EntityReader
     {
         return (new EntityReader($query))->withSort(
@@ -124,7 +127,7 @@ final class ProductImageRepository extends Select\Repository
     /**
      * Get productimages
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function repoProductImageProductquery(int $product_id): EntityReader
     {

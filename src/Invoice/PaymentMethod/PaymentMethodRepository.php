@@ -12,13 +12,12 @@ use Yiisoft\Data\Cycle\Reader\EntityReader;
 use Yiisoft\Data\Cycle\Writer\EntityWriter;
 
 /**
- * @template TEntity of PaymentMethod
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<PaymentMethod>
  */
 final class PaymentMethodRepository extends Select\Repository
 {
     /**
-    * @param Select<TEntity> $select
+    * @param Select<PaymentMethod> $select
     *
     * @param EntityWriter $entityWriter
     */
@@ -30,7 +29,7 @@ final class PaymentMethodRepository extends Select\Repository
     /**
      * Get paymentmethods  without filter
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function findAllPreloaded(): EntityReader
     {
@@ -39,7 +38,7 @@ final class PaymentMethodRepository extends Select\Repository
     }
 
     /**
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function getReader(): EntityReader
     {
@@ -73,8 +72,8 @@ final class PaymentMethodRepository extends Select\Repository
     }
 
     /**
-     * @param Select $query
-     * @return EntityReader
+     * @param Select<object> $query
+     * @return EntityReader<array-key, array|object>
      */
     private function prepareDataReader(Select $query): EntityReader
     {
@@ -89,7 +88,7 @@ final class PaymentMethodRepository extends Select\Repository
      *
      * @return PaymentMethod|null
      *
-     * @psalm-return TEntity|null
+     * @psalm-return PaymentMethod|null
      */
     public function repoPaymentMethodquery(int $id): ?PaymentMethod
     {
@@ -101,7 +100,7 @@ final class PaymentMethodRepository extends Select\Repository
     /**
      * @return PaymentMethod|null
      *
-     * @psalm-return TEntity|null
+     * @psalm-return PaymentMethod|null
      */
     public function repoPaymentMethodByNameQuery(string $name): ?PaymentMethod
     {
@@ -133,7 +132,7 @@ final class PaymentMethodRepository extends Select\Repository
     /**
      * Get Payment Method with filter active
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function findAllWithActive(int $active): EntityReader
     {

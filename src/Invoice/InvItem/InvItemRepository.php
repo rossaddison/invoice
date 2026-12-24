@@ -12,13 +12,12 @@ use Yiisoft\Data\Cycle\Reader\EntityReader;
 use Yiisoft\Data\Cycle\Writer\EntityWriter;
 
 /**
- * @template TEntity of InvItem
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<InvItem>
  */
 final class InvItemRepository extends Select\Repository implements InvItemRepositoryInterface
 {
     /**
-     * @param Select<TEntity> $select
+     * @param Select<InvItem> $select
      * @param EntityWriter $entityWriter
      */
     public function __construct(Select $select, private readonly EntityWriter $entityWriter)
@@ -27,7 +26,7 @@ final class InvItemRepository extends Select\Repository implements InvItemReposi
     }
 
     /**
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function findAllPreloaded(): EntityReader
     {
@@ -37,7 +36,7 @@ final class InvItemRepository extends Select\Repository implements InvItemReposi
     }
 
     /**
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function getReader(): EntityReader
     {
@@ -71,8 +70,8 @@ final class InvItemRepository extends Select\Repository implements InvItemReposi
     }
 
     /**
-     * @param Select $query
-     * @return EntityReader
+     * @param Select<object> $query
+     * @return EntityReader<array-key, array|object>
      */
     private function prepareDataReader(Select $query): EntityReader
     {
@@ -85,7 +84,7 @@ final class InvItemRepository extends Select\Repository implements InvItemReposi
     /**
      * @param int $id
      * @return InvItem|null
-     * @psalm-return TEntity|null
+     * @psalm-return InvItem|null
      */
     public function repoInvItemquery(int $id): ?InvItem
     {
@@ -97,7 +96,7 @@ final class InvItemRepository extends Select\Repository implements InvItemReposi
 
     /**
      * @param int $inv_id
-     * @return EntityReader
+     * @return EntityReader<array-key, array|object>
      */
     #[\Override]
     public function repoInvItemIdquery(int $inv_id): EntityReader
@@ -110,7 +109,7 @@ final class InvItemRepository extends Select\Repository implements InvItemReposi
 
     /**
      * @param int $inv_id
-     * @return EntityReader
+     * @return EntityReader<array-key, array|object>
      */
     public function repoInvquery(int $inv_id): EntityReader
     {
@@ -128,7 +127,7 @@ final class InvItemRepository extends Select\Repository implements InvItemReposi
      * @param int $inv_id
      * @param int $product_id
      * @return InvItem|null
-     * @psalm-return TEntity|null
+     * @psalm-return InvItem|null
      */
     public function repoInvProductquery(int $inv_id, int $product_id): ?InvItem
     {
@@ -173,7 +172,7 @@ final class InvItemRepository extends Select\Repository implements InvItemReposi
 
     /**
      * @param array $item_ids
-     * @return EntityReader
+     * @return EntityReader<array-key, array|object>
      */
     public function findinInvItems(array $item_ids): EntityReader
     {

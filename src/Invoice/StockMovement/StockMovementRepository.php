@@ -12,13 +12,12 @@ use Yiisoft\Data\Cycle\Writer\EntityWriter;
 use Yiisoft\Data\Reader\Sort;
 
 /**
- * @template TEntity of StockMovement
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<StockMovement>
  */
 final class StockMovementRepository extends Select\Repository
 {
     /**
-     * @param Select<TEntity> $select
+     * @param Select<StockMovement> $select
      */
     public function __construct(Select $select, private readonly EntityWriter $entityWriter)
     {
@@ -36,7 +35,7 @@ final class StockMovementRepository extends Select\Repository
     /**
      * Full movement history for a product, most recent first.
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function findAllForProduct(int $productId): EntityReader
     {
@@ -56,7 +55,6 @@ final class StockMovementRepository extends Select\Repository
     public function currentBalance(int $productId): float
     {
         $balance = 0.00;
-        /** @var StockMovement $movement */
         foreach ($this->select()->where(['product_id' => $productId])->fetchAll() as $movement) {
             $balance += $movement->getQuantityDelta();
         }

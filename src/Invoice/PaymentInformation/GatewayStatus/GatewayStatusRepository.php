@@ -10,13 +10,12 @@ use Throwable;
 use Yiisoft\Data\Cycle\Writer\EntityWriter;
 
 /**
- * @template TEntity of GatewayStatus
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<GatewayStatus>
  */
 final class GatewayStatusRepository extends Select\Repository
 {
     /**
-     * @param Select<TEntity> $select
+     * @param Select<GatewayStatus> $select
      */
     public function __construct(Select $select, private readonly EntityWriter $entityWriter)
     {

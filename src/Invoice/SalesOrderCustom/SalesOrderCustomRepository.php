@@ -12,13 +12,12 @@ use Yiisoft\Data\Cycle\Reader\EntityReader;
 use Yiisoft\Data\Cycle\Writer\EntityWriter;
 
 /**
- * @template TEntity of SalesOrderCustom
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<SalesOrderCustom>
  */
 final class SalesOrderCustomRepository extends Select\Repository
 {
     /**
-     * @param Select<TEntity> $select
+     * @param Select<SalesOrderCustom> $select
      * @param EntityWriter $entityWriter
      */
     public function __construct(
@@ -31,7 +30,7 @@ final class SalesOrderCustomRepository extends Select\Repository
     /**
      * Get client sales order customs  without filter
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function findAllPreloaded(): EntityReader
     {
@@ -42,7 +41,7 @@ final class SalesOrderCustomRepository extends Select\Repository
     }
 
     /**
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function getReader(): EntityReader
     {
@@ -75,6 +74,10 @@ final class SalesOrderCustomRepository extends Select\Repository
         $this->entityWriter->delete([$sales_order_custom]);
     }
 
+    /**
+     * @param Select<object> $query
+     * @return EntityReader<array-key, array|object>
+     */
     private function prepareDataReader(Select $query): EntityReader
     {
         return (new EntityReader($query))->withSort(
@@ -122,7 +125,7 @@ final class SalesOrderCustomRepository extends Select\Repository
     /**
      * Get all fields that have been setup for a particular sales order
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function repoFields(int $sales_order_id): EntityReader
     {

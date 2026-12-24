@@ -12,13 +12,12 @@ use Yiisoft\Data\Cycle\Reader\EntityReader;
 use Yiisoft\Data\Cycle\Writer\EntityWriter;
 
 /**
- * @template TEntity of InvItemAmount
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<InvItemAmount>
  */
 final class InvItemAmountRepository extends Select\Repository
 {
     /**
-     * @param Select<TEntity> $select
+     * @param Select<InvItemAmount> $select
      * @param EntityWriter $entityWriter
      */
     public function __construct(Select $select, private readonly EntityWriter $entityWriter)
@@ -29,7 +28,7 @@ final class InvItemAmountRepository extends Select\Repository
     /**
      * Get invitemamounts  without filter
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function findAllPreloaded(): EntityReader
     {
@@ -39,7 +38,7 @@ final class InvItemAmountRepository extends Select\Repository
     }
 
     /**
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function getReader(): EntityReader
     {
@@ -72,6 +71,10 @@ final class InvItemAmountRepository extends Select\Repository
         $this->entityWriter->delete([$invitemamount]);
     }
 
+    /**
+     * @param Select<object> $query
+     * @return EntityReader<array-key, array|object>
+     */
     private function prepareDataReader(Select $query): EntityReader
     {
         return (new EntityReader($query))->withSort(
@@ -83,7 +86,7 @@ final class InvItemAmountRepository extends Select\Repository
     /**
      * @return InvItemAmount|null
      *
-     * @psalm-return TEntity|null
+     * @psalm-return InvItemAmount|null
      */
     public function repoInvItemAmountquery(int $inv_item_id): ?InvItemAmount
     {

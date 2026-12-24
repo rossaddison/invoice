@@ -13,13 +13,12 @@ use Yiisoft\Data\Cycle\Reader\EntityReader;
 use Yiisoft\Data\Cycle\Writer\EntityWriter;
 
 /**
- * @template TEntity of Family
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<Family>
  */
 final class FamilyRepository extends Select\Repository
 {
     /**
-     * @param Select<TEntity> $select
+     * @param Select<Family> $select
      * @param EntityWriter $entityWriter
      */
     public function __construct(Select $select, private readonly EntityWriter $entityWriter)
@@ -30,7 +29,7 @@ final class FamilyRepository extends Select\Repository
     /**
      * Get families without filter
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function findAllPreloaded(): EntityReader
     {
@@ -59,8 +58,8 @@ final class FamilyRepository extends Select\Repository
     }
 
     /**
-     * @param Select $query
-     * @return EntityReader
+     * @param Select<object> $query
+     * @return EntityReader<array-key, array|object>
      */
     private function prepareDataReader(Select $query): EntityReader
     {
@@ -73,7 +72,7 @@ final class FamilyRepository extends Select\Repository
     /**
      * @return Family|null
      *
-     * @psalm-return TEntity|null
+     * @psalm-return Family|null
      */
     public function repoFamilyquery(int $family_id): ?Family
     {
@@ -86,7 +85,7 @@ final class FamilyRepository extends Select\Repository
     /**
      * @param int $category_primary_id
      * @param int $category_secondary_id
-     * @return EntityReader
+     * @return EntityReader<array-key, array|object>
      */
     public function repoCategoryPrimaryAndSecondaryQuery(
         int $category_primary_id,
@@ -99,6 +98,7 @@ final class FamilyRepository extends Select\Repository
         return $this->prepareDataReader($query);
     }
 
+    /** @return EntityReader<array-key, array|object> */
     public function repoCategorySecondaryIdQuery(int $category_secondary_id): EntityReader
     {
         $select = $this->select();
@@ -146,7 +146,7 @@ final class FamilyRepository extends Select\Repository
     /**
      * @return Family|null
      *
-     * @psalm-return TEntity|null
+     * @psalm-return Family|null
      */
     public function withName(string $family_name): ?Family
     {
@@ -166,7 +166,7 @@ final class FamilyRepository extends Select\Repository
      *
      * @return Family|null
      *
-     * @psalm-return TEntity|null
+     * @psalm-return Family|null
      */
     public function repoFamilyByNameAndSecondaryCategoryQuery(string $name, int $categorySecondaryId): ?Family
     {
@@ -185,7 +185,6 @@ final class FamilyRepository extends Select\Repository
     public function repoFamiliesByNameQuery(string $name): array
     {
         $families = [];
-        /** @var Family $family */
         foreach ($this->select()->where('family_name', $name)->orderBy('id', 'ASC')->fetchAll() as $family) {
             $families[] = $family;
         }
@@ -217,6 +216,7 @@ final class FamilyRepository extends Select\Repository
      * together when the run import orders them.
      *
      * @param list<int> $secondaryIds the ids of the secondary categories (areas) of the primary category
+     * @return EntityReader<array-key, array|object>
      */
     public function repoStreetsOfCategoryPrimaryQuery(int $categoryPrimaryId, array $secondaryIds): EntityReader
     {
@@ -228,6 +228,7 @@ final class FamilyRepository extends Select\Repository
      * one category secondary (an area) when those ids are above zero. Used by the family list filters.
      *
      * @param list<int> $secondaryIdsOfCategoryPrimary the secondary categories of $categoryPrimaryId (see inCategoryPrimary)
+     * @return EntityReader<array-key, array|object>
      */
     public function findAllFiltered(
         int $categoryPrimaryId = 0,
@@ -250,6 +251,7 @@ final class FamilyRepository extends Select\Repository
      * Used exclusively by the cleaning-run street order drag-and-drop view.
      *
      * @param list<int> $secondaryIdsOfCategoryPrimary the secondary categories of $categoryPrimaryId (see inCategoryPrimary)
+     * @return EntityReader<array-key, array|object>
      */
     public function findAllByStreetOrder(
         int $categorySecondaryId = 0,

@@ -15,15 +15,14 @@ use Yiisoft\Data\Cycle\Reader\EntityReader;
 use Yiisoft\Data\Cycle\Writer\EntityWriter;
 
 /**
- * @template TEntity of Client
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<Client>
  */
 final class ClientRepository extends Select\Repository implements ClientRepositoryInterface
 {
     use ClientRepositoryFilterTrait;
 
     /**
-     * @param Select<TEntity> $select
+     * @param Select<Client> $select
      * @param EntityWriter $entityWriter
      */
     public function __construct(Select $select, private readonly EntityWriter $entityWriter)
@@ -43,7 +42,7 @@ final class ClientRepository extends Select\Repository implements ClientReposito
     /**
      * Get Client with filter active
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function findAllWithActive(int $active): EntityReader
     {
@@ -58,7 +57,7 @@ final class ClientRepository extends Select\Repository implements ClientReposito
     /**
      * Get clients  without filter
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function findAllPreloaded(): EntityReader
     {
@@ -67,7 +66,7 @@ final class ClientRepository extends Select\Repository implements ClientReposito
     }
 
     /**
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function getReader(): EntityReader
     {
@@ -83,7 +82,7 @@ final class ClientRepository extends Select\Repository implements ClientReposito
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
      * @param array|Client $client
-     * @psalm-param TEntity $client
+     * @psalm-param Client $client
      * @throws Throwable
      */
     public function save(array|Client $client): void
@@ -102,8 +101,8 @@ final class ClientRepository extends Select\Repository implements ClientReposito
     }
 
     /**
-     * @param Select $query
-     * @return EntityReader
+     * @param Select<object> $query
+     * @return EntityReader<array-key, array|object>
      */
     private function prepareDataReader(Select $query): EntityReader
     {
@@ -137,7 +136,7 @@ final class ClientRepository extends Select\Repository implements ClientReposito
     /**
      * @return Client|null
      *
-     * @psalm-return TEntity|null
+     * @psalm-return Client|null
      */
     #[\Override]
     public function repoClientqueryOrig(int $id): ?Client
@@ -150,17 +149,21 @@ final class ClientRepository extends Select\Repository implements ClientReposito
     /**
      * @return Client
      *
-     * @psalm-return TEntity
+     * @psalm-return Client
      */
     public function repoClientquery(int $id): Client
     {
         $query = $this->select()
                       ->where(['id' => $id]);
-        return  $query->fetchOne();
+        $client = $query->fetchOne();
+        if (null === $client) {
+            throw new \LogicException('Client ' . $id . ' not found.');
+        }
+        return $client;
     }
 
     /**
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function repoUserClient(array $available_client_id_list): EntityReader
     {
@@ -171,7 +174,7 @@ final class ClientRepository extends Select\Repository implements ClientReposito
     }
 
     /**
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function repoActivequery(bool $client_active): EntityReader
     {
@@ -182,7 +185,7 @@ final class ClientRepository extends Select\Repository implements ClientReposito
     /**
      * @return Client|null
      *
-     * @psalm-return TEntity|null
+     * @psalm-return Client|null
      */
     public function withName(string $client_name): ?Client
     {
@@ -229,7 +232,7 @@ final class ClientRepository extends Select\Repository implements ClientReposito
      *
      * @return Client|null
      *
-     * @psalm-return TEntity|null
+     * @psalm-return Client|null
      */
     public function repoClientByQrTokenquery(string $token): ?Client
     {

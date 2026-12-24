@@ -12,13 +12,12 @@ use Yiisoft\Data\Cycle\Reader\EntityReader;
 use Yiisoft\Data\Cycle\Writer\EntityWriter;
 
 /**
- * @template TEntity of ProductClient
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<ProductClient>
  */
 final class ProductClientRepository extends Select\Repository
 {
     /**
-     * @param Select<TEntity> $select
+     * @param Select<ProductClient> $select
      * @param EntityWriter $entityWriter
      */
     public function __construct(Select $select, private readonly EntityWriter $entityWriter)
@@ -48,6 +47,10 @@ final class ProductClientRepository extends Select\Repository
         $this->entityWriter->delete([$productclient]);
     }
 
+    /**
+     * @param Select<object> $query
+     * @return EntityReader<array-key, array|object>
+     */
     private function prepareDataReader(Select $query): EntityReader
     {
         return (new EntityReader($query))->withSort(
@@ -59,7 +62,7 @@ final class ProductClientRepository extends Select\Repository
     /**
      * Get productclients  without filter
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function findAllPreloaded(): EntityReader
     {

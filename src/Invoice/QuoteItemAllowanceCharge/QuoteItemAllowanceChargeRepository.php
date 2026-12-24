@@ -12,13 +12,12 @@ use Yiisoft\Data\Cycle\Reader\EntityReader;
 use Yiisoft\Data\Cycle\Writer\EntityWriter;
 
 /**
- * @template TEntity of QuoteItemAllowanceCharge
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<QuoteItemAllowanceCharge>
  */
 final class QuoteItemAllowanceChargeRepository extends Select\Repository
 {
     /**
-     * @param Select<TEntity> $select
+     * @param Select<QuoteItemAllowanceCharge> $select
      * @param EntityWriter $entityWriter
      */
     public function __construct(Select $select, private readonly EntityWriter $entityWriter)
@@ -29,7 +28,7 @@ final class QuoteItemAllowanceChargeRepository extends Select\Repository
     /**
      * Get acqis  without filter
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function findAllPreloaded(): EntityReader
     {
@@ -38,7 +37,7 @@ final class QuoteItemAllowanceChargeRepository extends Select\Repository
     }
 
     /**
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function getReader(): EntityReader
     {
@@ -57,7 +56,7 @@ final class QuoteItemAllowanceChargeRepository extends Select\Repository
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
      * @param array|QuoteItemAllowanceCharge $acqi
-     * @psalm-param TEntity $acqi
+     * @psalm-param QuoteItemAllowanceCharge $acqi
      * @throws Throwable
      */
     public function save(array|QuoteItemAllowanceCharge $acqi): void
@@ -77,8 +76,8 @@ final class QuoteItemAllowanceChargeRepository extends Select\Repository
     }
 
     /**
-     * @param Select $query
-     * @return EntityReader
+     * @param Select<object> $query
+     * @return EntityReader<array-key, array|object>
      */
     private function prepareDataReader(Select $query): EntityReader
     {
@@ -91,7 +90,7 @@ final class QuoteItemAllowanceChargeRepository extends Select\Repository
     /**
      * All item allowances or charges for this invoice
      * @param int $quote_id
-     * @return EntityReader
+     * @return EntityReader<array-key, array|object>
      */
     public function repoACQquery(int $quote_id): EntityReader
     {
@@ -102,7 +101,7 @@ final class QuoteItemAllowanceChargeRepository extends Select\Repository
 
     /**
      * @param int $id
-     * @psalm-return TEntity|null
+     * @psalm-return QuoteItemAllowanceCharge|null
      * @return QuoteItemAllowanceCharge|null
      */
     public function repoQuoteItemAllowanceChargequery(int $id): ?QuoteItemAllowanceCharge
@@ -148,7 +147,7 @@ final class QuoteItemAllowanceChargeRepository extends Select\Repository
     /**
      * All allowances and charges for this quote item
      * @param int $quote_item_id
-     * @return EntityReader
+     * @return EntityReader<array-key, array|object>
      */
     public function repoQuoteItemquery(int $quote_item_id): EntityReader
     {
@@ -162,7 +161,7 @@ final class QuoteItemAllowanceChargeRepository extends Select\Repository
      * Used in QuoteController function multiplecopy
      * @return QuoteItemAllowanceCharge|null
      *
-     * @psalm-return TEntity|null
+     * @psalm-return QuoteItemAllowanceCharge|null
      */
     public function repoQuoteItemOriginalquery(int $quote_item_id): ?QuoteItemAllowanceCharge
     {

@@ -12,13 +12,12 @@ use Yiisoft\Data\Cycle\Reader\EntityReader;
 use Yiisoft\Data\Cycle\Writer\EntityWriter;
 
 /**
- * @template TEntity of CategorySecondary
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<CategorySecondary>
  */
 final class CategorySecondaryRepository extends Select\Repository
 {
     /**
-     * @param Select<TEntity> $select
+     * @param Select<CategorySecondary> $select
      * @param EntityWriter $entityWriter
      */
     public function __construct(Select $select, private readonly EntityWriter $entityWriter)
@@ -29,7 +28,7 @@ final class CategorySecondaryRepository extends Select\Repository
     /**
      * Get categorysecondarys  without filter
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function findAllPreloaded(): EntityReader
     {
@@ -38,7 +37,7 @@ final class CategorySecondaryRepository extends Select\Repository
     }
 
     /**
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function getReader(): EntityReader
     {
@@ -57,7 +56,7 @@ final class CategorySecondaryRepository extends Select\Repository
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
      * @param array|CategorySecondary $categorysecondary
-     * @psalm-param TEntity $categorysecondary
+     * @psalm-param CategorySecondary $categorysecondary
      * @throws Throwable
      */
     public function save(array|CategorySecondary $categorysecondary): void
@@ -77,8 +76,8 @@ final class CategorySecondaryRepository extends Select\Repository
     }
 
     /**
-     * @param Select $query
-     * @return EntityReader
+     * @param Select<object> $query
+     * @return EntityReader<array-key, array|object>
      */
     private function prepareDataReader(Select $query): EntityReader
     {
@@ -88,6 +87,7 @@ final class CategorySecondaryRepository extends Select\Repository
         );
     }
 
+    /** @return EntityReader<array-key, array|object> */
     public function repoCategoryPrimaryIdQuery(?int $category_primary_id): EntityReader
     {
         $select = $this->select();
@@ -98,7 +98,7 @@ final class CategorySecondaryRepository extends Select\Repository
 
     /**
      * @param int|null $id
-     * @psalm-return TEntity|null
+     * @psalm-return CategorySecondary|null
      * @return CategorySecondary|null
      */
     public function repoCategorySecondaryQuery(?int $id): ?CategorySecondary
@@ -110,7 +110,7 @@ final class CategorySecondaryRepository extends Select\Repository
 
     /**
      * @param int $id
-     * @psalm-return TEntity|null
+     * @psalm-return CategorySecondary|null
      * @return CategorySecondary|null
      */
     public function repoCategorySecondaryLoadedQuery(int $id): ?CategorySecondary

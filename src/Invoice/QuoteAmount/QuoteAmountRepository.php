@@ -16,13 +16,12 @@ use Yiisoft\Data\Cycle\Reader\EntityReader;
 use Yiisoft\Data\Cycle\Writer\EntityWriter;
 
 /**
- * @template TEntity of QuoteAmount
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<QuoteAmount>
  */
 final class QuoteAmountRepository extends Select\Repository
 {
     /**
-     * @param Select<TEntity> $select
+     * @param Select<QuoteAmount> $select
      * @param EntityWriter $entityWriter
      */
     public function __construct(Select $select, private readonly EntityWriter $entityWriter)
@@ -33,7 +32,7 @@ final class QuoteAmountRepository extends Select\Repository
     /**
      * Get quoteamounts  without filter
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function findAllPreloaded(): EntityReader
     {
@@ -42,7 +41,7 @@ final class QuoteAmountRepository extends Select\Repository
     }
 
     /**
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function getReader(): EntityReader
     {
@@ -75,6 +74,10 @@ final class QuoteAmountRepository extends Select\Repository
         $this->entityWriter->delete([$quoteamount]);
     }
 
+    /**
+     * @param Select<object> $query
+     * @return EntityReader<array-key, array|object>
+     */
     private function prepareDataReader(Select $query): EntityReader
     {
         return (new EntityReader($query))->withSort(
@@ -96,7 +99,7 @@ final class QuoteAmountRepository extends Select\Repository
     /**
      * @return QuoteAmount|null
      *
-     * @psalm-return TEntity|null
+     * @psalm-return QuoteAmount|null
      */
     public function repoQuoteAmountqueryTest(int $quote_id): ?QuoteAmount
     {
@@ -111,7 +114,7 @@ final class QuoteAmountRepository extends Select\Repository
      *
      * @return QuoteAmount|null
      *
-     * @psalm-return TEntity|null
+     * @psalm-return QuoteAmount|null
      */
     public function repoQuoteAmountquery(int $quote_id): ?QuoteAmount
     {
@@ -123,7 +126,7 @@ final class QuoteAmountRepository extends Select\Repository
      *
      * @return QuoteAmount|null
      *
-     * @psalm-return TEntity|null
+     * @psalm-return QuoteAmount|null
      */
     public function repoQuotequery(int $quote_id): ?QuoteAmount
     {
@@ -134,7 +137,7 @@ final class QuoteAmountRepository extends Select\Repository
      * @param int $key
      * @param array $range
      * @param SR $sR
-     * @return EntityReader
+     * @return EntityReader<array-key, array|object>
      */
     public function repoStatusTotals(int $key, array $range, SR $sR): EntityReader
     {

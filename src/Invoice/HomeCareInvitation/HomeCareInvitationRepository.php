@@ -10,13 +10,12 @@ use Throwable;
 use Yiisoft\Data\Cycle\Writer\EntityWriter;
 
 /**
- * @template TEntity of HomeCareInvitation
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<HomeCareInvitation>
  */
 final class HomeCareInvitationRepository extends Select\Repository
 {
     /**
-     * @param Select<TEntity> $select
+     * @param Select<HomeCareInvitation> $select
      * @param EntityWriter $entityWriter
      */
     public function __construct(Select $select, private readonly EntityWriter $entityWriter)
@@ -34,7 +33,7 @@ final class HomeCareInvitationRepository extends Select\Repository
     }
 
     /**
-     * @psalm-return TEntity|null
+     * @psalm-return HomeCareInvitation|null
      */
     public function repoByIdquery(int $id): ?HomeCareInvitation
     {
@@ -44,7 +43,7 @@ final class HomeCareInvitationRepository extends Select\Repository
     /**
      * The invitation a link belongs to, found by the hash of the token in the link.
      *
-     * @psalm-return TEntity|null
+     * @psalm-return HomeCareInvitation|null
      */
     public function repoByTokenHashquery(string $tokenHash): ?HomeCareInvitation
     {
@@ -59,7 +58,6 @@ final class HomeCareInvitationRepository extends Select\Repository
     public function repoByDwellingquery(int $dwellingId): array
     {
         $found = [];
-        /** @var HomeCareInvitation $invitation */
         foreach ($this->select()->where(['dwelling_id' => $dwellingId])->orderBy('id', 'DESC')->fetchAll() as $invitation) {
             $found[] = $invitation;
         }
@@ -74,7 +72,6 @@ final class HomeCareInvitationRepository extends Select\Repository
     public function repoRecentquery(int $limit): array
     {
         $found = [];
-        /** @var HomeCareInvitation $invitation */
         foreach ($this->select()->orderBy('id', 'DESC')->limit($limit)->fetchAll() as $invitation) {
             $found[] = $invitation;
         }

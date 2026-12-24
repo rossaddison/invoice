@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<files psalm-version="7.33.0@ae74e93a61ed197863932f08627f64735b2d9df6">
+<files psalm-version="7.50.0@04851168ab26adc41b9a4d573ac8994373755998">
   <file src="resources/views/invoice/layout/sidebar.php">
     <UnnecessaryVarAnnotation>
       <code><![CDATA[App\Invoice\Setting\SettingRepository]]></code>
@@ -7,5 +7,495 @@
       <code><![CDATA[Yiisoft\Router\UrlGeneratorInterface]]></code>
       <code><![CDATA[Yiisoft\Translator\TranslatorInterface]]></code>
     </UnnecessaryVarAnnotation>
+  </file>
+  <file src="src/Bookkeeping/Infrastructure/Persistence/BookkeepingTransaction.php">
+    <InvalidArgument>
+      <code><![CDATA[BTR::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Bookkeeping/Infrastructure/Persistence/BookkeepingTransactionLine.php">
+    <InvalidArgument>
+      <code><![CDATA[BTLR::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/AllowanceCharge/AllowanceCharge.php">
+    <InvalidArgument>
+      <code><![CDATA[AllowanceChargeRepository::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/ApiClient/ApiClient.php">
+    <InvalidArgument>
+      <code><![CDATA[ApiClientRepository::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/CategoryPrimary/CategoryPrimary.php">
+    <InvalidArgument>
+      <code><![CDATA[CPR::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/CategorySecondary/CategorySecondary.php">
+    <InvalidArgument>
+      <code><![CDATA[CSR::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/Client/Client.php">
+    <InvalidArgument>
+      <code><![CDATA[ClientRepository::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/ClientCustom/ClientCustom.php">
+    <InvalidArgument>
+      <code><![CDATA[\App\Invoice\ClientCustom\ClientCustomRepository::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/ClientNote/ClientNote.php">
+    <InvalidArgument>
+      <code><![CDATA[ClientNoteRepository::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/ClientPeppol/ClientPeppol.php">
+    <InvalidArgument>
+      <code><![CDATA[ClientPeppolRepository::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/Company/Company.php">
+    <InvalidArgument>
+      <code><![CDATA[\App\Invoice\Company\CompanyRepository::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/CompanyPrivate/CompanyPrivate.php">
+    <InvalidArgument>
+      <code><![CDATA[\App\Invoice\CompanyPrivate\CompanyPrivateRepository::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/Contract/Contract.php">
+    <InvalidArgument>
+      <code><![CDATA[\App\Invoice\Contract\ContractRepository::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/CustomField/CustomField.php">
+    <InvalidArgument>
+      <code><![CDATA[\App\Invoice\CustomField\CustomFieldRepository::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/CustomValue/CustomValue.php">
+    <InvalidArgument>
+      <code><![CDATA[\App\Invoice\CustomValue\CustomValueRepository::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/Delivery/Delivery.php">
+    <InvalidArgument>
+      <code><![CDATA[\App\Invoice\Delivery\DeliveryRepository::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/DeliveryLocation/DeliveryLocation.php">
+    <InvalidArgument>
+      <code><![CDATA[DeliveryLocationRepository::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/DeliveryParty/DeliveryParty.php">
+    <InvalidArgument>
+      <code><![CDATA[\App\Invoice\DeliveryParty\DeliveryPartyRepository::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/Dwelling/Dwelling.php">
+    <InvalidArgument>
+      <code><![CDATA[DwellingRepository::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/EmailTemplate/EmailTemplate.php">
+    <InvalidArgument>
+      <code><![CDATA[\App\Invoice\EmailTemplate\EmailTemplateRepository::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/Family/Family.php">
+    <InvalidArgument>
+      <code><![CDATA[FamilyRepository::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/FamilyCustom/FamilyCustom.php">
+    <InvalidArgument>
+      <code><![CDATA[\App\Invoice\FamilyCustom\FamilyCustomRepository::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/FromDropDown/FromDropDown.php">
+    <InvalidArgument>
+      <code><![CDATA[\App\Invoice\FromDropDown\FromDropDownRepository::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/GatewayStatus/GatewayStatus.php">
+    <InvalidArgument>
+      <code><![CDATA[GatewayStatusRepository::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/Gentor/Gentor.php">
+    <InvalidArgument>
+      <code><![CDATA[\App\Invoice\Generator\GeneratorRepository::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/GentorRelation/GentorRelation.php">
+    <InvalidArgument>
+      <code><![CDATA[\App\Invoice\GeneratorRelation\GeneratorRelationRepository::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/Group/Group.php">
+    <InvalidArgument>
+      <code><![CDATA[GroupRepository::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/HomeCareAlias/HomeCareAlias.php">
+    <InvalidArgument>
+      <code><![CDATA[HomeCareAliasRepository::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/HomeCareInvitation/HomeCareInvitation.php">
+    <InvalidArgument>
+      <code><![CDATA[HomeCareInvitationRepository::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/HomeCarePendingSignup/HomeCarePendingSignup.php">
+    <InvalidArgument>
+      <code><![CDATA[HomeCarePendingSignupRepository::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/HomeCareRunDay/HomeCareRunDay.php">
+    <InvalidArgument>
+      <code><![CDATA[HomeCareRunDayRepository::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/HomeCareRunSheet/HomeCareRunSheet.php">
+    <InvalidArgument>
+      <code><![CDATA[HomeCareRunSheetRepository::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/HomeCareRunSheetItem/HomeCareRunSheetItem.php">
+    <InvalidArgument>
+      <code><![CDATA[HomeCareRunSheetItemRepository::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/HomeCareVisit/HomeCareVisit.php">
+    <InvalidArgument>
+      <code><![CDATA[HomeCareVisitRepository::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/Identity/Identity.php">
+    <InvalidArgument>
+      <code><![CDATA[IdentityRepository::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/Inv/Inv.php">
+    <InvalidArgument>
+      <code><![CDATA[\App\Invoice\Inv\InvRepository::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/InvAllowanceCharge/InvAllowanceCharge.php">
+    <InvalidArgument>
+      <code><![CDATA[InvAllowanceChargeRepository::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/InvAmount/InvAmount.php">
+    <InvalidArgument>
+      <code><![CDATA[\App\Invoice\InvAmount\InvAmountRepository::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/InvAuditLog/InvAuditLog.php">
+    <InvalidArgument>
+      <code><![CDATA[\App\Invoice\InvAuditLog\InvAuditLogRepository::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/InvCustom/InvCustom.php">
+    <InvalidArgument>
+      <code><![CDATA[\App\Invoice\InvCustom\InvCustomRepository::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/InvItem/InvItem.php">
+    <InvalidArgument>
+      <code><![CDATA[\App\Invoice\InvItem\InvItemRepository::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/InvItemAllowanceCharge/InvItemAllowanceCharge.php">
+    <InvalidArgument>
+      <code><![CDATA[ACIIR::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/InvItemAmount/InvItemAmount.php">
+    <InvalidArgument>
+      <code><![CDATA[\App\Invoice\InvItemAmount\InvItemAmountRepository::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/InvRecurring/InvRecurring.php">
+    <InvalidArgument>
+      <code><![CDATA[\App\Invoice\InvRecurring\InvRecurringRepository::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/InvSentLog/InvSentLog.php">
+    <InvalidArgument>
+      <code><![CDATA[\App\Invoice\InvSentLog\InvSentLogRepository::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/InvTaxRate/InvTaxRate.php">
+    <InvalidArgument>
+      <code><![CDATA[ITRR::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/InvWorkerAllocation/InvWorkerAllocation.php">
+    <InvalidArgument>
+      <code><![CDATA[InvWorkerAllocationRepository::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/ItemLookup/ItemLookup.php">
+    <InvalidArgument>
+      <code><![CDATA[ItemLookupRepository::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/Merchant/Merchant.php">
+    <InvalidArgument>
+      <code><![CDATA[\App\Invoice\Merchant\MerchantRepository::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/Payment/Payment.php">
+    <InvalidArgument>
+      <code><![CDATA[\App\Invoice\Payment\PaymentRepository::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/PaymentCustom/PaymentCustom.php">
+    <InvalidArgument>
+      <code><![CDATA[\App\Invoice\PaymentCustom\PaymentCustomRepository::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/PaymentMethod/PaymentMethod.php">
+    <InvalidArgument>
+      <code><![CDATA[\App\Invoice\PaymentMethod\PaymentMethodRepository::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/PaymentPeppol/PaymentPeppol.php">
+    <InvalidArgument>
+      <code><![CDATA[\App\Invoice\PaymentPeppol\PaymentPeppolRepository::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/PeppolMessage/PeppolMessage.php">
+    <InvalidArgument>
+      <code><![CDATA[\App\Invoice\Peppol\PeppolMessageRepository::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/PostalAddress/PostalAddress.php">
+    <InvalidArgument>
+      <code><![CDATA[\App\Invoice\PostalAddress\PostalAddressRepository::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/Product/Product.php">
+    <InvalidArgument>
+      <code><![CDATA[PR::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/ProductClient/ProductClient.php">
+    <InvalidArgument>
+      <code><![CDATA[ProductClientRepository::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/ProductCustom/ProductCustom.php">
+    <InvalidArgument>
+      <code><![CDATA[ProductCustomRepository::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/ProductImage/ProductImage.php">
+    <InvalidArgument>
+      <code><![CDATA[\App\Invoice\ProductImage\ProductImageRepository::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/ProductProperty/ProductProperty.php">
+    <InvalidArgument>
+      <code><![CDATA[\App\Invoice\ProductProperty\ProductPropertyRepository::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/Profile/Profile.php">
+    <InvalidArgument>
+      <code><![CDATA[\App\Invoice\Profile\ProfileRepository::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/Project/Project.php">
+    <InvalidArgument>
+      <code><![CDATA[ProjectRepository::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/PurchaseEntry/PurchaseEntry.php">
+    <InvalidArgument>
+      <code><![CDATA[PER::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/Qa/Qa.php">
+    <InvalidArgument>
+      <code><![CDATA[QaRepository::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/Quote/Quote.php">
+    <InvalidArgument>
+      <code><![CDATA[QuoteRepository::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/QuoteAllowanceCharge/QuoteAllowanceCharge.php">
+    <InvalidArgument>
+      <code><![CDATA[QACR::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/QuoteAmount/QuoteAmount.php">
+    <InvalidArgument>
+      <code><![CDATA[QuoteAmountRepository::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/QuoteCustom/QuoteCustom.php">
+    <InvalidArgument>
+      <code><![CDATA[\App\Invoice\QuoteCustom\QuoteCustomRepository::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/QuoteItem/QuoteItem.php">
+    <InvalidArgument>
+      <code><![CDATA[QIR::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/QuoteItemAllowanceCharge/QuoteItemAllowanceCharge.php">
+    <InvalidArgument>
+      <code><![CDATA[ACQIR::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/QuoteItemAmount/QuoteItemAmount.php">
+    <InvalidArgument>
+      <code><![CDATA[QuoteItemAmountRepository::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/QuoteTaxRate/QuoteTaxRate.php">
+    <InvalidArgument>
+      <code><![CDATA[QTR::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/RedirectClick/RedirectClick.php">
+    <InvalidArgument>
+      <code><![CDATA[RedirectClickRepository::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/SalesOrder/SalesOrder.php">
+    <InvalidArgument>
+      <code><![CDATA[SOR::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/SalesOrderAllowanceCharge/SalesOrderAllowanceCharge.php">
+    <InvalidArgument>
+      <code><![CDATA[SOACR::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/SalesOrderAmount/SalesOrderAmount.php">
+    <InvalidArgument>
+      <code><![CDATA[SalesOrderAmountRepository::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/SalesOrderCustom/SalesOrderCustom.php">
+    <InvalidArgument>
+      <code><![CDATA[SOCR::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/SalesOrderItem/SalesOrderItem.php">
+    <InvalidArgument>
+      <code><![CDATA[SOIR::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/SalesOrderItemAllowanceCharge/SalesOrderItemAllowanceCharge.php">
+    <InvalidArgument>
+      <code><![CDATA[SOIACR::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/SalesOrderItemAmount/SalesOrderItemAmount.php">
+    <InvalidArgument>
+      <code><![CDATA[SOIAR::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/SalesOrderTaxRate/SalesOrderTaxRate.php">
+    <InvalidArgument>
+      <code><![CDATA[SOTRR::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/Setting/Setting.php">
+    <InvalidArgument>
+      <code><![CDATA[\App\Invoice\Setting\SettingRepository::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/SquareMerchant/SquareMerchant.php">
+    <InvalidArgument>
+      <code><![CDATA[SquareMerchantRepository::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/StockMovement/StockMovement.php">
+    <InvalidArgument>
+      <code><![CDATA[SMR::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/Task/Task.php">
+    <InvalidArgument>
+      <code><![CDATA[TR::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/TaxRate/TaxRate.php">
+    <InvalidArgument>
+      <code><![CDATA[TRR::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/Token/Token.php">
+    <InvalidArgument>
+      <code><![CDATA[TokenRepository::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/Unit/Unit.php">
+    <InvalidArgument>
+      <code><![CDATA[UnitRepository::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/UnitPeppol/UnitPeppol.php">
+    <InvalidArgument>
+      <code><![CDATA[\App\Invoice\UnitPeppol\UnitPeppolRepository::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/Upload/Upload.php">
+    <InvalidArgument>
+      <code><![CDATA[\App\Invoice\Upload\UploadRepository::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/User/User.php">
+    <InvalidArgument>
+      <code><![CDATA[UserRepository::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/UserClient/UserClient.php">
+    <InvalidArgument>
+      <code><![CDATA[\App\Invoice\UserClient\UserClientRepository::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/UserCustom/UserCustom.php">
+    <InvalidArgument>
+      <code><![CDATA[UserCustomRepository::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/UserInv/UserInv.php">
+    <InvalidArgument>
+      <code><![CDATA[\App\Invoice\UserInv\UserInvRepository::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/UserRbacLink/UserRbacLink.php">
+    <InvalidArgument>
+      <code><![CDATA[UserRbacLinkRepository::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/Worker/Worker.php">
+    <InvalidArgument>
+      <code><![CDATA[WorkerRepository::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Infrastructure/Persistence/WorkerCompany/WorkerCompany.php">
+    <InvalidArgument>
+      <code><![CDATA[WorkerCompanyRepository::class]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/User/RecoveryCode.php">
+    <InvalidArgument>
+      <code><![CDATA[RecoveryCodeRepository::class]]></code>
+    </InvalidArgument>
   </file>
 </files>

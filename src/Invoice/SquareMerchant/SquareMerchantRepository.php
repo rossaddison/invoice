@@ -14,13 +14,12 @@ use Yiisoft\Data\Cycle\Writer\EntityWriter;
 use Throwable;
 
 /**
- * @template TEntity of SquareMerchant
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<SquareMerchant>
  */
 final class SquareMerchantRepository extends Select\Repository
 {
     /**
-     * @param Select<TEntity> $select
+     * @param Select<SquareMerchant> $select
      * @param EntityWriter $entityWriter
      */
     public function __construct(Select $select, private readonly EntityWriter $entityWriter)
@@ -29,7 +28,7 @@ final class SquareMerchantRepository extends Select\Repository
     }
 
     /**
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function findAllPreloaded(): EntityReader
     {
@@ -57,6 +56,10 @@ final class SquareMerchantRepository extends Select\Repository
         $this->entityWriter->delete([$squareMerchant]);
     }
 
+    /**
+     * @param Select<object> $query
+     * @return EntityReader<array-key, array|object>
+     */
     private function prepareDataReader(Select $query): EntityReader
     {
         return (new EntityReader($query))->withSort(

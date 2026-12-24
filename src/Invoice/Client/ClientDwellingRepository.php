@@ -15,8 +15,7 @@ use Cycle\ORM\Select;
  * #[Entity(repository: ...)] attribute) — wired explicitly in config/common/di/cycle.php, following the
  * same explicit-Select pattern already used for CycleOrmAs4MessageRepository.
  *
- * @template TEntity of Client
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<Client>
  */
 final class ClientDwellingRepository extends Select\Repository
 {
@@ -32,7 +31,6 @@ final class ClientDwellingRepository extends Select\Repository
         $query = $this->select()
             ->where(['dwelling_id' => ['!=' => null]]);
         $ids = [];
-        /** @var Client $client */
         foreach ($query->fetchAll() as $client) {
             $dwellingId = $client->getDwellingId();
             if ($dwellingId !== null) {
@@ -50,7 +48,6 @@ final class ClientDwellingRepository extends Select\Repository
     public function repoClientsWithoutDwelling(): array
     {
         $clients = [];
-        /** @var Client $client */
         foreach ($this->select()->where(['dwelling_id' => null])->fetchAll() as $client) {
             $clients[] = $client;
         }
@@ -65,7 +62,6 @@ final class ClientDwellingRepository extends Select\Repository
     public function repoClientsByDwelling(int $dwellingId): array
     {
         $clients = [];
-        /** @var Client $client */
         foreach ($this->select()->where(['dwelling_id' => $dwellingId])->fetchAll() as $client) {
             $clients[] = $client;
         }
@@ -77,7 +73,6 @@ final class ClientDwellingRepository extends Select\Repository
      */
     public function isClaimedByAnother(int $dwellingId, ?int $clientId): bool
     {
-        /** @var Client $client */
         foreach ($this->select()->where(['dwelling_id' => $dwellingId])->fetchAll() as $client) {
             if (!$client->hasIdentity() || $client->reqId() !== $clientId) {
                 return true;

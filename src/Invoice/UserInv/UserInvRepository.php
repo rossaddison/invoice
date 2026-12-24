@@ -13,13 +13,12 @@ use Yiisoft\Data\Cycle\Reader\EntityReader;
 use Yiisoft\Data\Cycle\Writer\EntityWriter;
 
 /**
- * @template TEntity of UserInv
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<UserInv>
  */
 final class UserInvRepository extends Select\Repository
 {
     /**
-     * @param Select<TEntity> $select
+     * @param Select<UserInv> $select
      *
      * @param EntityWriter $entityWriter
      */
@@ -33,7 +32,7 @@ final class UserInvRepository extends Select\Repository
     /**
      * Get userinvs  without filter
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function findAllPreloaded(): EntityReader
     {
@@ -42,7 +41,7 @@ final class UserInvRepository extends Select\Repository
     }
 
     /**
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function getReader(): EntityReader
     {
@@ -75,6 +74,10 @@ final class UserInvRepository extends Select\Repository
         $this->entityWriter->delete([$userinv]);
     }
 
+    /**
+     * @param Select<object> $query
+     * @return EntityReader<array-key, array|object>
+     */
     private function prepareDataReader(Select $query): EntityReader
     {
         return (new EntityReader($query))->withSort(
@@ -162,7 +165,7 @@ final class UserInvRepository extends Select\Repository
     /**
      * Get Userinv with filter active
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function findAllWithActive(int $active): EntityReader
     {
@@ -177,7 +180,7 @@ final class UserInvRepository extends Select\Repository
     /**
      * Get Userinv with filter all_clients
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
 
     // Find users that have access to all clients
@@ -189,7 +192,7 @@ final class UserInvRepository extends Select\Repository
     }
 
     /**
-     * @return EntityReader
+     * @return EntityReader<array-key, array|object>
      */
     public function filterUserInvs(string $login): EntityReader
     {

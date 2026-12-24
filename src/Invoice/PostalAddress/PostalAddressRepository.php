@@ -12,13 +12,12 @@ use Yiisoft\Data\Cycle\Reader\EntityReader;
 use Yiisoft\Data\Cycle\Writer\EntityWriter;
 
 /**
- * @template TEntity of PostalAddress
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<PostalAddress>
  */
 final class PostalAddressRepository extends Select\Repository
 {
     /**
-     * @param Select<TEntity> $select
+     * @param Select<PostalAddress> $select
      * @param EntityWriter $entityWriter
      */
     public function __construct(Select $select, private readonly EntityWriter $entityWriter)
@@ -29,7 +28,7 @@ final class PostalAddressRepository extends Select\Repository
     /**
      * Get postaladdress  without filter
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function findAllPreloaded(): EntityReader
     {
@@ -38,7 +37,7 @@ final class PostalAddressRepository extends Select\Repository
     }
 
     /**
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function getReader(): EntityReader
     {
@@ -57,7 +56,7 @@ final class PostalAddressRepository extends Select\Repository
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
      * @param array|PostalAddress $postaladdress
-     * @psalm-param TEntity $postaladdress
+     * @psalm-param PostalAddress $postaladdress
      * @throws Throwable
      */
     public function save(array|PostalAddress $postaladdress): void
@@ -77,8 +76,8 @@ final class PostalAddressRepository extends Select\Repository
     }
 
     /**
-     * @param Select $query
-     * @return EntityReader
+     * @param Select<object> $query
+     * @return EntityReader<array-key, array|object>
      */
     private function prepareDataReader(Select $query): EntityReader
     {
@@ -90,7 +89,7 @@ final class PostalAddressRepository extends Select\Repository
 
     /**
      * @param int $id
-     * @psalm-return TEntity|null
+     * @psalm-return PostalAddress|null
      * @return PostalAddress|null
      */
     public function repoPostalAddressLoadedquery(int $id): ?PostalAddress
@@ -112,7 +111,7 @@ final class PostalAddressRepository extends Select\Repository
     }
 
     /**
-     * @psalm-return TEntity|null
+     * @psalm-return PostalAddress|null
      * @param int $client_id
      * @return PostalAddress|null
      */
@@ -125,7 +124,7 @@ final class PostalAddressRepository extends Select\Repository
 
     /**
      * @param int $client_id
-     * @return EntityReader
+     * @return EntityReader<array-key, array|object>
      */
     public function repoClientAll(int $client_id): EntityReader
     {

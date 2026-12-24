@@ -22,13 +22,12 @@ use Yiisoft\Data\Cycle\Writer\EntityWriter;
  * its own EntityReader-based test coverage once something actually reads
  * this table.
  *
- * @template TEntity of InvAuditLog
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<InvAuditLog>
  */
 final class InvAuditLogRepository extends Select\Repository
 {
     /**
-     * @param Select<TEntity> $select
+     * @param Select<InvAuditLog> $select
      * @param EntityWriter $entityWriter
      */
     public function __construct(
@@ -40,7 +39,7 @@ final class InvAuditLogRepository extends Select\Repository
 
     /**
      * @param array|InvAuditLog $invAuditLog
-     * @psalm-param TEntity $invAuditLog
+     * @psalm-param InvAuditLog $invAuditLog
      * @throws Throwable
      */
     public function save(array|InvAuditLog $invAuditLog): void

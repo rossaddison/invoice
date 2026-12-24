@@ -12,13 +12,12 @@ use Yiisoft\Data\Cycle\Reader\EntityReader;
 use Yiisoft\Data\Cycle\Writer\EntityWriter;
 
 /**
- * @template TEntity of SalesOrderTaxRate
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<SalesOrderTaxRate>
  */
 final class SalesOrderTaxRateRepository extends Select\Repository
 {
     /**
-     * @param Select<TEntity> $select
+     * @param Select<SalesOrderTaxRate> $select
      * @param EntityWriter $entityWriter
      */
     public function __construct(Select $select, private readonly EntityWriter $entityWriter)
@@ -29,7 +28,7 @@ final class SalesOrderTaxRateRepository extends Select\Repository
     /**
      * Get salesordertaxrates  without filter
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function findAllPreloaded(): EntityReader
     {
@@ -40,7 +39,7 @@ final class SalesOrderTaxRateRepository extends Select\Repository
     }
 
     /**
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function getReader(): EntityReader
     {
@@ -73,6 +72,10 @@ final class SalesOrderTaxRateRepository extends Select\Repository
         $this->entityWriter->delete([$salesordertaxrate]);
     }
 
+    /**
+     * @param Select<object> $query
+     * @return EntityReader<array-key, array|object>
+     */
     private function prepareDataReader(Select $query): EntityReader
     {
         return (new EntityReader($query))->withSort(
@@ -98,7 +101,7 @@ final class SalesOrderTaxRateRepository extends Select\Repository
     /**
      * @return SalesOrderTaxRate|null
      *
-     * @psalm-return TEntity|null
+     * @psalm-return SalesOrderTaxRate|null
      */
     public function repoSalesOrderTaxRatequery(int $id): ?SalesOrderTaxRate
     {
@@ -117,7 +120,7 @@ final class SalesOrderTaxRateRepository extends Select\Repository
 
     /**
      * @param int $sales_order_id
-     * @return EntityReader
+     * @return EntityReader<array-key, array|object>
      */
     public function repoSalesOrderquery(int $sales_order_id): EntityReader
     {
@@ -130,7 +133,7 @@ final class SalesOrderTaxRateRepository extends Select\Repository
     /**
      * @return SalesOrderTaxRate|null
      *
-     * @psalm-return TEntity|null
+     * @psalm-return SalesOrderTaxRate|null
      */
     public function repoTaxRatequery(int $tax_rate_id): ?SalesOrderTaxRate
     {
@@ -140,6 +143,7 @@ final class SalesOrderTaxRateRepository extends Select\Repository
         return  $query->fetchOne() ?: null;
     }
 
+    /** @return EntityReader<array-key, array|object> */
     public function repoGetSalesOrderTaxRateAmounts(int $sales_order_id): EntityReader
     {
         $query = $this->select()

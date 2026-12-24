@@ -12,13 +12,12 @@ use Yiisoft\Data\Cycle\Reader\EntityReader;
 use Yiisoft\Data\Cycle\Writer\EntityWriter;
 
 /**
- * @template TEntity of PaymentCustom
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<PaymentCustom>
  */
 final class PaymentCustomRepository extends Select\Repository
 {
     /**
-    * @param Select<TEntity> $select
+    * @param Select<PaymentCustom> $select
     *
     * @param EntityWriter $entityWriter
     */
@@ -30,7 +29,7 @@ final class PaymentCustomRepository extends Select\Repository
     /**
      * Get paymentcustoms  without filter
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function findAllPreloaded(): EntityReader
     {
@@ -39,7 +38,7 @@ final class PaymentCustomRepository extends Select\Repository
     }
 
     /**
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function getReader(): EntityReader
     {
@@ -72,6 +71,10 @@ final class PaymentCustomRepository extends Select\Repository
         $this->entityWriter->delete([$paymentcustom]);
     }
 
+    /**
+     * @param Select<object> $query
+     * @return EntityReader<array-key, array|object>
+     */
     private function prepareDataReader(Select $query): EntityReader
     {
         return (new EntityReader($query))->withSort(
@@ -83,7 +86,7 @@ final class PaymentCustomRepository extends Select\Repository
     /**
      * @return PaymentCustom|null
      *
-     * @psalm-return TEntity|null
+     * @psalm-return PaymentCustom|null
      */
     public function repoPaymentCustomquery(int $id): ?PaymentCustom
     {
@@ -96,7 +99,7 @@ final class PaymentCustomRepository extends Select\Repository
     /**
      * @return PaymentCustom|null
      *
-     * @psalm-return TEntity|null
+     * @psalm-return PaymentCustom|null
      */
     public function repoFormValuequery(int $payment_id, int $custom_field_id): ?PaymentCustom
     {
@@ -121,7 +124,7 @@ final class PaymentCustomRepository extends Select\Repository
     /**
      * Get all fields that have been setup for a particular payment
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function repoFields(int $payment_id): EntityReader
     {

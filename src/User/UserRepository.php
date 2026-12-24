@@ -12,14 +12,13 @@ use Yiisoft\Data\Cycle\Reader\EntityReader;
 use Yiisoft\Data\Cycle\Writer\EntityWriter;
 
 /**
- * @template TEntity of User
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<User>
  */
 final class UserRepository extends Select\Repository
 {
     /**
      * @param EntityWriter $entityWriter
-     * @param Select<TEntity> $select
+     * @param Select<User> $select
      */
     public function __construct(private EntityWriter $entityWriter, Select $select)
     {
@@ -28,7 +27,7 @@ final class UserRepository extends Select\Repository
     }
 
     /**
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function getReader(): EntityReader
     {
@@ -40,6 +39,10 @@ final class UserRepository extends Select\Repository
         return Sort::only(['id', 'login'])->withOrder(['id' => 'asc']);
     }
 
+    /**
+     * @param Select<object> $query
+     * @return EntityReader<array-key, array|object>
+     */
     private function prepareDataReader(Select $query): EntityReader
     {
         return (new EntityReader($query))->withSort(
@@ -52,7 +55,7 @@ final class UserRepository extends Select\Repository
     }
 
     /**
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function findAllPreloaded(): EntityReader
     {
@@ -64,7 +67,7 @@ final class UserRepository extends Select\Repository
      * @param string $email
      *
      * @return User|null
-     * @psalm-return TEntity|null
+     * @psalm-return User|null
      */
     public function findByEmail(string $email): ?User
     {
@@ -76,18 +79,22 @@ final class UserRepository extends Select\Repository
      * @param int $id
      *
      * @return User
-     * @psalm-return TEntity
+     * @psalm-return User
      */
     public function findById(int $id): User
     {
-        return $this->findByPK($id);
+        $user = $this->findByPK($id);
+        if (null === $user) {
+            throw new \LogicException('User ' . $id . ' not found.');
+        }
+        return $user;
     }
 
     /**
      * @param string $login
      *
      * @return User|null
-     * @psalm-return TEntity|null
+     * @psalm-return User|null
      */
     public function findByLogin(string $login): ?User
     {
@@ -97,7 +104,7 @@ final class UserRepository extends Select\Repository
     /**
      * @param string $login
      * @return User|null
-     * @psalm-return TEntity|null
+     * @psalm-return User|null
      */
     public function findByLoginWithAuthIdentity(string $login): ?User
     {
@@ -120,7 +127,7 @@ final class UserRepository extends Select\Repository
      * @param string $field
      * @param string $value
      * @return User|null
-     * @psalm-return TEntity|null
+     * @psalm-return User|null
      */
     private function findBy(string $field, string $value): ?User
     {

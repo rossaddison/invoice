@@ -11,14 +11,13 @@ use Yiisoft\Auth\IdentityRepositoryInterface;
 use Yiisoft\Data\Cycle\Writer\EntityWriter;
 
 /**
- * @template TEntity of Identity
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<Identity>
  */
 final class IdentityRepository extends Select\Repository implements IdentityRepositoryInterface
 {
     /**
      * @param EntityWriter $entityWriter
-     * @param Select<TEntity> $select
+     * @param Select<Identity> $select
      */
     public function __construct(private readonly EntityWriter $entityWriter, Select $select)
     {

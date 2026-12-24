@@ -12,13 +12,12 @@ use Throwable;
 use Yiisoft\Data\Cycle\Writer\EntityWriter;
 
 /**
- * @template TEntity of HomeCareVisit
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<HomeCareVisit>
  */
 final class HomeCareVisitRepository extends Select\Repository implements HomeCareVisitRepositoryInterface
 {
     /**
-     * @param Select<TEntity> $select
+     * @param Select<HomeCareVisit> $select
      */
     public function __construct(Select $select, private readonly EntityWriter $entityWriter)
     {

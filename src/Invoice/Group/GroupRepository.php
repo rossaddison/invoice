@@ -13,13 +13,12 @@ use Yiisoft\Data\Cycle\Reader\EntityReader;
 use Yiisoft\Data\Cycle\Writer\EntityWriter;
 
 /**
- * @template TEntity of Group
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<Group>
  */
 final class GroupRepository extends Select\Repository
 {
     /**
-     * @param Select<TEntity> $select
+     * @param Select<Group> $select
      * @param EntityWriter $entityWriter
      */
     public function __construct(Select $select, private readonly EntityWriter $entityWriter)
@@ -30,7 +29,7 @@ final class GroupRepository extends Select\Repository
     /**
      * Get groups  without filter
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function findAllPreloaded(): EntityReader
     {
@@ -39,7 +38,7 @@ final class GroupRepository extends Select\Repository
     }
 
     /**
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function getReader(): EntityReader
     {
@@ -72,6 +71,10 @@ final class GroupRepository extends Select\Repository
         $this->entityWriter->delete([$group]);
     }
 
+    /**
+     * @param Select<object> $query
+     * @return EntityReader<array-key, array|object>
+     */
     private function prepareDataReader(Select $query): EntityReader
     {
         return (new EntityReader($query))->withSort(
@@ -102,7 +105,7 @@ final class GroupRepository extends Select\Repository
         if ($set_next) {
             $this->setNextNumber($id);
         }
-        if (!empty($my_result) && gettype($my_result)) {
+        if (!empty($my_result)) {
             return $my_result;
         }
         return '';
@@ -137,7 +140,7 @@ final class GroupRepository extends Select\Repository
     /**
      * @return Group|null
      *
-     * @psalm-return TEntity|null
+     * @psalm-return Group|null
      */
     public function repoGroupquery(int $id): ?Group
     {
@@ -169,7 +172,7 @@ final class GroupRepository extends Select\Repository
     /**
      * @return Group|null
      *
-     * @psalm-return TEntity|null
+     * @psalm-return Group|null
      */
     public function repoGroupByName(string $name): ?Group
     {

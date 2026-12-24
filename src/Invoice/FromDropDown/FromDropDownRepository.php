@@ -12,13 +12,12 @@ use Yiisoft\Data\Cycle\Reader\EntityReader;
 use Yiisoft\Data\Cycle\Writer\EntityWriter;
 
 /**
- * @template TEntity of FromDropDown
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<FromDropDown>
  */
 final class FromDropDownRepository extends Select\Repository
 {
     /**
-     * @param Select<TEntity> $select
+     * @param Select<FromDropDown> $select
      * @param EntityWriter $entityWriter
      */
     public function __construct(Select $select, private readonly EntityWriter $entityWriter)
@@ -29,7 +28,7 @@ final class FromDropDownRepository extends Select\Repository
     /**
      * Get froms  without filter
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function findAllPreloaded(): EntityReader
     {
@@ -38,7 +37,7 @@ final class FromDropDownRepository extends Select\Repository
     }
 
     /**
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function getReader(): EntityReader
     {
@@ -57,7 +56,7 @@ final class FromDropDownRepository extends Select\Repository
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
      * @param array|FromDropDown $from
-     * @psalm-param TEntity $from
+     * @psalm-param FromDropDown $from
      * @throws Throwable
      */
     public function save(array|FromDropDown $from): void
@@ -77,8 +76,8 @@ final class FromDropDownRepository extends Select\Repository
     }
 
     /**
-     * @param Select $query
-     * @return EntityReader
+     * @param Select<object> $query
+     * @return EntityReader<array-key, array|object>
      */
     private function prepareDataReader(Select $query): EntityReader
     {
@@ -90,7 +89,7 @@ final class FromDropDownRepository extends Select\Repository
 
     /**
      * @param int $id
-     * @psalm-return TEntity|null
+     * @psalm-return FromDropDown|null
      * @return FromDropDown|null
      */
     public function repoFromDropDownLoadedquery(int $id): ?FromDropDown
@@ -102,7 +101,7 @@ final class FromDropDownRepository extends Select\Repository
 
     /**
      * Return the first available default
-     * @psalm-return TEntity|null
+     * @psalm-return FromDropDown|null
      * @return FromDropDown|null
      */
     public function getDefault(): ?FromDropDown

@@ -30,8 +30,7 @@ use Yiisoft\Data\Cycle\Reader\EntityReader;
 use Yiisoft\Data\Cycle\Writer\EntityWriter;
 
 /**
- * @template TEntity of Setting
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<Setting>
  */
 final class SettingRepository extends Select\Repository implements SettingRepositoryInterface
 {
@@ -54,7 +53,7 @@ final class SettingRepository extends Select\Repository implements SettingReposi
     private string $decryptKey = self::DECRYPT_KEY;
 
     /**
-     * @param Select<TEntity> $select
+     * @param Select<Setting> $select
      * @param EntityWriter $entityWriter
      */
     public function __construct(
@@ -70,7 +69,7 @@ final class SettingRepository extends Select\Repository implements SettingReposi
     /**
      * Get settings without filter
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function findAllPreloaded(): EntityReader
     {
@@ -113,8 +112,8 @@ final class SettingRepository extends Select\Repository implements SettingReposi
     }
 
     /**
-     * @param Select $query
-     * @return EntityReader
+     * @param Select<object> $query
+     * @return EntityReader<array-key, array|object>
      */
     private function prepareDataReader(Select $query): EntityReader
     {
@@ -131,6 +130,7 @@ final class SettingRepository extends Select\Repository implements SettingReposi
         return (string) $params['env'];
     }
 
+    /** @return EntityReader<array-key, array|object> */
     public function filterSettingKey(string $setting_key): EntityReader
     {
         $select = $this->select();
@@ -138,6 +138,7 @@ final class SettingRepository extends Select\Repository implements SettingReposi
         return $this->prepareDataReader($query);
     }
 
+    /** @return EntityReader<array-key, array|object> */
     public function filterSettingValue(string $setting_value): EntityReader
     {
         $select = $this->select();
@@ -172,7 +173,8 @@ final class SettingRepository extends Select\Repository implements SettingReposi
                 ->getMinorAmount()
                 ->toInt();
             $formatted = number_format(((float)$int) / 100.00 ?: 0.00, 2, '.', '');
-            if ($this->getSetting('peppol_debug_with_emojis') == '1') {
+            // LooseEqualityComparison
+            if ($this->getSetting('peppol_debug_with_emojis') === '1') {
                 return (string) $from
                     . ' ' . $a . ' '
                     . ' x ' . $one_of_a_converts_to_this_of_b . '↔️'
@@ -185,7 +187,8 @@ final class SettingRepository extends Select\Repository implements SettingReposi
              * @psalm-suppress InvalidCast $from
              */
             $amt = number_format(((float)$from) ?: 0.00, 2, '.', '');
-            return $this->getSetting('peppol_debug_with_emojis') == '1'
+            // LooseEqualityComparison
+            return $this->getSetting('peppol_debug_with_emojis') === '1'
              ? '➡️' . $amt : $amt;
         }
     }

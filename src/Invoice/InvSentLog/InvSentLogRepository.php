@@ -12,13 +12,12 @@ use Yiisoft\Data\Cycle\Reader\EntityReader;
 use Yiisoft\Data\Cycle\Writer\EntityWriter;
 
 /**
- * @template TEntity of InvSentLog
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<InvSentLog>
  */
 final class InvSentLogRepository extends Select\Repository
 {
     /**
-     * @param Select<TEntity> $select
+     * @param Select<InvSentLog> $select
      * @param EntityWriter $entityWriter
      */
     public function __construct(Select $select, private readonly EntityWriter $entityWriter)
@@ -29,7 +28,7 @@ final class InvSentLogRepository extends Select\Repository
     /**
      * Get invsentlogs  without filter
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function findAllPreloaded(): EntityReader
     {
@@ -42,7 +41,7 @@ final class InvSentLogRepository extends Select\Repository
      * Select all email logs sent by email to this user
      * One user can have more than one client e.g. Accountant paying off several client's invoices
      * @param int $user_id
-     * @return EntityReader
+     * @return EntityReader<array-key, array|object>
      */
     public function withUser(int $user_id): EntityReader
     {
@@ -55,19 +54,23 @@ final class InvSentLogRepository extends Select\Repository
     /**
      * @return InvSentLog
      *
-     * @psalm-return TEntity
+     * @psalm-return InvSentLog
      */
     public function repoInvSentLogLoadedquery(int $id): InvSentLog
     {
         $query = $this->select()
                       ->load('inv')
                       ->where(['id' => $id]);
-        return $query->fetchOne();
+        $log = $query->fetchOne();
+        if (null === $log) {
+            throw new \LogicException('InvSentLog ' . $id . ' not found.');
+        }
+        return $log;
     }
 
     /**
      * @param int $inv_id
-     * @return EntityReader
+     * @return EntityReader<array-key, array|object>
      */
     public function repoInvSentLogForEachInvoice(int $inv_id): EntityReader
     {
@@ -93,7 +96,7 @@ final class InvSentLogRepository extends Select\Repository
     /**
      * Load all email logs associated with this selected dropdown invoice number
      * @param string $invNumber
-     * @return EntityReader
+     * @return EntityReader<array-key, array|object>
      */
     public function filterInvNumber(string $invNumber): EntityReader
     {
@@ -105,7 +108,7 @@ final class InvSentLogRepository extends Select\Repository
     /**
      * Load all email logs associated with this selected dropdown client id
      * @param int $client_id
-     * @return EntityReader
+     * @return EntityReader<array-key, array|object>
      */
     public function filterClient(int $client_id): EntityReader
     {
@@ -118,7 +121,7 @@ final class InvSentLogRepository extends Select\Repository
      * Load all email logs associated with the selected invoice number and client id
      * @param string $invNumber
      * @param int $client_id
-     * @return EntityReader
+     * @return EntityReader<array-key, array|object>
      */
     public function filterInvNumberWithClient(string $invNumber, int $client_id): EntityReader
     {
@@ -128,7 +131,7 @@ final class InvSentLogRepository extends Select\Repository
     }
 
     /**
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function getReader(): EntityReader
     {
@@ -147,7 +150,7 @@ final class InvSentLogRepository extends Select\Repository
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
      * @param array|InvSentLog $invsentlog
-     * @psalm-param TEntity $invsentlog
+     * @psalm-param InvSentLog $invsentlog
      * @throws Throwable
      */
     public function save(array|InvSentLog $invsentlog): void
@@ -164,8 +167,8 @@ final class InvSentLogRepository extends Select\Repository
     }
 
     /**
-     * @param Select $query
-     * @return EntityReader
+     * @param Select<object> $query
+     * @return EntityReader<array-key, array|object>
      */
     private function prepareDataReader(Select $query): EntityReader
     {

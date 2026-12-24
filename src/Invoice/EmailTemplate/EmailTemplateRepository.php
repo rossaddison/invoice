@@ -15,13 +15,12 @@ use Yiisoft\Files\FileHelper;
 use Yiisoft\Files\PathMatcher\PathMatcher;
 
 /**
- * @template TEntity of EmailTemplate
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<EmailTemplate>
  */
 final class EmailTemplateRepository extends Select\Repository
 {
     /**
-     * @param Select<TEntity> $select
+     * @param Select<EmailTemplate> $select
      * @param EntityWriter $entityWriter
      */
     public function __construct(Select $select, private readonly EntityWriter $entityWriter)
@@ -30,7 +29,7 @@ final class EmailTemplateRepository extends Select\Repository
     }
 
     /**
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function findAllPreloaded(): EntityReader
     {
@@ -58,6 +57,10 @@ final class EmailTemplateRepository extends Select\Repository
         $this->entityWriter->delete([$emailtemplate]);
     }
 
+    /**
+     * @param Select<object> $query
+     * @return EntityReader<array-key, array|object>
+     */
     private function prepareDataReader(Select $query): EntityReader
     {
         return (new EntityReader($query))->withSort(
@@ -81,7 +84,7 @@ final class EmailTemplateRepository extends Select\Repository
     /**
      * @return EmailTemplate|null
      *
-     * @psalm-return TEntity|null
+     * @psalm-return EmailTemplate|null
      */
     public function repoEmailTemplatequery(int $email_template_id): ?EmailTemplate
     {
@@ -92,7 +95,7 @@ final class EmailTemplateRepository extends Select\Repository
     }
 
     /**
-    * @psalm-return EntityReader
+    * @psalm-return EntityReader<array-key, array|object>
     */
     public function repoEmailTemplateType(string $email_template_type): EntityReader
     {

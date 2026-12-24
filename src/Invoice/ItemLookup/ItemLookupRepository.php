@@ -11,13 +11,12 @@ use Yiisoft\Data\Cycle\Reader\EntityReader;
 use Yiisoft\Data\Cycle\Writer\EntityWriter;
 
 /**
- * @template TEntity of ItemLookup
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<ItemLookup>
  */
 final class ItemLookupRepository extends Select\Repository
 {
     /**
-     * @param Select<TEntity> $select
+     * @param Select<ItemLookup> $select
      * @param EntityWriter $entityWriter
      */
     public function __construct(Select $select, private readonly EntityWriter $entityWriter)
@@ -28,7 +27,7 @@ final class ItemLookupRepository extends Select\Repository
     /**
      * Get itemlookups  without filter
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function findAllPreloaded(): EntityReader
     {
@@ -37,7 +36,7 @@ final class ItemLookupRepository extends Select\Repository
     }
 
     /**
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function getReader(): EntityReader
     {
@@ -67,6 +66,10 @@ final class ItemLookupRepository extends Select\Repository
         $this->entityWriter->delete([$itemlookup]);
     }
 
+    /**
+     * @param Select<object> $query
+     * @return EntityReader<array-key, array|object>
+     */
     private function prepareDataReader(Select $query): EntityReader
     {
         return (new EntityReader($query))->withSort(
@@ -77,7 +80,7 @@ final class ItemLookupRepository extends Select\Repository
 
     /**
      * @param int $id
-     * @return TEntity|null
+     * @return ItemLookup|null
      */
     public function repoItemLookupquery(int $id): ?ItemLookup
     {

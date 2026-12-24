@@ -12,13 +12,12 @@ use Yiisoft\Data\Cycle\Writer\EntityWriter;
 use Yiisoft\Data\Reader\Sort;
 
 /**
- * @template TEntity of PeppolMessage
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<PeppolMessage>
  */
 final class PeppolMessageRepository extends Select\Repository implements PeppolMessageRepositoryInterface
 {
     /**
-     * @param Select<TEntity> $select
+     * @param Select<PeppolMessage> $select
      */
     public function __construct(
         Select $select,
@@ -27,7 +26,7 @@ final class PeppolMessageRepository extends Select\Repository implements PeppolM
         parent::__construct($select);
     }
 
-    /** @psalm-return EntityReader */
+    /** @psalm-return EntityReader<array-key, array|object> */
     public function findAllPreloaded(): EntityReader
     {
         return $this->prepareDataReader($this->select());
@@ -40,7 +39,7 @@ final class PeppolMessageRepository extends Select\Repository implements PeppolM
      * Powers the Peppol Messages screen's search fields.
      *
      * @param array<array-key, mixed> $queryParams
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function filterCombined(array $queryParams): EntityReader
     {
@@ -107,7 +106,7 @@ final class PeppolMessageRepository extends Select\Repository implements PeppolM
             ->fetchOne() ?: null;
     }
 
-    /** @psalm-return EntityReader */
+    /** @psalm-return EntityReader<array-key, array|object> */
     public function repoInvMessages(int $inv_id): EntityReader
     {
         return $this->prepareDataReader(
@@ -137,6 +136,10 @@ final class PeppolMessageRepository extends Select\Repository implements PeppolM
         return $this->select()->where(['inv_id' => $inv_id])->count();
     }
 
+    /**
+     * @param Select<object> $query
+     * @return EntityReader<array-key, array|object>
+     */
     private function prepareDataReader(Select $query): EntityReader
     {
         return (new EntityReader($query))->withSort(

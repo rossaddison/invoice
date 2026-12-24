@@ -12,13 +12,12 @@ use Yiisoft\Data\Cycle\Reader\EntityReader;
 use Yiisoft\Data\Cycle\Writer\EntityWriter;
 
 /**
- * @template TEntity of CategoryPrimary
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<CategoryPrimary>
  */
 final class CategoryPrimaryRepository extends Select\Repository
 {
     /**
-     * @param Select<TEntity> $select
+     * @param Select<CategoryPrimary> $select
      * @param EntityWriter $entityWriter
      */
     public function __construct(
@@ -31,7 +30,7 @@ final class CategoryPrimaryRepository extends Select\Repository
     /**
      * Get categoryprimarys without filter
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function findAllPreloaded(): EntityReader
     {
@@ -58,8 +57,8 @@ final class CategoryPrimaryRepository extends Select\Repository
     }
 
     /**
-     * @param Select $query
-     * @return EntityReader
+     * @param Select<object> $query
+     * @return EntityReader<array-key, array|object>
      */
     private function prepareDataReader(Select $query): EntityReader
     {
@@ -72,7 +71,7 @@ final class CategoryPrimaryRepository extends Select\Repository
     /**
      * @return CategoryPrimary|null
      *
-     * @psalm-return TEntity|null
+     * @psalm-return CategoryPrimary|null
      */
     public function repoCategoryPrimaryQuery(?int $id): ?CategoryPrimary
     {
@@ -88,7 +87,7 @@ final class CategoryPrimaryRepository extends Select\Repository
      *
      * @return CategoryPrimary|null
      *
-     * @psalm-return TEntity|null
+     * @psalm-return CategoryPrimary|null
      */
     public function repoFirstByIdQuery(): ?CategoryPrimary
     {

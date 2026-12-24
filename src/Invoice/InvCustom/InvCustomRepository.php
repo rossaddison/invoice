@@ -12,13 +12,12 @@ use Yiisoft\Data\Cycle\Reader\EntityReader;
 use Yiisoft\Data\Cycle\Writer\EntityWriter;
 
 /**
- * @template TEntity of InvCustom
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<InvCustom>
  */
 final class InvCustomRepository extends Select\Repository
 {
     /**
-    * @param Select<TEntity> $select
+    * @param Select<InvCustom> $select
     * @param EntityWriter $entityWriter
     */
     public function __construct(Select $select, private readonly EntityWriter $entityWriter)
@@ -29,7 +28,7 @@ final class InvCustomRepository extends Select\Repository
     /**
      * Get invcustoms  without filter
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function findAllPreloaded(): EntityReader
     {
@@ -38,7 +37,7 @@ final class InvCustomRepository extends Select\Repository
     }
 
     /**
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function getReader(): EntityReader
     {
@@ -71,6 +70,10 @@ final class InvCustomRepository extends Select\Repository
         $this->entityWriter->delete([$invcustom]);
     }
 
+    /**
+     * @param Select<object> $query
+     * @return EntityReader<array-key, array|object>
+     */
     private function prepareDataReader(Select $query): EntityReader
     {
         return (new EntityReader($query))->withSort(
@@ -82,7 +85,7 @@ final class InvCustomRepository extends Select\Repository
     /**
      * @return InvCustom|null
      *
-     * @psalm-return TEntity|null
+     * @psalm-return InvCustom|null
      */
     public function repoInvCustomquery(int $id): ?InvCustom
     {
@@ -95,7 +98,7 @@ final class InvCustomRepository extends Select\Repository
     /**
      * @return InvCustom|null
      *
-     * @psalm-return TEntity|null
+     * @psalm-return InvCustom|null
      */
     public function repoFormValuequery(int $inv_id, int $custom_field_id): ?InvCustom
     {
@@ -120,7 +123,7 @@ final class InvCustomRepository extends Select\Repository
     /**
      * Get all fields that have been setup for a particular inv
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function repoFields(int $inv_id): EntityReader
     {

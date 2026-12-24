@@ -12,13 +12,12 @@ use Yiisoft\Data\Cycle\Reader\EntityReader;
 use Yiisoft\Data\Cycle\Writer\EntityWriter;
 
 /**
- * @template TEntity of PaymentPeppol
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<PaymentPeppol>
  */
 final class PaymentPeppolRepository extends Select\Repository
 {
     /**
-     * @param Select<TEntity> $select
+     * @param Select<PaymentPeppol> $select
      * @param EntityWriter $entityWriter
      */
     public function __construct(Select $select, private readonly EntityWriter $entityWriter)
@@ -29,7 +28,7 @@ final class PaymentPeppolRepository extends Select\Repository
     /**
      * Get paymentpeppols  without filter
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function findAllPreloaded(): EntityReader
     {
@@ -38,7 +37,7 @@ final class PaymentPeppolRepository extends Select\Repository
     }
 
     /**
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function getReader(): EntityReader
     {
@@ -57,7 +56,7 @@ final class PaymentPeppolRepository extends Select\Repository
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
      * @param array|PaymentPeppol $paymentpeppol
-     * @psalm-param TEntity $paymentpeppol
+     * @psalm-param PaymentPeppol $paymentpeppol
      * @throws Throwable
      */
     public function save(array|PaymentPeppol $paymentpeppol): void
@@ -77,8 +76,8 @@ final class PaymentPeppolRepository extends Select\Repository
     }
 
     /**
-     * @param Select $query
-     * @return EntityReader
+     * @param Select<object> $query
+     * @return EntityReader<array-key, array|object>
      */
     private function prepareDataReader(Select $query): EntityReader
     {
@@ -90,7 +89,7 @@ final class PaymentPeppolRepository extends Select\Repository
 
     /**
      * @param int $id
-     * @psalm-return TEntity|null
+     * @psalm-return PaymentPeppol|null
      * @return PaymentPeppol|null
      */
     public function repoPaymentPeppolLoadedquery(int $id): ?PaymentPeppol

@@ -11,13 +11,12 @@ use Yiisoft\Data\Cycle\Reader\EntityReader;
 use Yiisoft\Data\Cycle\Writer\EntityWriter;
 
 /**
- * @template TEntity of ProductCustom
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<ProductCustom>
  */
 final class ProductCustomRepository extends Select\Repository
 {
     /**
-     * @param Select<TEntity> $select
+     * @param Select<ProductCustom> $select
      *
      * @param EntityWriter $entityWriter
      */
@@ -29,7 +28,7 @@ final class ProductCustomRepository extends Select\Repository
     /**
      * Get productcustoms  without filter
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function findAllPreloaded(): EntityReader
     {
@@ -38,7 +37,7 @@ final class ProductCustomRepository extends Select\Repository
     }
 
     /**
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function getReader(): EntityReader
     {
@@ -67,6 +66,10 @@ final class ProductCustomRepository extends Select\Repository
         $this->entityWriter->delete([$productcustom]);
     }
 
+    /**
+     * @param Select<object> $query
+     * @return EntityReader<array-key, array|object>
+     */
     private function prepareDataReader(Select $query): EntityReader
     {
         return (new EntityReader($query))->withSort(
@@ -124,7 +127,7 @@ final class ProductCustomRepository extends Select\Repository
     /**
      * Get all fields that have been setup for a particular inv
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function repoFields(int $product_id): EntityReader
     {

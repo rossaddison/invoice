@@ -12,13 +12,12 @@ use Yiisoft\Data\Cycle\Reader\EntityReader;
 use Yiisoft\Data\Cycle\Writer\EntityWriter;
 
 /**
- * @template TEntity of QuoteItemAmount
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<QuoteItemAmount>
  */
 final class QuoteItemAmountRepository extends Select\Repository
 {
     /**
-     * @param Select<TEntity> $select
+     * @param Select<QuoteItemAmount> $select
      * @param EntityWriter $entityWriter
      */
     public function __construct(Select $select, private readonly EntityWriter $entityWriter)
@@ -29,7 +28,7 @@ final class QuoteItemAmountRepository extends Select\Repository
     /**
      * Get quoteitemamounts  without filter
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function findAllPreloaded(): EntityReader
     {
@@ -38,7 +37,7 @@ final class QuoteItemAmountRepository extends Select\Repository
     }
 
     /**
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function getReader(): EntityReader
     {
@@ -71,6 +70,10 @@ final class QuoteItemAmountRepository extends Select\Repository
         $this->entityWriter->delete([$quoteitemamount]);
     }
 
+    /**
+     * @param Select<object> $query
+     * @return EntityReader<array-key, array|object>
+     */
     private function prepareDataReader(Select $query): EntityReader
     {
         return (new EntityReader($query))->withSort(
@@ -82,7 +85,7 @@ final class QuoteItemAmountRepository extends Select\Repository
     /**
      * @return QuoteItemAmount|null
      *
-     * @psalm-return TEntity|null
+     * @psalm-return QuoteItemAmount|null
      */
     public function repoQuoteItemAmountquery(int $quote_item_id): ?QuoteItemAmount
     {

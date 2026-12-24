@@ -12,13 +12,12 @@ use Yiisoft\Data\Cycle\Reader\EntityReader;
 use Yiisoft\Data\Cycle\Writer\EntityWriter;
 
 /**
- * @template TEntity of InvItemAllowanceCharge
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<InvItemAllowanceCharge>
  */
 final class InvItemAllowanceChargeRepository extends Select\Repository
 {
     /**
-     * @param Select<TEntity> $select
+     * @param Select<InvItemAllowanceCharge> $select
      * @param EntityWriter $entityWriter
      */
     public function __construct(Select $select, private readonly EntityWriter $entityWriter)
@@ -29,7 +28,7 @@ final class InvItemAllowanceChargeRepository extends Select\Repository
     /**
      * Get aciis  without filter
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function findAllPreloaded(): EntityReader
     {
@@ -38,7 +37,7 @@ final class InvItemAllowanceChargeRepository extends Select\Repository
     }
 
     /**
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function getReader(): EntityReader
     {
@@ -57,7 +56,7 @@ final class InvItemAllowanceChargeRepository extends Select\Repository
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
      * @param array|InvItemAllowanceCharge $acii
-     * @psalm-param TEntity $acii
+     * @psalm-param InvItemAllowanceCharge $acii
      * @throws Throwable
      */
     public function save(array|InvItemAllowanceCharge $acii): void
@@ -77,8 +76,8 @@ final class InvItemAllowanceChargeRepository extends Select\Repository
     }
 
     /**
-     * @param Select $query
-     * @return EntityReader
+     * @param Select<object> $query
+     * @return EntityReader<array-key, array|object>
      */
     private function prepareDataReader(Select $query): EntityReader
     {
@@ -91,7 +90,7 @@ final class InvItemAllowanceChargeRepository extends Select\Repository
     /**
      * All item allowances or charges for this invoice
      * @param int $inv_id
-     * @return EntityReader
+     * @return EntityReader<array-key, array|object>
      */
     public function repoACIquery(int $inv_id): EntityReader
     {
@@ -102,7 +101,7 @@ final class InvItemAllowanceChargeRepository extends Select\Repository
 
     /**
      * @param int $id
-     * @psalm-return TEntity|null
+     * @psalm-return InvItemAllowanceCharge|null
      * @return InvItemAllowanceCharge|null
      */
     public function repoInvItemAllowanceChargequery(int $id): ?InvItemAllowanceCharge
@@ -148,7 +147,7 @@ final class InvItemAllowanceChargeRepository extends Select\Repository
     /**
      * All allowances and charges for this invoice item
      * @param int $inv_item_id
-     * @return EntityReader
+     * @return EntityReader<array-key, array|object>
      */
     public function repoInvItemquery(int $inv_item_id): EntityReader
     {
@@ -162,7 +161,7 @@ final class InvItemAllowanceChargeRepository extends Select\Repository
      * Used in InvController function multiplecopy
      * @return InvItemAllowanceCharge|null
      *
-     * @psalm-return TEntity|null
+     * @psalm-return InvItemAllowanceCharge|null
      */
     public function repoInvItemOriginalquery(int $inv_item_id): ?InvItemAllowanceCharge
     {

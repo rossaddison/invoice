@@ -12,13 +12,12 @@ use Yiisoft\Data\Cycle\Reader\EntityReader;
 use Yiisoft\Data\Cycle\Writer\EntityWriter;
 
 /**
- * @template TEntity of Unit
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<Unit>
  */
 final class UnitRepository extends Select\Repository
 {
     /**
-     * @param Select<TEntity> $select
+     * @param Select<Unit> $select
      * @param EntityWriter $entityWriter
      */
     public function __construct(Select $select, private readonly EntityWriter $entityWriter)
@@ -29,7 +28,7 @@ final class UnitRepository extends Select\Repository
     /**
      * Get units without filter
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function findAllPreloaded(): EntityReader
     {
@@ -44,7 +43,7 @@ final class UnitRepository extends Select\Repository
      *
      * @return Unit|null
      *
-     * @psalm-return TEntity|null
+     * @psalm-return Unit|null
      */
     public function repoFirstByIdQuery(): ?Unit
     {
@@ -73,8 +72,8 @@ final class UnitRepository extends Select\Repository
     }
 
     /**
-     * @param Select $query
-     * @return EntityReader
+     * @param Select<object> $query
+     * @return EntityReader<array-key, array|object>
      */
     private function prepareDataReader(Select $query): EntityReader
     {
@@ -98,7 +97,7 @@ final class UnitRepository extends Select\Repository
     /**
      * @return Unit|null
      *
-     * @psalm-return TEntity|null
+     * @psalm-return Unit|null
      */
     public function repoUnitquery(int $unit_id): ?Unit
     {

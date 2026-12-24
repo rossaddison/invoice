@@ -20,8 +20,7 @@ use Yiisoft\Data\Cycle\Reader\EntityReader;
 use Yiisoft\Data\Cycle\Writer\EntityWriter;
 
 /**
- * @template TEntity of Inv
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<Inv>
  */
 final class InvRepository extends Select\Repository implements InvRepositoryInterface
 {
@@ -35,7 +34,7 @@ final class InvRepository extends Select\Repository implements InvRepositoryInte
     use InvTrashTrait;
 
     /**
-     * @param Select<TEntity> $select
+     * @param Select<Inv> $select
      * @param EntityWriter $entityWriter
      * @param Translator $translator
      */
@@ -51,7 +50,7 @@ final class InvRepository extends Select\Repository implements InvRepositoryInte
 
     /**
      * @param int $status_id
-     * @return EntityReader
+     * @return EntityReader<array-key, array|object>
      */
     public function findAllWithStatus(int $status_id): EntityReader
     {
@@ -67,7 +66,7 @@ final class InvRepository extends Select\Repository implements InvRepositoryInte
 
     /**
      * @param int $client_id
-     * @return EntityReader
+     * @return EntityReader<array-key, array|object>
      */
     public function findAllWithClient(int $client_id): EntityReader
     {
@@ -79,7 +78,7 @@ final class InvRepository extends Select\Repository implements InvRepositoryInte
 
     /**
      * @param int $contract_id
-     * @return EntityReader
+     * @return EntityReader<array-key, array|object>
      */
     public function findAllWithContract(int $contract_id): EntityReader
     {
@@ -91,7 +90,7 @@ final class InvRepository extends Select\Repository implements InvRepositoryInte
 
     /**
      * @param int $delivery_location_id
-     * @return EntityReader
+     * @return EntityReader<array-key, array|object>
      */
     public function findAllWithDeliveryLocation(int $delivery_location_id): EntityReader
     {
@@ -117,7 +116,7 @@ final class InvRepository extends Select\Repository implements InvRepositoryInte
     }
 
     /**
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function findAllPreloaded(): EntityReader
     {
@@ -139,7 +138,7 @@ final class InvRepository extends Select\Repository implements InvRepositoryInte
      * returns, which walks exactly that relation chain -- without this,
      * Cycle ORM lazy-loads it per invoice (at least one extra query each,
      * across a 6-month window's worth of invoices).
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function repoDateRangeQuery(\DateTimeImmutable $from, \DateTimeImmutable $toExclusive): EntityReader
     {
@@ -152,7 +151,7 @@ final class InvRepository extends Select\Repository implements InvRepositoryInte
     }
 
     /**
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function getReader(): EntityReader
     {
@@ -181,8 +180,8 @@ final class InvRepository extends Select\Repository implements InvRepositoryInte
     }
 
     /**
-     * @param Select $query
-     * @return EntityReader
+     * @param Select<object> $query
+     * @return EntityReader<array-key, array|object>
      */
     private function prepareDataReader(Select $query): EntityReader
     {

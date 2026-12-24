@@ -12,13 +12,12 @@ use Yiisoft\Data\Cycle\Reader\EntityReader;
 use Yiisoft\Data\Cycle\Writer\EntityWriter;
 
 /**
- * @template TEntity of ClientNote
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<ClientNote>
  */
 final class ClientNoteRepository extends Select\Repository
 {
     /**
-     * @param Select<TEntity> $select
+     * @param Select<ClientNote> $select
      * @param EntityWriter $entityWriter
      */
     public function __construct(Select $select, private readonly EntityWriter $entityWriter)
@@ -29,7 +28,7 @@ final class ClientNoteRepository extends Select\Repository
     /**
      * Get clientnotes  without filter
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function findAllPreloaded(): EntityReader
     {
@@ -38,7 +37,7 @@ final class ClientNoteRepository extends Select\Repository
     }
 
     /**
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function getReader(): EntityReader
     {
@@ -71,6 +70,10 @@ final class ClientNoteRepository extends Select\Repository
         $this->entityWriter->delete([$clientnote]);
     }
 
+    /**
+     * @param Select<object> $query
+     * @return EntityReader<array-key, array|object>
+     */
     private function prepareDataReader(Select $query): EntityReader
     {
         return (new EntityReader($query))->withSort(
@@ -82,7 +85,7 @@ final class ClientNoteRepository extends Select\Repository
     /**
      * @return ClientNote|null
      *
-     * @psalm-return TEntity|null
+     * @psalm-return ClientNote|null
      */
     public function repoClientNotequery(int $id): ?ClientNote
     {
@@ -91,7 +94,7 @@ final class ClientNoteRepository extends Select\Repository
     }
 
     /**
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function repoClientquery(int $client_id): EntityReader
     {

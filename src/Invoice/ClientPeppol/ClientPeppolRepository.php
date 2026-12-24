@@ -12,13 +12,12 @@ use Yiisoft\Data\Cycle\Reader\EntityReader;
 use Yiisoft\Data\Cycle\Writer\EntityWriter;
 
 /**
- * @template TEntity of ClientPeppol
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<ClientPeppol>
  */
 final class ClientPeppolRepository extends Select\Repository implements ClientPeppolRepositoryInterface
 {
     /**
-     * @param Select<TEntity> $select
+     * @param Select<ClientPeppol> $select
      * @param EntityWriter $entityWriter
      */
     public function __construct(Select $select, private readonly EntityWriter $entityWriter)
@@ -29,7 +28,7 @@ final class ClientPeppolRepository extends Select\Repository implements ClientPe
     /**
      * Get clientpeppols  without filter
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function findAllPreloaded(): EntityReader
     {
@@ -39,7 +38,7 @@ final class ClientPeppolRepository extends Select\Repository implements ClientPe
     }
 
     /**
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function getReader(): EntityReader
     {
@@ -58,7 +57,7 @@ final class ClientPeppolRepository extends Select\Repository implements ClientPe
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
      * @param array|ClientPeppol $clientpeppol
-     * @psalm-param TEntity $clientpeppol
+     * @psalm-param ClientPeppol $clientpeppol
      * @throws Throwable
      */
     public function save(array|ClientPeppol $clientpeppol): void
@@ -78,8 +77,8 @@ final class ClientPeppolRepository extends Select\Repository implements ClientPe
     }
 
     /**
-     * @param Select $query
-     * @return EntityReader
+     * @param Select<object> $query
+     * @return EntityReader<array-key, array|object>
      */
     private function prepareDataReader(Select $query): EntityReader
     {
@@ -91,7 +90,7 @@ final class ClientPeppolRepository extends Select\Repository implements ClientPe
 
     /**
      * @param int $client_id
-     * @psalm-return TEntity|null
+     * @psalm-return ClientPeppol|null
      * @return ClientPeppol|null
      */
     public function repoClientPeppolLoadedquery(int $client_id): ?ClientPeppol
@@ -129,7 +128,7 @@ final class ClientPeppolRepository extends Select\Repository implements ClientPe
      * Used by As4InvoiceImportService to resolve an AS4 senderPartyId
      * (format "schemeId:endpointId") to a local client.
      *
-     * @psalm-return TEntity|null
+     * @psalm-return ClientPeppol|null
      */
     #[\Override]
     public function findByEndpointId(string $endpointId, string $schemeId): ?ClientPeppol

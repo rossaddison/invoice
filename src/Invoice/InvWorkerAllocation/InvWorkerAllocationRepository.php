@@ -11,13 +11,12 @@ use Throwable;
 use Yiisoft\Data\Cycle\Writer\EntityWriter;
 
 /**
- * @template TEntity of InvWorkerAllocation
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<InvWorkerAllocation>
  */
 final class InvWorkerAllocationRepository extends Select\Repository implements InvWorkerAllocationRepositoryInterface
 {
     /**
-     * @param Select<TEntity> $select
+     * @param Select<InvWorkerAllocation> $select
      */
     public function __construct(Select $select, private readonly EntityWriter $entityWriter)
     {

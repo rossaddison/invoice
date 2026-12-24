@@ -18,13 +18,12 @@ use Yiisoft\Data\Cycle\Reader\EntityReader;
 use Yiisoft\Data\Cycle\Writer\EntityWriter;
 
 /**
- * @template TEntity of UserClient
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<UserClient>
  */
 final class UserClientRepository extends Select\Repository
 {
     /**
-     * @param Select<TEntity> $select
+     * @param Select<UserClient> $select
      * @param EntityWriter $entityWriter
      */
     public function __construct(Select $select, private readonly EntityWriter $entityWriter)
@@ -35,7 +34,7 @@ final class UserClientRepository extends Select\Repository
     /**
      * Get userclients  without filter
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function findAllPreloaded(): EntityReader
     {
@@ -44,7 +43,7 @@ final class UserClientRepository extends Select\Repository
     }
 
     /**
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function getReader(): EntityReader
     {
@@ -77,6 +76,10 @@ final class UserClientRepository extends Select\Repository
         $this->entityWriter->delete([$userclient]);
     }
 
+    /**
+     * @param Select<object> $query
+     * @return EntityReader<array-key, array|object>
+     */
     private function prepareDataReader(Select $query): EntityReader
     {
         return (new EntityReader($query))->withSort(
@@ -88,7 +91,7 @@ final class UserClientRepository extends Select\Repository
     /**
      * @return UserClient|null
      *
-     * @psalm-return TEntity|null
+     * @psalm-return UserClient|null
      */
     public function repoUserClientquery(int $id): ?UserClient
     {
@@ -113,7 +116,7 @@ final class UserClientRepository extends Select\Repository
     /**
      * Get clients  with filter user_id
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function repoClientquery(int $user_id): EntityReader
     {
@@ -156,7 +159,7 @@ final class UserClientRepository extends Select\Repository
          */
         foreach ($this->findAllPreloaded() as $user_client) {
             $client_id = $user_client->reqClientId();
-            if (!in_array($client_id, $client_ids)) {
+            if (!in_array($client_id, $client_ids, true)) {
                 $client_ids[] = $client_id;
             }
         }

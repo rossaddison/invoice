@@ -15,13 +15,12 @@ use Yiisoft\Data\Cycle\Reader\EntityReader;
 use Yiisoft\Data\Cycle\Writer\EntityWriter;
 
 /**
- * @template TEntity of InvAmount
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<InvAmount>
  */
 final class InvAmountRepository extends Select\Repository
 {
     /**
-     * @param Select<TEntity> $select
+     * @param Select<InvAmount> $select
      * @param EntityWriter $entityWriter
      */
     public function __construct(Select $select, private readonly EntityWriter $entityWriter)
@@ -30,7 +29,7 @@ final class InvAmountRepository extends Select\Repository
     }
 
     /**
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function findAllPreloaded(): EntityReader
     {
@@ -39,7 +38,7 @@ final class InvAmountRepository extends Select\Repository
     }
 
     /**
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function getReader(): EntityReader
     {
@@ -69,8 +68,8 @@ final class InvAmountRepository extends Select\Repository
     }
 
     /**
-     * @param Select $query
-     * @return EntityReader
+     * @param Select<object> $query
+     * @return EntityReader<array-key, array|object>
      */
     private function prepareDataReader(Select $query): EntityReader
     {
@@ -137,7 +136,7 @@ final class InvAmountRepository extends Select\Repository
     /**
      * @param int $interval_end
      * @param int $interval_start
-     * @return EntityReader
+     * @return EntityReader<array-key, array|object>
      */
     public function Aging(int $interval_end, int $interval_start): EntityReader
     {
@@ -169,7 +168,7 @@ final class InvAmountRepository extends Select\Repository
      * @param int $key
      * @param array $range
      * @param SR $sR
-     * @return EntityReader
+     * @return EntityReader<array-key, array|object>
      */
     public function repoStatusTotals(int $key, array $range, SR $sR): EntityReader
     {

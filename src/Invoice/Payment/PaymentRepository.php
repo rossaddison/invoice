@@ -15,13 +15,12 @@ use Yiisoft\Data\Cycle\Writer\EntityWriter;
 use Throwable;
 
 /**
- * @template TEntity of Payment
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<Payment>
  */
 final class PaymentRepository extends Select\Repository implements PaymentRepositoryInterface
 {
     /**
-    * @param Select<TEntity> $select
+    * @param Select<Payment> $select
     * @param EntityWriter $entityWriter
     */
     public function __construct(
@@ -34,7 +33,7 @@ final class PaymentRepository extends Select\Repository implements PaymentReposi
     /**
      * Get payments  without filter
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function findAllPreloaded(): EntityReader
     {
@@ -50,7 +49,7 @@ final class PaymentRepository extends Select\Repository implements PaymentReposi
      *
      * @param array $client_id_array
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function findOneUserManyClientsPayments(array $client_id_array): EntityReader
     {
@@ -61,7 +60,7 @@ final class PaymentRepository extends Select\Repository implements PaymentReposi
     }
 
     /**
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function getReader(): EntityReader
     {
@@ -94,6 +93,10 @@ final class PaymentRepository extends Select\Repository implements PaymentReposi
         $this->entityWriter->delete([$payment]);
     }
 
+    /**
+     * @param Select<object> $query
+     * @return EntityReader<array-key, array|object>
+     */
     private function prepareDataReader(Select $query): EntityReader
     {
         return (new EntityReader($query))->withSort(
@@ -149,7 +152,7 @@ final class PaymentRepository extends Select\Repository implements PaymentReposi
     /**
      * @return Payment|null
      *
-     * @psalm-return TEntity|null
+     * @psalm-return Payment|null
      */
     public function repoPaymentquery(int $id): ?Payment
     {
@@ -170,6 +173,7 @@ final class PaymentRepository extends Select\Repository implements PaymentReposi
                       ->count();
     }
 
+    /** @return EntityReader<array-key, array|object> */
     public function repoPaymentLoadedFromTo(string $from, string $to): EntityReader
     {
         $query = $this->select()
@@ -183,7 +187,7 @@ final class PaymentRepository extends Select\Repository implements PaymentReposi
     /**
      * Get payments  without filter
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function repoInvquery(int $inv_id): EntityReader
     {
