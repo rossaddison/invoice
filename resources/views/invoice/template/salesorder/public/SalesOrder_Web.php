@@ -92,7 +92,8 @@ echo H::openTag('html', ['lang' => $translator->translate('cldr')]); //0
      echo H::tag('br', '');
     echo H::closeTag('div'); //4
     echo H::openTag('div', $btnGroup); //4
-     if (in_array($salesorder->getStatusId(), [2, 8], true) && $salesorder->reqQuoteId() !== 0 && !$salesorder->hasLinkedInvoice()) :
+     if (in_array($salesorder->getStatusId(), [2, 8], true)
+         && $salesorder->reqQuoteId() !== 0 && !$salesorder->hasLinkedInvoice()) :
       echo H::openTag('a', [ //5
        'href' => $urlGenerator->generate('salesorder/agreeToTerms', ['url_key' => $salesorder_url_key]),
        'class' => 'btn btn-success',
@@ -103,18 +104,21 @@ echo H::openTag('html', ['lang' => $translator->translate('cldr')]); //0
        echo $translator->translate('salesorder.agree.to.terms');
       echo H::closeTag('a'); //5
      endif;
-     if (in_array($salesorder->getStatusId(), [2], true) && $salesorder->reqQuoteId() !== 0 && !$salesorder->hasLinkedInvoice()) :
+     if (in_array($salesorder->getStatusId(), [2], true)
+         && $salesorder->reqQuoteId() !== 0 && !$salesorder->hasLinkedInvoice()) :
       echo H::openTag('a', ['href' => $urlGenerator->generate('salesorder/reject', ['url_key' => $salesorder_url_key]), 'class' => 'btn btn-danger']); //5
        echo H::tag('i', '', ['class' => 'bi bi-x-circle']);
        echo $translator->translate('salesorder.reject');
       echo H::closeTag('a'); //5
      endif;
-     if (in_array($salesorder->getStatusId(), [3], true) && $salesorder->reqQuoteId() !== 0 && !$salesorder->hasLinkedInvoice()) :
+     if (in_array($salesorder->getStatusId(), [3], true)
+         && $salesorder->reqQuoteId() !== 0 && !$salesorder->hasLinkedInvoice()) :
       echo H::tag('label', $translator->translate('salesorder.client.confirmed.terms'), ['class' => 'btn btn-success']);
      endif;
     echo H::closeTag('div'); //4
     echo H::tag('br', '');
-    if (in_array($salesorder->getStatusId(), [3, 4], true) && isset($isGuest) && $isGuest === true) :
+    if (in_array($salesorder->getStatusId(), [3, 4], true) && isset($isGuest)
+        && $isGuest === true) :
      echo H::openTag('div', ['class' => 'alert alert-info', 'role' => 'alert']); //4
       echo H::openTag('h4', ['class' => 'alert-heading']); //5
        echo H::tag('i', '', ['class' => 'bi bi-file-text']);
@@ -218,7 +222,8 @@ echo H::openTag('html', ['lang' => $translator->translate('cldr')]); //0
         echo H::openTag('tr'); //8
          echo H::openTag('td'); //9
           // LooseEqualityComparison
-          echo $vat === '1' ? $translator->translate('date.issued') : $translator->translate('quote.date');
+          echo $vat === '1' ? $translator->translate('date.issued')
+              : $translator->translate('quote.date');
          echo H::closeTag('td'); //9
          echo H::tag('td', $dateHelper->dateFromMysql($salesorder->getDateCreated()), ['style' => 'text-align:right;']);
         echo H::closeTag('tr'); //8
@@ -238,7 +243,8 @@ echo H::openTag('html', ['lang' => $translator->translate('cldr')]); //0
          echo H::tag('th', $translator->translate('price'), $textRight);
          echo H::tag('th', $translator->translate('discount'), $textRight);
          echo H::tag('th', $translator->translate('total'), $textRight);
-         if (in_array($salesorder->getStatusId(), [3, 4], true) && isset($isGuest) && $isGuest === true) :
+         if (in_array($salesorder->getStatusId(), [3, 4], true) && isset($isGuest)
+             && $isGuest === true) :
           echo H::tag('th', $translator->translate('invoice.peppol.edit'), ['class' => 'text-center']);
          endif;
         echo H::closeTag('tr'); //8
@@ -270,7 +276,8 @@ echo H::openTag('html', ['lang' => $translator->translate('cldr')]); //0
            echo H::closeTag('small'); //10
           endif;
          echo H::closeTag('td'); //9
-         if (in_array($salesorder->getStatusId(), [3, 4], true) && isset($isGuest) && $isGuest === true) :
+         if (in_array($salesorder->getStatusId(), [3, 4], true) && isset($isGuest)
+             && $isGuest === true) :
           echo H::openTag('td', ['class' => 'text-center']); //9
            echo H::openTag('a', [ //10
             'href'           => $urlGenerator->generate('salesorderitem/edit', ['id' => (string) $item->reqId()]),
@@ -304,12 +311,14 @@ echo H::openTag('html', ['lang' => $translator->translate('cldr')]); //0
           */
          foreach ($acsoiR->repoSalesOrderItemquery($item->reqId()) as $salesOrderItemAllowanceCharge) {
           // LooseEqualityComparison
-          $isCharge = ($salesOrderItemAllowanceCharge->getAllowanceCharge()?->getIdentifier() === true ? true : false);
+          $isCharge = ($salesOrderItemAllowanceCharge
+              ->getAllowanceCharge()?->getIdentifier() === true ? true : false);
           echo H::openTag('tr'); //8
            echo H::openTag('td', ['colspan' => '5']); //9
             echo H::openTag('b'); //10
              // LooseEqualityComparison
-             echo $salesOrderItemAllowanceCharge->getAllowanceCharge()?->getIdentifier() === true
+             echo $salesOrderItemAllowanceCharge
+                 ->getAllowanceCharge()?->getIdentifier() === true
               ? $translator->translate('allowance.or.charge.charge')
               : '(' . $translator->translate('allowance.or.charge.allowance') . ')';
             echo H::closeTag('b'); //10

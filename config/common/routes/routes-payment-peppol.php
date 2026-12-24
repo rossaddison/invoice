@@ -12,10 +12,7 @@ use Yiisoft\Router\Route\Get;
 return [
     RoutePermission::invoiceGroup(
         // Add
-        new Route(
-            pattern: '/paymentpeppol/add/{inv_id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/paymentpeppol/add/{inv_id}', [Method::GET, Method::POST])
             ->middleware(RoutePermission::check(Permissions::VIEW_INV))
             ->action([PaymentPeppolController::class, 'add'])
             ->name('paymentpeppol/add'),
@@ -25,24 +22,15 @@ return [
                 ->name('paymentpeppol/index'),
 
         // Edit
-        new Route(
-            pattern: '/paymentpeppol/edit/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/paymentpeppol/edit/{id}', [Method::GET, Method::POST])
             ->name('paymentpeppol/edit')
             ->middleware(RoutePermission::check(Permissions::EDIT_INV))
             ->action([PaymentPeppolController::class, 'edit']),
-        new Route(
-            pattern: '/paymentpeppol/delete/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/paymentpeppol/delete/{id}', [Method::GET, Method::POST])
                 ->name('paymentpeppol/delete')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([PaymentPeppolController::class, 'delete']),
-        new Route(
-            pattern: '/paymentpeppol/view/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/paymentpeppol/view/{id}', [Method::GET, Method::POST])
                 ->name('paymentpeppol/view')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([PaymentPeppolController::class, 'view']),

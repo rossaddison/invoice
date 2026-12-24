@@ -309,7 +309,8 @@ final readonly class StoreCoveHelper
      */
     public function validateSupplierContact(Contact $contact): void
     {
-        if (($contact->getElectronicMail() ?? '') === '') { // LooseEqualityComparison
+        if (($contact->getElectronicMail() ?? '')
+            === '') { // LooseEqualityComparison
             throw new ContactEmailNotFoundException($this->t);
         }
         if (($contact->getName() ?? '') === '') { // LooseEqualityComparison

@@ -140,7 +140,8 @@ final class InvAllowanceChargeController extends BaseController
          */
         foreach ($acis as $invAllowanceCharge) {
             $invNumber = $invAllowanceCharge->getInv()?->getNumber();
-            if (($invNumber ?? '') !== '' && !in_array($invNumber, $optionsDataInvNumbers, true)) {
+            if (($invNumber ?? '') !== ''
+                && !in_array($invNumber, $optionsDataInvNumbers, true)) {
                 $optionsDataInvNumbers[$invNumber] = $invNumber;
             }
         }

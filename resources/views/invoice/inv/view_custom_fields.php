@@ -29,7 +29,9 @@ if ($custom_fields): ?>
                                                 * @var App\Infrastructure\Persistence\CustomField\CustomField $custom_field
                                                 */
                                                foreach ($custom_fields as $custom_field): ?>
-                                                <?php if ($custom_field->getLocation() !== 0) {
+                                                <?php if (
+    $custom_field->getLocation() !== 0
+) {
                                                     continue;
                                                 } ?>
                                                 <?php $i++; ?>
@@ -45,7 +47,9 @@ if ($custom_fields): ?>
                                                  * @var App\Infrastructure\Persistence\CustomField\CustomField $custom_field
                                                  */
                                                 foreach ($custom_fields as $custom_field): ?>
-                                                <?php if ($custom_field->getLocation() !== 0) {
+                                                <?php if (
+    $custom_field->getLocation() !== 0
+) {
                                                     continue;
                                                 } ?>
                                                 <?php $i++; ?>

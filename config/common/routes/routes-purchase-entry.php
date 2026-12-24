@@ -15,31 +15,19 @@ return [
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([PurchaseEntryController::class, 'index'])
                 ->name('entry/index'),
-        new Route(
-            pattern: '/entry/add',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/entry/add', [Method::GET, Method::POST])
                 ->name('entry/add')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([PurchaseEntryController::class, 'add']),
-        new Route(
-            pattern: '/entry/edit/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/entry/edit/{id}', [Method::GET, Method::POST])
                 ->name('entry/edit')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([PurchaseEntryController::class, 'edit']),
-        new Route(
-            pattern: '/entry/delete/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/entry/delete/{id}', [Method::GET, Method::POST])
                 ->name('entry/delete')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([PurchaseEntryController::class, 'delete']),
-        new Route(
-            pattern: '/entry/csv-import',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/entry/csv-import', [Method::GET, Method::POST])
                 ->name('entry/csv-import')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([PurchaseEntryController::class, 'csvImport']),
@@ -55,10 +43,7 @@ return [
                 ->name('entry/tax-year-locales')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([PurchaseEntryController::class, 'taxYearLocales']),
-        new Route(
-            pattern: '/entry/apply-tax-year-locale',
-            methods: [Method::POST],
-        )
+        new Route('/entry/apply-tax-year-locale', [Method::POST])
                 ->name('entry/apply-tax-year-locale')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([PurchaseEntryController::class, 'applyTaxYearLocale']),

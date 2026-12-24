@@ -64,7 +64,10 @@ trait InvTrait1
     }
 
     /**
-     * @return ArrayCollection<array-key, \App\Infrastructure\Persistence\InvRecurring\InvRecurring>
+     * @return ArrayCollection<
+     *     array-key,
+     *     \App\Infrastructure\Persistence\InvRecurring\InvRecurring
+     * >
      */
     public function getInvRecurring(): ArrayCollection
     {
@@ -82,7 +85,10 @@ trait InvTrait1
     }
 
     /**
-     * @return ArrayCollection<array-key, \App\Infrastructure\Persistence\InvSentLog\InvSentLog>
+     * @return ArrayCollection<
+     *     array-key,
+     *     \App\Infrastructure\Persistence\InvSentLog\InvSentLog
+     * >
      */
     public function getInvSentLogs(): ArrayCollection
     {
@@ -95,7 +101,10 @@ trait InvTrait1
     }
 
     /**
-     * @return ArrayCollection<array-key, \App\Infrastructure\Persistence\InvItem\InvItem>
+     * @return ArrayCollection<
+     *     array-key,
+     *     \App\Infrastructure\Persistence\InvItem\InvItem
+     * >
      */
     public function getItems(): ArrayCollection
     {

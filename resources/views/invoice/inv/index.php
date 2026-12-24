@@ -229,7 +229,8 @@ if ($homeCareEnabled && $cardView) {
     ->withGroupBy($groupBy ?? 'none')
     ->withClientCount($clientCount)
     // LooseEqualityComparison
-    ->withGridDisplayOptions($gridSummary, $sortString, $s->getSetting('grid_sticky_header') === '1')
+    ->withGridDisplayOptions($gridSummary, $sortString,
+        $s->getSetting('grid_sticky_header') === '1')
     ->withFilterOptions(new InvsFilterOptions([
         'invNumber'       => $optionsInvNumberDropDownFilter,
         'creditInvNumber' => $optionsCreditInvNumberDropDownFilter,

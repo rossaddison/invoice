@@ -19,7 +19,10 @@ trait ProductTrait4
 {
     // Step 3: Get all the productClients that are associated with this product
     /**
-     * @return ArrayCollection<array-key, \App\Infrastructure\Persistence\ProductClient\ProductClient>
+     * @return ArrayCollection<
+     *     array-key,
+     *     \App\Infrastructure\Persistence\ProductClient\ProductClient
+     * >
      */
     public function getProductClients(): ArrayCollection
     {

@@ -23,10 +23,7 @@ return [
     // whatsapp_webhook_verify_token on the GET handshake only — the group's
     // Authentication middleware would otherwise reject every call before
     // that check ever runs. Mirrors routes-telegram.php's webhook route.
-    new Route(
-        pattern: '/whatsapp/webhook',
-        methods: [Method::GET, Method::POST],
-    )
+    new Route('/whatsapp/webhook', [Method::GET, Method::POST])
         ->action([WhatsAppController::class, 'webhook'])
         ->name('whatsapp/webhook'),
 ];

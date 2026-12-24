@@ -29,7 +29,9 @@ $items = [
  ['route' => 'payment/index',    'title' => 'payments',        'icon' => 'bi bi-coin',             'color' => '#fd7e14', 'show' => true],
  ['route' => 'product/index',    'title' => 'products',        'icon' => 'bi bi-box-seam',         'color' => '#6f42c1', 'show' => true],
  // LooseEqualityComparison
- ['route' => 'task/index',       'title' => 'tasks',           'icon' => 'bi bi-check2-square',    'color' => '#0dcaf0', 'show' => !$windowCleaning && $s->getSetting('projects_enabled') === '1'],
+ ['route' => 'task/index',       'title' => 'tasks',
+     'icon' => 'bi bi-check2-square',    'color' => '#0dcaf0',
+         'show' => !$windowCleaning && $s->getSetting('projects_enabled') === '1'],
  ['route' => 'setting/tabIndex', 'title' => 'system.settings', 'icon' => 'bi bi-gear',             'color' => '#6c757d', 'show' => true],
 ];
 

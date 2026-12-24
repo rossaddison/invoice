@@ -211,7 +211,8 @@ $breadcrumbLinks = [
          attributes: [
              'data-bs-toggle' => 'tooltip',
              // LooseEqualityComparison
-             'title' => $s->getSetting('generate_invoice_number_for_draft') === '1' ? '✅' : '❌',
+             'title' => $s->getSetting('generate_invoice_number_for_draft') === '1'
+                 ? '✅' : '❌',
          ],
          encodeLabel: false,
      ),
@@ -227,7 +228,8 @@ $breadcrumbLinks = [
          attributes: [
              'data-bs-toggle' => 'tooltip',
              // LooseEqualityComparison
-             'title' => $s->getSetting('mark_invoices_sent_pdf') === '1' ? '✅' : '❌',
+             'title' => $s->getSetting('mark_invoices_sent_pdf') === '1' ? '✅'
+                 : '❌',
          ],
          encodeLabel: false,
      ),
@@ -448,7 +450,8 @@ $breadcrumbLinks = [
          attributes: [
              'data-bs-toggle' => 'tooltip',
              // LooseEqualityComparison
-             'title' => $s->getSetting('automatic_email_on_recur') === '1' ? '✅' : '❌',
+             'title' => $s->getSetting('automatic_email_on_recur') === '1' ? '✅'
+                 : '❌',
          ],
          encodeLabel: false,
      ),
@@ -479,7 +482,8 @@ $breadcrumbLinks = [
          attributes: [
              'data-bs-toggle' => 'tooltip',
              // LooseEqualityComparison
-             'title' => $s->getSetting('mark_invoices_sent_copy') === '1' ? '✅' : '❌',
+             'title' => $s->getSetting('mark_invoices_sent_copy') === '1' ? '✅'
+                 : '❌',
          ],
          encodeLabel: false,
      ),
@@ -579,7 +583,8 @@ if ($peppolEnabled) {
          attributes: [
              'data-bs-toggle' => 'tooltip',
              // LooseEqualityComparison
-             'title' => $s->getSetting('include_delivery_period') === '1' ? '✅' : '❌',
+             'title' => $s->getSetting('include_delivery_period') === '1' ? '✅'
+                 : '❌',
          ],
          encodeLabel: false,
      ),
@@ -611,7 +616,8 @@ if ($peppolEnabled) {
          attributes: [
              'data-bs-toggle' => 'tooltip',
              // LooseEqualityComparison
-             'title' => $s->getSetting('peppol_debug_with_emojis') === '1' ? '✅' : '❌',
+             'title' => $s->getSetting('peppol_debug_with_emojis') === '1' ? '✅'
+                 : '❌',
          ],
          encodeLabel: false,
      ),
@@ -627,7 +633,9 @@ if ($peppolEnabled) {
          attributes: [
              'data-bs-toggle' => 'tooltip',
              // LooseEqualityComparison
-             'title' => $s->getSetting('peppol_debug_with_internal_validator') === '1' ? '✅' : '❌',
+             'title' => $s
+                 ->getSetting('peppol_debug_with_internal_validator') === '1' ? '✅'
+                     : '❌',
          ],
          encodeLabel: false,
      ),

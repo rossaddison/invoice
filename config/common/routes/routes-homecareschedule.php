@@ -25,10 +25,7 @@ return [
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([HomeCareScheduleController::class, 'save'])
                 ->name('homecareschedule/save'),
-        new Route(
-            pattern: '/homecareschedule/day',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/homecareschedule/day', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([HomeCareScheduleController::class, 'day'])
                 ->name('homecareschedule/day'),

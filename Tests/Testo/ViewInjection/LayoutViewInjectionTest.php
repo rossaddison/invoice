@@ -35,7 +35,8 @@ use Yiisoft\User\Guest\GuestIdentity;
 final class LayoutViewInjectionTest
 {
     /**
-     * An EntityReader with nothing in it (a Generator, as foreach over the reader asks for one).
+     * An EntityReader with nothing in it (a Generator, as foreach over the
+     * reader asks for one).
      * @return EntityReader<array-key, array|object>
      */
     private function noRows(): EntityReader

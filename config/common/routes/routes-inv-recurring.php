@@ -20,62 +20,41 @@ return [
             ->name('invrecurring/index'),
 
         // Add
-        new Route(
-            pattern: '/invrecurring/add/{inv_id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/invrecurring/add/{inv_id}', [Method::GET, Method::POST])
             ->middleware(RoutePermission::check(Permissions::EDIT_INV))
             ->action([InvRecurringController::class, 'add'])
             ->name('invrecurring/add'),
 
         // Create via inv.js create_recurring_confirm
-        new Route(
-            pattern: '/invrecurring/multiple',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/invrecurring/multiple', [Method::GET, Method::POST])
             ->middleware(RoutePermission::check(Permissions::EDIT_INV))
             ->action([InvRecurringController::class, 'multiple'])
             ->name('invrecurring/multiple'),
-        new Route(
-            pattern: '/invrecurring/getRecurStartDate',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/invrecurring/getRecurStartDate', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([InvRecurringController::class, 'getRecurStartDate'])
                 ->name('invrecurring/getRecurStartDate'),
 
         // Edit
-        new Route(
-            pattern: '/invrecurring/start/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/invrecurring/start/{id}', [Method::GET, Method::POST])
             ->name('invrecurring/start')
             ->middleware(RoutePermission::check(Permissions::EDIT_INV))
             ->action([InvRecurringController::class, 'start']),
-        new Route(
-            pattern: '/invrecurring/delete/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/invrecurring/delete/{id}', [Method::GET, Method::POST])
                 ->name('invrecurring/delete')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([InvRecurringController::class, 'delete']),
-        new Route(
-            pattern: '/invrecurring/stop/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/invrecurring/stop/{id}', [Method::GET, Method::POST])
                 ->name('invrecurring/stop')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([InvRecurringController::class, 'stop']),
-        new Route(
-            pattern: '/invrecurring/view/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/invrecurring/view/{id}', [Method::GET, Method::POST])
                 ->name('invrecurring/view')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([InvRecurringController::class, 'view']),
         new Route(
-            pattern: '/invrecurring/create-from-productclient/{client_id}',
-            methods: [Method::GET, Method::POST],
+            '/invrecurring/create-from-productclient/{client_id}',
+            [Method::GET, Method::POST],
         )
                 ->name('invrecurring/create-from-productclient')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))

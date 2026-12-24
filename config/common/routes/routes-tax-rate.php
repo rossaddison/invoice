@@ -15,31 +15,19 @@ return [
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([TaxRateController::class, 'index'])
                 ->name('taxrate/index'),
-        new Route(
-            pattern: '/taxrate/add',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/taxrate/add', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([TaxRateController::class, 'add'])
                 ->name('taxrate/add'),
-        new Route(
-            pattern: '/taxrate/edit/{tax_rate_id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/taxrate/edit/{tax_rate_id}', [Method::GET, Method::POST])
                 ->name('taxrate/edit')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([TaxRateController::class, 'edit']),
-        new Route(
-            pattern: '/taxrate/delete/{tax_rate_id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/taxrate/delete/{tax_rate_id}', [Method::GET, Method::POST])
                 ->name('taxrate/delete')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([TaxRateController::class, 'delete']),
-        new Route(
-            pattern: '/taxrate/view/{tax_rate_id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/taxrate/view/{tax_rate_id}', [Method::GET, Method::POST])
                 ->name('taxrate/view')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([TaxRateController::class, 'view']),

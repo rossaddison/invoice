@@ -15,31 +15,19 @@ return [
                 ->name('project/index')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([ProjectController::class, 'index']),
-        new Route(
-            pattern: '/project/add',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/project/add', [Method::GET, Method::POST])
                 ->name('project/add')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([ProjectController::class, 'add']),
-        new Route(
-            pattern: '/project/edit/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/project/edit/{id}', [Method::GET, Method::POST])
                 ->name('project/edit')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([ProjectController::class, 'edit']),
-        new Route(
-            pattern: '/project/delete/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/project/delete/{id}', [Method::GET, Method::POST])
                 ->name('project/delete')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([ProjectController::class, 'delete']),
-        new Route(
-            pattern: '/project/view/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/project/view/{id}', [Method::GET, Method::POST])
                 ->name('project/view')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([ProjectController::class, 'view']),

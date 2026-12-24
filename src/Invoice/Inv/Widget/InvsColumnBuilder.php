@@ -767,7 +767,8 @@ final class InvsColumnBuilder
                         'name'           => 'checkbox[]',
                         'data-bs-toggle' => 'tooltip',
                         // LooseEqualityComparison
-                        'title'          => (float) $inv->getInvAmount()->getTotal() === 0.0
+                        'title'          => (float) $inv->getInvAmount()
+                            ->getTotal() === 0.0
                             ? $t->translate(
                                 'index.checkbox.add.some.items.to.enable'
                             )

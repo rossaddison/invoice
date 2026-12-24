@@ -90,7 +90,10 @@ final class SetWorkerTest
         /** @var HtmlResponseFactory&m\MockInterface $htmlResponseFactory */
         $htmlResponseFactory = m::mock(HtmlResponseFactory::class);
 
-        /** @var \App\Invoice\Inv\AllocationCellResponder&m\MockInterface $allocationCells */
+        /**
+         * @var \App\Invoice\Inv\AllocationCellResponder&m\MockInterface
+         *     $allocationCells
+         */
         $allocationCells = m::mock(\App\Invoice\Inv\AllocationCellResponder::class);
 
         $harness = new SetWorkerTestHarness(

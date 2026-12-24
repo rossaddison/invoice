@@ -31,7 +31,8 @@ final class GuestPullPointOrderTest
         $dwellings = [];
         $invs = [];
         foreach ([1, 2, 3, 4] as $number) {
-            $dwelling = new Dwelling(family_id: 1, house_number_numeric: $number, postcode: 'ZZ11AA');
+            $dwelling = new Dwelling(family_id: 1, house_number_numeric: $number,
+                postcode: 'ZZ11AA');
             $dwelling->setId($number);
             $dwelling->setPullPoint(in_array($number, [2, 4], true));
             $dwellings[$number] = $dwelling;

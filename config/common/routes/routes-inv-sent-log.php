@@ -15,10 +15,7 @@ return [
                 ->middleware(RoutePermission::check(Permissions::VIEW_INV))
                 ->action([InvSentLogController::class, 'guest'])
                 ->name('invsentlog/guest'),
-        new Route(
-            pattern: '/invsentlog/view/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/invsentlog/view/{id}', [Method::GET, Method::POST])
                 ->name('invsentlog/view')
                 ->middleware(RoutePermission::check(Permissions::VIEW_INV))
                 ->action([InvSentLogController::class, 'view']),

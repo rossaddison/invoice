@@ -156,7 +156,8 @@ final class PaymentInformationController
         // Determine if provider is 'wonderful' by examining if the apiToken
         //  is filled
         // LooseEqualityComparison
-        $isWonderful = ($ctx->client_chosen_gateway === 'Open_Banking_With_Wonderful')
+        $isWonderful = ($ctx
+            ->client_chosen_gateway === 'Open_Banking_With_Wonderful')
                 && (strlen($this->sR->getSetting(
                     'gateway_open_banking_with_wonderful_apiToken'
                 )) > 0);

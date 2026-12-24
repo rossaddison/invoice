@@ -50,10 +50,7 @@ return [
             new Get('/fphFeedback/{api}')
                 ->action([HmrcController::class, 'fphFeedback'])
                 ->name('backend/hmrc/fphFeedback'),
-            new Route(
-                pattern: '/fphValidate',
-                methods: [Method::GET, Method::POST],
-            )
+            new Route('/fphValidate', [Method::GET, Method::POST])
                 ->middleware(fn (
                     ResponseFactoryInterface $responseFactory,
                     StorageInterface $storage,
@@ -71,10 +68,7 @@ return [
             new Get('/vatObligations')
                 ->action([HmrcController::class, 'vatObligations'])
                 ->name('backend/hmrc/vatObligations'),
-            new Route(
-                pattern: '/vatReturnSubmit',
-                methods: [Method::GET, Method::POST],
-            )
+            new Route('/vatReturnSubmit', [Method::GET, Method::POST])
                 ->action([HmrcController::class, 'vatReturnSubmit'])
                 ->name('backend/hmrc/vatReturnSubmit'),
 
@@ -94,10 +88,7 @@ return [
                 ->name('backend/hmrc/itsaStatus'),
 
             // https://developer.service.hmrc.gov.uk/api-documentation/docs/api/service/individual-calculations-api/8.0
-            new Route(
-                pattern: '/individualCalculations',
-                methods: [Method::GET, Method::POST],
-            )
+            new Route('/individualCalculations', [Method::GET, Method::POST])
                 ->action([HmrcController::class, 'individualCalculations'])
                 ->name('backend/hmrc/individualCalculations'),
 

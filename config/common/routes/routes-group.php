@@ -15,31 +15,19 @@ return [
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([GroupController::class, 'index'])
                 ->name('group/index'),
-        new Route(
-            pattern: '/group/add',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/group/add', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([GroupController::class, 'add'])
                 ->name('group/add'),
-        new Route(
-            pattern: '/group/edit/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/group/edit/{id}', [Method::GET, Method::POST])
                 ->name('group/edit')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([GroupController::class, 'edit']),
-        new Route(
-            pattern: '/group/delete/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/group/delete/{id}', [Method::GET, Method::POST])
                 ->name('group/delete')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([GroupController::class, 'delete']),
-        new Route(
-            pattern: '/group/view/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/group/view/{id}', [Method::GET, Method::POST])
                 ->name('group/view')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([GroupController::class, 'view']),

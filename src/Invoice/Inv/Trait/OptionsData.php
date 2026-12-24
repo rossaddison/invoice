@@ -231,7 +231,8 @@ trait OptionsData
          */
         foreach ($invs as $inv) {
             $invNumber = $inv->getNumber();
-            if (($invNumber ?? '') !== '' && !in_array($invNumber, $optionsDataInvNumbers, true)) {
+            if (($invNumber ?? '') !== ''
+                && !in_array($invNumber, $optionsDataInvNumbers, true)) {
                 $optionsDataInvNumbers[$invNumber] = $invNumber;
             }
         }
@@ -250,7 +251,8 @@ trait OptionsData
          */
         foreach ($invs as $inv) {
             $familyName = $inv->getFirstItemFamilyName();
-            if (strlen($familyName) > 0 && !in_array($familyName, $optionsDataFamilyNames, true)) {
+            if (strlen($familyName) > 0
+                && !in_array($familyName, $optionsDataFamilyNames, true)) {
                 $optionsDataFamilyNames[$familyName] = $familyName;
             }
         }
@@ -319,7 +321,8 @@ trait OptionsData
          */
         foreach ($invs as $inv) {
             $invNumber = $inv->getNumber();
-            if (($invNumber ?? '') !== '' && !in_array($invNumber, $optionsDataInvNumbers, true)) {
+            if (($invNumber ?? '') !== ''
+                && !in_array($invNumber, $optionsDataInvNumbers, true)) {
                 $optionsDataInvNumbers[$invNumber] = $invNumber;
             }
         }

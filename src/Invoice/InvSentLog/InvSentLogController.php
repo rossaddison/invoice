@@ -288,7 +288,8 @@ final class InvSentLogController extends BaseController
          */
         foreach ($invsentlogs as $invsentlog) {
             $invNumber = $invsentlog->getInv()?->getNumber();
-            if (($invNumber ?? '') !== '' && !in_array($invNumber, $optionsDataInvNumbers, true)) {
+            if (($invNumber ?? '') !== ''
+                && !in_array($invNumber, $optionsDataInvNumbers, true)) {
                 $optionsDataInvNumbers[$invNumber] = $invNumber;
             }
         }
@@ -335,7 +336,8 @@ final class InvSentLogController extends BaseController
             if (($invNumber ?? '') !== '') {
                 $invUserId = $invSentLog->getInv()?->getUser()?->reqId();
                 if (($user_id === $invUserId) // LooseEqualityComparison
-                        && (!in_array($invNumber, $optionsDataGuestInvNumbers, true))) {
+                        && (!in_array($invNumber, $optionsDataGuestInvNumbers,
+                            true))) {
                     $optionsDataGuestInvNumbers[$invNumber] = $invNumber;
                 }
             }
@@ -365,7 +367,8 @@ final class InvSentLogController extends BaseController
             if (null !== $invUserId && null !== $invClientId
                 && null !== $invClientFullName
                 && $userId === $invUserId // LooseEqualityComparison
-                && !in_array($invClientFullName, $optionsDataGuestClientsOfUser, true)) {
+                && !in_array($invClientFullName, $optionsDataGuestClientsOfUser,
+                    true)) {
                 $optionsDataGuestClientsOfUser[$invClientId] =
                         $invClientFullName;
             }

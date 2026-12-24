@@ -19,41 +19,26 @@ return [
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([FamilyController::class, 'index'])
                 ->name('family/index'),
-        new Route(
-            pattern: '/family/test',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/family/test', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->middleware(JsonDataResponseMiddleware::class)
                 ->action([FamilyController::class])
                 ->name('family/test'),
-        new Route(
-            pattern: '/family/add',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/family/add', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([FamilyController::class, 'add'])
                 ->name('family/add'),
-        new Route(
-            pattern: '/family/edit/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/family/edit/{id}', [Method::GET, Method::POST])
                 ->name('family/edit')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([FamilyController::class, 'edit']),
-        new Route(
-            pattern: '/family/delete/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/family/delete/{id}', [Method::GET, Method::POST])
                 ->name('family/delete')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([FamilyController::class, 'delete']),
 
         // Dependency Dropdown form Load _search form
-        new Route(
-            pattern: '/family/search',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/family/search', [Method::GET, Method::POST])
             ->name('family/search')
             ->middleware(RoutePermission::check(Permissions::EDIT_INV))
             ->action([FamilyController::class, 'search']),
@@ -61,8 +46,8 @@ return [
         // Dependency Dropdown form Load CategorySecondary items after
         // category_primary_id selection
         new Route(
-            pattern: '/family/secondaries/{category_primary_id}',
-            methods: [Method::GET, Method::POST],
+            '/family/secondaries/{category_primary_id}',
+            [Method::GET, Method::POST],
         )
             ->name('family/secondaries')
             ->middleware(RoutePermission::check(Permissions::EDIT_INV))
@@ -70,34 +55,25 @@ return [
 
         // Dependency Dropdown form Load Family Names
         new Route(
-            pattern: '/family/names/{category_secondary_id}',
-            methods: [Method::GET, Method::POST],
+            '/family/names/{category_secondary_id}',
+            [Method::GET, Method::POST],
         )
             ->name('family/names')
             ->middleware(RoutePermission::check(Permissions::EDIT_INV))
             ->action([FamilyController::class, 'names']),
 
         // Dependency Dropdown form Load Products associated with family id
-        new Route(
-            pattern: '/family/products/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/family/products/{id}', [Method::GET, Method::POST])
             ->name('family/products')
             ->middleware(RoutePermission::check(Permissions::EDIT_INV))
             ->action([FamilyController::class, 'products']),
-        new Route(
-            pattern: '/family/view/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/family/view/{id}', [Method::GET, Method::POST])
                 ->name('family/view')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([FamilyController::class, 'view']),
 
         // Generate products from selected families
-        new Route(
-            pattern: '/family/generateProducts',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/family/generateProducts', [Method::GET, Method::POST])
             ->name('family/generateProducts')
             ->middleware(RoutePermission::check(Permissions::EDIT_INV))
             ->action([FamilyController::class, 'generateProducts']),

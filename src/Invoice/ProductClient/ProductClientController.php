@@ -368,7 +368,10 @@ final class ProductClientController extends BaseController
 
     /**
      * Build client options array for dropdown
-     * @param \Yiisoft\Data\Cycle\Reader\EntityReader<array-key, array|object> $clients
+     * @param \Yiisoft\Data\Cycle\Reader\EntityReader<
+     *     array-key,
+     *     array|object
+     * > $clients
      * @return array<int, string> client id => label (PHP keeps a numeric string key as an int)
      */
     private function buildClientOptionsArray(

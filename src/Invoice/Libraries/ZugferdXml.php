@@ -111,7 +111,9 @@ final class ZugferdXml extends AbstractZugferdXml
         $node->appendChild($this->xmlApplicableSupplyChainTradeDelivery($doc));
         $node->appendChild($this->xmlApplicableSupplyChainTradeSettlement($doc));
         foreach ($this->invoice->getItems() as $index => $item) {
-            $node->appendChild($this->xmlIncludedSupplyChainTradeLineItem($doc, (int) $index + 1, $item));
+            $node->appendChild($this
+                ->xmlIncludedSupplyChainTradeLineItem($doc, (int) $index + 1,
+                    $item));
         }
         return $node;
     }

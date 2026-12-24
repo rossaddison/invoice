@@ -84,7 +84,8 @@ echo H::openTag('html', ['lang' => $translator->translate('cldr')]); //0
       echo $quote->getNumber();
      echo H::closeTag('h2'); //5
      echo H::openTag('div', $btnGroup); //5
-      if (in_array($quote->reqStatusId(), [2, 3, 5], true) && $quote->getSoId() === 0) :
+      if (in_array($quote->reqStatusId(), [2, 3, 5], true)
+          && $quote->getSoId() === 0) :
        echo $modal_purchase_order_number;
        echo H::openTag('a', ['href' => '#purchase-order-number', 'data-bs-toggle' => 'modal', 'class' => 'btn btn-warning']); //6
         echo H::tag('i', '', ['class' => 'bi bi-check-lg']);
@@ -195,7 +196,8 @@ echo H::openTag('html', ['lang' => $translator->translate('cldr')]); //0
         echo H::openTag('tbody'); //8
          echo H::openTag('tr'); //9
           // LooseEqualityComparison
-          echo H::tag('td', $vat === '1' ? $translator->translate('date.issued') : $translator->translate('quote.date'));
+          echo H::tag('td', $vat === '1' ? $translator->translate('date.issued')
+              : $translator->translate('quote.date'));
           echo H::tag('td', $quote->getDateCreated()->format('Y-m-d'), ['style' => 'text-align:right;']);
          echo H::closeTag('tr'); //9
          echo H::openTag('tr', ['class' => $has_expired ? 'overdue' : '']); //9
@@ -233,11 +235,13 @@ echo H::openTag('html', ['lang' => $translator->translate('cldr')]); //0
            */
           foreach ($quoteItemAllowanceCharges as $quoteItemAllowanceCharge) {
            // LooseEqualityComparison
-           $isCharge = ($quoteItemAllowanceCharge->getAllowanceCharge()?->getIdentifier() === true ? true : false);
+           $isCharge = ($quoteItemAllowanceCharge
+               ->getAllowanceCharge()?->getIdentifier() === true ? true : false);
            echo H::openTag('tr'); //9
             echo H::openTag('td', ['colspan' => '5']); //10
              // LooseEqualityComparison
-             echo $quoteItemAllowanceCharge->getAllowanceCharge()?->getIdentifier() === true
+             echo $quoteItemAllowanceCharge
+                 ->getAllowanceCharge()?->getIdentifier() === true
               ? $translator->translate('allowance.or.charge.charge')
               : '(' . $translator->translate('allowance.or.charge.allowance') . ')';
              echo $translator->translate('allowance.or.charge.reason.code') . ': ' . ($quoteItemAllowanceCharge->getAllowanceCharge()?->getReasonCode() ?? '#');

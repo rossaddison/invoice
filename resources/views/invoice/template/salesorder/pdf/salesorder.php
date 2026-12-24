@@ -171,11 +171,13 @@ $translator->setLocale($cldr);
         */
        foreach ($salesOrderItemAllowanceCharges as $salesOrderItemAllowanceCharge) {
         // LooseEqualityComparison
-        $isCharge = ($salesOrderItemAllowanceCharge->getAllowanceCharge()?->getIdentifier() === true ? true : false);
+        $isCharge = ($salesOrderItemAllowanceCharge
+            ->getAllowanceCharge()?->getIdentifier() === true ? true : false);
         echo H::openTag('tr'); //5
          echo H::openTag('td', ['colspan' => $show_item_discounts ? '5' : '4']); //6
           // LooseEqualityComparison
-          echo $salesOrderItemAllowanceCharge->getAllowanceCharge()?->getIdentifier() === true
+          echo $salesOrderItemAllowanceCharge
+              ->getAllowanceCharge()?->getIdentifier() === true
            ? $translator->translate('allowance.or.charge.charge')
            : '(' . $translator->translate('allowance.or.charge.allowance') . ')';
           echo $translator->translate('allowance.or.charge.reason.code') . ': ' . ($salesOrderItemAllowanceCharge->getAllowanceCharge()?->getReasonCode() ?? '#');

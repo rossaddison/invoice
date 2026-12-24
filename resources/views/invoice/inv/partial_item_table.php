@@ -561,13 +561,15 @@ foreach ($invItems as $item) {
             as $invItemAllowanceCharge) {
             $isCharge =
                 // LooseEqualityComparison
-                ($invItemAllowanceCharge->getAllowanceCharge()?->getIdentifier() === true ?
+                ($invItemAllowanceCharge
+                    ->getAllowanceCharge()?->getIdentifier() === true ?
                     true : false);
              echo H::openTag('tr');
               echo H::openTag('td', ['class' => 'td-amount']);
                echo H::openTag('b');
                 // LooseEqualityComparison
-                echo $invItemAllowanceCharge->getAllowanceCharge()?->getIdentifier() === true
+                echo $invItemAllowanceCharge
+                    ->getAllowanceCharge()?->getIdentifier() === true
                     ? $translator->translate('allowance.or.charge.charge')
                     : '(' . $translator->translate('allowance.or.charge.allowance')
                         . ')';

@@ -44,7 +44,9 @@ $columns = [
         'default_email',
         header: $translator->translate('email.default'),
         // LooseEqualityComparison
-        content: static fn (FromDropDown $model) => $model->getDefaultEmail() === true ? $translator->translate('yes') : $translator->translate('no'),
+        content: static fn (FromDropDown $model) => $model
+            ->getDefaultEmail() === true ? $translator->translate('yes')
+                : $translator->translate('no'),
     ),
     new DataColumn(
         header: $translator->translate('view'),

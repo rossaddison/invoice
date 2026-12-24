@@ -159,7 +159,8 @@ final class QuoteAllowanceChargeController extends BaseController
         /** @var QuoteAllowanceCharge $quoteAllowanceCharge */
         foreach ($acqs as $quoteAllowanceCharge) {
             $quoteNumber = $quoteAllowanceCharge->getQuote()?->getNumber();
-            if (($quoteNumber ?? '') !== '' && !in_array($quoteNumber, $optionsDataQuoteNumbers, true)) {
+            if (($quoteNumber ?? '') !== ''
+                && !in_array($quoteNumber, $optionsDataQuoteNumbers, true)) {
                 $optionsDataQuoteNumbers[$quoteNumber] = $quoteNumber;
             }
         }

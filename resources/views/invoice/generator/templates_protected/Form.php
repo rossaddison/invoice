@@ -112,7 +112,9 @@ echo rtrim($bo, ",\n") . "\n";
  */
 foreach ($orm_schema->getColumns() as $column) {
     // LooseEqualityComparison
-    if (($column->getAbstractType() !== $TYPE_PRIMARY) && ($column->getAbstractType() !== $TYPE_DATE) && ($column->getAbstractType() !== $TYPE_TIME)) {
+    if (($column->getAbstractType() !== $TYPE_PRIMARY)
+        && ($column->getAbstractType() !== $TYPE_DATE)
+            && ($column->getAbstractType() !== $TYPE_TIME)) {
         echo "\n";
         echo '    public function get' . ucfirst($toPascalCase($column->getName())) . '() : ' . $column->getType() . '|null' . "\n";
         echo '    {' . "\n";

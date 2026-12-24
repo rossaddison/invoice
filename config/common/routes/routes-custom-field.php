@@ -15,31 +15,19 @@ return [
                 ->name('customfield/index')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([CustomFieldController::class, 'index']),
-        new Route(
-            pattern: '/customfield/add',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/customfield/add', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([CustomFieldController::class, 'add'])
                 ->name('customfield/add'),
-        new Route(
-            pattern: '/customfield/edit/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/customfield/edit/{id}', [Method::GET, Method::POST])
                 ->name('customfield/edit')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([CustomFieldController::class, 'edit']),
-        new Route(
-            pattern: '/customfield/delete/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/customfield/delete/{id}', [Method::GET, Method::POST])
                 ->name('customfield/delete')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([CustomFieldController::class, 'delete']),
-        new Route(
-            pattern: '/customfield/view/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/customfield/view/{id}', [Method::GET, Method::POST])
                 ->name('customfield/view')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([CustomFieldController::class, 'view']),

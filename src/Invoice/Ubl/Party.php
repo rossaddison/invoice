@@ -58,7 +58,8 @@ class Party implements XmlSerializable
     public function xmlSerialize(Writer $writer): void
     {
         $this->validate();
-        if (($this->endpointID ?? '') !== '' && null !== $this->endpointID_schemeID) {
+        if (($this->endpointID ?? '') !== ''
+            && null !== $this->endpointID_schemeID) {
             $writer->write([
                 [
                     'name' => Schema::CBC . 'EndpointID',

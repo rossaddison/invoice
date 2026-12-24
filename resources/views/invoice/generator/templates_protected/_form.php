@@ -140,7 +140,8 @@ foreach ($orm_schema->getColumns() as $column) {
          * Related logic: see private string $note =  '';
          */
         // LooseEqualityComparison
-        if (($column->getType() === 'string') && ($column->getAbstractType() !== 'date')) {
+        if (($column->getType() === 'string')
+            && ($column->getAbstractType() !== 'date')) {
             echo "<?= Html::openTag('div'); ?>";
             echo '<?= Field::text($form,' . "'" . $column->getName() . "')";
             echo '    ->label($translator->translate(' . "'" . $column->getName() . '))';
@@ -154,7 +155,8 @@ foreach ($orm_schema->getColumns() as $column) {
         }
 
         // LooseEqualityComparison
-        if (($column->getType() === 'int') && ($column->getAbstractType() !== 'date') && ($column->getAbstractType() !== 'primary')) {
+        if (($column->getType() === 'int') && ($column->getAbstractType() !== 'date')
+            && ($column->getAbstractType() !== 'primary')) {
             echo "<?= Html::openTag('div'); ?>";
             echo '<?= Field::text($form,' . "'" . $column->getName() . "')";
             echo '    ->label($translator->translate(' . "'" . $column->getName() . '))';

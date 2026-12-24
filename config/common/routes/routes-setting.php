@@ -16,38 +16,23 @@ return [
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([SettingController::class, 'debugIndex'])
                 ->name('setting/debugIndex'),
-        new Route(
-            pattern: '/setting/save',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/setting/save', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([SettingController::class, 'save'])
                 ->name('setting/save'),
-        new Route(
-            pattern: '/setting/tab_index[/{active:\d+}]',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/setting/tab_index[/{active:\d+}]', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([SettingController::class, 'tabIndex'])
                 ->name('setting/tabIndex'),
-        new Route(
-            pattern: '/setting/add',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/setting/add', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([SettingController::class, 'add'])
                 ->name('setting/add'),
-        new Route(
-            pattern: '/setting/edit/{setting_id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/setting/edit/{setting_id}', [Method::GET, Method::POST])
                 ->name('setting/edit')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([SettingController::class, 'edit']),
-        new Route(
-            pattern: '/setting/delete/{setting_id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/setting/delete/{setting_id}', [Method::GET, Method::POST])
                 ->name('setting/delete')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([SettingController::class, 'delete']),
@@ -63,31 +48,19 @@ return [
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([SettingController::class, 'downloadBackup'])
                 ->name('setting/downloadBackup'),
-        new Route(
-            pattern: '/setting/index',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/setting/index', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([SettingController::class, 'index'])
                 ->name('setting/index'),
-        new Route(
-            pattern: '/setting/getCronKey',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/setting/getCronKey', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([SettingController::class, 'getCronKey'])
                 ->name('setting/getCronKey'),
-        new Route(
-            pattern: '/setting/view/{setting_id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/setting/view/{setting_id}', [Method::GET, Method::POST])
                 ->name('setting/view')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([SettingController::class, 'view']),
-        new Route(
-            pattern: '/setting/clear',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/setting/clear', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([SettingController::class, 'clear'])
                 ->name('setting/clear'),

@@ -37,10 +37,7 @@ return [
         ->name('inv/publicStripeDone'),
     // The customer taps the link sent by WhatsApp to confirm the house: no account. Secured by the random token in the
     // address. A GET only shows the house and a button; the POST confirms.
-    new Route(
-        pattern: '/homecare-invite/confirm/{token}',
-        methods: [Method::GET, Method::POST],
-    )
+    new Route('/homecare-invite/confirm/{token}', [Method::GET, Method::POST])
         ->middleware(RateLimiter::globalAnyMethod(300))
         ->middleware(RateLimiter::perIpAnyMethod(30, 'homecare_invite_confirm'))
         ->action([HomeCareInviteConfirmController::class, 'confirm'])
@@ -60,8 +57,8 @@ return [
             ->action([HomeCareInvitationController::class, 'houses'])
             ->name('homecareinvite/houses'),
         new Route(
-            pattern: '/homecare-invite/new/{dwelling_id:\d+}',
-            methods: [Method::GET, Method::POST],
+            '/homecare-invite/new/{dwelling_id:\d+}',
+            [Method::GET, Method::POST],
         )
             ->middleware(RoutePermission::check(Permissions::INVITE_CUSTOMER))
             ->action([HomeCareInvitationController::class, 'invite'])
@@ -70,10 +67,7 @@ return [
             ->middleware(RoutePermission::check(Permissions::INVITE_CUSTOMER))
             ->action([HomeCareInvitationController::class, 'view'])
             ->name('homecareinvite/view'),
-        new Route(
-            pattern: '/homecare-invite/in-person/{id:\d+}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/homecare-invite/in-person/{id:\d+}', [Method::GET, Method::POST])
             ->middleware(RoutePermission::check(Permissions::INVITE_CUSTOMER))
             ->action([HomeCareInvitationController::class, 'inPerson'])
             ->name('homecareinvite/inPerson'),
@@ -103,38 +97,23 @@ return [
             ->name('homecareinvite/cancel'),
     ),
     RoutePermission::invoiceGroup(
-        new Route(
-            pattern: '/inv/pdfDashboardIncludeCf/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/inv/pdfDashboardIncludeCf/{id}', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::VIEW_INV))
                 ->action([InvController::class, 'pdfDashboardIncludeCf'])
                 ->name('inv/pdfDashboardIncludeCf'),
-        new Route(
-            pattern: '/inv/pdfDashboardExcludeCf/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/inv/pdfDashboardExcludeCf/{id}', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::VIEW_INV))
                 ->action([InvController::class, 'pdfDashboardExcludeCf'])
                 ->name('inv/pdfDashboardExcludeCf'),
-        new Route(
-            pattern: '/inv/pdfDownloadIncludeCf/{url_key}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/inv/pdfDownloadIncludeCf/{url_key}', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::VIEW_INV))
                 ->action([InvController::class, 'pdfDownloadIncludeCf'])
                 ->name('inv/pdfDownloadIncludeCf'),
-        new Route(
-            pattern: '/inv/pdfDownloadExcludeCf/{url_key}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/inv/pdfDownloadExcludeCf/{url_key}', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::VIEW_INV))
                 ->action([InvController::class, 'pdfDownloadExcludeCf'])
                 ->name('inv/pdfDownloadExcludeCf'),
-        new Route(
-            pattern: '/download_file/{upload_id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/download_file/{upload_id}', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::VIEW_INV))
                 ->action([InvController::class, 'downloadFile'])
                 ->name('inv/downloadFile'),
@@ -152,10 +131,7 @@ return [
         // shape here rather than repeating that same discover-then-fix
         // cycle a fourth time.
         (static fn (string $path, array $action, string $name): Route =>
-            new Route(
-                pattern: $path,
-                methods: [Method::GET],
-            )
+            new Route($path, [Method::GET])
                 ->middleware(RoutePermission::check(Permissions::VIEW_INV))
                 ->action($action)
                 ->name($name))(
@@ -166,10 +142,7 @@ return [
 
         // Because the inv/view is accessible to the observer and the admin
         // the inv/view function is further refined with rbac
-        new Route(
-            pattern: '/inv/view/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/inv/view/{id}', [Method::GET, Method::POST])
             ->name('inv/view')
             ->middleware(RoutePermission::check(Permissions::VIEW_INV))
             ->action([InvController::class, 'view']),
@@ -223,19 +196,13 @@ return [
                 ->middleware(RoutePermission::check(Permissions::VIEW_INV))
                 ->action([InvController::class, 'guestOffline'])
                 ->name('inv/guest/offline'),
-        new Route(
-            pattern: '/inv/urlKey/{url_key}/{gateway}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/inv/urlKey/{url_key}/{gateway}', [Method::GET, Method::POST])
                 ->name('inv/urlKey')
                 ->middleware(RoutePermission::check(Permissions::VIEW_INV))
                 ->action([InvController::class, 'urlKey']),
 
         // id acquired by session
-        new Route(
-            pattern: '/inv/pdf/{include}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/inv/pdf/{include}', [Method::GET, Method::POST])
             ->middleware(RoutePermission::check(Permissions::VIEW_INV))
             ->action([InvController::class, 'pdf'])
             ->name('inv/pdf'),
@@ -243,10 +210,7 @@ return [
         // Further restricted to admin/observer inside pdfPlaywright()
         // itself (excludes accountant) since this shells out to
         // Node/Chromium per request rather than using mPDF.
-        new Route(
-            pattern: '/inv/pdfPlaywright/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/inv/pdfPlaywright/{id}', [Method::GET, Method::POST])
             ->middleware(RoutePermission::check(Permissions::VIEW_INV))
             ->action([InvController::class, 'pdfPlaywright'])
             ->name('inv/pdfPlaywright'),
@@ -254,19 +218,13 @@ return [
         // Internal — navigated to by playwright/render-invoice.ts only,
         // never linked from the UI. Serves the invoice document mPDF
         // converts (not the admin inv/view screen) as a real page.
-        new Route(
-            pattern: '/inv/pdfPlaywrightDocument/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/inv/pdfPlaywrightDocument/{id}', [Method::GET, Method::POST])
             ->middleware(RoutePermission::check(Permissions::VIEW_INV))
             ->action([InvController::class, 'pdfPlaywrightDocument'])
             ->name('inv/pdfPlaywrightDocument'),
 
         // {invoice} is a complete string
-        new Route(
-            pattern: '/inv/download/{invoice}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/inv/download/{invoice}', [Method::GET, Method::POST])
             ->middleware(RoutePermission::check(Permissions::VIEW_INV))
             ->action([InvController::class, 'download'])
             ->name('inv/download'),
@@ -287,237 +245,141 @@ return [
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([InvController::class, 'indexMark'])
                 ->name('inv/indexmark'),
-        new Route(
-            pattern: '/inv/peppolReadiness/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/inv/peppolReadiness/{id}', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([InvController::class, 'peppolReadiness'])
                 ->name('inv/peppolReadiness'),
-        new Route(
-            pattern: '/inv/peppolStreamToggle/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/inv/peppolStreamToggle/{id}', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([InvController::class, 'peppolStreamToggle'])
                 ->name('inv/peppolStreamToggle'),
-        new Route(
-            pattern: '/inv/peppolDocCurrencyToggle/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/inv/peppolDocCurrencyToggle/{id}', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([InvController::class, 'peppolDocCurrencyToggle'])
                 ->name('inv/peppolDocCurrencyToggle'),
-        new Route(
-            pattern: '/inv/peppolSend/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/inv/peppolSend/{id}', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([InvController::class, 'peppolSend'])
                 ->name('inv/peppolSend'),
-        new Route(
-            pattern: '/archive',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/archive', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([InvController::class, 'archive'])
                 ->name('inv/archive'),
-        new Route(
-            pattern: '/inv/saveCustom',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/inv/saveCustom', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([InvController::class, 'saveCustom'])
                 ->name('inv/saveCustom'),
-        new Route(
-            pattern: '/inv/saveInvAllowanceCharge',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/inv/saveInvAllowanceCharge', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([InvController::class, 'saveInvAllowanceCharge'])
                 ->name('inv/saveInvAllowanceCharge'),
-        new Route(
-            pattern: '/inv/saveInvTaxRate',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/inv/saveInvTaxRate', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([InvController::class, 'saveInvTaxRate'])
                 ->name('inv/saveInvTaxRate'),
-        new Route(
-            pattern: '/inv/deleteInvTaxRate/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/inv/deleteInvTaxRate/{id}', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([InvController::class, 'deleteInvTaxRate'])
                 ->name('inv/deleteInvTaxRate'),
-        new Route(
-            pattern: '/inv/deleteInvItem/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/inv/deleteInvItem/{id}', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([InvController::class, 'deleteInvItem'])
                 ->name('inv/deleteInvItem'),
-        new Route(
-            pattern: '/inv/emailStage0/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/inv/emailStage0/{id}', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([InvController::class, 'emailStage0'])
                 ->name('inv/emailStage0'),
-        new Route(
-            pattern: '/inv/emailStage2/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/inv/emailStage2/{id}', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([InvController::class, 'emailStage2'])
                 ->name('inv/emailStage2'),
-        new Route(
-            pattern: '/inv/markAsSent',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/inv/markAsSent', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([InvController::class, 'markAsSent'])
                 ->name('inv/markAsSent'),
-        new Route(
-            pattern: '/inv/markSentAsDraft',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/inv/markSentAsDraft', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([InvController::class, 'markSentAsDraft'])
                 ->name('inv/markSentAsDraft'),
-        new Route(
-            pattern: '/inv/setworker/{inv_id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/inv/setworker/{inv_id}', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([InvController::class, 'setWorker'])
                 ->name('inv/setworker'),
 
         // VIEW_INV, not EDIT_INV — the worker role that sets this from
         // inv/guest only has VIEW_INV (see resources/rbac/items.php).
-        new Route(
-            pattern: '/inv/setdonotsend/{inv_id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/inv/setdonotsend/{inv_id}', [Method::GET, Method::POST])
             ->middleware(RoutePermission::check(Permissions::VIEW_INV))
             ->action([InvController::class, 'setDoNotSend'])
             ->name('inv/setdonotsend'),
         // VIEW_INV, not EDIT_INV: the lead is a worker, who only has VIEW_INV --
         // the real gate is WorkerInvAccess::isLead() inside the action.
-        new Route(
-            pattern: '/inv/allocateside/{inv_id}',
-            methods: [Method::POST],
-        )
+        new Route('/inv/allocateside/{inv_id}', [Method::POST])
             ->middleware(RoutePermission::check(Permissions::VIEW_INV))
             ->action([InvController::class, 'allocateSide'])
             ->name('inv/allocateside'),
         // The lead taps this on a pull point once the houses are delegated (isLead() inside the action).
-        new Route(
-            pattern: '/inv/delegatepullpoint/{inv_id}',
-            methods: [Method::POST],
-        )
+        new Route('/inv/delegatepullpoint/{inv_id}', [Method::POST])
             ->middleware(RoutePermission::check(Permissions::VIEW_INV))
             ->action([InvController::class, 'delegatePullPoint'])
             ->name('inv/delegatepullpoint'),
         // Lead only (WorkerInvAccess::isLead() inside the action).
-        new Route(
-            pattern: '/inv/setcrew',
-            methods: [Method::POST],
-        )
+        new Route('/inv/setcrew', [Method::POST])
             ->middleware(RoutePermission::check(Permissions::VIEW_INV))
             ->action([InvController::class, 'setCrew'])
             ->name('inv/setcrew'),
         // Likewise: the allocated worker or the lead, checked in the action.
-        new Route(
-            pattern: '/inv/settleallocation/{allocation_id}',
-            methods: [Method::POST],
-        )
+        new Route('/inv/settleallocation/{allocation_id}', [Method::POST])
             ->middleware(RoutePermission::check(Permissions::VIEW_INV))
             ->action([InvController::class, 'settleAllocation'])
             ->name('inv/settleallocation'),
         // The card left at the house, as evidence it was cleaned: the allocated worker, the lead
         // or an admin (checked in the action).
-        new Route(
-            pattern: '/inv/cardallocation/{allocation_id}',
-            methods: [Method::POST],
-        )
+        new Route('/inv/cardallocation/{allocation_id}', [Method::POST])
             ->middleware(RoutePermission::check(Permissions::VIEW_INV))
             ->action([InvController::class, 'cardAllocation'])
             ->name('inv/cardallocation'),
-        new Route(
-            pattern: '/inv/batchEmailPreview',
-            methods: [Method::GET],
-        )
+        new Route('/inv/batchEmailPreview', [Method::GET])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([InvController::class, 'batchEmailPreview'])
                 ->name('inv/batchEmailPreview'),
-        new Route(
-            pattern: '/inv/batchEmail',
-            methods: [Method::GET],
-        )
+        new Route('/inv/batchEmail', [Method::GET])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([InvController::class, 'batchEmail'])
                 ->name('inv/batchEmail'),
-        new Route(
-            pattern: '/inv/modalChangeClient',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/inv/modalChangeClient', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([InvController::class, 'modalChangeClient'])
                 ->name('inv/modalChangeClient'),
-        new Route(
-            pattern: '/inv/attachment/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/inv/attachment/{id}', [Method::GET, Method::POST])
                 ->name('inv/attachment')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([InvController::class, 'attachment']),
-        new Route(
-            pattern: '/inv/edit/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/inv/edit/{id}', [Method::GET, Method::POST])
                 ->name('inv/edit')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([InvController::class, 'edit']),
-        new Route(
-            pattern: '/inv/flush',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/inv/flush', [Method::GET, Method::POST])
                 ->name('inv/flush')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([InvController::class, 'flush']),
-        new Route(
-            pattern: '/inv/peppol/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/inv/peppol/{id}', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([InvController::class, 'peppol'])
                 ->name('inv/peppol'),
-        new Route(
-            pattern: '/inv/storecove/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/inv/storecove/{id}', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([InvController::class, 'storecove'])
                 ->name('inv/storecove'),
-        new Route(
-            pattern: '/inv/test',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/inv/test', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([InvController::class, 'test'])
                 ->name('inv/test'),
-        new Route(
-            pattern: '/inv/save',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/inv/save', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([InvController::class, 'save'])
                 ->name('inv/save'),
-        new Route(
-            pattern: '/inv/delete/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/inv/delete/{id}', [Method::GET, Method::POST])
                 ->name('inv/delete')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([InvController::class, 'delete']),
@@ -525,115 +387,67 @@ return [
                 ->name('inv/trash')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([InvController::class, 'trash']),
-        new Route(
-            pattern: '/inv/restore/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/inv/restore/{id}', [Method::GET, Method::POST])
                 ->name('inv/restore')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([InvController::class, 'restore']),
-        new Route(
-            pattern: '/inv/html/{include}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/inv/html/{include}', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([InvController::class, 'html'])
                 ->name('inv/html'),
-        new Route(
-            pattern: '/inv/saveInvItem',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/inv/saveInvItem', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([InvController::class, 'saveInvItem'])
                 ->name('inv/saveInvItem'),
-        new Route(
-            pattern: '/inv/modalcreate',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/inv/modalcreate', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([InvController::class, 'modalcreate'])
                 ->name('inv/modalcreate'),
-        new Route(
-            pattern: '/inv/multiplecopy',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/inv/multiplecopy', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([InvController::class, 'multiplecopy'])
                 ->name('inv/multiplecopy'),
-        new Route(
-            pattern: '/inv/multiplecopyspreadsheet',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/inv/multiplecopyspreadsheet', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([InvController::class, 'multiplecopyspreadsheet'])
                 ->name('inv/multiplecopyspreadsheet'),
-        new Route(
-            pattern: '/inv/copyalltodate',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/inv/copyalltodate', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([InvController::class, 'copyAllToDate'])
                 ->name('inv/copyalltodate'),
-        new Route(
-            pattern: '/inv/copycsvtemplate',
-            methods: [Method::GET],
-        )
+        new Route('/inv/copycsvtemplate', [Method::GET])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([InvController::class, 'csvTemplateInvCopy'])
                 ->name('inv/copycsvtemplate'),
-        new Route(
-            pattern: '/inv/bulkquickpay',
-            methods: [Method::GET],
-        )
+        new Route('/inv/bulkquickpay', [Method::GET])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([InvController::class, 'bulkquickpay'])
                 ->name('inv/bulkquickpay'),
-        new Route(
-            pattern: '/inv/quickpayform',
-            methods: [Method::GET],
-        )
+        new Route('/inv/quickpayform', [Method::GET])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([InvController::class, 'quickpayform'])
                 ->name('inv/quickpayform'),
-        new Route(
-            pattern: '/inv/quickpay',
-            methods: [Method::GET],
-        )
+        new Route('/inv/quickpay', [Method::GET])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([InvController::class, 'quickpay'])
                 ->name('inv/quickpay'),
-        new Route(
-            pattern: '/inv/confirm',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/inv/confirm', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([InvController::class, 'confirm'])
                 ->name('inv/confirm'),
-        new Route(
-            pattern: '/inv/add/{origin}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/inv/add/{origin}', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([InvController::class, 'add'])
                 ->name('inv/add'),
-        new Route(
-            pattern: '/inv/createConfirm',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/inv/createConfirm', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([InvController::class, 'createConfirm'])
                 ->name('inv/createConfirm'),
-        new Route(
-            pattern: '/inv/createCreditConfirm',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/inv/createCreditConfirm', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([InvController::class, 'createCreditConfirm'])
                 ->name('inv/createCreditConfirm'),
-        new Route(
-            pattern: '/inv/invToInvConfirm',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/inv/invToInvConfirm', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([InvController::class, 'invToInvConfirm'])
                 ->name('inv/invToInvConfirm'),

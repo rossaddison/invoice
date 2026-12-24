@@ -15,31 +15,19 @@ return [
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([ItemLookupController::class, 'index'])
                 ->name('itemlookup/index'),
-        new Route(
-            pattern: '/itemlookup/add',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/itemlookup/add', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([ItemLookupController::class, 'add'])
                 ->name('itemlookup/add'),
-        new Route(
-            pattern: '/itemlookup/edit/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/itemlookup/edit/{id}', [Method::GET, Method::POST])
                 ->name('itemlookup/edit')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([ItemLookupController::class, 'edit']),
-        new Route(
-            pattern: '/itemlookup/delete/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/itemlookup/delete/{id}', [Method::GET, Method::POST])
                 ->name('itemlookup/delete')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([ItemLookupController::class, 'delete']),
-        new Route(
-            pattern: '/itemlookup/view/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/itemlookup/view/{id}', [Method::GET, Method::POST])
                 ->name('itemlookup/view')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([ItemLookupController::class, 'view']),

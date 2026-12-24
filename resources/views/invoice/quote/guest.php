@@ -78,7 +78,8 @@ $statusTab = static fn (string $label, int $statusValue): string => Html::a(
     $urlGenerator->generate($quoteGuest, ['page' => 1, 'status' => $statusValue]),
     array_filter([
         // LooseEqualityComparison
-        'class' => 'btn ' . ((int) $status === $statusValue ? 'btn-primary' : 'btn-secondary'),
+        'class' => 'btn '
+            . ((int) $status === $statusValue ? 'btn-primary' : 'btn-secondary'),
         // LooseEqualityComparison
         'aria-current' => (int) $status === $statusValue ? 'page' : null,
     ]),

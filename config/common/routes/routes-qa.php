@@ -15,31 +15,19 @@ return [
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([QaController::class, 'index'])
                 ->name('qa/index'),
-        new Route(
-            pattern: '/qa/add',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/qa/add', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([QaController::class, 'add'])
                 ->name('qa/add'),
-        new Route(
-            pattern: '/qa/edit/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/qa/edit/{id}', [Method::GET, Method::POST])
                 ->name('qa/edit')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([QaController::class, 'edit']),
-        new Route(
-            pattern: '/qa/delete/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/qa/delete/{id}', [Method::GET, Method::POST])
                 ->name('qa/delete')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([QaController::class, 'delete']),
-        new Route(
-            pattern: '/qa/view/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/qa/view/{id}', [Method::GET, Method::POST])
                 ->name('qa/view')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([QaController::class, 'view']),

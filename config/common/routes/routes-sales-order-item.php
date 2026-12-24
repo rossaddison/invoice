@@ -10,10 +10,7 @@ use Yiisoft\Router\Route;
 
 return [
     RoutePermission::invoiceGroup(
-        new Route(
-            pattern: '/salesorderitem/edit/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/salesorderitem/edit/{id}', [Method::GET, Method::POST])
                 ->name('salesorderitem/edit')
                 ->middleware(RoutePermission::check(Permissions::VIEW_INV))
                 ->action([SalesOrderItemController::class, 'edit']),

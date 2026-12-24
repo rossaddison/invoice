@@ -243,7 +243,8 @@ final class SalesOrderController extends BaseController
                     ->withSalesOrderToolbar($this->salesOrderToolbar->render())
                     ->withOptionsDataClientsDropdownFilter($optionsDataClientsDropdownFilter)
                     // LooseEqualityComparison
-                    ->withStickyHeader($this->sR->getSetting('grid_sticky_header') === '1')
+                    ->withStickyHeader($this->sR
+                        ->getSetting('grid_sticky_header') === '1')
                     ->render()
             );
         }
@@ -916,7 +917,8 @@ final class SalesOrderController extends BaseController
             $salesorder->reqClientId()
         ) === 1;
         // LooseEqualityComparison
-        if (!($user_inv && $user_client && $user_inv->getActive() && $user_inv->getType() === 1)) {
+        if (!($user_inv && $user_client && $user_inv->getActive()
+            && $user_inv->getType() === 1)) {
             return null;
         }
         $deps->soR->save($salesorder);

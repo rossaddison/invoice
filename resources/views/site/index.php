@@ -45,7 +45,9 @@ $divHeight = (string) 250;
                     ->href('/go/github')
                     ->addAttributes(['class' => 'btn btn-primary', 'target' => '_blank', 'rel' => 'noopener nofollow'])
                     ->render(); ?>
-                <?php if ($s->getSetting('no_front_gateway_status_page') === '0') { ?>
+                <?php if (
+    $s->getSetting('no_front_gateway_status_page') === '0'
+) { ?>
                     <?= new A()
                         ->content($translator->translate('home.payment.gateway.coverage'))
                         ->href('/gateway-status')

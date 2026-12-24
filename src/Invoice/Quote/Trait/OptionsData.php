@@ -58,7 +58,8 @@ trait OptionsData
          */
         foreach ($quotes as $quote) {
             $quoteNumber = $quote->getNumber();
-            if (($quoteNumber ?? '') !== '' && !in_array($quoteNumber, $optionsDataQuoteNumbers, true)) {
+            if (($quoteNumber ?? '') !== ''
+                && !in_array($quoteNumber, $optionsDataQuoteNumbers, true)) {
                 $optionsDataQuoteNumbers[$quoteNumber] = $quoteNumber;
             }
         }

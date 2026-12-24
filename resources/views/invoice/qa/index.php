@@ -59,7 +59,8 @@ echo new Div();
             'active',
             header: $translator->translate('active'),
             // LooseEqualityComparison
-            content: static fn (Qa $model) => Html::encode($model->getActive() === 1 ?
+            content: static fn (Qa $model) => Html::encode($model
+                ->getActive() === 1 ?
                         ($translator->translate('active')
                             . ' '
                             . '✔️') : 

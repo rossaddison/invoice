@@ -379,7 +379,8 @@ $displaySubmenu = '<span class="dropdown-item dropdown-submenu-toggle" tabindex=
     . '<input type="checkbox" class="form-check-input" role="switch"'
     . ' id="grid-sticky-header-toggle"'
     // LooseEqualityComparison
-    . ' aria-checked="' . ($s->getSetting('grid_sticky_header') === '1' ? 'true' : 'false') . '"'
+    . ' aria-checked="'
+        . ($s->getSetting('grid_sticky_header') === '1' ? 'true' : 'false') . '"'
     . ' hx-get="' . Html::encode($urlGenerator->generate('setting/gridStickyHeader', ['origin' => 'inv'])) . '"'
     . ' hx-swap="none"'
     // LooseEqualityComparison
@@ -416,13 +417,16 @@ $displaySubmenu = '<span class="dropdown-item dropdown-submenu-toggle" tabindex=
     . '</a></li>'
     . '<li><a class="dropdown-item'
     // LooseEqualityComparison
-    . (($s->getSetting('install_test_data') === '1' && $s->getSetting('use_test_data') === '1') ? ' active' : '')
+    . (($s->getSetting('install_test_data') === '1'
+        && $s->getSetting('use_test_data') === '1') ? ' active' : '')
     // LooseEqualityComparison
-    . '" ' . (($s->getSetting('install_test_data') === '1' && $s->getSetting('use_test_data') === '1') ? 'aria-current="true" ' : '')
+    . '" ' . (($s->getSetting('install_test_data') === '1'
+        && $s->getSetting('use_test_data') === '1') ? 'aria-current="true" ' : '')
     . 'href="'
     . Html::encode(
         // LooseEqualityComparison
-        ($s->getSetting('install_test_data') === '1' && $s->getSetting('use_test_data') === '1')
+        ($s->getSetting('install_test_data') === '1'
+            && $s->getSetting('use_test_data') === '1')
             ? $urlGenerator->generate('invoice/index')
             : $urlGenerator->generate('setting/tabIndex')
     ) . '"'
@@ -430,7 +434,8 @@ $displaySubmenu = '<span class="dropdown-item dropdown-submenu-toggle" tabindex=
     . ' font-family: ' . Html::encode($bootstrap5LayoutInvoiceNavbarFont) . ';">'
     . Html::encode($t->translate(
         // LooseEqualityComparison
-        ($s->getSetting('install_test_data') === '1' && $s->getSetting('use_test_data') === '1')
+        ($s->getSetting('install_test_data') === '1'
+            && $s->getSetting('use_test_data') === '1')
             ? 'install.test.data' : 'install.test.data.goto.tab.index'
     ))
     . '</a></li>'

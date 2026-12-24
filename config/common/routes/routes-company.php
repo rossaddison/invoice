@@ -15,31 +15,19 @@ return [
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([CompanyController::class, 'index'])
                 ->name('company/index'),
-        new Route(
-            pattern: '/company/add',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/company/add', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([CompanyController::class, 'add'])
                 ->name('company/add'),
-        new Route(
-            pattern: '/company/edit/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/company/edit/{id}', [Method::GET, Method::POST])
                 ->name('company/edit')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([CompanyController::class, 'edit']),
-        new Route(
-            pattern: '/company/delete/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/company/delete/{id}', [Method::GET, Method::POST])
                 ->name('company/delete')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([CompanyController::class, 'delete']),
-        new Route(
-            pattern: '/company/view/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/company/view/{id}', [Method::GET, Method::POST])
                 ->name('company/view')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([CompanyController::class, 'view']),

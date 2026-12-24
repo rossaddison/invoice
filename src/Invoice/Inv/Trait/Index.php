@@ -172,7 +172,10 @@ trait Index
      * @param positive-int $pageSize
      * @param string $language the route's `_language` argument: every route is under it, and a URL made without it
      * fails ("expects at least argument values for [_language]")
-     * @return array{0: OffsetPaginator<array-key, array|object>, 1: PullPointMapDownload|null}
+     * @return array{
+     *     0: OffsetPaginator<array-key, array|object>,
+     *     1: PullPointMapDownload|null
+     * }
      */
     private function indexCards(
         iterable $invs,

@@ -43,7 +43,7 @@ echo $credit_date; ?>">
                     <div class="mb-3">
                         <label for="inv_password"><?= $translator->translate('password'); ?></label>
                         <input type="text" name="inv_password" id="inv_password" class="form-control form-control-lg"
-                               value="<?= $s->getSetting('invoice_pre_password') === '' ? '' : $s->getSetting('invoice_pre_password'); ?>"
+                               value="<?= $s->getSetting('invoice_pre_password'); ?>"
                                style="margin: 0 auto;" autocomplete="off">
                     </div>
 

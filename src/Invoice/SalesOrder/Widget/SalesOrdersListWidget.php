@@ -426,7 +426,11 @@ final class SalesOrdersListWidget extends Widget
     // Columns
     // -------------------------------------------------------------------------
 
-    /** @return list<DataColumn<*>|\Yiisoft\Yii\DataView\GridView\Column\CheckboxColumn> */
+    /**
+     * @return list<
+     *     DataColumn<*>|\Yiisoft\Yii\DataView\GridView\Column\CheckboxColumn
+     * >
+     */
     private function buildColumns(): array
     {
         \assert($this->soR !== null && $this->soaR !== null && $this->sR !== null);

@@ -118,14 +118,16 @@ echo H::openTag('html', ['lang' => $translator->translate('cldr')]); //0
         echo H::closeTag('a');
        endif;
        // LooseEqualityComparison
-       if (!$maskPersonalData && $s->getSetting('enable_online_payments') === '1' && $inv_amount->getBalance() > 0) :
+       if (!$maskPersonalData && $s->getSetting('enable_online_payments') === '1'
+           && $inv_amount->getBalance() > 0) :
         echo H::openTag('a', ['href' => $urlGenerator->generate('paymentinformation/inform', ['url_key' => $inv_url_key, 'gateway' => $client_chosen_gateway]), 'class' => 'btn btn-success']); //7
          echo H::tag('i', '', ['class' => 'bi bi-credit-card']);
          echo $translator->translate('pay.now') . ' ' . str_replace('_', ' ', $client_chosen_gateway);
         echo H::closeTag('a'); //7
        endif;
        // LooseEqualityComparison
-       if ($s->getSetting('enable_online_payments') === '1' && (float) $inv_amount->getBalance() === 0.0) :
+       if ($s->getSetting('enable_online_payments') === '1'
+           && (float) $inv_amount->getBalance() === 0.0) :
         echo H::tag('a', $translator->translate('paid'), ['href' => '', 'class' => 'btn btn-success']);
        endif;
       echo H::closeTag('div'); //6
@@ -281,12 +283,14 @@ echo H::openTag('html', ['lang' => $translator->translate('cldr')]); //0
             */
            foreach ($invItemAllowanceCharges as $invItemAllowanceCharge) {
             // LooseEqualityComparison
-            $isCharge = ($invItemAllowanceCharge->getAllowanceCharge()?->getIdentifier() === true ? true : false);
+            $isCharge = ($invItemAllowanceCharge
+                ->getAllowanceCharge()?->getIdentifier() === true ? true : false);
             echo H::openTag('tr'); //10
              echo H::openTag('td', ['colspan' => '5']); //11
               echo H::openTag('b'); //12
                // LooseEqualityComparison
-               echo $invItemAllowanceCharge->getAllowanceCharge()?->getIdentifier() === true
+               echo $invItemAllowanceCharge
+                   ->getAllowanceCharge()?->getIdentifier() === true
                 ? $translator->translate('allowance.or.charge.charge')
                 : '(' . $translator->translate('allowance.or.charge.allowance') . ')';
               echo H::closeTag('b'); //12

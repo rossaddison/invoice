@@ -16,8 +16,8 @@ return [
         // using Setting google_translate_locale under Settings...
         // View...Google Translate
         new Route(
-            pattern: '/generator/googleTranslateLang/{type}',
-            methods: [Method::GET, Method::POST],
+            '/generator/googleTranslateLang/{type}',
+            [Method::GET, Method::POST],
         )
             ->name('generator/googleTranslateLang')
             ->middleware(RoutePermission::check(Permissions::EDIT_INV))
@@ -25,10 +25,7 @@ return [
 
         // Translate info documentation files like invoice.php
         // from resources/views/invoice/info/en/invoice.php to target language folder
-        new Route(
-            pattern: '/generator/googleTranslateInfo',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/generator/googleTranslateInfo', [Method::GET, Method::POST])
             ->name('generator/googleTranslateInfo')
             ->middleware(RoutePermission::check(Permissions::EDIT_INV))
             ->action([GeneratorGoogleTranslateController::class, 'googleTranslateInfo']),
@@ -41,8 +38,8 @@ return [
         // time. Ignores the google_translate_locale Setting entirely -- every
         // locale directory's own name is used as the Google target language.
         new Route(
-            pattern: '/generator/googleTranslateAllLocalesDiff',
-            methods: [Method::GET, Method::POST],
+            '/generator/googleTranslateAllLocalesDiff',
+            [Method::GET, Method::POST],
         )
             ->name('generator/googleTranslateAllLocalesDiff')
             ->middleware(RoutePermission::check(Permissions::EDIT_INV))

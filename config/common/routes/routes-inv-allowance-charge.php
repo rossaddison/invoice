@@ -19,33 +19,21 @@ return [
             ->name('invallowancecharge/index'),
 
         // Add
-        new Route(
-            pattern: '/invallowancecharge/add/{inv_id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/invallowancecharge/add/{inv_id}', [Method::GET, Method::POST])
             ->middleware(RoutePermission::check(Permissions::EDIT_INV))
             ->action([InvAllowanceChargeController::class, 'add'])
             ->name('invallowancecharge/add'),
 
         // Edit
-        new Route(
-            pattern: '/invallowancecharge/edit/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/invallowancecharge/edit/{id}', [Method::GET, Method::POST])
             ->name('invallowancecharge/edit')
             ->middleware(RoutePermission::check(Permissions::EDIT_INV))
             ->action([InvAllowanceChargeController::class, 'edit']),
-        new Route(
-            pattern: '/invallowancecharge/delete/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/invallowancecharge/delete/{id}', [Method::GET, Method::POST])
                 ->name('invallowancecharge/delete')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([InvAllowanceChargeController::class, 'delete']),
-        new Route(
-            pattern: '/invallowancecharge/view/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/invallowancecharge/view/{id}', [Method::GET, Method::POST])
                 ->name('invallowancecharge/view')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([InvAllowanceChargeController::class, 'view']),

@@ -15,31 +15,19 @@ return [
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([GeneratorRelationController::class, 'index'])
                 ->name('generatorrelation/index'),
-        new Route(
-            pattern: '/generatorrelation/add',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/generatorrelation/add', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([GeneratorRelationController::class, 'add'])
                 ->name('generatorrelation/add'),
-        new Route(
-            pattern: '/generatorrelation/edit/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/generatorrelation/edit/{id}', [Method::GET, Method::POST])
                 ->name('generatorrelation/edit')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([GeneratorRelationController::class, 'edit']),
-        new Route(
-            pattern: '/generatorrelation/delete/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/generatorrelation/delete/{id}', [Method::GET, Method::POST])
                 ->name('generatorrelation/delete')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([GeneratorRelationController::class, 'delete']),
-        new Route(
-            pattern: '/generatorrelation/view/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/generatorrelation/view/{id}', [Method::GET, Method::POST])
                 ->name('generatorrelation/view')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([GeneratorRelationController::class, 'view']),

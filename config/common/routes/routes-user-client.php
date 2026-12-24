@@ -10,17 +10,11 @@ use Yiisoft\Router\Route;
 
 return [
     RoutePermission::invoiceGroup(
-        new Route(
-            pattern: '/userclient/new/{user_id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/userclient/new/{user_id}', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([UserClientController::class, 'new'])
                 ->name('userclient/new'),
-        new Route(
-            pattern: '/userclient/delete/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/userclient/delete/{id}', [Method::GET, Method::POST])
                 ->name('userclient/delete')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([UserClientController::class, 'delete']),

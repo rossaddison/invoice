@@ -15,45 +15,27 @@ return [
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([CustomValueController::class, 'index'])
                 ->name('customvalue/index'),
-        new Route(
-            pattern: '/customvalue/field/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/customvalue/field/{id}', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([CustomValueController::class, 'field'])
                 ->name('customvalue/field'),
-        new Route(
-            pattern: '/customvalue/new/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/customvalue/new/{id}', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([CustomValueController::class, 'new'])
                 ->name('customvalue/new'),
-        new Route(
-            pattern: '/customvalue/add',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/customvalue/add', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([CustomValueController::class, 'add'])
                 ->name('customvalue/add'),
-        new Route(
-            pattern: '/customvalue/edit/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/customvalue/edit/{id}', [Method::GET, Method::POST])
                 ->name('customvalue/edit')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([CustomValueController::class, 'edit']),
-        new Route(
-            pattern: '/customvalue/delete/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/customvalue/delete/{id}', [Method::GET, Method::POST])
                 ->name('customvalue/delete')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([CustomValueController::class, 'delete']),
-        new Route(
-            pattern: '/customvalue/view/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/customvalue/view/{id}', [Method::GET, Method::POST])
                 ->name('customvalue/view')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([CustomValueController::class, 'view']),

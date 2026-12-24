@@ -15,31 +15,19 @@ return [
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([WorkerController::class, 'index'])
                 ->name('worker/index'),
-        new Route(
-            pattern: '/worker/add',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/worker/add', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([WorkerController::class, 'add'])
                 ->name('worker/add'),
-        new Route(
-            pattern: '/worker/edit/{worker_id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/worker/edit/{worker_id}', [Method::GET, Method::POST])
                 ->name('worker/edit')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([WorkerController::class, 'edit']),
-        new Route(
-            pattern: '/worker/delete/{worker_id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/worker/delete/{worker_id}', [Method::GET, Method::POST])
                 ->name('worker/delete')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([WorkerController::class, 'delete']),
-        new Route(
-            pattern: '/worker/view/{worker_id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/worker/view/{worker_id}', [Method::GET, Method::POST])
                 ->name('worker/view')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([WorkerController::class, 'view']),

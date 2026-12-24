@@ -74,7 +74,8 @@ final class GeneratorGoogleTranslateController extends BaseController
             $targetPath = $aliases->get('@google_translate_json_file_folder');
             $path_and_filename = $targetPath . DIRECTORY_SEPARATOR . $this->sR->getSetting('google_translate_json_filename');
             // LooseEqualityComparison
-            if (strlen($this->sR->getSetting('google_translate_json_filename')) === 0 || !$this->ensureJsonExtension($path_and_filename)) {
+            if (strlen($this->sR->getSetting('google_translate_json_filename')) === 0
+                || !$this->ensureJsonExtension($path_and_filename)) {
                 throw new GoogleTranslateJsonFileNotFoundException();
             }
             $data = file_get_contents(FileHelper::normalizePath($path_and_filename));
@@ -112,7 +113,8 @@ final class GeneratorGoogleTranslateController extends BaseController
         $targetPath = $aliases->get('@google_translate_json_file_folder');
         $path_and_filename = $targetPath . DIRECTORY_SEPARATOR . $this->sR->getSetting('google_translate_json_filename');
         // LooseEqualityComparison
-        if (strlen($this->sR->getSetting('google_translate_json_filename')) === 0 || !$this->ensureJsonExtension($path_and_filename)) {
+        if (strlen($this->sR->getSetting('google_translate_json_filename')) === 0
+            || !$this->ensureJsonExtension($path_and_filename)) {
             throw new GoogleTranslateJsonFileNotFoundException();
         }
         $data = file_get_contents(FileHelper::normalizePath($path_and_filename));
@@ -347,7 +349,8 @@ final class GeneratorGoogleTranslateController extends BaseController
         $targetPath = $aliases->get('@google_translate_json_file_folder');
         $path_and_filename = $targetPath . DIRECTORY_SEPARATOR . $this->sR->getSetting('google_translate_json_filename');
         // LooseEqualityComparison
-        if (strlen($this->sR->getSetting('google_translate_json_filename')) === 0 || !$this->ensureJsonExtension($path_and_filename)) {
+        if (strlen($this->sR->getSetting('google_translate_json_filename')) === 0
+            || !$this->ensureJsonExtension($path_and_filename)) {
             throw new GoogleTranslateJsonFileNotFoundException();
         }
         $data = file_get_contents(FileHelper::normalizePath($path_and_filename));

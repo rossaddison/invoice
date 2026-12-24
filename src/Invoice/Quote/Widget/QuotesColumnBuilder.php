@@ -101,7 +101,8 @@ final class QuotesColumnBuilder
                         'name'           => 'checkbox[]',
                         'data-bs-toggle' => 'tooltip',
                         // LooseEqualityComparison
-                        'title'          => ($quote->getQuoteAmount()?->getTotal() ?? 0) === 0
+                        'title'          => ($quote
+                            ->getQuoteAmount()?->getTotal() ?? 0) === 0
                             ? $translator->translate(
                                 'index.checkbox.add.some.items.to.enable'
                             )
@@ -146,7 +147,8 @@ final class QuotesColumnBuilder
                 new ActionButton(
                     content: static fn (Quote $model): string =>
                         // LooseEqualityComparison
-                        ($model->getSoId() === 0 && $model->getInvId() === 0) ? '❌' : '🚫',
+                        ($model->getSoId() === 0 && $model->getInvId() === 0) ? '❌'
+                            : '🚫',
                     url: static function (Quote $model) use ($urlGenerator): string {
                         // LooseEqualityComparison
                         return $model->getSoId() === 0 && $model->getInvId() === 0

@@ -17,33 +17,21 @@ return [
                 ->name('categorysecondary/index'),
 
         // Add
-        new Route(
-            pattern: '/categorysecondary/add',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/categorysecondary/add', [Method::GET, Method::POST])
             ->middleware(RoutePermission::check(Permissions::EDIT_INV))
             ->action([CategorySecondaryController::class, 'add'])
             ->name('categorysecondary/add'),
 
         // Edit
-        new Route(
-            pattern: '/categorysecondary/edit/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/categorysecondary/edit/{id}', [Method::GET, Method::POST])
             ->middleware(RoutePermission::check(Permissions::EDIT_INV))
             ->action([CategorySecondaryController::class, 'edit'])
             ->name('categorysecondary/edit'),
-        new Route(
-            pattern: '/categorysecondary/delete/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/categorysecondary/delete/{id}', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([CategorySecondaryController::class, 'delete'])
                 ->name('categorysecondary/delete'),
-        new Route(
-            pattern: '/categorysecondary/view/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/categorysecondary/view/{id}', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([CategorySecondaryController::class, 'view'])
                 ->name('categorysecondary/view'),

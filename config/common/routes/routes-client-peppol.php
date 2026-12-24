@@ -17,33 +17,21 @@ return [
                 ->name('clientpeppol/index'),
 
         // Add
-        new Route(
-            pattern: '/clientpeppol/add/{client_id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/clientpeppol/add/{client_id}', [Method::GET, Method::POST])
             ->middleware(RoutePermission::check(Permissions::EDIT_CLIENT_PEPPOL))
             ->action([ClientPeppolController::class, 'add'])
             ->name('clientpeppol/add'),
 
         // Edit
-        new Route(
-            pattern: '/clientpeppol/edit/{client_id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/clientpeppol/edit/{client_id}', [Method::GET, Method::POST])
             ->name('clientpeppol/edit')
             ->middleware(RoutePermission::check(Permissions::EDIT_CLIENT_PEPPOL))
             ->action([ClientPeppolController::class, 'edit']),
-        new Route(
-            pattern: '/clientpeppol/delete/{client_id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/clientpeppol/delete/{client_id}', [Method::GET, Method::POST])
                 ->name('clientpeppol/delete')
                 ->middleware(RoutePermission::check(Permissions::EDIT_CLIENT_PEPPOL))
                 ->action([ClientPeppolController::class, 'delete']),
-        new Route(
-            pattern: '/clientpeppol/view/{client_id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/clientpeppol/view/{client_id}', [Method::GET, Method::POST])
                 ->name('clientpeppol/view')
                 ->middleware(RoutePermission::check(Permissions::EDIT_CLIENT_PEPPOL))
                 ->action([ClientPeppolController::class, 'view']),

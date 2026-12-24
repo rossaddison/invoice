@@ -151,7 +151,8 @@ final class SignupController
                     $signupForm->getConsentTelegramOutstanding(),
                 );
                 // LooseEqualityComparison
-                $role = $uR->repoCount() === 1 ? AppConstants::ROLE_ADMIN : AppConstants::ROLE_OBSERVER;
+                $role = $uR->repoCount() === 1 ? AppConstants::ROLE_ADMIN
+                    : AppConstants::ROLE_OBSERVER;
                 if (!$this->assignRoleAndVerify($userId, $role)) {
                     $redirect = $this->webService->getRedirectResponse('site/signupfailed');
                 } else {

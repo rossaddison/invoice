@@ -607,7 +607,8 @@ final class UserInvController extends BaseController
      *
      * @return \Yiisoft\Data\Cycle\Reader\EntityReader|\Yiisoft\Data\Reader\SortableDataInterface
      *
-     * @psalm-return \Yiisoft\Data\Reader\SortableDataInterface|\Yiisoft\Data\Cycle\Reader\EntityReader<array-key, array|object>
+     * @psalm-return \Yiisoft\Data\Reader\SortableDataInterface|
+     *     \Yiisoft\Data\Cycle\Reader\EntityReader<array-key, array|object>
      */
     private function userinvsActiveWithSort(uiR $uiR, int $active, Sort $sort): \Yiisoft\Data\Reader\SortableDataInterface|\Yiisoft\Data\Cycle\Reader\EntityReader
     {
@@ -689,7 +690,8 @@ final class UserInvController extends BaseController
         $client->setClientEmail($email);
         $client->setClientLanguage($language);
         // LooseEqualityComparison
-        $client->setClientAge($this->sR->getSetting('signup_default_age_minimum_eighteen') === '1' ? 18 : 0);
+        $client->setClientAge($this->sR
+            ->getSetting('signup_default_age_minimum_eighteen') === '1' ? 18 : 0);
         $d->cR->save($client);
         $this->flashMessage('info', $this->translator->translate('assign.client.on.signup.done'));
         $userClient = new UserClient();

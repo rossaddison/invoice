@@ -20,46 +20,28 @@ return [
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([ProductController::class, 'search'])
                 ->name('product/search'),
-        new Route(
-            pattern: '/product/test',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/product/test', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->middleware(JsonDataResponseMiddleware::class)
                 ->action([ProductController::class, 'test'])
                 ->name('product/test'),
-        new Route(
-            pattern: '/product/add',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/product/add', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([ProductController::class, 'add'])
                 ->name('product/add'),
-        new Route(
-            pattern: '/product/lookup',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/product/lookup', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([ProductController::class, 'lookup'])
                 ->name('product/lookup'),
-        new Route(
-            pattern: '/product/edit/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/product/edit/{id}', [Method::GET, Method::POST])
                 ->name('product/edit')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([ProductController::class, 'edit']),
-        new Route(
-            pattern: '/product/delete/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/product/delete/{id}', [Method::GET, Method::POST])
                 ->name('product/delete')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([ProductController::class, 'delete']),
-        new Route(
-            pattern: '/product/view/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/product/view/{id}', [Method::GET, Method::POST])
                 ->name('product/view')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([ProductController::class, 'view']),

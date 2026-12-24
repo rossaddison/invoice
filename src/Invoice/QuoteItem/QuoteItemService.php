@@ -327,7 +327,8 @@ final readonly class QuoteItemService
             $currentTaxRate = $model->getTaxRate();
             $model->setTaxRate(
                 // LooseEqualityComparison
-                $currentTaxRate?->reqId() === (int) $array['tax_rate_id'] ? $currentTaxRate : null
+                $currentTaxRate?->reqId() === (int) $array['tax_rate_id']
+                    ? $currentTaxRate : null
             );
         }
         $tax_rate_id = isset($array['tax_rate_id']) ? (int) $array['tax_rate_id'] : '';
@@ -336,14 +337,16 @@ final readonly class QuoteItemService
             $currentProduct = $model->getProduct();
             $model->setProduct(
                 // LooseEqualityComparison
-                $currentProduct?->reqId() === (int) $array['product_id'] ? $currentProduct : null
+                $currentProduct?->reqId() === (int) $array['product_id']
+                    ? $currentProduct : null
             );
         }
         $product_id = isset($array['product_id']) ? (int) $array['product_id'] : '';
         $model->setProductId((int) $product_id);
         $model->setQuote(
             // LooseEqualityComparison
-            $model->getQuote()?->reqId() === (int) $quote_id ? $model->getQuote() : null
+            $model->getQuote()?->reqId() === (int) $quote_id ? $model->getQuote()
+                : null
         );
         $model->setQuoteId((int) $quote_id);
         $product = $pr->repoProductquery((int) $product_id);
@@ -388,7 +391,8 @@ final readonly class QuoteItemService
             $currentTaxRate = $model->getTaxRate();
             $model->setTaxRate(
                 // LooseEqualityComparison
-                $currentTaxRate?->reqId() === (int) $array['tax_rate_id'] ? $currentTaxRate : null
+                $currentTaxRate?->reqId() === (int) $array['tax_rate_id']
+                    ? $currentTaxRate : null
             );
         }
         $tax_rate_id = isset($array['tax_rate_id']) ? (int) $array['tax_rate_id'] : '';
@@ -398,7 +402,8 @@ final readonly class QuoteItemService
             $currentTask = $model->getTask();
             $model->setTask(
                 // LooseEqualityComparison
-                $currentTask?->reqId() === (int) $array['task_id'] ? $currentTask : null
+                $currentTask?->reqId() === (int) $array['task_id'] ? $currentTask
+                    : null
             );
         }
         $task_id = isset($array['task_id']) ? (int) $array['task_id'] : '';

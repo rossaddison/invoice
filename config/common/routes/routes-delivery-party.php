@@ -17,33 +17,21 @@ return [
                 ->name('deliveryparty/index'),
 
         // Add
-        new Route(
-            pattern: '/deliveryparty/add',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/deliveryparty/add', [Method::GET, Method::POST])
             ->middleware(RoutePermission::check(Permissions::EDIT_INV))
             ->action([DeliveryPartyController::class, 'add'])
             ->name('deliveryparty/add'),
 
         // Edit
-        new Route(
-            pattern: '/deliveryparty/edit/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/deliveryparty/edit/{id}', [Method::GET, Method::POST])
             ->name('deliveryparty/edit')
             ->middleware(RoutePermission::check(Permissions::EDIT_INV))
             ->action([DeliveryPartyController::class, 'edit']),
-        new Route(
-            pattern: '/deliveryparty/delete/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/deliveryparty/delete/{id}', [Method::GET, Method::POST])
                 ->name('deliveryparty/delete')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([DeliveryPartyController::class, 'delete']),
-        new Route(
-            pattern: '/deliveryparty/view/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/deliveryparty/view/{id}', [Method::GET, Method::POST])
                 ->name('deliveryparty/view')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([DeliveryPartyController::class, 'view']),

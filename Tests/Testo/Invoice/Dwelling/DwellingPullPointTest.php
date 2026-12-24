@@ -70,8 +70,10 @@ final class DwellingPullPointTest
 
     public function thePostcodeCellCarriesAPullPointBadgeOnlyForAPullPoint(): void
     {
-        $plain = new Dwelling(family_id: 1, house_number_numeric: 12, postcode: 'ZZ11AA');
-        $pull = new Dwelling(family_id: 1, house_number_numeric: 14, postcode: 'ZZ11AA');
+        $plain = new Dwelling(family_id: 1, house_number_numeric: 12,
+            postcode: 'ZZ11AA');
+        $pull = new Dwelling(family_id: 1, house_number_numeric: 14,
+            postcode: 'ZZ11AA');
         $pull->setPullPoint(true);
 
         /** @var DwellingRepository&m\MockInterface $dwR */
@@ -83,7 +85,8 @@ final class DwellingPullPointTest
         $badged = DwellingPostcodeLink::html(2, $dwR, '', 'Pull point');
         Assert::true(str_contains($badged, DwellingPostcodeLink::PULL_POINT_ICON));
         Assert::true(str_contains($badged, 'title="Pull point"'));
-        Assert::true(str_contains($badged, 'https://www.google.com/maps/dir/?api=1&amp;destination=ZZ11AA'));
+        Assert::true(str_contains($badged,
+            'https://www.google.com/maps/dir/?api=1&amp;destination=ZZ11AA'));
     }
 
     public function theRunSheetRowKeepsItThroughTheWorkerAndSideCopies(): void
@@ -110,10 +113,12 @@ final class DwellingPullPointTest
 
     public function theDelegatedButtonShowsOnlyOnAPullPointWithTheTimeOfTheLastTap(): void
     {
-        $pull = new Dwelling(family_id: 1, house_number_numeric: 14, postcode: 'ZZ11AA');
+        $pull = new Dwelling(family_id: 1, house_number_numeric: 14,
+            postcode: 'ZZ11AA');
         $pull->setPullPoint(true);
         $pull->markDelegated(new \DateTimeImmutable('today 10:30'));
-        $plain = new Dwelling(family_id: 1, house_number_numeric: 12, postcode: 'ZZ11AA');
+        $plain = new Dwelling(family_id: 1, house_number_numeric: 12,
+            postcode: 'ZZ11AA');
 
         /** @var DwellingRepository&m\MockInterface $dwR */
         $dwR = m::mock(DwellingRepository::class);
@@ -144,7 +149,8 @@ final class DwellingPullPointTest
 
     public function aStampFromAnEarlierDayShowsItsDateSoItIsNotTakenForToday(): void
     {
-        $pull = new Dwelling(family_id: 1, house_number_numeric: 14, postcode: 'ZZ11AA');
+        $pull = new Dwelling(family_id: 1, house_number_numeric: 14,
+            postcode: 'ZZ11AA');
         $pull->setPullPoint(true);
         $pull->markDelegated(new \DateTimeImmutable('2026-11-02 10:30:00'));
         /** @var DwellingRepository&m\MockInterface $dwR */

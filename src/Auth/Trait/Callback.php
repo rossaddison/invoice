@@ -184,7 +184,8 @@ trait Callback
         if ($code === null || $state === null) {
             // e.g. User presses cancel button: callbackFacebook?error=access_denied&error_code=200&error_description=Permissions+error&error_reason=user_denied&state=
             // LooseEqualityComparison
-            return (($errorCode === '200') && ($error === 'access_denied') && ($errorReason === 'user_denied'))
+            return (($errorCode === '200') && ($error === 'access_denied')
+                && ($errorReason === 'user_denied'))
                 ? $this->redirectToUserCancelledOauth2()
                 : $this->redirectToOauth2AuthError(
                     $d->translator->translate('oauth2.missing.authentication.code.'
@@ -291,7 +292,8 @@ trait Callback
                     $github->buildAuthUrl($request, [])
                 ),
                 // LooseEqualityComparison
-                $code === '401' => $this->redirectToOauth2CallbackResultUnAuthorised(),
+                $code === '401' => $this
+                    ->redirectToOauth2CallbackResultUnAuthorised(),
                 default => $this->redirectToOauth2AuthError(
                     $d->translator->translate('oauth2.missing.state.parameter'
                         . '.possible.csrf.attack')
@@ -382,7 +384,8 @@ trait Callback
                     $google->buildAuthUrl($request, [])
                 ),
                 // LooseEqualityComparison
-                $code === '401' => $this->redirectToOauth2CallbackResultUnAuthorised(),
+                $code === '401' => $this
+                    ->redirectToOauth2CallbackResultUnAuthorised(),
                 default => $this->redirectToOauth2AuthError(
                     $d->translator->translate(
                         'oauth2.missing.state.parameter.possible.csrf.attack'
@@ -451,7 +454,8 @@ trait Callback
                     $govUk->buildAuthUrl($request, [])
                 ),
                 // LooseEqualityComparison
-                $code === '401' => $this->redirectToOauth2CallbackResultUnAuthorised(),
+                $code === '401' => $this
+                    ->redirectToOauth2CallbackResultUnAuthorised(),
                 default => $this->redirectToOauth2AuthError(
                     $d->translator->translate(
                         'oauth2.missing.state.parameter.possible.csrf.attack'
@@ -519,7 +523,8 @@ trait Callback
                     $linkedIn->buildAuthUrl($request, [])
                 ),
                 // LooseEqualityComparison
-                $code === '401' => $this->redirectToOauth2CallbackResultUnAuthorised(),
+                $code === '401' => $this
+                    ->redirectToOauth2CallbackResultUnAuthorised(),
                 default => $this->redirectToOauth2AuthError(
                     $d->translator->translate(
                         'oauth2.missing.state.parameter.possible.csrf.attack'
@@ -593,7 +598,8 @@ trait Callback
          * @psalm-suppress DocblockTypeContradiction $sessionState
          */
         // LooseEqualityComparison
-        if (strlen($code) === 0 || $code === '401' || strlen($state) === 0 || strlen($sessionState) === 0) {
+        if (strlen($code) === 0 || $code === '401' || strlen($state) === 0
+            || strlen($sessionState) === 0) {
             return match(true) {
                 // LooseEqualityComparison
                 strlen($code) === 0 => $this->webService->getRedirectResponse(
@@ -603,7 +609,8 @@ trait Callback
                     )
                 ),
                 // LooseEqualityComparison
-                $code === '401' => $this->redirectToOauth2CallbackResultUnAuthorised(),
+                $code === '401' => $this
+                    ->redirectToOauth2CallbackResultUnAuthorised(),
                 default => $this->redirectToOauth2AuthError(
                     $d->translator->translate(
                         'oauth2.missing.state.parameter.possible.csrf.attack'
@@ -672,7 +679,8 @@ trait Callback
                     $openBanking->buildAuthUrl($request, [])
                 ),
                 // LooseEqualityComparison
-                $code === '401' => $this->redirectToOauth2CallbackResultUnAuthorised(),
+                $code === '401' => $this
+                    ->redirectToOauth2CallbackResultUnAuthorised(),
                 default => $this->redirectToOauth2AuthError(
                     $translator->translate(
                         'oauth2.missing.state.parameter.possible.csrf.attack'
@@ -1211,7 +1219,8 @@ trait Callback
             return $this->redirectToMain();
         }
         // LooseEqualityComparison
-        $role = $d->uR->repoCount() === 1 ? AppConstants::ROLE_ADMIN : AppConstants::ROLE_OBSERVER;
+        $role = $d->uR->repoCount() === 1 ? AppConstants::ROLE_ADMIN
+            : AppConstants::ROLE_OBSERVER;
         if (!$this->assignRoleAndVerify($userId, $role, $d->urlR, $d->uiR)) {
             return $this->redirectToMain();
         }

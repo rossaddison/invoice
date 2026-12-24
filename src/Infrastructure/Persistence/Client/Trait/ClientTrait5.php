@@ -18,7 +18,10 @@ use RequireId;
 trait ClientTrait5
 {
     /**
-     * @return ArrayCollection<array-key, \App\Infrastructure\Persistence\DeliveryLocation\DeliveryLocation>
+     * @return ArrayCollection<
+     *     array-key,
+     *     \App\Infrastructure\Persistence\DeliveryLocation\DeliveryLocation
+     * >
      */
     public function getDeliveryLocations(): ArrayCollection
     {
@@ -26,7 +29,10 @@ trait ClientTrait5
     }
 
     /**
-     * @return ArrayCollection<array-key, \App\Infrastructure\Persistence\Inv\Inv>
+     * @return ArrayCollection<
+     *     array-key,
+     *     \App\Infrastructure\Persistence\Inv\Inv
+     * >
      */
     public function getInvs(): ArrayCollection
     {

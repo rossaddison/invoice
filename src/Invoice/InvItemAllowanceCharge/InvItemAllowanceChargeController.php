@@ -280,7 +280,8 @@ final class InvItemAllowanceChargeController extends BaseController
             $qpIncAc = $quantity_price + $all_charges - $all_allowances;
             $current_tax_total = ($qpIncAc - $current_discount_item_total) * ($tax_percent ?? 0.00) / 100.00;
             // LooseEqualityComparison
-            $new_tax_total = $current_tax_total + ($this->sR->getSetting('enable_vat_registration') === '0' ? 0.00 : $all_vat);
+            $new_tax_total = $current_tax_total + ($this->sR
+                ->getSetting('enable_vat_registration') === '0' ? 0.00 : $all_vat);
             $inv_item_amount->setSubtotal($qpIncAc);
             $inv_item_amount->setDiscount($current_discount_item_total);
             $inv_item_amount->setTaxTotal($new_tax_total);

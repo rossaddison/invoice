@@ -20,8 +20,8 @@ return [
 
         // Add
         new Route(
-            pattern: '/postaladdress/add/{client_id}[/{origin}/{origin_id}/{action}]',
-            methods: [Method::GET, Method::POST],
+            '/postaladdress/add/{client_id}[/{origin}/{origin_id}/{action}]',
+            [Method::GET, Method::POST],
         )
             ->middleware(RoutePermission::check(Permissions::EDIT_INV))
             ->action([PostalAddressController::class, 'add'])
@@ -29,23 +29,17 @@ return [
 
         // Edit
         new Route(
-            pattern: '/postaladdress/edit/{id}[/{origin}/{origin_id}/{action}]',
-            methods: [Method::GET, Method::POST],
+            '/postaladdress/edit/{id}[/{origin}/{origin_id}/{action}]',
+            [Method::GET, Method::POST],
         )
             ->name('postaladdress/edit')
             ->middleware(RoutePermission::check(Permissions::EDIT_INV))
             ->action([PostalAddressController::class, 'edit']),
-        new Route(
-            pattern: '/postaladdress/delete/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/postaladdress/delete/{id}', [Method::GET, Method::POST])
                 ->name('postaladdress/delete')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([PostalAddressController::class, 'delete']),
-        new Route(
-            pattern: '/postaladdress/view/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/postaladdress/view/{id}', [Method::GET, Method::POST])
                 ->name('postaladdress/view')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([PostalAddressController::class, 'view']),

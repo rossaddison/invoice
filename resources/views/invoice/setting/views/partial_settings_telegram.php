@@ -57,9 +57,11 @@ $yesNo = static function (string $setting, string $labelKey) use ($s, $translato
     return '<div class="mb-3"><label class="form-label" for="' . $name . '">' . $t($labelKey) . '</label>'
         . H::openTag('select', ['name' => $name, 'id' => $name, 'class' => 'form-select'])
         // LooseEqualityComparison
-        . new Option()->value('0')->selected($value === '0')->content($translator->translate('no'))->render()
+        . new Option()->value('0')->selected($value === '0')
+            ->content($translator->translate('no'))->render()
         // LooseEqualityComparison
-        . new Option()->value('1')->selected($value === '1')->content($translator->translate('yes'))->render()
+        . new Option()->value('1')->selected($value === '1')
+            ->content($translator->translate('yes'))->render()
         . H::closeTag('select') . '</div>';
 };
 

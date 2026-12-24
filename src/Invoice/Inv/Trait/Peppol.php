@@ -523,7 +523,8 @@ trait Peppol
         PeppolValidator $pVal,
     ): Response {
         // LooseEqualityComparison
-        if ($this->sR->getSetting('peppol_xml_stream') === '1' && $xml !== false && strlen($xml) > 0) {
+        if ($this->sR->getSetting('peppol_xml_stream') === '1' && $xml !== false
+            && strlen($xml) > 0) {
             return $this->peppolStreamOutput($xml, $pVal);
         }
         // see https://cwe.mitre.org/data/definitions/79.html — output sanitised via Html::encode in peppolStreamOutput

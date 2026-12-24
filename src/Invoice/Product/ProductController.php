@@ -325,7 +325,8 @@ final class ProductController extends BaseController
                     ->withOptionsDataProductsDropdownFilter($optionsDataProductsDropdownFilter)
                     ->withOptionsDataFamiliesDropdownFilter($optionsDataFamiliesDropdownFilter)
                     // LooseEqualityComparison
-                    ->withStickyHeader($this->sR->getSetting('grid_sticky_header') === '1')
+                    ->withStickyHeader($this->sR
+                        ->getSetting('grid_sticky_header') === '1')
                     ->render()
             );
         }

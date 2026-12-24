@@ -276,7 +276,8 @@ final class QuotesToolbar
                 . $buttons->resetColumnWidths
                 . $buttons->toolbarReset
                 // LooseEqualityComparison
-                . ($clientCount === 0 ? $buttons->disabledAddBtn : $buttons->enabledAddBtn)
+                . ($clientCount === 0 ? $buttons->disabledAddBtn
+                    : $buttons->enabledAddBtn)
                 . Html::closeTag('div')
                 . $buttons->changeStatusDropdown
                 . $groupBySelect

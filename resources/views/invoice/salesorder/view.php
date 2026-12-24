@@ -137,7 +137,8 @@ echo H::openTag('div', ['class' => 'card']); //0
       echo H::closeTag('a'); //6
      echo H::closeTag('li'); //5
      // only show SO→Invoice button if status is 6 (invoice generate stage) and no invoice yet
-     if (!$so->hasLinkedInvoice() && !in_array($so->getStatusId(), [1,2,3,4,5], true)) {
+     if (!$so->hasLinkedInvoice()
+         && !in_array($so->getStatusId(), [1,2,3,4,5], true)) {
       if ($invEdit) {
        echo H::openTag('li'); //5
         echo H::openTag('a', [

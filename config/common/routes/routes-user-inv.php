@@ -21,29 +21,20 @@ use Yiisoft\Router\Route\Get;
 // -- an observer manages their own preferences, not the admin userinv/*
 // CRUD screens.
 $adminUserInvRoute = static fn(string $path, string $name, string $action): Route =>
-    new Route(
-        pattern: $path,
-        methods: [Method::GET, Method::POST],
-    )
+    new Route($path, [Method::GET, Method::POST])
         ->name($name)
         ->middleware(RoutePermission::check(Permissions::EDIT_INV))
         ->action([UserInvController::class, $action]);
 
 $guestUserInvRoute = static fn(string $path, string $name, string $action): Route =>
-    new Route(
-        pattern: $path,
-        methods: [Method::GET, Method::POST],
-    )
+    new Route($path, [Method::GET, Method::POST])
         ->name($name)
         ->middleware(RoutePermission::check(Permissions::EDIT_USER_INV))
         ->action([UserInvController::class, $action]);
 
 // The profile page's Telegram link and unlink: same permission, their own controller.
 $guestTelegramRoute = static fn(string $path, string $name, string $action): Route =>
-    new Route(
-        pattern: $path,
-        methods: [Method::GET, Method::POST],
-    )
+    new Route($path, [Method::GET, Method::POST])
         ->name($name)
         ->middleware(RoutePermission::check(Permissions::EDIT_USER_INV))
         ->action([UserInvTelegramController::class, $action]);
@@ -58,19 +49,13 @@ return [
             ->name('userinv/index'),
 
         // Add
-        new Route(
-            pattern: '/userinv/add',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/userinv/add', [Method::GET, Method::POST])
             ->middleware(RoutePermission::check(Permissions::EDIT_INV))
             ->action([UserInvController::class, 'add'])
             ->name('userinv/add'),
 
         // Edit
-        new Route(
-            pattern: '/userinv/edit/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/userinv/edit/{id}', [Method::GET, Method::POST])
             ->name('userinv/edit')
             ->middleware(RoutePermission::check(Permissions::EDIT_INV))
             ->action([UserInvController::class, 'edit']),
@@ -115,8 +100,8 @@ return [
     // Authentication middleware would otherwise reject every call before
     // the token is ever checked.
     new Route(
-        pattern: '/userinv/signup/{language}/{token}/{tokenType}',
-        methods: [Method::GET, Method::POST],
+        '/userinv/signup/{language}/{token}/{tokenType}',
+        [Method::GET, Method::POST],
     )
         // Throttled on GET too (the emailed link is a GET): 10 per 60 s per real IP, 120 across everyone.
         ->middleware(RateLimiter::globalAnyMethod(120))

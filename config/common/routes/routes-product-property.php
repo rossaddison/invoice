@@ -19,33 +19,21 @@ return [
             ->action([ProductPropertyController::class, 'index']),
 
         // Add
-        new Route(
-            pattern: '/productproperty/add/{product_id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/productproperty/add/{product_id}', [Method::GET, Method::POST])
             ->name('productproperty/add')
             ->middleware(RoutePermission::check(Permissions::EDIT_INV))
             ->action([ProductPropertyController::class, 'add']),
 
         // Edit
-        new Route(
-            pattern: '/productproperty/edit/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/productproperty/edit/{id}', [Method::GET, Method::POST])
             ->name('productproperty/edit')
             ->middleware(RoutePermission::check(Permissions::EDIT_INV))
             ->action([ProductPropertyController::class, 'edit']),
-        new Route(
-            pattern: '/productproperty/delete/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/productproperty/delete/{id}', [Method::GET, Method::POST])
                 ->name('productproperty/delete')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([ProductPropertyController::class, 'delete']),
-        new Route(
-            pattern: '/productproperty/view/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/productproperty/view/{id}', [Method::GET, Method::POST])
                 ->name('productproperty/view')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([ProductPropertyController::class, 'view']),

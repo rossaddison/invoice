@@ -11,31 +11,19 @@ use Yiisoft\Router\Route\Get;
 
 return [
     RoutePermission::invoiceGroup(
-        new Route(
-            pattern: '/payment/add',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/payment/add', [Method::GET, Method::POST])
                 ->name('payment/add')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([PaymentController::class, 'add']),
-        new Route(
-            pattern: '/payment/edit/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/payment/edit/{id}', [Method::GET, Method::POST])
                 ->name('payment/edit')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([PaymentController::class, 'edit']),
-        new Route(
-            pattern: '/payment/delete/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/payment/delete/{id}', [Method::GET, Method::POST])
                 ->name('payment/delete')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([PaymentController::class, 'delete']),
-        new Route(
-            pattern: '/payment/view/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/payment/view/{id}', [Method::GET, Method::POST])
                 ->name('payment/view')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([PaymentController::class, 'view']),

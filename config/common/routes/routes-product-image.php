@@ -15,31 +15,19 @@ return [
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([ProductImageController::class, 'index'])
                 ->name('productimage/index'),
-        new Route(
-            pattern: '/productimage/add/{product_id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/productimage/add/{product_id}', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([ProductImageController::class, 'add'])
                 ->name('productimage/add'),
-        new Route(
-            pattern: '/productimage/edit/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/productimage/edit/{id}', [Method::GET, Method::POST])
                 ->name('productimage/edit')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([ProductImageController::class, 'edit']),
-        new Route(
-            pattern: '/productimage/delete/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/productimage/delete/{id}', [Method::GET, Method::POST])
                 ->name('productimage/delete')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([ProductImageController::class, 'delete']),
-        new Route(
-            pattern: '/productimage/view/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/productimage/view/{id}', [Method::GET, Method::POST])
                 ->name('productimage/view')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([ProductImageController::class, 'view']),

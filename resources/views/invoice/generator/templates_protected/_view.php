@@ -123,7 +123,8 @@ foreach ($orm_schema->getColumns() as $column) {
          * Related logic: see private string $note =  '';
          */
         // LooseEqualityComparison
-        if (($column->getType() === 'string') && ($column->getAbstractType() !== 'date')) {
+        if (($column->getType() === 'string')
+            && ($column->getAbstractType() !== 'date')) {
             echo '    <?php ReadOnlyField::render(' . "\n";
             echo '        $translator->translate(\'' . $column->getName() . '\'),' . "\n";
             echo '        $form->get' . $toPascalCase($column->getName()) . '(),' . "\n";
@@ -131,7 +132,8 @@ foreach ($orm_schema->getColumns() as $column) {
         }
 
         // LooseEqualityComparison
-        if (($column->getType() === 'int') && ($column->getAbstractType() !== 'date') && ($column->getAbstractType() !== 'primary')) {
+        if (($column->getType() === 'int') && ($column->getAbstractType() !== 'date')
+            && ($column->getAbstractType() !== 'primary')) {
             echo '    <?php ReadOnlyField::render(' . "\n";
             echo '        $translator->translate(\'' . $column->getName() . '\'),' . "\n";
             echo '        $form->get' . $toPascalCase($column->getName()) . '() !== null ? (string) $form->get' . $toPascalCase($column->getName()) . '() : \'\',' . "\n";

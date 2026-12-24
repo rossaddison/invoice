@@ -15,31 +15,19 @@ return [
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([MerchantController::class, 'index'])
                 ->name('merchant/index'),
-        new Route(
-            pattern: '/merchant/add',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/merchant/add', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([MerchantController::class, 'add'])
                 ->name('merchant/add'),
-        new Route(
-            pattern: '/merchant/edit/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/merchant/edit/{id}', [Method::GET, Method::POST])
                 ->name('merchant/edit')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([MerchantController::class, 'edit']),
-        new Route(
-            pattern: '/merchant/delete/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/merchant/delete/{id}', [Method::GET, Method::POST])
                 ->name('merchant/delete')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([MerchantController::class, 'delete']),
-        new Route(
-            pattern: '/merchant/view/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/merchant/view/{id}', [Method::GET, Method::POST])
                 ->name('merchant/view')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([MerchantController::class, 'view']),

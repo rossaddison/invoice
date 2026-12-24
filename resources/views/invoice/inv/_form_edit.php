@@ -134,7 +134,8 @@ if ($vat) {
             ->hint($translator->translate('hint.this.field.is.not.required'));
                                 ?>
                                 <?= Html::closeTag('div'); ?>
-                                <?php if (null !== $form->delivery_location_id && $form->delivery_location_id !== 0) { ?>
+                                <?php if (null !== $form->delivery_location_id
+    && $form->delivery_location_id !== 0) { ?>
 
                                     <span class="btn btn-sm btn-outline-secondary mt-1">
                                     <a href="<?= $urlGenerator->generate(
@@ -209,7 +210,8 @@ if ($vat) {
                 ->hint($translator->translate('hint.this.field.is.not.required'));
                             ?>
                                 <?= Html::closeTag('div'); ?>
-                                <?php if (null !== $form->postal_address_id && $form->postal_address_id !== 0) { ?>
+                                <?php if (null !== $form->postal_address_id
+    && $form->postal_address_id !== 0) { ?>
                                     <span class="btn btn-sm btn-outline-secondary mt-1">
                                     <a href="<?= $urlGenerator->generate(
                                         'postaladdress/edit',

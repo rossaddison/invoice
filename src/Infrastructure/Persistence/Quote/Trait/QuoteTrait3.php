@@ -80,7 +80,10 @@ trait QuoteTrait3
     }
 
     /**
-     * @return ArrayCollection<array-key, \App\Infrastructure\Persistence\QuoteItem\QuoteItem>
+     * @return ArrayCollection<
+     *     array-key,
+     *     \App\Infrastructure\Persistence\QuoteItem\QuoteItem
+     * >
      */
     public function getItems(): ArrayCollection
     {

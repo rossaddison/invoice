@@ -53,7 +53,8 @@ final class PaymentInformationLogoRenderer
             [
                 'src'          => $src,
                 // LooseEqualityComparison
-                'tooltipTitle' => '1' === $this->sR->getSetting('debug_mode') ? $src : '',
+                'tooltipTitle' => '1' === $this->sR->getSetting('debug_mode') ? $src
+                    : '',
                 'logoWidth'    => $companyLogoWidth ?? 0,
                 'logoHeight'   => $companyLogoHeight ?? 0,
                 'logoMargin'   => $companyLogoMargin ?? 0,

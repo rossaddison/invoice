@@ -508,13 +508,15 @@ foreach ($quoteItems as $item) {
         foreach ($acqiR->repoQuoteItemquery($item->reqId()) as $quoteItemAllowanceCharge) {
             $isCharge =
                 // LooseEqualityComparison
-                ($quoteItemAllowanceCharge->getAllowanceCharge()?->getIdentifier() === true ?
+                ($quoteItemAllowanceCharge
+                    ->getAllowanceCharge()?->getIdentifier() === true ?
                     true : false);
             echo H::openTag('tr'); //4
              echo H::openTag('td', ['class' => 'td-amount']); //5
               echo H::openTag('b'); //6
               // LooseEqualityComparison
-              echo $quoteItemAllowanceCharge->getAllowanceCharge()?->getIdentifier() === true
+              echo $quoteItemAllowanceCharge
+                  ->getAllowanceCharge()?->getIdentifier() === true
                   ? $translator->translate('allowance.or.charge.charge')
                   : '(' . $translator->translate('allowance.or.charge.allowance')
                       . ')';

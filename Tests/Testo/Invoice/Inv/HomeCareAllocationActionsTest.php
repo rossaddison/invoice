@@ -960,7 +960,8 @@ final class HomeCareAllocationActionsTest
 
     private function pullPoint(bool $pull): Dwelling
     {
-        $dwelling = new Dwelling(family_id: 1, house_number_numeric: 14, postcode: 'ZZ11AA');
+        $dwelling = new Dwelling(family_id: 1, house_number_numeric: 14,
+            postcode: 'ZZ11AA');
         $dwelling->setId(8);
         $dwelling->setPullPoint($pull);
         return $dwelling;

@@ -673,7 +673,8 @@ echo H::openTag('div', ['class' => 'row']); //0
         echo H::openTag('div', [
          'data-bs-toggle' => 'tooltip',
          // LooseEqualityComparison
-         'title'          => $soTaxRate->getIncludeItemTax() === 1 ? $included : $excluded,
+         'title'          => $soTaxRate->getIncludeItemTax() === 1 ? $included
+             : $excluded,
         ]); //5
          echo new Input()->type('hidden')->name('_csrf')->value($csrf);
          $taxRatePercent = $soTaxRate->getTaxRate()?->getTaxRatePercent();

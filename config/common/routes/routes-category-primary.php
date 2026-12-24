@@ -17,33 +17,21 @@ return [
                 ->name('categoryprimary/index'),
 
         // Add
-        new Route(
-            pattern: '/categoryprimary/add',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/categoryprimary/add', [Method::GET, Method::POST])
             ->middleware(RoutePermission::check(Permissions::EDIT_INV))
             ->action([CategoryPrimaryController::class, 'add'])
             ->name('categoryprimary/add'),
 
         // Edit
-        new Route(
-            pattern: '/categoryprimary/edit/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/categoryprimary/edit/{id}', [Method::GET, Method::POST])
             ->middleware(RoutePermission::check(Permissions::EDIT_INV))
             ->action([CategoryPrimaryController::class, 'edit'])
             ->name('categoryprimary/edit'),
-        new Route(
-            pattern: '/categoryprimary/delete/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/categoryprimary/delete/{id}', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([CategoryPrimaryController::class, 'delete'])
                 ->name('categoryprimary/delete'),
-        new Route(
-            pattern: '/categoryprimary/view/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/categoryprimary/view/{id}', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([CategoryPrimaryController::class, 'view'])
                 ->name('categoryprimary/view'),

@@ -20,32 +20,23 @@ return [
 
         // Add
         new Route(
-            pattern: '/quoteallowancecharge/add/{quote_id}',
-            methods: [Method::GET, Method::POST],
+            '/quoteallowancecharge/add/{quote_id}',
+            [Method::GET, Method::POST],
         )
             ->middleware(RoutePermission::check(Permissions::EDIT_INV))
             ->action([QuoteAllowanceChargeController::class, 'add'])
             ->name('quoteallowancecharge/add'),
 
         // Edit
-        new Route(
-            pattern: '/quoteallowancecharge/edit/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/quoteallowancecharge/edit/{id}', [Method::GET, Method::POST])
             ->name('quoteallowancecharge/edit')
             ->middleware(RoutePermission::check(Permissions::EDIT_INV))
             ->action([QuoteAllowanceChargeController::class, 'edit']),
-        new Route(
-            pattern: '/quoteallowancecharge/delete/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/quoteallowancecharge/delete/{id}', [Method::GET, Method::POST])
                 ->name('quoteallowancecharge/delete')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([QuoteAllowanceChargeController::class, 'delete']),
-        new Route(
-            pattern: '/quoteallowancecharge/view/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/quoteallowancecharge/view/{id}', [Method::GET, Method::POST])
                 ->name('quoteallowancecharge/view')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([QuoteAllowanceChargeController::class, 'view']),

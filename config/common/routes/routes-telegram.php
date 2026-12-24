@@ -58,10 +58,7 @@ return [
     // X-Telegram-Bot-Api-Secret-Token header verification in the controller,
     // not RBAC — the group's Authentication middleware would otherwise
     // reject every call before that check ever runs.
-    new Route(
-        pattern: '/telegram/webhook',
-        methods: [Method::GET, Method::POST],
-    )
+    new Route('/telegram/webhook', [Method::GET, Method::POST])
         ->action([TelegramController::class, 'webhook'])
         ->name('telegram/webhook'),
 ];

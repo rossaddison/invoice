@@ -242,7 +242,8 @@ $translator->setLocale($cldr);
         echo H::tag('td', '', $tdEnd);
         $amount   = $invItemAllowanceCharge->getAmount();
         // LooseEqualityComparison
-        $isCharge = ($invItemAllowanceCharge->getAllowanceCharge()?->getIdentifier() === true ? true : false);
+        $isCharge = ($invItemAllowanceCharge
+            ->getAllowanceCharge()?->getIdentifier() === true ? true : false);
         echo H::tag('td',
          H::encode(($isCharge ? '' : '(') . $s->formatCurrency($amount) .
           ($isCharge ? '' : ')')),

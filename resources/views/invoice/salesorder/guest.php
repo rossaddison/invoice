@@ -85,7 +85,8 @@ $soStatusTab = static function (
         $urlGenerator->generate('salesorder/guest', ['page' => 1, 'status' => $statusValue]),
         array_filter([
             // LooseEqualityComparison
-            'class' => 'btn ' . ((int) $status === $statusValue ? 'btn-primary' : $inactiveClass),
+            'class' => 'btn '
+                . ((int) $status === $statusValue ? 'btn-primary' : $inactiveClass),
             // LooseEqualityComparison
             'aria-current' => (int) $status === $statusValue ? 'page' : null,
             ...$extraAttrs,

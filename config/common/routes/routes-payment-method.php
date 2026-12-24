@@ -15,31 +15,19 @@ return [
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([PaymentMethodController::class, 'index'])
                 ->name('paymentmethod/index'),
-        new Route(
-            pattern: '/paymentmethod/add',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/paymentmethod/add', [Method::GET, Method::POST])
                 ->name('paymentmethod/add')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([PaymentMethodController::class, 'add']),
-        new Route(
-            pattern: '/paymentmethod/edit/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/paymentmethod/edit/{id}', [Method::GET, Method::POST])
                 ->name('paymentmethod/edit')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([PaymentMethodController::class, 'edit']),
-        new Route(
-            pattern: '/paymentmethod/delete/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/paymentmethod/delete/{id}', [Method::GET, Method::POST])
                 ->name('paymentmethod/delete')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([PaymentMethodController::class, 'delete']),
-        new Route(
-            pattern: '/paymentmethod/view/{id}',
-            methods: [Method::GET, Method::POST],
-        )
+        new Route('/paymentmethod/view/{id}', [Method::GET, Method::POST])
                 ->name('paymentmethod/view')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([PaymentMethodController::class, 'view']),

@@ -82,7 +82,8 @@ final class PageSizeLimiter
             $buttons .=  new A()
             ->addAttributes(['type' => 'submit', 'data-bs-toggle' => 'tooltip', 'title' => $translator->translate('user.inv.refer.to')])
             // LooseEqualityComparison
-            ->addClass($value === $listLimit ? 'btn btn-success me-1' : 'btn btn-danger me-1')
+            ->addClass($value === $listLimit ? 'btn btn-success me-1'
+                : 'btn btn-danger me-1')
             ->content((string) $value)
             ->href(
                 $urlGenerator->generate(
