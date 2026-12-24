@@ -24,7 +24,10 @@ use Yiisoft\Data\Cycle\Reader\EntityReader;
 #[Test]
 final class InvTaxRateServiceTest
 {
-    /** @param list<InvTaxRate> $items */
+    /**
+     * @param list<InvTaxRate> $items
+     * @return EntityReader<array-key, array|object>
+     */
     private function readerYielding(array $items): EntityReader
     {
         /** @var EntityReader&m\MockInterface $reader */

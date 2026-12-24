@@ -44,7 +44,10 @@ use Yiisoft\Data\Cycle\Reader\EntityReader;
 #[Test]
 final class SalesOrderServiceTest
 {
-    /** @param list<mixed> $items */
+    /**
+     * @param list<mixed> $items
+     * @return EntityReader<array-key, array|object>
+     */
     private function readerYielding(array $items): EntityReader
     {
         /** @var EntityReader&m\MockInterface $reader */

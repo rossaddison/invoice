@@ -177,7 +177,7 @@ final class AdyenPaymentController
         $balance = $invoice_amount_record->getBalance();
         $total   = $invoice_amount_record->getTotal();
         $disable_form = false;
-        if (0.00 == $balance) {
+        if (0.00 === $balance) { // LooseEqualityComparison
             $this->flashMessage('warning', $this->translator->translate('already.paid'));
             $disable_form = true;
         }

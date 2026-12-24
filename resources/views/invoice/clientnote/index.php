@@ -35,7 +35,8 @@ use Yiisoft\Router\CurrentRoute;
  * @var string $sortString
  */
 
-echo $s->getSetting('disable_flash_messages') == '0' ? $alert : '';
+// LooseEqualityComparison
+echo $s->getSetting('disable_flash_messages') === '0' ? $alert : '';
 
 $toolbarReset = new A()
     ->addAttributes(['type' => 'reset'])

@@ -326,7 +326,9 @@ final readonly class QuoteItemService
         if (isset($array['tax_rate_id'])) {
             $currentTaxRate = $model->getTaxRate();
             $model->setTaxRate(
-                $currentTaxRate?->reqId() == (int) $array['tax_rate_id'] ? $currentTaxRate : null
+                // LooseEqualityComparison
+                $currentTaxRate?->reqId() === (int) $array['tax_rate_id']
+                    ? $currentTaxRate : null
             );
         }
         $tax_rate_id = isset($array['tax_rate_id']) ? (int) $array['tax_rate_id'] : '';
@@ -334,13 +336,17 @@ final readonly class QuoteItemService
         if (isset($array['product_id'])) {
             $currentProduct = $model->getProduct();
             $model->setProduct(
-                $currentProduct?->reqId() == (int) $array['product_id'] ? $currentProduct : null
+                // LooseEqualityComparison
+                $currentProduct?->reqId() === (int) $array['product_id']
+                    ? $currentProduct : null
             );
         }
         $product_id = isset($array['product_id']) ? (int) $array['product_id'] : '';
         $model->setProductId((int) $product_id);
         $model->setQuote(
-            $model->getQuote()?->reqId() == $quote_id ? $model->getQuote() : null
+            // LooseEqualityComparison
+            $model->getQuote()?->reqId() === (int) $quote_id ? $model->getQuote()
+                : null
         );
         $model->setQuoteId((int) $quote_id);
         $product = $pr->repoProductquery((int) $product_id);
@@ -384,7 +390,9 @@ final readonly class QuoteItemService
         if (isset($array['tax_rate_id'])) {
             $currentTaxRate = $model->getTaxRate();
             $model->setTaxRate(
-                $currentTaxRate?->reqId() == (int) $array['tax_rate_id'] ? $currentTaxRate : null
+                // LooseEqualityComparison
+                $currentTaxRate?->reqId() === (int) $array['tax_rate_id']
+                    ? $currentTaxRate : null
             );
         }
         $tax_rate_id = isset($array['tax_rate_id']) ? (int) $array['tax_rate_id'] : '';
@@ -393,7 +401,9 @@ final readonly class QuoteItemService
         if (isset($array['task_id'])) {
             $currentTask = $model->getTask();
             $model->setTask(
-                $currentTask?->reqId() == (int) $array['task_id'] ? $currentTask : null
+                // LooseEqualityComparison
+                $currentTask?->reqId() === (int) $array['task_id'] ? $currentTask
+                    : null
             );
         }
         $task_id = isset($array['task_id']) ? (int) $array['task_id'] : '';
@@ -549,7 +559,8 @@ final readonly class QuoteItemService
         $acqis = $this->acqiR->repoQuoteItemquery($quote_item_id);
         /** @var \App\Infrastructure\Persistence\QuoteItemAllowanceCharge\QuoteItemAllowanceCharge $acqi */
         foreach ($acqis as $acqi) {
-            if ($acqi->getAllowanceCharge()?->getIdentifier() == '1') {
+            // LooseEqualityComparison
+            if ($acqi->getAllowanceCharge()?->getIdentifier() === true) {
                 $all_charges += (float) $acqi->getAmount();
                 $all_charges_vat_or_tax += (float) $acqi->getVatOrTax();
             } else {

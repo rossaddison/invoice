@@ -38,7 +38,7 @@ final class PhpStatusController
         $isAdmin = $admin->isAdmin();
         if (!$isAdmin && $sR->getSetting(
             AppConstants::SETTING_NO_FRONT_PHP_STATUS_PAGE,
-        ) == '1') {
+        ) === '1') { // LooseEqualityComparison
             return $webService->getNotFoundResponse();
         }
         if ($isAdmin) {

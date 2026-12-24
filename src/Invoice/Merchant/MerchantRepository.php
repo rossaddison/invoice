@@ -15,13 +15,12 @@ use Yiisoft\Data\Cycle\Writer\EntityWriter;
 use Throwable;
 
 /**
- * @template TEntity of Merchant
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<Merchant>
  */
 final class MerchantRepository extends Select\Repository
 {
     /**
-     * @param Select<TEntity> $select
+     * @param Select<Merchant> $select
      * @param EntityWriter $entityWriter
      */
     public function __construct(Select $select, private readonly EntityWriter $entityWriter)
@@ -32,7 +31,7 @@ final class MerchantRepository extends Select\Repository
     /**
      * Get merchants  without filter
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function findAllPreloaded(): EntityReader
     {
@@ -41,7 +40,7 @@ final class MerchantRepository extends Select\Repository
     }
 
     /**
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function getReader(): EntityReader
     {
@@ -74,6 +73,10 @@ final class MerchantRepository extends Select\Repository
         $this->entityWriter->delete([$merchant]);
     }
 
+    /**
+     * @param Select<object> $query
+     * @return EntityReader<array-key, array|object>
+     */
     private function prepareDataReader(Select $query): EntityReader
     {
         return (new EntityReader($query))->withSort(
@@ -85,7 +88,7 @@ final class MerchantRepository extends Select\Repository
     /**
      * @return Merchant|null
      *
-     * @psalm-return TEntity|null
+     * @psalm-return Merchant|null
      */
     public function repoMerchantquery(int $id): ?Merchant
     {
@@ -150,6 +153,7 @@ final class MerchantRepository extends Select\Repository
         return $query->fetchOne() ?: null;
     }
 
+    /** @return EntityReader<array-key, array|object> */
     public function repoMerchantInvNumberWithPaymentProvider(string $invNumber, string $invPaymentProvider): EntityReader
     {
         $query = $this->select()
@@ -165,7 +169,7 @@ final class MerchantRepository extends Select\Repository
      *
      * @param array $client_id_array
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function findOneUserManyClientsMerchantResponses(array $client_id_array): EntityReader
     {

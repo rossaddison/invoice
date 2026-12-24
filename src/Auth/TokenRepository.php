@@ -11,13 +11,12 @@ use Yiisoft\Auth\IdentityWithTokenRepositoryInterface;
 use Yiisoft\Data\Cycle\Writer\EntityWriter;
 
 /**
- * @template TEntity of Token
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<Token>
  */
 final class TokenRepository extends Select\Repository implements IdentityWithTokenRepositoryInterface
 {
     /**
-     * @param Select<TEntity> $select
+     * @param Select<Token> $select
      */
     public function __construct(private readonly EntityWriter $entityWriter, Select $select)
     {

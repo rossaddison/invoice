@@ -31,7 +31,8 @@ echo H::openTag('div', ['class' => 'border border-1 border-info']); //1
      ->content($translator->translate('no'));
     echo  new Option()
      ->value('1')
-     ->selected($body['settings[bootstrap5_cdn_not_node_module]'] == '1')
+     // LooseEqualityComparison
+     ->selected($body['settings[bootstrap5_cdn_not_node_module]'] === '1')
      ->content($translator->translate('yes'));
    echo H::closeTag('select');
   echo H::closeTag('div'); //3

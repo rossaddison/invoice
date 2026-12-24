@@ -17,7 +17,8 @@ use Yiisoft\Data\Paginator\OffsetPaginator;
  * @var string $sortString
  */
 
-echo $s->getSetting('disable_flash_messages') == '0' ? $alert : '';
+// LooseEqualityComparison
+echo $s->getSetting('disable_flash_messages') === '0' ? $alert : '';
 
 echo GeneratorListWidget::widget()
     ->withPaginator($paginator)

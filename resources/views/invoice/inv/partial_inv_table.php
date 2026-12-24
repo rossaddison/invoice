@@ -201,7 +201,8 @@ $columns = [
     content: (new I())->addClass('bi bi-trash'),
     url: static function (Inv $model) use ($urlGenerator, $session, $s): string {
      $deletable = $model->reqStatusId() === 1
-      || ($s->getSetting('enable_invoice_deletion') == 1
+      // LooseEqualityComparison
+      || ($s->getSetting('enable_invoice_deletion') === '1'
              && $model->getIsReadOnly() !== true);
      if (!$deletable) {
       return '';
@@ -212,7 +213,8 @@ $columns = [
     },
     attributes: static function (Inv $model) use ($s, $translator): array {
      $deletable = $model->reqStatusId() === 1
-      || ($s->getSetting('enable_invoice_deletion') == 1
+      // LooseEqualityComparison
+      || ($s->getSetting('enable_invoice_deletion') === '1'
              && $model->getIsReadOnly() !== true);
      if (!$deletable) {
       return [

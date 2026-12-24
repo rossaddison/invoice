@@ -63,7 +63,7 @@ final readonly class StoreCoveDeliveryHelper
     public function buildDeliveryLocationIDScheme(): array
     {
         $id = $this->deliveryLocation->getGlobalLocationNumber();
-        if (null == $id) {
+        if (($id ?? '') === '') { // LooseEqualityComparison
             throw new PeppolDeliveryLocationIDNotFoundException($this->t);
         }
         return [

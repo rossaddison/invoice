@@ -10,13 +10,12 @@ use Throwable;
 use Yiisoft\Data\Cycle\Writer\EntityWriter;
 
 /**
- * @template TEntity of HomeCarePendingSignup
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<HomeCarePendingSignup>
  */
 final class HomeCarePendingSignupRepository extends Select\Repository
 {
     /**
-     * @param Select<TEntity> $select
+     * @param Select<HomeCarePendingSignup> $select
      * @param EntityWriter $entityWriter
      */
     public function __construct(Select $select, private readonly EntityWriter $entityWriter)
@@ -47,7 +46,7 @@ final class HomeCarePendingSignupRepository extends Select\Repository
     /**
      * @return HomeCarePendingSignup|null
      *
-     * @psalm-return TEntity|null
+     * @psalm-return HomeCarePendingSignup|null
      */
     public function repoByUserIdquery(int $user_id): ?HomeCarePendingSignup
     {

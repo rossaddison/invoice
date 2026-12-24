@@ -100,11 +100,12 @@ final class ImportController extends BaseController
         if (strlen($this->sR->getSetting('invoiceplane_database_name')) > 0
             && strlen($this->sR->getSetting('invoiceplane_database_username')) > 0) {
             $db = $this->invoiceplaneConnected();
-            if (count($this->uR->findAllPreloaded()) == 0
-             && count($this->fR->findAllPreloaded()) == 0
-             && count($this->pR->findAllPreloaded()) == 0
-             && count($this->cR->findAllPreloaded()) == 0
-             && count($this->trR->findAllPreloaded()) == 0) {
+            if (count($this->uR->findAllPreloaded()) === 0 // LooseEqualityComparison
+             && count($this->fR->findAllPreloaded()) === 0 // LooseEqualityComparison
+             && count($this->pR->findAllPreloaded()) === 0 // LooseEqualityComparison
+             && count($this->cR->findAllPreloaded()) === 0 // LooseEqualityComparison
+             // LooseEqualityComparison
+             && count($this->trR->findAllPreloaded()) === 0) {
                 if (null !== $db) {
                     $units = $this->inputUnit($db);
                     $this->InsertUnits($units);

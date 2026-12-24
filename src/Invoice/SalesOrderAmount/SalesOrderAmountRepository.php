@@ -16,13 +16,12 @@ use Yiisoft\Data\Cycle\Reader\EntityReader;
 use Yiisoft\Data\Cycle\Writer\EntityWriter;
 
 /**
- * @template TEntity of SalesOrderAmount
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<SalesOrderAmount>
  */
 final class SalesOrderAmountRepository extends Select\Repository
 {
     /**
-     * @param Select<TEntity> $select
+     * @param Select<SalesOrderAmount> $select
      * @param EntityWriter $entityWriter
      */
     public function __construct(Select $select, private readonly EntityWriter $entityWriter)
@@ -33,7 +32,7 @@ final class SalesOrderAmountRepository extends Select\Repository
     /**
      * Get poamounts  without filter
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function findAllPreloaded(): EntityReader
     {
@@ -42,7 +41,7 @@ final class SalesOrderAmountRepository extends Select\Repository
     }
 
     /**
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function getReader(): EntityReader
     {
@@ -75,6 +74,10 @@ final class SalesOrderAmountRepository extends Select\Repository
         $this->entityWriter->delete([$soamount]);
     }
 
+    /**
+     * @param Select<object> $query
+     * @return EntityReader<array-key, array|object>
+     */
     private function prepareDataReader(Select $query): EntityReader
     {
         return (new EntityReader($query))->withSort(
@@ -93,7 +96,7 @@ final class SalesOrderAmountRepository extends Select\Repository
     /**
      * @return SalesOrderAmount|null
      *
-     * @psalm-return TEntity|null
+     * @psalm-return SalesOrderAmount|null
      */
     public function repoSalesOrderAmountqueryTest(int $sales_order_id): ?SalesOrderAmount
     {
@@ -108,7 +111,7 @@ final class SalesOrderAmountRepository extends Select\Repository
      *
      * @return SalesOrderAmount|null
      *
-     * @psalm-return TEntity|null
+     * @psalm-return SalesOrderAmount|null
      */
     public function repoSoquery(int $sales_order_id): ?SalesOrderAmount
     {
@@ -120,7 +123,7 @@ final class SalesOrderAmountRepository extends Select\Repository
      *
      * @return SalesOrderAmount|null
      *
-     * @psalm-return TEntity|null
+     * @psalm-return SalesOrderAmount|null
      */
     public function repoSalesOrderquery(int $sales_order_id): ?SalesOrderAmount
     {
@@ -131,7 +134,7 @@ final class SalesOrderAmountRepository extends Select\Repository
      * @param int $key
      * @param array $range
      * @param SR $sR
-     * @return EntityReader
+     * @return EntityReader<array-key, array|object>
      */
     public function repoStatusTotals(int $key, array $range, SR $sR): EntityReader
     {

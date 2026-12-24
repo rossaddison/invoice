@@ -30,7 +30,7 @@ final class PaymentInformationLogoRenderer
          * @var Company $company
          */
         foreach ($companies as $company) {
-            if ('1' == $company->getCurrent()) {
+            if (1 === $company->getCurrent()) { // LooseEqualityComparison
                 /**
                  * @var CompanyPrivate $private
                  */
@@ -52,7 +52,9 @@ final class PaymentInformationLogoRenderer
             '//invoice/paymentinformation/logo/companyLogo',
             [
                 'src'          => $src,
-                'tooltipTitle' => '1' == $this->sR->getSetting('debug_mode') ? $src : '',
+                // LooseEqualityComparison
+                'tooltipTitle' => '1' === $this->sR->getSetting('debug_mode') ? $src
+                    : '',
                 'logoWidth'    => $companyLogoWidth ?? 0,
                 'logoHeight'   => $companyLogoHeight ?? 0,
                 'logoMargin'   => $companyLogoMargin ?? 0,

@@ -52,7 +52,7 @@ trait SalesOrderGuestTrait
     /**
      * @param int $status_id
      * @param array $user_client
-     * @return EntityReader
+     * @return EntityReader<array-key, array|object>
      */
     public function repoGuestStatuses(int $status_id, array $user_client = []): EntityReader
     {
@@ -68,6 +68,7 @@ trait SalesOrderGuestTrait
         return $this->prepareDataReader($query);
     }
 
+    /** @return Select<object> */
     public function guestVisible(): Select
     {
         return $this->select()->where(['status_id' => ['in' => new Parameter([2,3,4,5])]]);
@@ -75,6 +76,7 @@ trait SalesOrderGuestTrait
 
     /**
      * @param string $url_key
+     * @return Select<object>
      */
     public function approveOrRejectSalesorderByKey(string $url_key): Select
     {
@@ -85,7 +87,7 @@ trait SalesOrderGuestTrait
 
     /**
      * @param int $id
-     * @return Select
+     * @return Select<object>
      */
     public function approveOrRejectSalesorderById(int $id): Select
     {

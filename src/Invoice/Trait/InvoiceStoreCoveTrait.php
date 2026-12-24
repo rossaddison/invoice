@@ -40,7 +40,7 @@ trait InvoiceStoreCoveTrait
                 $site,
                 CURLOPT_HTTPHEADER,
                 ['Accept: application/json',
-                        "Authorization: Bearer $api_key_here",
+                        'Authorization: Bearer ' . (string) $api_key_here,
                             'Content-Type: application/json']
             );
             curl_setopt($site, CURLOPT_HEADER, true);
@@ -94,7 +94,7 @@ trait InvoiceStoreCoveTrait
                 $site,
                 CURLOPT_HTTPHEADER,
                 ['Accept: application/json',
-                        "Authorization: Bearer $api_key_here",
+                        'Authorization: Bearer ' . (string) $api_key_here,
                             'Content-Type: application/json']
             );
             curl_setopt($site, CURLOPT_HEADER, true);
@@ -153,7 +153,7 @@ trait InvoiceStoreCoveTrait
             curl_setopt($site, CURLOPT_RETURNTRANSFER, true);
             curl_setopt($site, CURLOPT_HTTPHEADER, [
                 'Accept: application/json',
-                "Authorization: Bearer $api_key_here",
+                'Authorization: Bearer ' . (string) $api_key_here,
                 'Content-Type: application/json']);
             curl_setopt($site, CURLOPT_HEADER, true);
             $data = '{"superscheme": "iso6523-actorid-upis", "scheme": "'
@@ -203,7 +203,7 @@ trait InvoiceStoreCoveTrait
             curl_setopt($site, CURLOPT_RETURNTRANSFER, true);
             curl_setopt($site, CURLOPT_HTTPHEADER, [
                 'Accept: application/json',
-                "Authorization: Bearer $api_key_here",
+                'Authorization: Bearer ' . (string) $api_key_here,
                 'Content-Type: application/json'
             ]);
             curl_setopt($site, CURLOPT_HEADER, true);
@@ -310,7 +310,7 @@ trait InvoiceStoreCoveTrait
             curl_setopt($site, CURLOPT_RETURNTRANSFER, true);
             curl_setopt($site, CURLOPT_HTTPHEADER, [
                 'Accept: application/json',
-                "Authorization: Bearer $api_key_here",
+                'Authorization: Bearer ' . (string) $api_key_here,
                 'Content-Type: application/json']);
             curl_setopt($site, CURLOPT_HEADER, true);
             $legalEntityId = (string) (int) $this->sR->getSetting(

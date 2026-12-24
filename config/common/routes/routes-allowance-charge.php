@@ -7,52 +7,35 @@ use App\Invoice\AllowanceCharge\AllowanceChargeController;
 use App\Middleware\RoutePermission;
 use Yiisoft\Http\Method;
 use Yiisoft\Router\Route;
+use Yiisoft\Router\Route\Get;
 
 return [
     RoutePermission::invoiceGroup(
-        Route::get('/allowancecharge')
+        new Get('/allowancecharge')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([AllowanceChargeController::class, 'index'])
                 ->name('allowancecharge/index'),
-        Route::methods(
-            [Method::GET, Method::POST],
-            '/allowancecharge/addAllowance'
-        )
+        new Route('/allowancecharge/addAllowance', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([AllowanceChargeController::class, 'addAllowance'])
                 ->name('allowancecharge/addAllowance'),
-        Route::methods(
-            [Method::GET, Method::POST],
-            '/allowancecharge/addCharge'
-        )
+        new Route('/allowancecharge/addCharge', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([AllowanceChargeController::class, 'addCharge'])
                 ->name('allowancecharge/addCharge'),
-        Route::methods(
-            [Method::GET, Method::POST],
-            '/allowancecharge/editAllowance/{id}'
-        )
+        new Route('/allowancecharge/editAllowance/{id}', [Method::GET, Method::POST])
                 ->name('allowancecharge/editAllowance')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([AllowanceChargeController::class, 'editAllowance']),
-        Route::methods(
-            [Method::GET, Method::POST],
-            '/allowancecharge/editCharge/{id}'
-        )
+        new Route('/allowancecharge/editCharge/{id}', [Method::GET, Method::POST])
                 ->name('allowancecharge/editCharge')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([AllowanceChargeController::class, 'editCharge']),
-        Route::methods(
-            [Method::GET, Method::POST],
-            '/allowancecharge/delete/{id}'
-        )
+        new Route('/allowancecharge/delete/{id}', [Method::GET, Method::POST])
                 ->name('allowancecharge/delete')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([AllowanceChargeController::class, 'delete']),
-        Route::methods(
-            [Method::GET, Method::POST],
-            '/allowancecharge/view/{id}'
-        )
+        new Route('/allowancecharge/view/{id}', [Method::GET, Method::POST])
                 ->name('allowancecharge/view')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([AllowanceChargeController::class, 'view']),

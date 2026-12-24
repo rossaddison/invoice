@@ -44,7 +44,7 @@ echo H::openTag('div', $row); //1
           'id' => 'enable_vat_registration',
           'name' => $enableVat,
           'value' => '1',
-          'checked' => ($body[$enableVat] == 1)
+          'checked' => ($body[$enableVat] === '1') // LooseEqualityComparison
           ? 'checked' : null
          ]);
          echo H::openTag('label', ['class' => 'form-check-label', 'for' => 'enable_vat_registration']);
@@ -67,7 +67,7 @@ echo H::openTag('div', $row); //1
           'id' => 'show_tax_point_note',
           'name' => $showTaxPoint,
           'value' => '1',
-          'checked' => ($body[$showTaxPoint] == 1)
+          'checked' => ($body[$showTaxPoint] === '1') // LooseEqualityComparison
           ? 'checked' : null
          ]);
          echo H::openTag('label', ['class' => 'form-check-label', 'for' => 'show_tax_point_note']);
@@ -91,7 +91,7 @@ echo H::openTag('div', $row); //1
           'name' =>  $displayMsg,
           'id' => 'dvem_checkbox',
           'value' => '1',
-          'checked' => ($body[$displayMsg] == 1)
+          'checked' => ($body[$displayMsg] === '1') // LooseEqualityComparison
           ? 'checked' : null
          ]);
          echo H::openTag('label', ['class' => 'form-check-label', 'for' => 'dvem_checkbox']);

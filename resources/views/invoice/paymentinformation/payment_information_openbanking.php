@@ -195,7 +195,7 @@ echo H::openTag('div', ['class' => 'container py-4']);
           echo H::closeTag('table');
          echo H::closeTag('div');
         echo H::closeTag('div');
-        if ('created' == $status) {
+        if ('created' === $status) { // LooseEqualityComparison
             echo  new A()
               ->addAttributes([
                     'class' => 'btn btn-success btn-lg',

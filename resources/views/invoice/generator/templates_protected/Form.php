@@ -75,7 +75,7 @@ foreach ($orm_schema->getColumns() as $column) {
             break;
     }
     // Ignore the id field
-    if ($column->getAbstractType() <> $TYPE_PRIMARY) {
+    if ($column->getAbstractType() !== $TYPE_PRIMARY) { // LooseEqualityComparison
         if (($column->getAbstractType() === $TYPE_DATE) || ($column->getAbstractType() === $TYPE_DATETIME)) {
             // mixed => null, or string, or DateTimeImmutable
             echo '    private mixed' . " $" . $column->getName() . ' = ' . (string) $init . ';' . "\n";
@@ -97,7 +97,7 @@ $bo = '';
  */
 foreach ($orm_schema->getColumns() as $column) {
     // Ignore the id field
-    if ($column->getAbstractType() <> $TYPE_PRIMARY) {
+    if ($column->getAbstractType() !== $TYPE_PRIMARY) { // LooseEqualityComparison
         $bo .= '        $form->' . $column->getName() . " = $" . $generator->getSmallSingularName() . "->get" . ucfirst($toPascalCase($column->getName())) . "();\n";
     }
 }
@@ -111,7 +111,10 @@ echo rtrim($bo, ",\n") . "\n";
  * @var Cycle\Database\Schema\AbstractColumn $column
  */
 foreach ($orm_schema->getColumns() as $column) {
-    if (($column->getAbstractType() <> $TYPE_PRIMARY) && ($column->getAbstractType() <> $TYPE_DATE) && ($column->getAbstractType() <> $TYPE_TIME)) {
+    // LooseEqualityComparison
+    if (($column->getAbstractType() !== $TYPE_PRIMARY)
+        && ($column->getAbstractType() !== $TYPE_DATE)
+            && ($column->getAbstractType() !== $TYPE_TIME)) {
         echo "\n";
         echo '    public function get' . ucfirst($toPascalCase($column->getName())) . '() : ' . $column->getType() . '|null' . "\n";
         echo '    {' . "\n";

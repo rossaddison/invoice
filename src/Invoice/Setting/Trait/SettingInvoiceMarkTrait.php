@@ -27,7 +27,8 @@ trait SettingInvoiceMarkTrait
 
             //set the invoice to 'read only' only once it has been viewed according
             //to 'Other settings' 2 sent, 3 viewed, 4 paid,
-            if ($this->getSetting('read_only_toggle') == 3) {
+            // LooseEqualityComparison
+            if ($this->getSetting('read_only_toggle') === '3') {
                 $invoice = $iR->repoInvUnloadedquery($invoice_id);
                 if ($invoice) {
                     $invoice->setIsReadOnly(true);
@@ -104,7 +105,7 @@ trait SettingInvoiceMarkTrait
         $thousands_separator = $this->getSetting('thousands_separator');
         $decimal_point = $this->getSetting('decimal_point');
 
-        if ($currency_symbol_placement == 'before') {
+        if ($currency_symbol_placement === 'before') { // LooseEqualityComparison
             return $currency_symbol . number_format(
                 (float) $amount,
                 ($decimal_point) ? 2 : 0,
@@ -112,7 +113,7 @@ trait SettingInvoiceMarkTrait
                 $thousands_separator
             );
         }
-        if ($currency_symbol_placement == 'afterspace') {
+        if ($currency_symbol_placement === 'afterspace') { // LooseEqualityComparison
             return number_format(
                 (float) $amount,
                 ($decimal_point) ? 2 : 0,

@@ -12,13 +12,12 @@ use Yiisoft\Data\Cycle\Reader\EntityReader;
 use Yiisoft\Data\Cycle\Writer\EntityWriter;
 
 /**
- * @template TEntity of ClientCustom
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<ClientCustom>
  */
 final class ClientCustomRepository extends Select\Repository
 {
     /**
-     * @param Select<TEntity> $select
+     * @param Select<ClientCustom> $select
      * @param EntityWriter $entityWriter
      */
     public function __construct(Select $select, private readonly EntityWriter $entityWriter)
@@ -29,7 +28,7 @@ final class ClientCustomRepository extends Select\Repository
     /**
      * Get clientcustoms  without filter
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function findAllPreloaded(): EntityReader
     {
@@ -40,7 +39,7 @@ final class ClientCustomRepository extends Select\Repository
     }
 
     /**
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function getReader(): EntityReader
     {
@@ -73,6 +72,10 @@ final class ClientCustomRepository extends Select\Repository
         $this->entityWriter->delete([$clientcustom]);
     }
 
+    /**
+     * @param Select<object> $query
+     * @return EntityReader<array-key, array|object>
+     */
     private function prepareDataReader(Select $query): EntityReader
     {
         return (new EntityReader($query))->withSort(
@@ -134,7 +137,7 @@ final class ClientCustomRepository extends Select\Repository
     /**
      * Get all fields that have been setup for a particular client
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function repoFields(int $client_id): EntityReader
     {

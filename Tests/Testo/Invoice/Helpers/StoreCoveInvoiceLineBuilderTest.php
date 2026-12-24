@@ -74,6 +74,7 @@ final class StoreCoveInvoiceLineBuilderTest
     /**
      * @template T of object
      * @param list<T> $items
+     * @return EntityReader<array-key, array|object>
      */
     private function reader(array $items): EntityReader
     {

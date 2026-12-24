@@ -25,7 +25,8 @@ use Yiisoft\Data\Paginator\OffsetPaginator;
  * @var int $secondaryId
  */
 
-echo $s->getSetting('disable_flash_messages') == '0' ? $alert : '';
+// LooseEqualityComparison
+echo $s->getSetting('disable_flash_messages') === '0' ? $alert : '';
 
 echo FamilyListWidget::widget()
     ->withPaginator($paginator)

@@ -525,7 +525,7 @@ final class InvWorkerAllocationServiceTest
         // still one row for the side: the winner's, restarted for worker 7 (the later tap)
         Assert::same($result, $winner);
         Assert::same($winner->reqWorkerId(), 7);
-        Assert::same($saved[1], $winner);
+        Assert::same($saved[1] ?? null, $winner);
     }
 
     public function aConstraintErrorWithNoRowForTheSideIsARealErrorAndIsNotSwallowed(): void

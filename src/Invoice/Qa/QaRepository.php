@@ -12,13 +12,12 @@ use Yiisoft\Data\Cycle\Reader\EntityReader;
 use Yiisoft\Data\Cycle\Writer\EntityWriter;
 
 /**
- * @template TEntity of Qa
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<Qa>
  */
 final class QaRepository extends Select\Repository
 {
     /**
-     * @param Select<TEntity> $select
+     * @param Select<Qa> $select
      * @param EntityWriter $entityWriter
      */
     public function __construct(
@@ -49,8 +48,8 @@ final class QaRepository extends Select\Repository
     }
 
     /**
-     * @param Select $query
-     * @return EntityReader
+     * @param Select<object> $query
+     * @return EntityReader<array-key, array|object>
      */
     private function prepareDataReader(Select $query): EntityReader
     {
@@ -63,7 +62,7 @@ final class QaRepository extends Select\Repository
     /**
      * Get frequently asked questions without filter
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function findAllPreloaded(): EntityReader
     {
@@ -74,7 +73,7 @@ final class QaRepository extends Select\Repository
     /**
      * @return Qa|null
      *
-     * @psalm-return TEntity|null
+     * @psalm-return Qa|null
      */
     public function repoQaQuery(int $id): ?Qa
     {
@@ -84,6 +83,7 @@ final class QaRepository extends Select\Repository
         return  $query->fetchOne() ?: null;
     }
 
+    /** @return EntityReader<array-key, array|object> */
     public function findAllActive(): EntityReader
     {
         $query = $this->select()

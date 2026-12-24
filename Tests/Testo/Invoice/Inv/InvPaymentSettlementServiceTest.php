@@ -45,6 +45,7 @@ final class InvPaymentSettlementServiceTest
 {
     /**
      * @param list<InvItem> $items
+     * @return EntityReader<array-key, array|object>
      */
     private function fakeReader(array $items): EntityReader
     {

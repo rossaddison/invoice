@@ -34,7 +34,6 @@ use Yiisoft\Router\HydratorAttribute\RouteArgument;
  * @property \App\Service\WebControllerService $webService
  * @property \App\User\UserService $userService
  * @property \Yiisoft\Translator\TranslatorInterface $translator
- * @property \App\Invoice\Inv\AllocationCellResponder $allocationCells
  */
 trait HomeCareAllocation
 {

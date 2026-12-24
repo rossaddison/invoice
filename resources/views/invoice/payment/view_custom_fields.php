@@ -31,11 +31,11 @@ declare(strict_types=1);
                                * @var App\Infrastructure\Persistence\CustomField\CustomField $customField
                                */
                               foreach ($customFields as $customField): ?>
-                                <?php if ($customField->getLocation() != 0) {
+                                <?php if ($customField->getLocation() !== 0) {
                                     continue;
                                 } ?>
                                 <?php $i++; ?>
-                                <?php if ($i % 2 != 0): ?>
+                                <?php if ($i % 2 !== 0): ?>
                                     <?php $cvH->printFieldForView($customField, $paymentCustomForm, $paymentCustomValues); ?>
                                 <?php endif; ?>
                             <?php endforeach; ?>
@@ -47,11 +47,11 @@ declare(strict_types=1);
                                 * @var App\Infrastructure\Persistence\CustomField\CustomField $customField
                                 */
                                 foreach ($customFields as $customField): ?>
-                                <?php if ($customField->getLocation() != 0) {
+                                <?php if ($customField->getLocation() !== 0) {
                                     continue;
                                 } ?>
                                 <?php $i++; ?>
-                                <?php if ($i % 2 == 0): ?>
+                                <?php if ($i % 2 === 0): ?>
                                     <?php $cvH->printFieldForView($customField, $paymentCustomForm, $paymentCustomValues); ?>
                                 <?php endif; ?>
                             <?php endforeach; ?>

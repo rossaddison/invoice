@@ -51,6 +51,7 @@ final class NumberHelperTaxCalculationsTest
      * that one method still iterates correctly with a real foreach.
      *
      * @param array<int, object> $items
+     * @return EntityReader<array-key, array|object>
      */
     private function entityReaderOf(array $items): EntityReader
     {

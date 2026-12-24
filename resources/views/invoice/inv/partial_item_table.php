@@ -129,7 +129,7 @@ foreach ($invItems as $item) {
              . (null !== $taskId ? $taskRef : '');
         echo H::closeTag('div');
        echo H::closeTag('b');
-       if ($s->getSetting('enable_peppol') == '1') {
+       if ($s->getSetting('enable_peppol') === '1') { // LooseEqualityComparison
            echo H::openTag('div');
             echo H::openTag('input', [
                 'type' => 'text',
@@ -182,7 +182,8 @@ foreach ($invItems as $item) {
              * @var App\Infrastructure\Persistence\Product\Product $product
              */
             foreach ($products as $product) {
-                $selected = ($item->getProductId() == $product->reqId());
+                // LooseEqualityComparison
+                $selected = ($item->getProductId() === $product->reqId());
                 echo H::openTag('option', [
                     'value' => $product->reqId(),
                     'selected' => $selected ? 'selected' : null
@@ -199,7 +200,8 @@ foreach ($invItems as $item) {
              * @var App\Infrastructure\Persistence\Task\Task $task
              */
            foreach ($tasks as $task) {
-                $selected = ($item->getTaskId() == $task->reqId());
+                // LooseEqualityComparison
+                $selected = ($item->getTaskId() === $task->reqId());
                 echo H::openTag('option', [
                     'value' => $task->reqId(),
                     'selected' => $selected ? 'selected' : null
@@ -296,7 +298,8 @@ foreach ($invItems as $item) {
           * @var App\Infrastructure\Persistence\TaxRate\TaxRate $taxRate
           */
          foreach ($taxRates as $taxRate) {
-             $selected = ($item->reqTaxRateId() == $taxRate->reqId());
+             // LooseEqualityComparison
+             $selected = ($item->reqTaxRateId() === $taxRate->reqId());
              echo H::openTag('option', [
                  'value' => $taxRate->reqId(),
                  'selected' => $selected ? 'selected' : null
@@ -403,7 +406,7 @@ foreach ($invItems as $item) {
            }
            // Make sure to fill the third parameter of
            // generate in order to use query parameters
-           if ($s->getSetting('enable_peppol') == '1') {
+           if ($s->getSetting('enable_peppol') === '1') { // LooseEqualityComparison
                echo H::openTag('a', [
                    'href' => $urlGenerator->generate('invitemallowancecharge/index', [
                        'inv_item_id' => $item->reqId(),
@@ -548,7 +551,7 @@ foreach ($invItems as $item) {
       echo H::openTag('td', ['class' => 'td-amount']);
       echo H::closeTag('td');
      echo H::closeTag('tr');
-    if ($s->getSetting('enable_peppol') == '1') {
+    if ($s->getSetting('enable_peppol') === '1') { // LooseEqualityComparison
 /**
  * Used if Peppol is enabled in order to generate electronic
  * invoices
@@ -557,12 +560,16 @@ foreach ($invItems as $item) {
         foreach ($aciiR->repoInvItemquery($item->reqId())
             as $invItemAllowanceCharge) {
             $isCharge =
-                ($invItemAllowanceCharge->getAllowanceCharge()?->getIdentifier() == 1 ?
+                // LooseEqualityComparison
+                ($invItemAllowanceCharge
+                    ->getAllowanceCharge()?->getIdentifier() === true ?
                     true : false);
              echo H::openTag('tr');
               echo H::openTag('td', ['class' => 'td-amount']);
                echo H::openTag('b');
-                echo $invItemAllowanceCharge->getAllowanceCharge()?->getIdentifier() == '1'
+                // LooseEqualityComparison
+                echo $invItemAllowanceCharge
+                    ->getAllowanceCharge()?->getIdentifier() === true
                     ? $translator->translate('allowance.or.charge.charge')
                     : '(' . $translator->translate('allowance.or.charge.allowance')
                         . ')';
@@ -712,7 +719,6 @@ foreach ($invItems as $item) {
 /*   Totals start here */
 /***********************/
   echo H::openTag('div', ['class' => 'row']);
-   $invTaxRates;
    echo H::openTag('div', [
        'class' => 'col-12 col-md-4',
        'inv_tax_rates' => ''
@@ -766,7 +772,8 @@ foreach ($invItems as $item) {
        echo H::openTag('td');
         echo H::openTag('span');
          echo H::openTag('b');
-          echo $vat == '1' ? $translator->translate('vat.break.down') :
+          // LooseEqualityComparison
+          echo $vat === '1' ? $translator->translate('vat.break.down') :
               $translator->translate('item.tax');
          echo H::closeTag('b');
         echo H::closeTag('span');
@@ -803,7 +810,7 @@ foreach ($invItems as $item) {
        echo H::openTag('td');
         echo H::openTag('b');
          echo  new A()->content(
-             $vat == '1' ? $translator->translate(
+             $vat === '1' ? $translator->translate( // LooseEqualityComparison
                  'allowance.or.charge.shipping.handling.packaging.vat') :
                  $translator->translate(
                      'allowance.or.charge.shipping.handling.packaging.tax')
@@ -853,7 +860,7 @@ foreach ($invItems as $item) {
                     echo H::openTag('div', [
                         'data-bs-toggle' => 'tooltip',
                         'title' => $invTaxRate->getIncludeItemTax()
-                            == '1' ? $included : $excluded,
+                            === 1 ? $included : $excluded, // LooseEqualityComparison
                         'tabindex' => '0'
                     ]);
                      echo H::openTag('input', [
@@ -912,7 +919,7 @@ foreach ($invItems as $item) {
            echo H::closeTag('td');
           echo H::closeTag('tr');
       }
-      if (($inv->getDiscountAmount() ?? 0.00) != 0.00) {
+      if (($inv->getDiscountAmount() ?? 0.00) !== 0.00) { // LooseEqualityComparison
           echo H::openTag('tr');
            echo H::openTag('td', ['class' => 'td-vert-middle']);
             echo H::openTag('b');

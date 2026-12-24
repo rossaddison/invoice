@@ -56,7 +56,7 @@ echo H::openTag('div', ['class' => 'quote-properties']); //0
 echo H::closeTag('div'); //0
 
 // draft => show the url
-if ($quote->reqStatusId() == 1) {
+if ($quote->reqStatusId() === 1) { // LooseEqualityComparison
  echo H::openTag('div', ['class' => 'quote-properties']); //0
   echo H::openTag('label', ['for' => 'quote_guest_url', 'hidden' => true]); //1
    echo $translator->translate('guest.url');

@@ -77,7 +77,10 @@ final class CustomValuesHelperTest
         return new CustomValue(id: $id, custom_field_id: $fieldId, value: $value);
     }
 
-    /** @param list<CustomValue> $values */
+    /**
+     * @param list<CustomValue> $values
+     * @return EntityReader<array-key, array|object>
+     */
     private function reader(array $values): EntityReader
     {
         $reader = TypedMock::of(EntityReader::class);

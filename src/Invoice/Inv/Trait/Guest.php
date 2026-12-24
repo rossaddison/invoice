@@ -237,7 +237,6 @@ trait Guest
     {
         $client = $inv->getClient();
         $items = [];
-        /** @var InvItem $item */
         foreach ($inv->getItems() as $item) {
             $items[] = [
                 'name' => $item->getName(),

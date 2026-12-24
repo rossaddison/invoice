@@ -37,11 +37,11 @@ echo H::openTag('div', ['class' => 'row']); //1
        ]);
         echo  new Option()
          ->value('0')
-         ->selected($body[$sml] == '0')
+         ->selected($body[$sml] === '0') // LooseEqualityComparison
          ->content($translator->translate('no'));
         echo  new Option()
          ->value('1')
-         ->selected($body[$sml] == '1')
+         ->selected($body[$sml] === '1') // LooseEqualityComparison
          ->content($translator->translate('yes'));
        echo H::closeTag('select');
       echo H::closeTag('div'); //7
@@ -59,11 +59,11 @@ echo H::openTag('div', ['class' => 'row']); //1
        ]);
         echo  new Option()
          ->value('0')
-         ->selected($body[$smc] == '0')
+         ->selected($body[$smc] === '0') // LooseEqualityComparison
          ->content($translator->translate('no'));
         echo  new Option()
          ->value('1')
-         ->selected($body[$smc] == '1')
+         ->selected($body[$smc] === '1') // LooseEqualityComparison
          ->content($translator->translate('yes'));
        echo H::closeTag('select');
       echo H::closeTag('div'); //7
@@ -81,11 +81,11 @@ echo H::openTag('div', ['class' => 'row']); //1
        ]);
         echo  new Option()
          ->value('0')
-         ->selected($body[$smas] == '0')
+         ->selected($body[$smas] === '0') // LooseEqualityComparison
          ->content($translator->translate('no'));
         echo  new Option()
          ->value('1')
-         ->selected($body[$smas] == '1')
+         ->selected($body[$smas] === '1') // LooseEqualityComparison
          ->content($translator->translate('yes'));
        echo H::closeTag('select');
       echo H::closeTag('div'); //7
@@ -103,11 +103,11 @@ echo H::openTag('div', ['class' => 'row']); //1
        ]);
         echo  new Option()
          ->value('0')
-         ->selected($body[$smav] == '0')
+         ->selected($body[$smav] === '0') // LooseEqualityComparison
          ->content($translator->translate('no'));
         echo  new Option()
          ->value('1')
-         ->selected($body[$smav] == '1')
+         ->selected($body[$smav] === '1') // LooseEqualityComparison
          ->content($translator->translate('yes'));
        echo H::closeTag('select');
       echo H::closeTag('div'); //7
@@ -127,11 +127,11 @@ echo H::openTag('div', ['class' => 'row']); //1
        ]);
         echo  new Option()
          ->value('0')
-         ->selected($body[$smac] == '0')
+         ->selected($body[$smac] === '0') // LooseEqualityComparison
          ->content($translator->translate('no'));
         echo  new Option()
          ->value('1')
-         ->selected($body[$smac] == '1')
+         ->selected($body[$smac] === '1') // LooseEqualityComparison
          ->content($translator->translate('yes'));
        echo H::closeTag('select');
       echo H::closeTag('div'); //7
@@ -149,11 +149,11 @@ echo H::openTag('div', ['class' => 'row']); //1
        ]);
         echo  new Option()
          ->value('0')
-         ->selected($body[$smaa] == '0')
+         ->selected($body[$smaa] === '0') // LooseEqualityComparison
          ->content($translator->translate('no'));
         echo  new Option()
          ->value('1')
-         ->selected($body[$smaa] == '1')
+         ->selected($body[$smaa] === '1') // LooseEqualityComparison
          ->content($translator->translate('yes'));
        echo H::closeTag('select');
       echo H::closeTag('div'); //7
@@ -171,11 +171,11 @@ echo H::openTag('div', ['class' => 'row']); //1
        ]);
         echo  new Option()
          ->value('0')
-         ->selected($body[$smalf] == '0')
+         ->selected($body[$smalf] === '0') // LooseEqualityComparison
          ->content($translator->translate('no'));
         echo  new Option()
          ->value('1')
-         ->selected($body[$smalf] == '1')
+         ->selected($body[$smalf] === '1') // LooseEqualityComparison
          ->content($translator->translate('yes'));
        echo H::closeTag('select');
       echo H::closeTag('div'); //7
@@ -193,11 +193,11 @@ echo H::openTag('div', ['class' => 'row']); //1
        ]);
         echo  new Option()
          ->value('0')
-         ->selected($body[$smsie] == '0')
+         ->selected($body[$smsie] === '0') // LooseEqualityComparison
          ->content($translator->translate('no'));
         echo  new Option()
          ->value('1')
-         ->selected($body[$smsie] == '1')
+         ->selected($body[$smsie] === '1') // LooseEqualityComparison
          ->content($translator->translate('yes'));
        echo H::closeTag('select');
       echo H::closeTag('div'); //7

@@ -17,8 +17,7 @@ use Yiisoft\Data\Cycle\Reader\EntityReader;
 use Yiisoft\Data\Cycle\Writer\EntityWriter;
 
 /**
- * @template TEntity of SalesOrder
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<SalesOrder>
  */
 final class SalesOrderRepository extends Select\Repository
 {
@@ -27,7 +26,7 @@ final class SalesOrderRepository extends Select\Repository
     use SalesOrderClientTrait;
 
     /**
-     * @param Select<TEntity> $select
+     * @param Select<SalesOrder> $select
      * @param EntityWriter $entityWriter
      * @param Translator $translator
      */
@@ -39,7 +38,7 @@ final class SalesOrderRepository extends Select\Repository
     /**
      * Get SalesOrders with filter
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function findAllWithStatus(int $status_id): EntityReader
     {
@@ -69,7 +68,7 @@ final class SalesOrderRepository extends Select\Repository
     /**
      * Get salesorders  without filter
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function findAllPreloaded(): EntityReader
     {
@@ -78,6 +77,7 @@ final class SalesOrderRepository extends Select\Repository
         return $this->prepareDataReader($query);
     }
 
+    /** @return EntityReader<array-key, array|object> */
     public function filterClient(string $fullName): EntityReader
     {
         // The drop-down posts the client's id. Two clients can share a name, and only the id tells them apart.
@@ -100,7 +100,7 @@ final class SalesOrderRepository extends Select\Repository
     }
 
     /**
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function getReader(): EntityReader
     {
@@ -138,8 +138,8 @@ final class SalesOrderRepository extends Select\Repository
     }
 
     /**
-     * @param Select $query
-     * @return EntityReader
+     * @param Select<object> $query
+     * @return EntityReader<array-key, array|object>
      */
     private function prepareDataReader(Select $query): EntityReader
     {
@@ -151,7 +151,7 @@ final class SalesOrderRepository extends Select\Repository
 
     /**
      * @param int $id
-     * @psalm-return TEntity|null
+     * @psalm-return SalesOrder|null
      * @return SalesOrder|null
      */
     public function repoSalesOrderUnLoadedquery(int $id): ?SalesOrder
@@ -164,7 +164,7 @@ final class SalesOrderRepository extends Select\Repository
     /**
      * @return SalesOrder|null
      *
-     * @psalm-return TEntity|null
+     * @psalm-return SalesOrder|null
      */
     public function repoSalesOrderLoadedquery(int $id): ?SalesOrder
     {

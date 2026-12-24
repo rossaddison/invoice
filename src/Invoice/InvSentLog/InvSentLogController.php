@@ -108,6 +108,7 @@ final class InvSentLogController extends BaseController
         return $this->webViewRenderer->render('guest', $parameters);
     }
 
+    /** @return EntityReader<array-key, array|object> */
     private function applyGuestFilters(
         ISLR $islR,
         int $userId,
@@ -287,7 +288,8 @@ final class InvSentLogController extends BaseController
          */
         foreach ($invsentlogs as $invsentlog) {
             $invNumber = $invsentlog->getInv()?->getNumber();
-            if (null !== $invNumber && !in_array($invNumber, $optionsDataInvNumbers)) {
+            if (($invNumber ?? '') !== ''
+                && !in_array($invNumber, $optionsDataInvNumbers, true)) {
                 $optionsDataInvNumbers[$invNumber] = $invNumber;
             }
         }
@@ -331,10 +333,11 @@ final class InvSentLogController extends BaseController
          */
         foreach ($invsentlogs as $invSentLog) {
             $invNumber = $invSentLog->getInv()?->getNumber();
-            if (null !== $invNumber) {
+            if (($invNumber ?? '') !== '') {
                 $invUserId = $invSentLog->getInv()?->getUser()?->reqId();
-                if (($user_id == $invUserId)
-                        && (!in_array($invNumber, $optionsDataGuestInvNumbers))) {
+                if (($user_id === $invUserId) // LooseEqualityComparison
+                        && (!in_array($invNumber, $optionsDataGuestInvNumbers,
+                            true))) {
                     $optionsDataGuestInvNumbers[$invNumber] = $invNumber;
                 }
             }
@@ -363,8 +366,9 @@ final class InvSentLogController extends BaseController
             $invUserId = $invSentLog->getInv()?->getUser()?->reqId();
             if (null !== $invUserId && null !== $invClientId
                 && null !== $invClientFullName
-                && $userId == $invUserId
-                && !in_array($invClientFullName, $optionsDataGuestClientsOfUser)) {
+                && $userId === $invUserId // LooseEqualityComparison
+                && !in_array($invClientFullName, $optionsDataGuestClientsOfUser,
+                    true)) {
                 $optionsDataGuestClientsOfUser[$invClientId] =
                         $invClientFullName;
             }

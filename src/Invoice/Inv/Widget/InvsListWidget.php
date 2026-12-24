@@ -47,6 +47,7 @@ final class InvsListWidget extends Widget
 
     private const string DOM_ID = 'InvsGridView';
 
+    /** @var OffsetPaginator<array-key, array|object> */
     private ?OffsetPaginator $paginator = null;
     private ?IR $iR = null;
     private ?IRR $irR = null;
@@ -83,6 +84,7 @@ final class InvsListWidget extends Widget
     // Immutable setters
     // -------------------------------------------------------------------------
 
+    /** @param OffsetPaginator<array-key, array|object> $paginator */
     public function withPaginator(OffsetPaginator $paginator): static
     {
         $new = clone $this;

@@ -41,6 +41,7 @@ final class QuotesGroupingHelper
     /**
      * @param  callable(Quote): string $getGroupValue
      * @return array<string, array{count: int, total: float}>
+     * @param OffsetPaginator<array-key, array|object> $paginator
      */
     public static function computeGroupTotals(
         OffsetPaginator $paginator,
@@ -62,6 +63,8 @@ final class QuotesGroupingHelper
     /**
      * @param callable(Quote): string $getGroupValue
      * @param array<string, array{count: int, total: float}> $groupTotals
+     * @param GridView<*> $gridView
+     * @return GridView<*>
      */
     public static function applyGrouping(
         GridView $gridView,

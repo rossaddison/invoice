@@ -24,7 +24,7 @@ trait ProductWebshopQueryTrait
      * extra condition, so it gets its own method rather than a new
      * parameter on the shared one.
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function findAllPreloadedWithPriceAvailableOnWebshop(): EntityReader
     {

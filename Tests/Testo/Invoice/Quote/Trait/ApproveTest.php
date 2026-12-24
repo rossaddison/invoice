@@ -96,6 +96,7 @@ final class ApproveTest
 {
     /**
      * @param array<array-key, object> $items
+     * @return EntityReader<array-key, array|object>
      */
     private function entityReaderOf(array $items): EntityReader
     {

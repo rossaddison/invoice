@@ -84,7 +84,7 @@ trait QuoteTrait2
 
     public function setStatusId(int $status_id): void
     {
-        !in_array($status_id, [1, 2, 3, 4, 5, 6, 7])
+        !in_array($status_id, [1, 2, 3, 4, 5, 6, 7], true)
             ? $this->status_id = 1
             : $this->status_id = $status_id;
     }
@@ -107,7 +107,7 @@ trait QuoteTrait2
     public function setDateExpires(sR $sR): void
     {
         $days = 30;
-        if ($sR->repoCount('quotes_expire_after') == 0) {
+        if ($sR->repoCount('quotes_expire_after') === 0) { // LooseEqualityComparison
             $days = 30;
         } else {
             $setting = $sR->withKey('quotes_expire_after');

@@ -405,7 +405,7 @@ final class ExpressionEvaluator // NOSONAR php:S1448 — visitor pattern; each E
         if ($right !== 0.0) {
             return $left / $right;
         }
-        if ($left == 0.0) {
+        if ($left === 0.0) { // LooseEqualityComparison
             return NAN;
         }
         return $left > 0.0 ? INF : -INF;

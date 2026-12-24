@@ -93,7 +93,7 @@ final class PaymentController extends BaseController
         PaymentAddDeps $deps,
     ): Response {
         $open = $deps->invR->open();
-        $deps->invR->openCount() == 0 ?
+        $deps->invR->openCount() === 0 ? // LooseEqualityComparison
                 $this->flashMessage('danger', $this->translator->translate(
                     'payment.no.invoice.sent'
                 )) : '';

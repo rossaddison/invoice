@@ -12,6 +12,7 @@ use Testo\Test;
 use Yiisoft\Router\FastRoute\UrlGenerator;
 use Yiisoft\Router\Group;
 use Yiisoft\Router\Route;
+use Yiisoft\Router\Route\Get;
 use Yiisoft\Router\RouteCollection;
 use Yiisoft\Router\RouteCollector;
 
@@ -26,8 +27,8 @@ final class IndexCardsLanguageTest
     private function generator(): UrlGenerator
     {
         $collector = new RouteCollector();
-        $collector->addRoute(Group::create('/{_language}')->routes(
-            Route::get('/inv/pullPointMap')->name('inv/pullPointMap'),
+        $collector->addRoute(new Group('/{_language}')->routes(
+            new Get('/inv/pullPointMap')->name('inv/pullPointMap'),
         ));
 
         return new UrlGenerator(new RouteCollection($collector));

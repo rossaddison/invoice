@@ -157,7 +157,7 @@ final class InvItemController extends BaseController
 
     /**
      * Used with function editProduct
-     * @param EntityReader $inv_item_allowances_charges
+     * @param EntityReader<array-key, array|object> $inv_item_allowances_charges
      * @return float
      */
     public function accumulativeAllowances(EntityReader $inv_item_allowances_charges): float
@@ -165,7 +165,8 @@ final class InvItemController extends BaseController
         $allowances = 0.00;
         /** @var InvItemAllowanceCharge $acii */
         foreach ($inv_item_allowances_charges as $acii) {
-            if ($acii->getAllowanceCharge()?->getIdentifier() == '0') {
+            // LooseEqualityComparison
+            if ($acii->getAllowanceCharge()?->getIdentifier() !== true) {
                 $allowances += (float) $acii->getAmount();
             }
         }
@@ -174,7 +175,7 @@ final class InvItemController extends BaseController
 
     /**
      * Used with function editProduct
-     * @param EntityReader $inv_item_allowances_charges
+     * @param EntityReader<array-key, array|object> $inv_item_allowances_charges
      * @return float
      */
     public function accumulativeCharges(EntityReader $inv_item_allowances_charges): float
@@ -182,7 +183,8 @@ final class InvItemController extends BaseController
         $charges = 0.00;
         /** @var InvItemAllowanceCharge $acii */
         foreach ($inv_item_allowances_charges as $acii) {
-            if ($acii->getAllowanceCharge()?->getIdentifier() == '1') {
+            // LooseEqualityComparison
+            if ($acii->getAllowanceCharge()?->getIdentifier() === true) {
                 $charges += (float) $acii->getAmount();
             }
         }
@@ -256,6 +258,7 @@ final class InvItemController extends BaseController
         return $this->webViewRenderer->render('_item_edit_product', $parameters);
     }
 
+    /** @param EntityReader<array-key, array|object> $inv_item_allowances_charges */
     private function processProductSave(
         InvItem $inv_item,
         int $inv_item_id,

@@ -367,7 +367,8 @@ $columns = [
             
             // Add read-only indicator
             if (($model->getIsReadOnly())
-                                && $s->getSetting('disable_read_only') == '0') {
+                                // LooseEqualityComparison
+                                && $s->getSetting('disable_read_only') === '0') {
                 $label .= ' 🚫';
             }
             // Add recurring indicator

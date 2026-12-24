@@ -230,7 +230,7 @@ final class UploadController extends BaseController
      *
      * @return \Yiisoft\Data\Cycle\Reader\EntityReader
      *
-     * @psalm-return \Yiisoft\Data\Cycle\Reader\EntityReader
+     * @psalm-return \Yiisoft\Data\Cycle\Reader\EntityReader<array-key, array|object>
      */
     private function uploads(UploadRepository $uploadRepository): EntityReader
     {
@@ -252,7 +252,7 @@ final class UploadController extends BaseController
     }
 
     /**
-     * @param EntityReader $clients
+     * @param EntityReader<array-key, array|object> $clients
      * @return array
      */
     private function optionsDataClients(EntityReader $clients): array

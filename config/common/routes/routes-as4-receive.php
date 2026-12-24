@@ -12,7 +12,7 @@ return [
     // a shared secret (As4ReceiveGuard, AS4_RECEIVE_SECRET), not RBAC — the group's
     // Authentication middleware would otherwise reject every call before the message
     // is ever parsed. INTERIM: inbound messages are not signature-verified yet.
-    Route::methods([Method::POST], '/as4/receive')
+    new Route('/as4/receive', [Method::POST])
         ->action([As4ReceiveController::class, 'receive'])
         ->name('as4/receive'),
 ];

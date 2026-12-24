@@ -15,7 +15,8 @@ use Yiisoft\VarDumper\VarDumper;
  * @var string $id
  */
 
-echo $s->getSetting('disable_flash_messages') == '0' ? $alert : '';
+// LooseEqualityComparison
+echo $s->getSetting('disable_flash_messages') === '0' ? $alert : '';
 
 ?>
 <?= Html::tag('h1')

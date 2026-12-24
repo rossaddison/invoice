@@ -7,32 +7,33 @@ use App\Invoice\UnitPeppol\UnitPeppolController;
 use App\Middleware\RoutePermission;
 use Yiisoft\Http\Method;
 use Yiisoft\Router\Route;
+use Yiisoft\Router\Route\Get;
 
 return [
     RoutePermission::invoiceGroup(
 
         // UnitPeppol
-        Route::get('/unitpeppol')
+        new Get('/unitpeppol')
             ->middleware(RoutePermission::check(Permissions::EDIT_INV))
             ->action([UnitPeppolController::class, 'index'])
             ->name('unitpeppol/index'),
 
         // Add
-        Route::methods([Method::GET, Method::POST], '/unitpeppol/add')
+        new Route('/unitpeppol/add', [Method::GET, Method::POST])
             ->middleware(RoutePermission::check(Permissions::EDIT_INV))
             ->action([UnitPeppolController::class, 'add'])
             ->name('unitpeppol/add'),
 
         // Edit
-        Route::methods([Method::GET, Method::POST], '/unitpeppol/edit/{id}')
+        new Route('/unitpeppol/edit/{id}', [Method::GET, Method::POST])
             ->name('unitpeppol/edit')
             ->middleware(RoutePermission::check(Permissions::EDIT_INV))
             ->action([UnitPeppolController::class, 'edit']),
-        Route::methods([Method::GET, Method::POST], '/unitpeppol/delete/{id}')
+        new Route('/unitpeppol/delete/{id}', [Method::GET, Method::POST])
                 ->name('unitpeppol/delete')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([UnitPeppolController::class, 'delete']),
-        Route::methods([Method::GET, Method::POST], '/unitpeppol/view/{id}')
+        new Route('/unitpeppol/view/{id}', [Method::GET, Method::POST])
                 ->name('unitpeppol/view')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([UnitPeppolController::class, 'view']),

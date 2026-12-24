@@ -109,7 +109,7 @@ final readonly class InvItemAllowanceChargeService
             foreach ($aciis as $acii) {
                 // charge add
                 if ($acii->getAllowanceCharge()
-                        ?->getIdentifier() == '1') {
+                        ?->getIdentifier() === true) { // LooseEqualityComparison
                     $all_charges +=
                         (float) $acii->getAmount();
                     $all_charges_vat_or_tax +=

@@ -7,26 +7,27 @@ use App\Invoice\FromDropDown\FromDropDownController;
 use App\Middleware\RoutePermission;
 use Yiisoft\Http\Method;
 use Yiisoft\Router\Route;
+use Yiisoft\Router\Route\Get;
 
 return [
     RoutePermission::invoiceGroup(
-        Route::get('/from')
+        new Get('/from')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([FromDropDownController::class, 'index'])
                 ->name('from/index'),
-        Route::methods([Method::GET, Method::POST], '/from/add')
+        new Route('/from/add', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([FromDropDownController::class, 'add'])
                 ->name('from/add'),
-        Route::methods([Method::GET, Method::POST], '/from/edit/{id}')
+        new Route('/from/edit/{id}', [Method::GET, Method::POST])
                 ->name('from/edit')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([FromDropDownController::class, 'edit']),
-        Route::methods([Method::GET, Method::POST], '/from/delete/{id}')
+        new Route('/from/delete/{id}', [Method::GET, Method::POST])
                 ->name('from/delete')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([FromDropDownController::class, 'delete']),
-        Route::methods([Method::GET, Method::POST], '/from/view/{id}')
+        new Route('/from/view/{id}', [Method::GET, Method::POST])
                 ->name('from/view')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([FromDropDownController::class, 'view']),

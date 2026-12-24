@@ -13,13 +13,12 @@ use Yiisoft\Data\Cycle\Reader\EntityReader;
 use Yiisoft\Data\Cycle\Writer\EntityWriter;
 
 /**
- * @template TEntity of CustomValue
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<CustomValue>
  */
 final class CustomValueRepository extends Select\Repository
 {
     /**
-     * @param Select<TEntity> $select
+     * @param Select<CustomValue> $select
      * @param EntityWriter $entityWriter
      */
     public function __construct(Select $select, private readonly EntityWriter $entityWriter)
@@ -30,7 +29,7 @@ final class CustomValueRepository extends Select\Repository
     /**
      * Get customvalues  without filter
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function findAllPreloaded(): EntityReader
     {
@@ -39,7 +38,7 @@ final class CustomValueRepository extends Select\Repository
     }
 
     /**
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function getReader(): EntityReader
     {
@@ -70,6 +69,10 @@ final class CustomValueRepository extends Select\Repository
         $this->entityWriter->delete([$customvalue]);
     }
 
+    /**
+     * @param Select<object> $query
+     * @return EntityReader<array-key, array|object>
+     */
     private function prepareDataReader(Select $query): EntityReader
     {
         return (new EntityReader($query))->withSort(
@@ -110,7 +113,7 @@ final class CustomValueRepository extends Select\Repository
     /**
      * Get customvalues  with filter
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function repoCustomFieldquery(int $custom_field_id): EntityReader
     {
@@ -131,7 +134,7 @@ final class CustomValueRepository extends Select\Repository
 
     /**
      * Purpose: Attach hard coded custom field values to custom field
-     * @param EntityReader $custom_fields
+     * @param EntityReader<array-key, array|object> $custom_fields
      * @return array
      */
     public function fixCfValueToCf(EntityReader $custom_fields): array
@@ -141,7 +144,7 @@ final class CustomValueRepository extends Select\Repository
         foreach ($custom_fields as $custom_field) {
             if (in_array(
                 $custom_field->getType(),
-                ['SINGLE-CHOICE','MULTIPLE-CHOICE','RADIOLIST-CHOICE']
+                ['SINGLE-CHOICE','MULTIPLE-CHOICE','RADIOLIST-CHOICE'], true
             )) {
                 // build the $custom_values array with the eg. dropdown values for the field
                 // whether it be a multiple-choice field or a single-choice field

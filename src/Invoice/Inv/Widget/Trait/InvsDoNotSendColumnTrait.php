@@ -22,6 +22,7 @@ use Yiisoft\Yii\DataView\GridView\Column\DataColumn;
  */
 trait InvsDoNotSendColumnTrait
 {
+    /** @return DataColumn<*> */
     private function buildDoNotSendColumn(bool $homeCareEnabled): DataColumn
     {
         $t = $this->translator;

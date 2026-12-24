@@ -14,13 +14,12 @@ use Yiisoft\Data\Cycle\Reader\EntityReader;
 use Yiisoft\Data\Cycle\Writer\EntityWriter;
 
 /**
- * @template TEntity of SalesOrderAllowanceCharge
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<SalesOrderAllowanceCharge>
  */
 final class SalesOrderAllowanceChargeRepository extends Select\Repository
 {
     /**
-     * @param Select<TEntity> $select
+     * @param Select<SalesOrderAllowanceCharge> $select
      * @param EntityWriter $entityWriter
      */
     public function __construct(
@@ -33,7 +32,7 @@ final class SalesOrderAllowanceChargeRepository extends Select\Repository
     /**
      * Get salesorderallowancecharges  without filter
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function findAllPreloaded(): EntityReader
     {
@@ -43,7 +42,7 @@ final class SalesOrderAllowanceChargeRepository extends Select\Repository
     }
 
     /**
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function getReader(): EntityReader
     {
@@ -62,7 +61,7 @@ final class SalesOrderAllowanceChargeRepository extends Select\Repository
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
      * @param array|SalesOrderAllowanceCharge $salesorderallowancecharge
-     * @psalm-param TEntity $salesorderallowancecharge
+     * @psalm-param SalesOrderAllowanceCharge $salesorderallowancecharge
      * @throws Throwable
      */
     public function save(
@@ -84,8 +83,8 @@ final class SalesOrderAllowanceChargeRepository extends Select\Repository
     }
 
     /**
-     * @param Select $query
-     * @return EntityReader
+     * @param Select<object> $query
+     * @return EntityReader<array-key, array|object>
      */
     private function prepareDataReader(Select $query): EntityReader
     {
@@ -97,7 +96,7 @@ final class SalesOrderAllowanceChargeRepository extends Select\Repository
 
     /**
      * @param int $id
-     * @psalm-return TEntity|null
+     * @psalm-return SalesOrderAllowanceCharge|null
      * @return SalesOrderAllowanceCharge|null
      */
     public function repoSalesOrderAllowanceChargeLoadedquery(int $id): ?SalesOrderAllowanceCharge
@@ -110,7 +109,7 @@ final class SalesOrderAllowanceChargeRepository extends Select\Repository
 
     /**
      * @param int $salesorderNumber
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function repoSalesOrderNumberQuery(int $salesorderNumber): EntityReader
     {
@@ -120,6 +119,7 @@ final class SalesOrderAllowanceChargeRepository extends Select\Repository
         return $this->prepareDataReader($query);
     }
 
+    /** @return EntityReader<array-key, array|object> */
     public function repoReasonCodeQuery(int $reasonCode): EntityReader
     {
         $query = $this->select()
@@ -128,6 +128,7 @@ final class SalesOrderAllowanceChargeRepository extends Select\Repository
         return $this->prepareDataReader($query);
     }
 
+    /** @return EntityReader<array-key, array|object> */
     public function repoReasonQuery(int $reason): EntityReader
     {
         $query = $this->select()
@@ -138,7 +139,7 @@ final class SalesOrderAllowanceChargeRepository extends Select\Repository
 
     /**
      * @param int $sales_order_id
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function repoACSOquery(int $sales_order_id): EntityReader
     {

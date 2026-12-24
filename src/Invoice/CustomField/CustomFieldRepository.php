@@ -12,13 +12,12 @@ use Yiisoft\Data\Cycle\Reader\EntityReader;
 use Yiisoft\Data\Cycle\Writer\EntityWriter;
 
 /**
- * @template TEntity of CustomField
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<CustomField>
  */
 final class CustomFieldRepository extends Select\Repository
 {
     /**
-     * @param Select<TEntity> $select
+     * @param Select<CustomField> $select
      * @param EntityWriter $entityWriter
      */
     public function __construct(Select $select, private readonly EntityWriter $entityWriter)
@@ -29,7 +28,7 @@ final class CustomFieldRepository extends Select\Repository
     /**
      * Get customfields  without filter
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function findAllPreloaded(): EntityReader
     {
@@ -38,7 +37,7 @@ final class CustomFieldRepository extends Select\Repository
     }
 
     /**
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function getReader(): EntityReader
     {
@@ -71,6 +70,10 @@ final class CustomFieldRepository extends Select\Repository
         $this->entityWriter->delete([$customfield]);
     }
 
+    /**
+     * @param Select<object> $query
+     * @return EntityReader<array-key, array|object>
+     */
     private function prepareDataReader(Select $query): EntityReader
     {
         return (new EntityReader($query))->withSort(
@@ -93,7 +96,7 @@ final class CustomFieldRepository extends Select\Repository
     /**
      * Get customfields  with table filter
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
 
     // Retrieve all custom fields built for the entity/tabel eg. quote_custom

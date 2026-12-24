@@ -62,7 +62,7 @@ trait OptionsData
              * @var \DateTimeImmutable $endDate
              */
             $endDate = $delivery->getEndDate();
-            if (null != $delivery_id) {
+            if (0 !== $delivery_id) { // LooseEqualityComparison
                 $optionsDataDelivery[$delivery_id]
                 = $startDate->format($this->dateHelper->style())
                 . ' ----- '
@@ -209,7 +209,7 @@ trait OptionsData
          * @var Client $client
          */
         foreach ($allClients as $client) {
-            if (!in_array($client->getClientGroup(), $clientGroup)) {
+            if (!in_array($client->getClientGroup(), $clientGroup, true)) {
                 $group = $client->getClientGroup();
                 if (null !== $group) {
                     $clientGroup[$group] = $group;
@@ -231,7 +231,8 @@ trait OptionsData
          */
         foreach ($invs as $inv) {
             $invNumber = $inv->getNumber();
-            if (null !== $invNumber && !in_array($invNumber, $optionsDataInvNumbers)) {
+            if (($invNumber ?? '') !== ''
+                && !in_array($invNumber, $optionsDataInvNumbers, true)) {
                 $optionsDataInvNumbers[$invNumber] = $invNumber;
             }
         }
@@ -250,7 +251,8 @@ trait OptionsData
          */
         foreach ($invs as $inv) {
             $familyName = $inv->getFirstItemFamilyName();
-            if (strlen($familyName) > 0 && !in_array($familyName, $optionsDataFamilyNames)) {
+            if (strlen($familyName) > 0
+                && !in_array($familyName, $optionsDataFamilyNames, true)) {
                 $optionsDataFamilyNames[$familyName] = $familyName;
             }
         }
@@ -319,7 +321,8 @@ trait OptionsData
          */
         foreach ($invs as $inv) {
             $invNumber = $inv->getNumber();
-            if (null !== $invNumber && !in_array($invNumber, $optionsDataInvNumbers)) {
+            if (($invNumber ?? '') !== ''
+                && !in_array($invNumber, $optionsDataInvNumbers, true)) {
                 $optionsDataInvNumbers[$invNumber] = $invNumber;
             }
         }

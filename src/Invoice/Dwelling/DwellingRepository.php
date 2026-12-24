@@ -13,13 +13,12 @@ use Yiisoft\Data\Cycle\Reader\EntityReader;
 use Yiisoft\Data\Cycle\Writer\EntityWriter;
 
 /**
- * @template TEntity of Dwelling
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<Dwelling>
  */
 final class DwellingRepository extends Select\Repository
 {
     /**
-     * @param Select<TEntity> $select
+     * @param Select<Dwelling> $select
      * @param EntityWriter $entityWriter
      */
     public function __construct(Select $select, private readonly EntityWriter $entityWriter)
@@ -28,7 +27,7 @@ final class DwellingRepository extends Select\Repository
     }
 
     /**
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function findAllPreloaded(): EntityReader
     {
@@ -56,8 +55,8 @@ final class DwellingRepository extends Select\Repository
     }
 
     /**
-     * @param Select $query
-     * @return EntityReader
+     * @param Select<object> $query
+     * @return EntityReader<array-key, array|object>
      */
     private function prepareDataReader(Select $query): EntityReader
     {
@@ -70,7 +69,7 @@ final class DwellingRepository extends Select\Repository
     /**
      * @return Dwelling|null
      *
-     * @psalm-return TEntity|null
+     * @psalm-return Dwelling|null
      */
     public function repoDwellingQuery(int $id): ?Dwelling
     {
@@ -83,6 +82,7 @@ final class DwellingRepository extends Select\Repository
     /**
      * The dwelling list: the active ones or the inactive ones, optionally on one street (a $family_id of 0 is every
      * street), in house-number order. The list page shows the active ones until it is told otherwise.
+     * @return EntityReader<array-key, array|object>
      */
     public function repoListQuery(bool $active, int $family_id = 0): EntityReader
     {
@@ -118,6 +118,7 @@ final class DwellingRepository extends Select\Repository
      * All Dwellings on a given street (Family), ordered for round-walking: street position established by
      * Family.street_sort_order elsewhere, house order here by house_number_numeric then house_number_suffix
      * so "12" sorts before "12A" before "13" — a single string column couldn't do that.
+     * @return EntityReader<array-key, array|object>
      */
     public function repoByFamilyIdQuery(int $family_id): EntityReader
     {
@@ -135,7 +136,7 @@ final class DwellingRepository extends Select\Repository
      *
      * @return Dwelling|null
      *
-     * @psalm-return TEntity|null
+     * @psalm-return Dwelling|null
      */
     public function repoDwellingByFamilyIdAndHouseNumberQuery(
         int $family_id,
@@ -187,6 +188,7 @@ final class DwellingRepository extends Select\Repository
      * {@see Dwelling} for why.
      *
      * @param list<int> $claimedDwellingIds
+     * @return EntityReader<array-key, array|object>
      */
     public function repoUnclaimedByFamilyIdQuery(int $family_id, array $claimedDwellingIds): EntityReader
     {

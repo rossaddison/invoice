@@ -12,7 +12,8 @@ use Yiisoft\Html\Tag\I;
  * @var Phptg\BotApi\Type\Update\WebhookInfo|Phptg\BotApi\FailResult $webhookinfo
  */
 
-echo $s->getSetting('disable_flash_messages') == '0' ? $alert : '';
+// LooseEqualityComparison
+echo $s->getSetting('disable_flash_messages') === '0' ? $alert : '';
 
 echo  new I()->content('')->addClass('bi bi-info-circle')->addAttributes(['data-bs-toggle' => 'tooltip','title' => '.../resources/views/telegram/getwebhookinfo.php'])->render();
 if (!$webhookinfo instanceof \Phptg\BotApi\FailResult) {

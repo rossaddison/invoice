@@ -171,7 +171,7 @@ echo H::openTag('div', ['class' => 'row']); //1
         echo new Option()
          ->value($cldr)
          ->selected(
-          $cldr ==
+          $cldr === // LooseEqualityComparison
           $body['settings[storecove_country]']
          )
          ->encode(false)
@@ -268,7 +268,7 @@ echo H::openTag('div', ['class' => 'row']); //1
         echo new Option()
          ->value($key)
          ->selected(
-          $key ==
+          $key === // LooseEqualityComparison
           $body[
           'settings[storecove_sender' .
           '_identifier]'
@@ -304,7 +304,7 @@ echo H::openTag('div', ['class' => 'row']); //1
         echo new Option()
          ->value('Legal')
          ->selected(
-          'Legal' ==
+          'Legal' === // LooseEqualityComparison
           $body[
           'settings[storecove_sender' .
           '_identifier_basis]'
@@ -318,7 +318,7 @@ echo H::openTag('div', ['class' => 'row']); //1
         echo new Option()
          ->value('Tax')
          ->selected(
-          'Tax' ==
+          'Tax' === // LooseEqualityComparison
           $body[
           'settings[storecove_sender' .
           '_identifier_basis]'

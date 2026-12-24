@@ -54,12 +54,12 @@ final class HomeCareCardsTest
     /** @param array<int, Dwelling> $dwellings dwelling id => dwelling */
     private function cards(array $dwellings, ?GuestPullPointOrder $order = null): HomeCareCards
     {
-        /** @var DwellingRepository<Dwelling>&m\MockInterface $dwR */
+        /** @var DwellingRepository&m\MockInterface $dwR */
         $dwR = m::mock(DwellingRepository::class);
         $dwR->shouldReceive('repoDwellingQuery')->andReturnUsing(
             static fn (int $id): ?Dwelling => $dwellings[$id] ?? null,
         );
-        /** @var FamilyRepository<Family>&m\MockInterface $fR */
+        /** @var FamilyRepository&m\MockInterface $fR */
         $fR = m::mock(FamilyRepository::class);
         $fR->shouldReceive('repoFamilyquery')->with(3)->andReturn(new Family(family_name: 'Elm Street'));
         if (null === $order) {

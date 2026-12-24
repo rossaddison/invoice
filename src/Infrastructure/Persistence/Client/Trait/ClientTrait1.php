@@ -115,7 +115,7 @@ trait ClientTrait1
 
     public function getClientFullName(): string
     {
-        if (null == $this->client_full_name) {
+        if (($this->client_full_name ?? '') === '') { // LooseEqualityComparison
             if (null !== $this->client_surname) {
                 return ltrim(rtrim(
                     $this->client_name . ' ' . $this->client_surname

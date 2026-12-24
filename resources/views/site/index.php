@@ -18,7 +18,7 @@ $w = 150;
 $h = 50;
 $divHeight = (string) 250;
 ?>
-<?php if ($s->getSetting('no_front_site_slider_page') == '0') { ?>
+<?php if ($s->getSetting('no_front_site_slider_page') === '0') { ?>
 
 <?= Html::openTag('div', ['class' => 'container py-5']); ?>
     <?= Html::openTag('div', ['class' => 'row justify-content-center']); ?>
@@ -45,14 +45,16 @@ $divHeight = (string) 250;
                     ->href('/go/github')
                     ->addAttributes(['class' => 'btn btn-primary', 'target' => '_blank', 'rel' => 'noopener nofollow'])
                     ->render(); ?>
-                <?php if ($s->getSetting('no_front_gateway_status_page') == '0') { ?>
+                <?php if (
+    $s->getSetting('no_front_gateway_status_page') === '0'
+) { ?>
                     <?= new A()
                         ->content($translator->translate('home.payment.gateway.coverage'))
                         ->href('/gateway-status')
                         ->addAttributes(['class' => 'btn btn-outline-secondary ms-2'])
                         ->render(); ?>
                 <?php } ?>
-                <?php if ($s->getSetting('no_front_peppol_status_page') == '0') { ?>
+                <?php if ($s->getSetting('no_front_peppol_status_page') === '0') { ?>
                     <?= new A()
                         ->content($translator->translate('home.peppol.access.point.status'))
                         ->href('/peppol-status')
@@ -64,7 +66,7 @@ $divHeight = (string) 250;
                     AppConstants::SETTING_NO_FRONT_PEPPOL_SCHEMATRON_STATUS_PAGE,
                 );
                 ?>
-                <?php if ($schematronPageHidden != '1') { ?>
+                <?php if ($schematronPageHidden !== '1') { ?>
                     <?= new A()
                         ->content($translator->translate('home.schematron.status'))
                         ->href('/peppol-schematron-status')
@@ -73,7 +75,8 @@ $divHeight = (string) 250;
                 <?php } ?>
                 <?php if ($s->getSetting(
                     AppConstants::SETTING_NO_FRONT_PHP_STATUS_PAGE,
-                ) != '1') { ?>
+                // LooseEqualityComparison
+                ) !== '1') { ?>
                     <?= new A()
                         ->content($translator->translate('home.php.status'))
                         ->href('/php-status')
@@ -86,7 +89,7 @@ $divHeight = (string) 250;
                 $noFrontHmrcApiStatusPage =
                     $s->getSetting('no_front_hmrc_api_status_page');
                 ?>
-                <?php if ($noFrontHmrcApiStatusPage == '0') { ?>
+                <?php if ($noFrontHmrcApiStatusPage === '0') { ?>
                     <?= new A()
                         ->content($translator->translate('home.hmrc.api.status'))
                         ->href('/hmrc-api-status')
@@ -132,7 +135,7 @@ $divHeight = (string) 250;
     <?= Html::closeTag('h2'); ?>
 
     <?= Html::openTag('header', ['class' => 'text-center']); ?>
-        <?= ($s->getSetting('debug_mode') == '1')
+        <?= ($s->getSetting('debug_mode') === '1')
             ? Html::openTag('a', ['data-bs-toggle' => 'tooltip', 'title' => $tooltipTitle])
                     . Html::openTag('i', ['class' => 'bi bi-info-circle'])
                     . Html::closeTag('i')

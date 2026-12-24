@@ -12,13 +12,12 @@ use Yiisoft\Data\Cycle\Reader\EntityReader;
 use Yiisoft\Data\Cycle\Writer\EntityWriter;
 
 /**
- * @template TEntity of Contract
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<Contract>
  */
 final class ContractRepository extends Select\Repository
 {
     /**
-     * @param Select<TEntity> $select
+     * @param Select<Contract> $select
      * @param EntityWriter $entityWriter
      */
     public function __construct(Select $select, private readonly EntityWriter $entityWriter)
@@ -29,7 +28,7 @@ final class ContractRepository extends Select\Repository
     /**
      * Get contracts  without filter
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function findAllPreloaded(): EntityReader
     {
@@ -38,7 +37,7 @@ final class ContractRepository extends Select\Repository
     }
 
     /**
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function getReader(): EntityReader
     {
@@ -57,7 +56,7 @@ final class ContractRepository extends Select\Repository
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
      * @param array|Contract $contract
-     * @psalm-param TEntity $contract
+     * @psalm-param Contract $contract
      * @throws Throwable
      */
     public function save(array|Contract $contract): void
@@ -76,8 +75,8 @@ final class ContractRepository extends Select\Repository
     }
 
     /**
-     * @param Select $query
-     * @return EntityReader
+     * @param Select<object> $query
+     * @return EntityReader<array-key, array|object>
      */
     private function prepareDataReader(Select $query): EntityReader
     {
@@ -100,7 +99,7 @@ final class ContractRepository extends Select\Repository
 
     /**
      * @param int $id
-     * @psalm-return TEntity|null
+     * @psalm-return Contract|null
      * @return Contract|null
      */
     public function repoContractquery(int $id): ?Contract
@@ -124,7 +123,7 @@ final class ContractRepository extends Select\Repository
 
     /**
      * @param int $client_id
-     * @return EntityReader
+     * @return EntityReader<array-key, array|object>
      */
     public function repoClient(int $client_id): EntityReader
     {

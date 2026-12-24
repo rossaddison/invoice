@@ -36,7 +36,7 @@ trait ClientOptionsDataTrait
     }
 
     /**
-     * @param EntityReader $postalAddresses
+     * @param EntityReader<array-key, array|object> $postalAddresses
      * @return array<int, string>
      */
     private function optionsDataPostalAddress(EntityReader $postalAddresses): array
@@ -116,7 +116,7 @@ trait ClientOptionsDataTrait
          */
         foreach ($clients as $client) {
             $surname = $client->getClientSurname();
-            if (null != $surname) {
+            if (($surname ?? '') !== '') { // LooseEqualityComparison
                 $optionsDataClientSurname[$surname] = $surname;
             }
         }

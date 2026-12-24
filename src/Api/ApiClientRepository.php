@@ -10,13 +10,12 @@ use Throwable;
 use Yiisoft\Data\Cycle\Writer\EntityWriter;
 
 /**
- * @template TEntity of ApiClient
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<ApiClient>
  */
 final class ApiClientRepository extends Select\Repository
 {
     /**
-     * @param Select<TEntity> $select
+     * @param Select<ApiClient> $select
      */
     public function __construct(Select $select, private readonly EntityWriter $entityWriter)
     {

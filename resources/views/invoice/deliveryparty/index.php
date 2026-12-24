@@ -80,7 +80,8 @@ $columns = [
     ),
 ];
 
-echo $s->getSetting('disable_flash_messages') == '0' ? $alert : '';
+// LooseEqualityComparison
+echo $s->getSetting('disable_flash_messages') === '0' ? $alert : '';
 
 $toolbarString
     =  new Form()->post($urlGenerator->generate('deliveryparty/index'))->csrf($csrf)->open()

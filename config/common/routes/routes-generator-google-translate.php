@@ -15,14 +15,17 @@ return [
         // Translate either app_lang, diff_lang.php in src/Invoice/Language/English
         // using Setting google_translate_locale under Settings...
         // View...Google Translate
-        Route::methods([Method::GET, Method::POST], '/generator/googleTranslateLang/{type}')
+        new Route(
+            '/generator/googleTranslateLang/{type}',
+            [Method::GET, Method::POST],
+        )
             ->name('generator/googleTranslateLang')
             ->middleware(RoutePermission::check(Permissions::EDIT_INV))
             ->action([GeneratorGoogleTranslateController::class, 'googleTranslateLang']),
 
         // Translate info documentation files like invoice.php
         // from resources/views/invoice/info/en/invoice.php to target language folder
-        Route::methods([Method::GET, Method::POST], '/generator/googleTranslateInfo')
+        new Route('/generator/googleTranslateInfo', [Method::GET, Method::POST])
             ->name('generator/googleTranslateInfo')
             ->middleware(RoutePermission::check(Permissions::EDIT_INV))
             ->action([GeneratorGoogleTranslateController::class, 'googleTranslateInfo']),
@@ -34,7 +37,10 @@ return [
         // -> sort cycle the 'diff' route above still requires one locale at a
         // time. Ignores the google_translate_locale Setting entirely -- every
         // locale directory's own name is used as the Google target language.
-        Route::methods([Method::GET, Method::POST], '/generator/googleTranslateAllLocalesDiff')
+        new Route(
+            '/generator/googleTranslateAllLocalesDiff',
+            [Method::GET, Method::POST],
+        )
             ->name('generator/googleTranslateAllLocalesDiff')
             ->middleware(RoutePermission::check(Permissions::EDIT_INV))
             ->action([GeneratorGoogleTranslateController::class, 'googleTranslateAllLocalesDiff']),

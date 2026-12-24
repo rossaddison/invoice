@@ -72,7 +72,7 @@ final class GeneratorCodeController extends BaseController
         $camelcaseFileName = $g->getCamelcaseCapitalName() . '.php';
         $viewPath = $this->aliases->get('@Entity');
         $table_name = $g->getPreEntityTable();
-        if (null == $table_name) {
+        if ('' === $table_name) { // LooseEqualityComparison
             return $this->webService->getRedirectResponse('generator/index');
         }
         $id = $g->reqGentorId();
@@ -106,7 +106,7 @@ final class GeneratorCodeController extends BaseController
         $camelcaseFileName = $g->getCamelcaseCapitalName() . $file;
         $viewPath = $this->aliases->get('@Invoice') . DIRECTORY_SEPARATOR . $g->getCamelcaseCapitalName();
         $table_name = $g->getPreEntityTable();
-        if (null == $table_name) {
+        if ('' === $table_name) { // LooseEqualityComparison
             return $this->webService->getRedirectResponse('generator/index');
         }
         $id = $g->reqGentorId();
@@ -140,7 +140,7 @@ final class GeneratorCodeController extends BaseController
         $camelcaseFileName = $g->getCamelcaseCapitalName() . $file;
         $viewPath = $this->aliases->get('@Invoice') . DIRECTORY_SEPARATOR . $g->getCamelcaseCapitalName();
         $table_name = $g->getPreEntityTable();
-        if (null == $table_name) {
+        if ('' === $table_name) { // LooseEqualityComparison
             return $this->webService->getRedirectResponse('generator/index');
         }
         $id = $g->reqGentorId();
@@ -174,7 +174,7 @@ final class GeneratorCodeController extends BaseController
         $camelcaseFileName = $g->getCamelcaseCapitalName() . $file;
         $viewPath = $this->aliases->get('@Invoice') . DIRECTORY_SEPARATOR . $g->getCamelcaseCapitalName();
         $table_name = $g->getPreEntityTable();
-        if (null == $table_name) {
+        if ('' === $table_name) { // LooseEqualityComparison
             return $this->webService->getRedirectResponse('generator/index');
         }
         $id = $g->reqGentorId();
@@ -209,7 +209,7 @@ final class GeneratorCodeController extends BaseController
         $viewPath = $this->aliases->get('@Invoice') . DIRECTORY_SEPARATOR . $g->getCamelcaseCapitalName();
         $camelcaseFileName = $g->getCamelcaseCapitalName() . $file;
         $table_name = $g->getPreEntityTable();
-        if (null == $table_name) {
+        if ('' === $table_name) { // LooseEqualityComparison
             return $this->webService->getRedirectResponse('generator/index');
         }
         $id = $g->reqGentorId();
@@ -243,7 +243,7 @@ final class GeneratorCodeController extends BaseController
         $g = $this->generator($currentRoute, $gr);
         $viewPath = $this->aliases->get('@invoice') . DIRECTORY_SEPARATOR . $g->getSmallSingularName();
         $table_name = $g->getPreEntityTable();
-        if (null == $table_name) {
+        if ('' === $table_name) { // LooseEqualityComparison
             return $this->webService->getRedirectResponse('generator/index');
         }
         $id = $g->reqGentorId();
@@ -277,7 +277,7 @@ final class GeneratorCodeController extends BaseController
         $g = $this->generator($currentRoute, $gr);
         $viewPath = $this->aliases->get('@invoice') . DIRECTORY_SEPARATOR . $g->getSmallSingularName();
         $table_name = $g->getPreEntityTable();
-        if (null == $table_name) {
+        if ('' === $table_name) { // LooseEqualityComparison
             return $this->webService->getRedirectResponse('generator/index');
         }
         $id = $g->reqGentorId();
@@ -310,7 +310,7 @@ final class GeneratorCodeController extends BaseController
         $g = $this->generator($currentRoute, $gr);
         $viewPath = $this->aliases->get('@invoice') . DIRECTORY_SEPARATOR . $g->getSmallSingularName();
         $table_name = $g->getPreEntityTable();
-        if (null == $table_name) {
+        if ('' === $table_name) { // LooseEqualityComparison
             return $this->webService->getRedirectResponse('generator/index');
         }
         $id = $g->reqGentorId();
@@ -343,7 +343,7 @@ final class GeneratorCodeController extends BaseController
         /** @var Gentor $g */
         $g = $this->generator($currentRoute, $gr);
         $table_name = $g->getPreEntityTable();
-        if (null == $table_name) {
+        if ('' === $table_name) { // LooseEqualityComparison
             return $this->webService->getRedirectResponse('generator/index');
         }
         $id = $g->reqGentorId();

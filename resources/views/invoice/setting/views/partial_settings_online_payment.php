@@ -51,7 +51,7 @@ echo H::openTag('div', $row); //1
        'name' => 'settings[enable_online_payments]',
        'value' => '1',
        'checked' => ($body['settings[enable_online_payments]']
-       == '1') ? 'checked' : null
+       === '1') ? 'checked' : null // LooseEqualityComparison
       ]);
       echo H::openTag('label', ['class' => 'form-check-label', 'for' => 'enable_online_payments']);
        echo $translator->translate(
@@ -145,7 +145,7 @@ echo H::openTag('div', $row); //1
        'value' => '1',
        'id' => $pfxGateway . $d . $sfxEnabled,
        'checked' => ($body[$pfxGateway .
-       $d . $sfxEnabled] == '1')
+       $d . $sfxEnabled] === '1') // LooseEqualityComparison
        ? 'checked'
        : null
       ]);
@@ -161,7 +161,7 @@ echo H::openTag('div', $row); //1
     // GoCardless offers two separate integration models in its dashboard —
     // this only ever uses the simpler one, so make that explicit up front
     // rather than leaving it to be discovered by trial and error.
-    if ($d == 'gocardless') {
+    if ($d === 'gocardless') { // LooseEqualityComparison
     echo H::openTag('p', ['class' => 'text-muted small']);
      echo H::openTag('b');
       echo 'No Partner Integration: ';
@@ -217,7 +217,7 @@ echo H::openTag('div', $row); //1
     $body[$pfxGateway . $d . '_' . $key . ']'] =
     $s->getSetting('gateway_' . $d . '_' . $key);
 
-    if ($setting['type'] == 'checkbox') {
+    if ($setting['type'] === 'checkbox') { // LooseEqualityComparison
     echo H::openTag('div', $checkbox); //5
      echo H::openTag('input', [
       'type' => 'hidden',
@@ -233,7 +233,7 @@ echo H::openTag('div', $row); //1
       $key . ']',
       'value' => '1',
       'checked' => ($body[$pfxGateway .
-      $d . '_' . $key . ']'] == '1')
+      $d . '_' . $key . ']'] === '1') // LooseEqualityComparison
       ? 'checked'
       : null
      ]);
@@ -252,7 +252,8 @@ echo H::openTag('div', $row); //1
     // internal newlines a PEM's structure depends on, corrupting the
     // key without any visible error until the SDK later fails to parse
     // it — confirmed live, 2026-08-16 ("Unable to load the key").
-    if ($setting['type'] == 'password' || $setting['type'] == 'textarea') {
+    // LooseEqualityComparison
+    if ($setting['type'] === 'password' || $setting['type'] === 'textarea') {
     // $body[...] is NOT raw submitted plaintext here — the foreach
     // above (line 200-201) unconditionally overwrites it with the
     // real stored (encrypted) setting value on every render, GET or
@@ -322,7 +323,7 @@ echo H::openTag('div', $row); //1
       echo $translator->translate('online.payment.find.here');
      echo H::closeTag('a');
      }
-     if ($setting['type'] == 'textarea') {
+     if ($setting['type'] === 'textarea') { // LooseEqualityComparison
      echo H::textarea(
       $pfxGateway . $d . '_' . $key . ']',
       $inputValue,
@@ -332,7 +333,7 @@ echo H::openTag('div', $row); //1
        'rows' => 6,
       ],
      );
-     } elseif ($setting['type'] == 'password') {
+     } elseif ($setting['type'] === 'password') { // LooseEqualityComparison
      // Reveal toggle + copy-to-clipboard, both wrapped in a
      // position-relative container so they sit inside the input itself.
      // Wired up generically, not an inline onclick — see
@@ -395,7 +396,8 @@ echo H::openTag('div', $row); //1
       'value' => $inputValue
      ]);
      }
-     if ($setting['type'] == 'password' || $setting['type'] == 'textarea') {
+     // LooseEqualityComparison
+     if ($setting['type'] === 'password' || $setting['type'] === 'textarea') {
      echo H::openTag('input', [
       'type' => 'hidden',
       'value' => '1',
@@ -412,7 +414,7 @@ echo H::openTag('div', $row); //1
      // shows for that webhook, catching exactly that mistake without
      // needing a real test payment first. See
      // docs/ADYEN_WEBHOOK_HMAC_KEY_NOT_SAVED_AUGUST_2026.md.
-     if ($d == 'adyen' && $key == 'webhookHmacKey') {
+     if ($d === 'adyen' && $key === 'webhookHmacKey') { // LooseEqualityComparison
      echo H::openTag('a', [
       'href' => $adyen_hmac_verify_url,
       'class' => 'btn btn-primary mt-2',
@@ -430,7 +432,7 @@ echo H::openTag('div', $row); //1
 
     echo H::openTag('hr');
 
-        if ($d == 'mollie') {
+        if ($d === 'mollie') { // LooseEqualityComparison
         echo H::openTag('div', $formGroup); //9
         echo H::openTag('label', [
         'for' => $pfxGateway . $d . $sfxLocale
@@ -454,7 +456,7 @@ echo H::openTag('div', $row); //1
       echo  new Option()
        ->value($value)
        ->selected($body['settings[gateway_mollie_locale]']
-        == $value)
+        === $value) // LooseEqualityComparison
         ->content($value);
         }
         echo H::closeTag('select');

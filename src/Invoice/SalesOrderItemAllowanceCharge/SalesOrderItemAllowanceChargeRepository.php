@@ -14,13 +14,12 @@ use Yiisoft\Data\Cycle\Reader\EntityReader;
 use Yiisoft\Data\Cycle\Writer\EntityWriter;
 
 /**
- * @template TEntity of SalesOrderItemAllowanceCharge
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<SalesOrderItemAllowanceCharge>
  */
 final class SalesOrderItemAllowanceChargeRepository extends Select\Repository
 {
     /**
-     * @param Select<TEntity> $select
+     * @param Select<SalesOrderItemAllowanceCharge> $select
      * @param EntityWriter $entityWriter
      */
     public function __construct(
@@ -33,7 +32,7 @@ final class SalesOrderItemAllowanceChargeRepository extends Select\Repository
     /**
      * Get acsois  without filter
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function findAllPreloaded(): EntityReader
     {
@@ -42,7 +41,7 @@ final class SalesOrderItemAllowanceChargeRepository extends Select\Repository
     }
 
     /**
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function getReader(): EntityReader
     {
@@ -61,7 +60,7 @@ final class SalesOrderItemAllowanceChargeRepository extends Select\Repository
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
      * @param array|SalesOrderItemAllowanceCharge $acsoi
-     * @psalm-param TEntity $acsoi
+     * @psalm-param SalesOrderItemAllowanceCharge $acsoi
      * @throws Throwable
      */
     public function save(array|SalesOrderItemAllowanceCharge $acsoi): void
@@ -81,8 +80,8 @@ final class SalesOrderItemAllowanceChargeRepository extends Select\Repository
     }
 
     /**
-     * @param Select $query
-     * @return EntityReader
+     * @param Select<object> $query
+     * @return EntityReader<array-key, array|object>
      */
     private function prepareDataReader(Select $query): EntityReader
     {
@@ -95,7 +94,7 @@ final class SalesOrderItemAllowanceChargeRepository extends Select\Repository
     /**
      * All item allowances or charges for this invoice
      * @param int $sales_order_id
-     * @return EntityReader
+     * @return EntityReader<array-key, array|object>
      */
     public function repoACSOquery(int $sales_order_id): EntityReader
     {
@@ -106,7 +105,7 @@ final class SalesOrderItemAllowanceChargeRepository extends Select\Repository
 
     /**
      * @param int $id
-     * @psalm-return TEntity|null
+     * @psalm-return SalesOrderItemAllowanceCharge|null
      * @return SalesOrderItemAllowanceCharge|null
      */
     public function repoSalesOrderItemAllowanceChargequery(int $id): ?SalesOrderItemAllowanceCharge
@@ -152,7 +151,7 @@ final class SalesOrderItemAllowanceChargeRepository extends Select\Repository
     /**
      * All allowances and charges for this sales order item
      * @param int $sales_order_item_id
-     * @return EntityReader
+     * @return EntityReader<array-key, array|object>
      */
     public function repoSalesOrderItemquery(int $sales_order_item_id): EntityReader
     {
@@ -166,7 +165,7 @@ final class SalesOrderItemAllowanceChargeRepository extends Select\Repository
      * Used in SalesOrderController function multiplecopy
      * @return SalesOrderItemAllowanceCharge|null
      *
-     * @psalm-return TEntity|null
+     * @psalm-return SalesOrderItemAllowanceCharge|null
      */
     public function repoSalesOrderItemOriginalquery(int $sales_order_item_id): ?SalesOrderItemAllowanceCharge
     {

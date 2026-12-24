@@ -34,7 +34,8 @@ use Yiisoft\Yii\DataView\GridView\GridView;
  * @var string $status
  */
 
-echo $s->getSetting('disable_flash_messages') == '0' ? $alert : '';
+// LooseEqualityComparison
+echo $s->getSetting('disable_flash_messages') === '0' ? $alert : '';
 $quoteGuest = 'quote/guest';
 $toolbarReset =  new A()
     ->addAttributes(['type' => 'reset'])
@@ -76,8 +77,11 @@ $statusTab = static fn (string $label, int $statusValue): string => Html::a(
     $translator->translate($label),
     $urlGenerator->generate($quoteGuest, ['page' => 1, 'status' => $statusValue]),
     array_filter([
-        'class' => 'btn ' . ($status == $statusValue ? 'btn-primary' : 'btn-secondary'),
-        'aria-current' => $status == $statusValue ? 'page' : null,
+        // LooseEqualityComparison
+        'class' => 'btn '
+            . ((int) $status === $statusValue ? 'btn-primary' : 'btn-secondary'),
+        // LooseEqualityComparison
+        'aria-current' => (int) $status === $statusValue ? 'page' : null,
     ]),
 )->render();
 

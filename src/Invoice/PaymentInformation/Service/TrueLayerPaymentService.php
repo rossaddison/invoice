@@ -456,7 +456,6 @@ final class TrueLayerPaymentService implements PaymentGatewayInterface
             return null;
         }
 
-        /** @var CompanyPrivate $companyPrivate */
         foreach ($company->getCompanyPrivates() as $companyPrivate) {
             if ($companyPrivate->isActiveToday()) {
                 return [

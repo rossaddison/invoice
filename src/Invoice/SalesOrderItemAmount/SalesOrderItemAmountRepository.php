@@ -12,13 +12,12 @@ use Yiisoft\Data\Cycle\Reader\EntityReader;
 use Yiisoft\Data\Cycle\Writer\EntityWriter;
 
 /**
- * @template TEntity of SalesOrderItemAmount
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<SalesOrderItemAmount>
  */
 final class SalesOrderItemAmountRepository extends Select\Repository
 {
     /**
-     * @param Select<TEntity> $select
+     * @param Select<SalesOrderItemAmount> $select
      * @param EntityWriter $entityWriter
      */
     public function __construct(Select $select, private readonly EntityWriter $entityWriter)
@@ -29,7 +28,7 @@ final class SalesOrderItemAmountRepository extends Select\Repository
     /**
      * Get salesorderitemamounts  without filter
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function findAllPreloaded(): EntityReader
     {
@@ -39,7 +38,7 @@ final class SalesOrderItemAmountRepository extends Select\Repository
     }
 
     /**
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function getReader(): EntityReader
     {
@@ -72,6 +71,10 @@ final class SalesOrderItemAmountRepository extends Select\Repository
         $this->entityWriter->delete([$salesorderitemamount]);
     }
 
+    /**
+     * @param Select<object> $query
+     * @return EntityReader<array-key, array|object>
+     */
     private function prepareDataReader(Select $query): EntityReader
     {
         return (new EntityReader($query))->withSort(
@@ -83,7 +86,7 @@ final class SalesOrderItemAmountRepository extends Select\Repository
     /**
      * @return SalesOrderItemAmount|null
      *
-     * @psalm-return TEntity|null
+     * @psalm-return SalesOrderItemAmount|null
      */
     public function repoSalesOrderItemAmountquery(int $sales_order_item_id): ?SalesOrderItemAmount
     {
@@ -114,7 +117,6 @@ final class SalesOrderItemAmountRepository extends Select\Repository
                       ->where([
                           'sales_order_item.sales_order_id' => $sales_order_id,
                       ]);
-        /** @var list<SalesOrderItemAmount> $amounts */
         $amounts = $query->fetchAll();
         foreach ($amounts as $amount) {
             $tax += $amount->getTaxTotal() ?? 0.00;

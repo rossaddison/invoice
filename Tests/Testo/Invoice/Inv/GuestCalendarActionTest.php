@@ -44,6 +44,7 @@ use App\Service\WebControllerService;
 #[Test]
 final class GuestCalendarActionTest
 {
+    /** @return EntityReader<array-key, array|object>&m\MockInterface */
     private function emptyEntityReader(): EntityReader&m\MockInterface
     {
         /** @var EntityReader&m\MockInterface $entityReader */

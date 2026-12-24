@@ -41,7 +41,7 @@ use Yiisoft\Html\Html;
 <?= $alerts; ?>
 
 <?php if (!$windowCleaning) { ?>
-    <div class="row <?= ($s->getSetting('disable_quickactions') == '1' ?
+    <div class="row <?= ($s->getSetting('disable_quickactions') === '1' ?
         'hidden' : ''); ?>">
         <div class="col-12">
 
@@ -390,7 +390,8 @@ use Yiisoft\Html\Html;
                              * @var App\Infrastructure\Persistence\Inv\Inv $invoice
                              */
                             foreach ($invoices as $invoice) {
-                                if ($s->getSetting('disable_read_only') == '1') {
+                                // LooseEqualityComparison
+                                if ($s->getSetting('disable_read_only') === '1') {
                                     $invoice->setIsReadOnly(false);
                                 } ?>
                             <tr>
@@ -473,7 +474,7 @@ use Yiisoft\Html\Html;
 <?php
     // Projects
 ?>
-    <?php if (!$windowCleaning && $s->getSetting('projects_enabled') == 1) : ?>
+    <?php if (!$windowCleaning && $s->getSetting('projects_enabled') === '1') : ?>
         <div class = 'row'>
             <div class="col-12 col-md-6">
                 <div id="panel-projects" class="card">

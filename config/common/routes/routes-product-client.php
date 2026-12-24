@@ -12,23 +12,23 @@ return [
     RoutePermission::invoiceGroup(
 
         // ProductClient
-        Route::methods([Method::GET, Method::POST], '/productclient/add')
+        new Route('/productclient/add', [Method::GET, Method::POST])
             ->middleware(RoutePermission::check(Permissions::EDIT_INV))
             ->action([ProductClientController::class, 'add'])
             ->name('productclient/add'),
-        Route::methods([Method::GET, Method::POST], '/productclient/associate-multiple')
+        new Route('/productclient/associate-multiple', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([ProductClientController::class, 'associateMultiple'])
                 ->name('productclient/associate-multiple'),
-        Route::methods([Method::GET, Method::POST], '/productclient/edit/{id}')
+        new Route('/productclient/edit/{id}', [Method::GET, Method::POST])
                 ->name('productclient/edit')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([ProductClientController::class, 'edit']),
-        Route::methods([Method::GET, Method::POST], '/productclient/delete/{id}')
+        new Route('/productclient/delete/{id}', [Method::GET, Method::POST])
                 ->name('productclient/delete')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([ProductClientController::class, 'delete']),
-        Route::methods([Method::GET, Method::POST], '/productclient/view/{id}')
+        new Route('/productclient/view/{id}', [Method::GET, Method::POST])
                 ->name('productclient/view')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([ProductClientController::class, 'view']),

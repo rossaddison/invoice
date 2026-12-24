@@ -18,7 +18,10 @@ use Yiisoft\Data\Cycle\Reader\EntityReader;
  */
 final class ProductSelectData
 {
-    /** @return array<int, string|null> */
+    /**
+     * @return array<int, string|null>
+     * @param EntityReader<array-key, array|object> $families
+     */
     public static function families(EntityReader $families): array
     {
         $array = [];
@@ -29,7 +32,10 @@ final class ProductSelectData
         return $array;
     }
 
-    /** @return array<int, string> */
+    /**
+     * @return array<int, string>
+     * @param EntityReader<array-key, array|object> $units
+     */
     public static function units(EntityReader $units): array
     {
         $array = [];
@@ -40,7 +46,10 @@ final class ProductSelectData
         return $array;
     }
 
-    /** @return array<int, string> */
+    /**
+     * @return array<int, string>
+     * @param EntityReader<array-key, array|object> $unit_peppols
+     */
     public static function unitPeppols(EntityReader $unit_peppols): array
     {
         $array = [];
@@ -55,7 +64,10 @@ final class ProductSelectData
         return $array;
     }
 
-    /** @return array<int, string|null> */
+    /**
+     * @return array<int, string|null>
+     * @param EntityReader<array-key, array|object> $taxRates
+     */
     public static function taxRates(EntityReader $taxRates): array
     {
         $array = [];
@@ -83,7 +95,7 @@ final class ProductSelectData
         /** @var \App\Infrastructure\Persistence\Product\Product $product */
         foreach ($pR->findAllPreloaded() as $product) {
             $sku = $product->getProductSku();
-            if ($sku !== null && !in_array($sku, $options)) {
+            if (($sku ?? '') !== '' && !in_array($sku, $options, true)) {
                 $options[$sku] = $sku;
             }
         }

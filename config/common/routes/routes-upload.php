@@ -7,37 +7,38 @@ use App\Invoice\Upload\UploadController;
 use App\Middleware\RoutePermission;
 use Yiisoft\Http\Method;
 use Yiisoft\Router\Route;
+use Yiisoft\Router\Route\Get;
 
 return [
     RoutePermission::invoiceGroup(
-        Route::get('/upload')
+        new Get('/upload')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([UploadController::class, 'index'])
                 ->name('upload/index'),
-        Route::methods(
+        new Route(
+            '/upload/add[/{origin}/{origin_id}/{action}]',
             [Method::GET, Method::POST],
-            '/upload/add[/{origin}/{origin_id}/{action}]'
         )
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([UploadController::class, 'add'])
                 ->name('upload/add'),
-        Route::methods(
+        new Route(
+            '/upload/edit/{id}[/{origin}/{origin_id}/{action}]',
             [Method::GET, Method::POST],
-            '/upload/edit/{id}[/{origin}/{origin_id}/{action}]'
         )
                 ->name('upload/edit')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([UploadController::class, 'edit']),
-        Route::methods(
+        new Route(
+            '/upload/delete/{id}[/{origin}/{origin_id}/{action}]',
             [Method::GET, Method::POST],
-            '/upload/delete/{id}[/{origin}/{origin_id}/{action}]'
         )
                 ->name('upload/delete')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([UploadController::class, 'delete']),
-        Route::methods(
+        new Route(
+            '/upload/view/{id}[/{origin}/{origin_id}/{action}]',
             [Method::GET, Method::POST],
-            '/upload/view/{id}[/{origin}/{origin_id}/{action}]'
         )
                 ->name('upload/view')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))

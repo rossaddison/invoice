@@ -38,7 +38,8 @@ use Yiisoft\Yii\DataView\YiiRouter\UrlCreator;
  * @psalm-var positive-int $page
  */
 
-echo $s->getSetting('disable_flash_messages') == '0' ? $alert : '';
+// LooseEqualityComparison
+echo $s->getSetting('disable_flash_messages') === '0' ? $alert : '';
 
 echo Html::openTag('div', ['class' => 'mb-3']);
 echo (new \Yiisoft\Html\Tag\A())

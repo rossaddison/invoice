@@ -12,13 +12,12 @@ use Yiisoft\Data\Cycle\Reader\EntityReader;
 use Yiisoft\Data\Cycle\Writer\EntityWriter;
 
 /**
- * @template TEntity of RecoveryCode
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<RecoveryCode>
  */
 final class RecoveryCodeRepository extends Select\Repository
 {
     /**
-         * @param Select<TEntity> $select
+         * @param Select<RecoveryCode> $select
          * @param EntityWriter $entityWriter
          */
     public function __construct(Select $select, private readonly EntityWriter $entityWriter)
@@ -29,7 +28,7 @@ final class RecoveryCodeRepository extends Select\Repository
     /**
      * Get backups  without filter
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function findAllPreloaded(): EntityReader
     {
@@ -38,7 +37,7 @@ final class RecoveryCodeRepository extends Select\Repository
     }
 
     /**
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function getReader(): EntityReader
     {
@@ -56,7 +55,7 @@ final class RecoveryCodeRepository extends Select\Repository
 
     /**
      * @param User $user
-     * @return EntityReader
+     * @return EntityReader<array-key, array|object>
      */
     public function findByUser(User $user): EntityReader
     {
@@ -81,7 +80,7 @@ final class RecoveryCodeRepository extends Select\Repository
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
      * @param array|RecoveryCode $backup
-     * @psalm-param TEntity $backup
+     * @psalm-param RecoveryCode $backup
      * @throws Throwable
      */
     public function save(array|RecoveryCode $backup): void
@@ -101,8 +100,8 @@ final class RecoveryCodeRepository extends Select\Repository
     }
 
     /**
-     * @param Select $query
-     * @return EntityReader
+     * @param Select<object> $query
+     * @return EntityReader<array-key, array|object>
      */
     private function prepareDataReader(Select $query): EntityReader
     {
@@ -114,7 +113,7 @@ final class RecoveryCodeRepository extends Select\Repository
 
     /**
      * @param string $id
-     * @psalm-return TEntity|null
+     * @psalm-return RecoveryCode|null
      * @return RecoveryCode|null
      */
     public function repoRecoveryCodeLoadedquery(string $id): ?RecoveryCode

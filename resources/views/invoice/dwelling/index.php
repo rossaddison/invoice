@@ -31,7 +31,8 @@ use Yiisoft\Yii\DataView\YiiRouter\UrlCreator;
  * @var bool $showActive true = the active dwellings (the default), false = the inactive ones
  */
 
-echo $s->getSetting('disable_flash_messages') == '0' ? $alert : '';
+// LooseEqualityComparison
+echo $s->getSetting('disable_flash_messages') === '0' ? $alert : '';
 
 $toolbarReset =  new A()
   ->addAttributes(['type' => 'reset'])

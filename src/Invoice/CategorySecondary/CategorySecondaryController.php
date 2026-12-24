@@ -162,6 +162,7 @@ final class CategorySecondaryController extends BaseController
         return null;
     }
 
+    /** @return \Yiisoft\Data\Cycle\Reader\EntityReader<array-key, array|object> */
     private function categorysecondarys(CategorySecondaryRepository $categorySecondaryRepository): \Yiisoft\Data\Cycle\Reader\EntityReader
     {
         return $categorySecondaryRepository->findAllPreloaded();

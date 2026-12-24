@@ -90,6 +90,12 @@ final class SetWorkerTest
         /** @var HtmlResponseFactory&m\MockInterface $htmlResponseFactory */
         $htmlResponseFactory = m::mock(HtmlResponseFactory::class);
 
+        /**
+         * @var \App\Invoice\Inv\AllocationCellResponder&m\MockInterface
+         *     $allocationCells
+         */
+        $allocationCells = m::mock(\App\Invoice\Inv\AllocationCellResponder::class);
+
         $harness = new SetWorkerTestHarness(
             $webService,
             $userService,
@@ -100,6 +106,7 @@ final class SetWorkerTest
             $flash,
             $urlGenerator,
             $htmlResponseFactory,
+            $allocationCells,
         );
 
         return [$harness, $redirect];
@@ -237,10 +244,12 @@ final class SetWorkerTestHarness extends BaseController
         Flash $flash,
         UrlGenerator $urlGenerator,
         HtmlResponseFactory $htmlResponseFactory,
+        \App\Invoice\Inv\AllocationCellResponder $allocationCells,
     ) {
         parent::__construct($webService, $userService, $translator, $webViewRenderer, $session, $sR, $flash);
         $this->url_generator = $urlGenerator;
         $this->htmlResponseFactory = $htmlResponseFactory;
+        $this->allocationCells = $allocationCells;
     }
 
     protected function markSentFlash(string $_language): void

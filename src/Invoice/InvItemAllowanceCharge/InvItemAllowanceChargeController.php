@@ -208,7 +208,8 @@ final class InvItemAllowanceChargeController extends BaseController
         if (null !== $inv_item_amount) {
             /** @var InvItemAllowanceCharge $aciiItem */
             foreach ($aciis as $aciiItem) {
-                if ($aciiItem->getAllowanceCharge()?->getIdentifier() == '1') {
+                // LooseEqualityComparison
+                if ($aciiItem->getAllowanceCharge()?->getIdentifier() === true) {
                     $all_charges += (float) $aciiItem->getAmount();
                     $all_charges_vat += (float) $aciiItem->getVatOrTax();
                 } else {
@@ -258,7 +259,8 @@ final class InvItemAllowanceChargeController extends BaseController
         if (null !== $inv_item_amount) {
             /** @var InvItemAllowanceCharge $aciiItem */
             foreach ($aciis as $aciiItem) {
-                if ($aciiItem->getAllowanceCharge()?->getIdentifier() == '1') {
+                // LooseEqualityComparison
+                if ($aciiItem->getAllowanceCharge()?->getIdentifier() === true) {
                     $all_charges += (float) $aciiItem->getAmount();
                     $all_charges_vat += (float) $aciiItem->getVatOrTax();
                 } else {
@@ -277,7 +279,9 @@ final class InvItemAllowanceChargeController extends BaseController
             $tax_percent = $inv_item_amount->getInvItem()?->getTaxRate()?->getTaxRatePercent();
             $qpIncAc = $quantity_price + $all_charges - $all_allowances;
             $current_tax_total = ($qpIncAc - $current_discount_item_total) * ($tax_percent ?? 0.00) / 100.00;
-            $new_tax_total = $current_tax_total + ($this->sR->getSetting('enable_vat_registration') == '0' ? 0.00 : $all_vat);
+            // LooseEqualityComparison
+            $new_tax_total = $current_tax_total + ($this->sR
+                ->getSetting('enable_vat_registration') === '0' ? 0.00 : $all_vat);
             $inv_item_amount->setSubtotal($qpIncAc);
             $inv_item_amount->setDiscount($current_discount_item_total);
             $inv_item_amount->setTaxTotal($new_tax_total);

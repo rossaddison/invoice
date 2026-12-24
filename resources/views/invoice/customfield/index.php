@@ -29,7 +29,8 @@ use Yiisoft\Yii\DataView\GridView\Column\DataColumn;
  * @var string $page
  */
 
-echo $s->getSetting('disable_flash_messages') == '0' ? $alert : '';
+// LooseEqualityComparison
+echo $s->getSetting('disable_flash_messages') === '0' ? $alert : '';
 
 $columns = [
     new DataColumn(
@@ -76,7 +77,7 @@ $columns = [
         header: $translator->translate('values'),
         content: static function (CustomField $model) use ($custom_value_fields,
                 $urlGenerator): string|A {
-            if (in_array($model->getType(), $custom_value_fields)) {
+            if (in_array($model->getType(), $custom_value_fields, true)) {
                 return  new A()
                        ->href($urlGenerator->generate('customvalue/field', ['id' => $model->reqId()]))
                        ->addClass('btn btn-secondary text-decoration-none')

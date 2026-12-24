@@ -68,7 +68,7 @@ final class ServiceProductsTest
                 return new Product();
             },
         );
-        /** @var ProductNameTypeRepository<Product>&m\MockInterface $nameType */
+        /** @var ProductNameTypeRepository&m\MockInterface $nameType */
         $nameType = m::mock(ProductNameTypeRepository::class);
         $nameType->shouldReceive('repoProductByNameAndTypeQuery')->andReturnUsing(
             static fn (string $name): ?Product => in_array($name, $existingProducts, true) ? new Product() : null,
@@ -79,7 +79,7 @@ final class ServiceProductsTest
         $reader->shouldReceive('getIterator')->andReturnUsing(static function () use ($families): Generator {
             yield from $families;
         });
-        /** @var FamilyRepository<Family>&m\MockInterface $fR */
+        /** @var FamilyRepository&m\MockInterface $fR */
         $fR = m::mock(FamilyRepository::class);
         $fR->shouldReceive('findAllPreloaded')->andReturn($reader);
         /** @var FamilyService&m\MockInterface $fS */
@@ -88,7 +88,7 @@ final class ServiceProductsTest
             $this->streets[] = [$name, $runId];
             return $this->family(99);
         });
-        /** @var CategorySecondaryRepository<CategorySecondary>&m\MockInterface $csR */
+        /** @var CategorySecondaryRepository&m\MockInterface $csR */
         $csR = m::mock(CategorySecondaryRepository::class);
         $csR->shouldReceive('optionsDataCategorySecondaries')->andReturn($runs);
 
@@ -96,10 +96,10 @@ final class ServiceProductsTest
         $taxRate->setTaxRateId(3);
         $unit = new Unit();
         $unit->setId(4);
-        /** @var TaxRateRepository<TaxRate>&m\MockInterface $trR */
+        /** @var TaxRateRepository&m\MockInterface $trR */
         $trR = m::mock(TaxRateRepository::class);
         $trR->shouldReceive('repoFirstByIdQuery')->andReturn($hasTaxRate ? $taxRate : null);
-        /** @var UnitRepository<Unit>&m\MockInterface $uR */
+        /** @var UnitRepository&m\MockInterface $uR */
         $uR = m::mock(UnitRepository::class);
         $uR->shouldReceive('repoFirstByIdQuery')->andReturn($hasUnit ? $unit : null);
 

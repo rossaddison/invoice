@@ -9,14 +9,15 @@ use Psr\Http\Message\ResponseFactoryInterface;
 use Yiisoft\Http\Method;
 use Yiisoft\Router\Group;
 use Yiisoft\Router\Route;
+use Yiisoft\Router\Route\Get;
 use Yiisoft\Yii\RateLimiter\Counter;
 use Yiisoft\Yii\RateLimiter\LimitRequestsMiddleware;
 use Yiisoft\Yii\RateLimiter\Storage\StorageInterface;
 
 return [
-    Group::create('')
+    new Group('')
         ->routes(
-            Route::get('/')
+            new Get('/')
                 ->action([HmrcController::class, 'index'])
                 ->name('index'),
         )
@@ -38,56 +39,56 @@ return [
     // day it was added, regardless of yiisoft/auth version. This
     // RoutePermission::check() call is the same, real, working RBAC gate
     // every other protected route in this app already relies on alone.
-    Group::create('/backend/hmrc')
+    new Group('/backend/hmrc')
         ->middleware(RoutePermission::check(Permissions::MANAGE_HMRC))
         ->routes(
-            Route::get('')
+            new Get('')
                 ->action([HmrcController::class, 'index'])
                 ->name('backend/hmrc/index'),
 
             // Api specific feedback e.g. self-assessment, individuals, vat
-            Route::get('/fphFeedback/{api}')
+            new Get('/fphFeedback/{api}')
                 ->action([HmrcController::class, 'fphFeedback'])
                 ->name('backend/hmrc/fphFeedback'),
-            Route::methods([Method::GET, Method::POST], '/fphValidate')
+            new Route('/fphValidate', [Method::GET, Method::POST])
                 ->middleware(fn (
                     ResponseFactoryInterface $responseFactory,
                     StorageInterface $storage,
                 ) => new LimitRequestsMiddleware(new Counter($storage, 10, 10), $responseFactory))
                 ->action([HmrcController::class, 'fphValidate'])
                 ->name('backend/hmrc/fphValidate'),
-            Route::get('/createTestUserIndividual')
+            new Get('/createTestUserIndividual')
                 ->action([HmrcController::class, 'createTestUserIndividual'])
                 ->name('backend/hmrc/createTestUserIndividual'),
 
             // https://developer.service.hmrc.gov.uk/api-documentation/docs/api/service/vat-api/1.0
-            Route::get('/vatReturnPrepare')
+            new Get('/vatReturnPrepare')
                 ->action([HmrcController::class, 'vatReturnPrepare'])
                 ->name('backend/hmrc/vatReturnPrepare'),
-            Route::get('/vatObligations')
+            new Get('/vatObligations')
                 ->action([HmrcController::class, 'vatObligations'])
                 ->name('backend/hmrc/vatObligations'),
-            Route::methods([Method::GET, Method::POST], '/vatReturnSubmit')
+            new Route('/vatReturnSubmit', [Method::GET, Method::POST])
                 ->action([HmrcController::class, 'vatReturnSubmit'])
                 ->name('backend/hmrc/vatReturnSubmit'),
 
             // https://developer.service.hmrc.gov.uk/api-documentation/docs/api/service/self-employment-business-api/3.0
-            Route::get('/selfEmploymentBusinesses')
+            new Get('/selfEmploymentBusinesses')
                 ->action([HmrcController::class, 'selfEmploymentBusinesses'])
                 ->name('backend/hmrc/selfEmploymentBusinesses'),
 
             // https://developer.service.hmrc.gov.uk/api-documentation/docs/api/service/obligations-api/3.0
-            Route::get('/incomeTaxObligations')
+            new Get('/incomeTaxObligations')
                 ->action([HmrcController::class, 'incomeTaxObligations'])
                 ->name('backend/hmrc/incomeTaxObligations'),
 
             // https://developer.service.hmrc.gov.uk/api-documentation/docs/api/service/self-assessment-api/3.0
-            Route::get('/itsaStatus')
+            new Get('/itsaStatus')
                 ->action([HmrcController::class, 'itsaStatus'])
                 ->name('backend/hmrc/itsaStatus'),
 
             // https://developer.service.hmrc.gov.uk/api-documentation/docs/api/service/individual-calculations-api/8.0
-            Route::methods([Method::GET, Method::POST], '/individualCalculations')
+            new Route('/individualCalculations', [Method::GET, Method::POST])
                 ->action([HmrcController::class, 'individualCalculations'])
                 ->name('backend/hmrc/individualCalculations'),
 
@@ -96,7 +97,7 @@ return [
             // comment for why) -- built from a loop over their
             // category names inside an immediately-invoked closure,
             // rather than eight repeated
-            // Route::get($path)->action($action)->name($name)
+            // new Get($path)->action($action)->name($name)
             // statements, which is exactly what SonarCloud's own
             // new_duplicated_lines_density flagged as real duplication
             // once eight of them sat back-to-back. The closure is
@@ -121,7 +122,7 @@ return [
             // This one new route alone crossed SonarCloud's own
             // new_duplicated_lines_density threshold against this
             // file's own long-accumulated
-            // Route::get($path)->action($action)->name($name) chain
+            // new Get($path)->action($action)->name($name) chain
             // shape (confirmed via duplications/show; git diff -U0
             // showed this was a single clean insertion, nothing else
             // in the file touched) -- the same real CPD mechanism
@@ -134,7 +135,7 @@ return [
             // comment's own reasoning about line-shift false
             // positives).
             (static fn (string $path, array $action, string $name): Route =>
-                Route::get($path)->action($action)->name($name))(
+                new Get($path)->action($action)->name($name))(
                 '/customsDeclarationsInfo',
                 [HmrcController::class, 'customsDeclarationsInfo'],
                 'backend/hmrc/customsDeclarationsInfo',
@@ -147,7 +148,7 @@ return [
                         'InsurancePolicies', 'Other', 'Partner',
                         'Pensions', 'Savings'] as $incomeCategory
                 ) {
-                    $routes[] = Route::get('/income' . $incomeCategory)
+                    $routes[] = new Get('/income' . $incomeCategory)
                         ->action([
                             HmrcController::class,
                             'income' . $incomeCategory,

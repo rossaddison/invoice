@@ -73,21 +73,16 @@ final class UnitPeppolController extends BaseController
 
         if ($request->getMethod() === Method::POST) {
             $body = $request->getParsedBody() ?? [];
-            $key = is_array($body) ? (int) ($body['code'] ?? 0) : 0;
+            $body = is_array($body) ? $body : [];
+            $key = (int) ($body['code'] ?? 0);
             /** @var array{Name: string, Description?: string} $eneceItem */
             $eneceItem = $enece_array[$key];
-            /**
-             * @psalm-suppress PossiblyInvalidArrayAssignment $body['name']
-             */
             $body['name'] = $eneceItem['Name'];
 
-            /**
-             * @psalm-suppress PossiblyInvalidArrayAssignment $body['description']
-             */
             if (array_key_exists('Description', $eneceItem) && !isset($body['description'])) {
                 $body['description'] = $eneceItem['Description'];
             }
-            if ($formHydrator->populateFromPostAndValidate($form, $request) && is_array($body)) {
+            if ($formHydrator->populateFromPostAndValidate($form, $request)) {
                 $this->unitpeppolService->saveUnitPeppol($unitPeppol, $body);
                 return $this->webService->getRedirectResponse('unitpeppol/index');
             }
@@ -213,7 +208,7 @@ final class UnitPeppolController extends BaseController
     /**
      * @return \Yiisoft\Data\Cycle\Reader\EntityReader
      *
-     * @psalm-return \Yiisoft\Data\Cycle\Reader\EntityReader
+     * @psalm-return \Yiisoft\Data\Cycle\Reader\EntityReader<array-key, array|object>
      */
     private function unitpeppols(UnitPeppolRepository $unitpeppolRepository): EntityReader
     {
@@ -272,7 +267,7 @@ final class UnitPeppolController extends BaseController
     }
 
     /**
-     * @param EntityReader $units
+     * @param EntityReader<array-key, array|object> $units
      * @return array
      */
     public function optionsDataUnits(EntityReader $units): array

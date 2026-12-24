@@ -61,7 +61,8 @@ echo H::openTag('div', ['class' => 'row']); //1
        'id' => 'no_github_continue_button',
        'name' => $kNoGithub,
        'value' => '1',
-       'checked' => $body[$kNoGithub] == 1
+       // LooseEqualityComparison
+       'checked' => $body[$kNoGithub] === '1'
       ]);
       echo H::openTag('label', ['class' => 'form-check-label', 'for' => 'no_github_continue_button']);
        echo new I()->addClass('bi bi-github')->render() . ' Github';
@@ -81,7 +82,8 @@ echo H::openTag('div', ['class' => 'row']); //1
        'id' => 'no_google_continue_button',
        'name' => $kNoGoogle,
        'value' => '1',
-       'checked' => $body[$kNoGoogle] == 1
+       // LooseEqualityComparison
+       'checked' => $body[$kNoGoogle] === '1'
       ]);
       echo H::openTag('label', ['class' => 'form-check-label', 'for' => 'no_google_continue_button']);
        echo new I()->addClass('bi bi-google')->render() . ' Google';
@@ -101,7 +103,8 @@ echo H::openTag('div', ['class' => 'row']); //1
        'id' => 'no_facebook_continue_button',
        'name' => $kNoFacebook,
        'value' => '1',
-       'checked' => $body[$kNoFacebook] == 1
+       // LooseEqualityComparison
+       'checked' => $body[$kNoFacebook] === '1'
       ]);
       echo H::openTag('label', ['class' => 'form-check-label', 'for' => 'no_facebook_continue_button']);
        echo new I()->addClass('bi bi-facebook')->render() . ' Facebook';
@@ -121,7 +124,8 @@ echo H::openTag('div', ['class' => 'row']); //1
        'id' => 'no_govuk_continue_button',
        'name' => $kNoGovuk,
        'value' => '1',
-       'checked' => $body[$kNoGovuk] == 1
+       // LooseEqualityComparison
+       'checked' => $body[$kNoGovuk] === '1'
       ]);
       echo H::openTag('label', ['class' => 'form-check-label', 'for' => 'no_govuk_continue_button']);
        echo H::tag('img', '', [
@@ -146,7 +150,8 @@ echo H::openTag('div', ['class' => 'row']); //1
        'id' => 'no_linkedin_continue_button',
        'name' => $kNoLinkedin,
        'value' => '1',
-       'checked' => $body[$kNoLinkedin] == 1
+       // LooseEqualityComparison
+       'checked' => $body[$kNoLinkedin] === '1'
       ]);
       echo H::openTag('label', ['class' => 'form-check-label', 'for' => 'no_linkedin_continue_button']);
        echo new I()->addClass('bi bi-linkedin')->render() . ' LinkedIn';
@@ -166,7 +171,8 @@ echo H::openTag('div', ['class' => 'row']); //1
        'id' => 'no_microsoftonline_continue_button',
        'name' => $kNoMicrosoft,
        'value' => '1',
-       'checked' => $body[$kNoMicrosoft] == 1
+       // LooseEqualityComparison
+       'checked' => $body[$kNoMicrosoft] === '1'
       ]);
       echo H::openTag('label', ['class' => 'form-check-label', 'for' => 'no_microsoftonline_continue_button']);
        echo new I()->addClass('bi bi-microsoft')->render() . ' Microsoft Online';
@@ -187,7 +193,8 @@ echo H::openTag('div', ['class' => 'row']); //1
         'id' => 'no_openbanking_continue_button',
         'name' => $kNoOpenBanking,
         'value' => '1',
-        'checked' => $body[$kNoOpenBanking] == 1
+        // LooseEqualityComparison
+        'checked' => $body[$kNoOpenBanking] === '1'
        ]);
        echo H::openTag('label', ['class' => 'form-check-label', 'for' => 'no_openbanking_continue_button']);
         echo H::openTag('svg', [
@@ -250,7 +257,8 @@ echo H::openTag('div', ['class' => 'row']); //1
         foreach ($openBankingProviders as $value) {
         echo new Option()
          ->value($value)
-         ->selected($value == $body[$kOpenBankingProvider])
+         // LooseEqualityComparison
+         ->selected($value === $body[$kOpenBankingProvider])
          ->content(ucfirst($value));
         }
        echo H::closeTag('select');
@@ -270,7 +278,8 @@ echo H::openTag('div', ['class' => 'row']); //1
        'id' => 'no_openidconnect_continue_button',
        'name' => $kNoOpenIdConnect,
        'value' => '1',
-       'checked' => $body[$kNoOpenIdConnect] == 1
+       // LooseEqualityComparison
+       'checked' => $body[$kNoOpenIdConnect] === '1'
       ]);
       echo H::openTag('label', ['class' => 'form-check-label', 'for' => 'no_openidconnect_continue_button']);
        echo new I()->addClass('bi')->render() . ' Open Id Connect';
@@ -290,7 +299,8 @@ echo H::openTag('div', ['class' => 'row']); //1
        'id' => 'no_vkontakte_continue_button',
        'name' => $kNoVkontakte,
        'value' => '1',
-       'checked' => $body[$kNoVkontakte] == 1
+       // LooseEqualityComparison
+       'checked' => $body[$kNoVkontakte] === '1'
       ]);
       echo H::openTag('label', ['class' => 'form-check-label', 'for' => 'no_vkontakte_continue_button']);
        echo H::tag('img', '', [
@@ -315,7 +325,8 @@ echo H::openTag('div', ['class' => 'row']); //1
        'id' => 'no_x_continue_button',
        'name' => $kNoX,
        'value' => '1',
-       'checked' => $body[$kNoX] == 1
+       // LooseEqualityComparison
+       'checked' => $body[$kNoX] === '1'
       ]);
       echo H::openTag('label', ['class' => 'form-check-label', 'for' => 'no_x_continue_button']);
        echo new I()->addClass('bi bi-twitter')->render() . ' X i.e Twitter';
@@ -335,7 +346,8 @@ echo H::openTag('div', ['class' => 'row']); //1
        'id' => 'no_yandex_continue_button',
        'name' => $kNoYandex,
        'value' => '1',
-       'checked' => $body[$kNoYandex] == 1
+       // LooseEqualityComparison
+       'checked' => $body[$kNoYandex] === '1'
       ]);
       echo H::openTag('label', ['class' => 'form-check-label', 'for' => 'no_yandex_continue_button']);
        echo H::tag('img', '', [

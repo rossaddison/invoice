@@ -23,7 +23,8 @@ use Yiisoft\Yii\DataView\YiiRouter\UrlCreator;
  * @var string $csrf
  */
 
-echo $s->getSetting('disable_flash_messages') == '0' ? $alert : '';
+// LooseEqualityComparison
+echo $s->getSetting('disable_flash_messages') === '0' ? $alert : '';
 
 $toolbarReset =  new A()
   ->addAttributes(['type' => 'reset'])
@@ -42,7 +43,10 @@ $columns = [
     new DataColumn(
         'default_email',
         header: $translator->translate('email.default'),
-        content: static fn (FromDropDown $model) => $model->getDefaultEmail() == 'true' ? $translator->translate('yes') : $translator->translate('no'),
+        // LooseEqualityComparison
+        content: static fn (FromDropDown $model) => $model
+            ->getDefaultEmail() === true ? $translator->translate('yes')
+                : $translator->translate('no'),
     ),
     new DataColumn(
         header: $translator->translate('view'),

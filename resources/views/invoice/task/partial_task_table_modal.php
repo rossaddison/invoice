@@ -59,9 +59,6 @@ use Yiisoft\Html\Html;
                 if (is_string($finishDate)) {
                     $fDate = $finishDate;
                 }
-                if (null == $finishDate) {
-                    $fDate = $finishDate;
-                }
                 ?>
                     <b><?= Html::encode($fDate); ?></b>
                 </td>

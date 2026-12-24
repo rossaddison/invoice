@@ -100,7 +100,9 @@ final class QuotesColumnBuilder
                         'id'             => $id,
                         'name'           => 'checkbox[]',
                         'data-bs-toggle' => 'tooltip',
-                        'title'          => ($quote->getQuoteAmount()?->getTotal() ?? 0) == 0
+                        // LooseEqualityComparison
+                        'title'          => (float) ($quote
+                            ->getQuoteAmount()?->getTotal() ?? 0) === 0.0
                             ? $translator->translate(
                                 'index.checkbox.add.some.items.to.enable'
                             )
@@ -144,14 +146,18 @@ final class QuotesColumnBuilder
                 ),
                 new ActionButton(
                     content: static fn (Quote $model): string =>
-                        ($model->getSoId() == 0 && $model->getInvId() == 0) ? '❌' : '🚫',
+                        // LooseEqualityComparison
+                        ($model->getSoId() === 0 && $model->getInvId() === 0) ? '❌'
+                            : '🚫',
                     url: static function (Quote $model) use ($urlGenerator): string {
-                        return $model->getSoId() == 0 && $model->getInvId() == 0
+                        // LooseEqualityComparison
+                        return $model->getSoId() === 0 && $model->getInvId() === 0
                             ? $urlGenerator->generate('quote/delete', ['id' => $model->reqId()])
                             : '';
                     },
                     attributes: static function (Quote $model) use ($translator): array {
-                        if ($model->getSoId() == 0 && $model->getInvId() == 0) {
+                        // LooseEqualityComparison
+                        if ($model->getSoId() === 0 && $model->getInvId() === 0) {
                             return [
                                 'data-confirm'   => $translator->translate('delete.record.warning'),
                                 'data-bs-toggle' => 'tooltip',
@@ -171,6 +177,7 @@ final class QuotesColumnBuilder
         );
     }
 
+    /** @return DataColumn<*> */
     private function buildStatusColumn(QR $qR): DataColumn
     {
         $translator = $this->translator;
@@ -212,6 +219,7 @@ final class QuotesColumnBuilder
         );
     }
 
+    /** @return DataColumn<*> */
     private function buildSoColumn(SOR $soR): DataColumn
     {
         $urlGenerator = $this->urlGenerator;
@@ -255,6 +263,7 @@ final class QuotesColumnBuilder
         );
     }
 
+    /** @return DataColumn<*> */
     private function buildQuoteNumberColumn(): DataColumn
     {
         $urlGenerator = $this->urlGenerator;
@@ -281,6 +290,7 @@ final class QuotesColumnBuilder
         );
     }
 
+    /** @return DataColumn<*> */
     private function buildClientColumn(): DataColumn
     {
         $translator = $this->translator;
@@ -311,6 +321,7 @@ final class QuotesColumnBuilder
         );
     }
 
+    /** @return DataColumn<*> */
     private function buildTotalColumn(SR $sR, int $decimalPlaces, float $totalAmount): DataColumn
     {
         $translator = $this->translator;

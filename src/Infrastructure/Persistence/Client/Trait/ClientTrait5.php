@@ -17,11 +17,23 @@ use RequireId;
  */
 trait ClientTrait5
 {
+    /**
+     * @return ArrayCollection<
+     *     array-key,
+     *     \App\Infrastructure\Persistence\DeliveryLocation\DeliveryLocation
+     * >
+     */
     public function getDeliveryLocations(): ArrayCollection
     {
         return $this->delivery_locations;
     }
 
+    /**
+     * @return ArrayCollection<
+     *     array-key,
+     *     \App\Infrastructure\Persistence\Inv\Inv
+     * >
+     */
     public function getInvs(): ArrayCollection
     {
         return $this->invs;

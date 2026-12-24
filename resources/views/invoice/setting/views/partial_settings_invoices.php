@@ -69,7 +69,7 @@ echo H::openTag('div', $row); //1
          ->value($invoice_group->reqId())
          ->selected(
           $body[$sdig]
-          == $invoice_group->reqId()
+          === (string) $invoice_group->reqId() // LooseEqualityComparison
          )
          ->content($invoice_group->getName()
           ?? '');
@@ -128,7 +128,7 @@ echo H::openTag('div', $row); //1
         echo  new Option()
          ->value($payment_method->reqId())
          ->selected(
-          $payment_method->reqId() ==
+          (string) $payment_method->reqId() === // LooseEqualityComparison
           $body[$sdpm]
         )
          ->content(
@@ -189,7 +189,8 @@ echo H::openTag('div', $row); //1
         echo  new Option()
          ->value('1')
          ->selected(
-          $body[$snd] == '1'
+          // LooseEqualityComparison
+          $body[$snd] === '1'
         )
          ->content(
           $translator->translate('yes')
@@ -233,7 +234,8 @@ echo H::openTag('div', $row); //1
         echo  new Option()
          ->value('1')
          ->selected(
-          $body[$smsp] == '1'
+          // LooseEqualityComparison
+          $body[$smsp] === '1'
         )
          ->content(
           $translator->translate('yes')
@@ -289,7 +291,8 @@ echo H::openTag('div', $row); //1
         echo  new Option()
          ->value('1')
          ->selected(
-          $body[$siz] == '1'
+          // LooseEqualityComparison
+          $body[$siz] === '1'
          )
          ->content(
           $translator->translate('yes')
@@ -329,7 +332,8 @@ echo H::openTag('div', $row); //1
         echo  new Option()
          ->value('1')
          ->selected(
-          $body[$spw] == '1'
+          // LooseEqualityComparison
+          $body[$spw] === '1'
          )
          ->content(
           $translator->translate('yes')
@@ -362,7 +366,8 @@ echo H::openTag('div', $row); //1
         echo  new Option()
          ->value('1')
          ->selected(
-          $body[$spsi] == '1'
+          // LooseEqualityComparison
+          $body[$spsi] === '1'
          )
          ->content(
           $translator->translate('yes')
@@ -396,7 +401,8 @@ echo H::openTag('div', $row); //1
         echo  new Option()
          ->value('1')
          ->selected(
-          $body[$spai] == '1'
+          // LooseEqualityComparison
+          $body[$spai] === '1'
          )
          ->content(
           $translator->translate('yes')
@@ -428,7 +434,8 @@ echo H::openTag('div', $row); //1
         echo  new Option()
          ->value('1')
          ->selected(
-          $body[$sphi] == '1'
+          // LooseEqualityComparison
+          $body[$sphi] === '1'
          )
          ->content(
           $translator->translate('yes')
@@ -482,7 +489,7 @@ echo H::openTag('div', $row); //1
          echo  new Option()
          ->value($invoice_template)
          ->selected(
-          $body[$spit] == $invoice_template
+          $body[$spit] === $invoice_template // LooseEqualityComparison
         )
          ->content(
           ucfirst($invoice_template)
@@ -525,7 +532,7 @@ echo H::openTag('div', $row); //1
          echo  new Option()
          ->value($invoice_template)
          ->selected(
-          $body[$spitp] == $invoice_template
+          $body[$spitp] === $invoice_template // LooseEqualityComparison
         )
          ->content(
           ucfirst($invoice_template)
@@ -569,7 +576,7 @@ echo H::openTag('div', $row); //1
          echo  new Option()
          ->value($invoice_template)
          ->selected(
-          $body[$spito] == $invoice_template
+          $body[$spito] === $invoice_template // LooseEqualityComparison
         )
          ->content(
           ucfirst($invoice_template)
@@ -611,7 +618,7 @@ echo H::openTag('div', $row); //1
          echo  new Option()
          ->value($invoice_template)
          ->selected(
-          $body[$spubt] == $invoice_template
+          $body[$spubt] === $invoice_template // LooseEqualityComparison
         )
          ->content(
           ucfirst($invoice_template)
@@ -653,7 +660,8 @@ echo H::openTag('div', $row); //1
          as $email_template) {
          echo  new Option()
          ->value($email_template->reqEmailTemplateId())
-         ->selected($body[$seit] == $email_template->reqEmailTemplateId())
+         // LooseEqualityComparison
+         ->selected($body[$seit] === (string) $email_template->reqEmailTemplateId())
          ->content($email_template->getEmailTemplateTitle() ?? '');
         }
 
@@ -693,7 +701,7 @@ echo H::openTag('div', $row); //1
          ->reqEmailTemplateId()
         )
          ->selected(
-          $body[$seitp] == $email_template
+          $body[$seitp] === (string) $email_template // LooseEqualityComparison
           ->reqEmailTemplateId()
         )
          ->content(
@@ -742,7 +750,7 @@ echo H::openTag('div', $row); //1
          ->reqEmailTemplateId()
         )
          ->selected(
-          $body[$seito] == $email_template
+          $body[$seito] === (string) $email_template // LooseEqualityComparison
           ->reqEmailTemplateId()
         )
          ->content(
@@ -829,7 +837,8 @@ echo H::openTag('div', $row); //1
         echo  new Option()
          ->value('1')
          ->selected(
-          $body[$saer] == '1'
+          // LooseEqualityComparison
+          $body[$saer] === '1'
         )
          ->content(
           $translator->translate('yes')
@@ -874,7 +883,8 @@ echo H::openTag('div', $row); //1
         echo  new Option()
          ->value('2')
          ->selected(
-          $body[$srot] == '2'
+          // LooseEqualityComparison
+          $body[$srot] === '2'
          )
          ->content(
           $translator->translate('sent') . ' (Peppol Requirement)'
@@ -882,7 +892,8 @@ echo H::openTag('div', $row); //1
         echo  new Option()
          ->value('3')
          ->selected(
-          $body[$srot] == '3'
+          // LooseEqualityComparison
+          $body[$srot] === '3'
          )
          ->content(
           $translator->translate('viewed')
@@ -890,7 +901,8 @@ echo H::openTag('div', $row); //1
         echo  new Option()
          ->value('4')
          ->selected(
-          $body[$srot] == '4'
+          // LooseEqualityComparison
+          $body[$srot] === '4'
          )
          ->content(
           $translator->translate('paid') . ' (Relaxed / General Use)'
@@ -925,7 +937,8 @@ echo H::openTag('div', $row); //1
         echo  new Option()
          ->value('1')
          ->selected(
-          $body[$smisc] == '1'
+          // LooseEqualityComparison
+          $body[$smisc] === '1'
         )
          ->content(
           $translator->translate('yes')

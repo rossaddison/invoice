@@ -13,6 +13,7 @@ use Yiisoft\Translator\TranslatorInterface as Translator;
 
 trait InvStatusTrait
 {
+    /** @return EntityReader<array-key, array|object> */
     public function open(): EntityReader
     {
         $query = $this->select()
@@ -29,6 +30,7 @@ trait InvStatusTrait
                       ->count();
     }
 
+    /** @return EntityReader<array-key, array|object> */
     public function isDraft(): EntityReader
     {
         $query = $this->select()
@@ -37,6 +39,7 @@ trait InvStatusTrait
         return $this->prepareDataReader($query);
     }
 
+    /** @return EntityReader<array-key, array|object> */
     public function isSent(): EntityReader
     {
         $query = $this->select()
@@ -45,6 +48,7 @@ trait InvStatusTrait
         return $this->prepareDataReader($query);
     }
 
+    /** @return EntityReader<array-key, array|object> */
     public function isViewed(): EntityReader
     {
         $query = $this->select()
@@ -53,6 +57,7 @@ trait InvStatusTrait
         return $this->prepareDataReader($query);
     }
 
+    /** @return EntityReader<array-key, array|object> */
     public function isPaid(): EntityReader
     {
         $query = $this->select()
@@ -61,6 +66,7 @@ trait InvStatusTrait
         return $this->prepareDataReader($query);
     }
 
+    /** @return EntityReader<array-key, array|object> */
     public function isOverdue(): EntityReader
     {
         $query = $this->select()

@@ -22,7 +22,8 @@ use Yiisoft\{
     DataResponse\ResponseFactory\DataResponseFactoryInterface as DRFI,
     DataResponse\Middleware\JsonDataResponseMiddleware,
     DataResponse\Middleware\XmlDataResponseMiddleware,
-    Http\Method, Router\Group, Router\Route, Yii\AuthClient\AuthAction,
+    Http\Method, Router\Group, Router\Route, Router\Route\Get,
+    Router\Route\Post, Yii\AuthClient\AuthAction,
     Yii\RateLimiter\LimitRequestsMiddleware as LRM};
 
 $mG = Method::GET;
@@ -40,7 +41,7 @@ $mP = Method::POST;
 // LayoutViewInjection::noFrontPageFlag() uses for the same PR), without
 // touching the many other pre-existing route entries.
 $getPostRoute = static fn (string $path, array $action, string $name): Route =>
-    Route::methods([$mG, $mP], $path)->action($action)->name($name);
+    new Route($path, [$mG, $mP])->action($action)->name($name);
 
 /**
  * Note: If middleware is used, it must always be inserted before the action
@@ -52,7 +53,7 @@ return [
     // alone never grants access without an authenticated session — here,
     // knowing the printed token is sufficient. No Authentication middleware
     // by design; see the homecare-cleaning QR auto-invoice implementation plan.
-    Route::get('/scan/{token}')
+    new Get('/scan/{token}')
         // Outer: 60 total scans per 60 s across all clients/tokens
         ->middleware(RateLimiter::global(60))
         // Inner: 10 per 60 s per real IP via CF-Connecting-IP
@@ -62,7 +63,7 @@ return [
     // The customer's "Yes, it has been cleaned" button on the scan page. A POST (with the
     // CSRF token the page embeds), so a link preview or scanner that merely loads the GET
     // page can never confirm a visit. Same limits as the scan.
-    Route::post('/scan/{token}')
+    new Post('/scan/{token}')
         ->middleware(RateLimiter::global(60))
         ->middleware(RateLimiter::perIp(10, 'homecare_scan_confirm_route'))
         ->action([InvController::class, 'homeCareScanConfirm'])
@@ -73,56 +74,56 @@ return [
     // clicking the homepage link hits this with no session), rate-limited
     // the same way /scan/{token} above is to bound the cost of the
     // outbound geo-IP lookup it triggers.
-    Route::get('/go/{key}')
+    new Get('/go/{key}')
         ->middleware(RateLimiter::global(120))
         ->middleware(RateLimiter::perIp(20, 'go_redirect_route'))
         ->action([RedirectController::class, 'go'])
         ->name('redirect/go'),
     // Choropleth of all-time /go/github clicks by country — same access
     // level as Settings, not public.
-    Route::get('/redirect-map')
+    new Get('/redirect-map')
         ->middleware(RoutePermission::check(Permissions::EDIT_INV))
         ->action([RedirectController::class, 'map'])
         ->name('redirect/map'),
 
     // Lonely pages of site
-    Route::get('/')
+    new Get('/')
         ->action([SiteController::class, 'index'])
         ->name('site/index'),
-    Route::methods([$mG, $mP], '/interest')
+    new Route('/interest', [$mG, $mP])
         ->action([ContactController::class, 'interest'])
         ->name('contact/interest'),
-    Route::methods([$mG, $mP], '/about')
+    new Route('/about', [$mG, $mP])
         ->action([SiteController::class, 'about'])
         ->name('site/about'),
-    Route::methods([$mG, $mP], '/accreditations')
+    new Route('/accreditations', [$mG, $mP])
         ->action([SiteController::class, 'accreditations'])
         ->name('site/accreditations'),
-    Route::methods([$mG, $mP], '/oauth2autherror/{message}')
+    new Route('/oauth2autherror/{message}', [$mG, $mP])
         ->action([SiteController::class, 'oauth2autherror'])
         ->name('site/oauth2autherror'),
-    Route::methods([$mG, $mP], '/adminmustmakeactive')
+    new Route('/adminmustmakeactive', [$mG, $mP])
         ->action([SiteController::class, 'adminmustmakeactive'])
         ->name('site/adminmustmakeactive'),
-    Route::methods([$mG, $mP], '/emailnotverified')
+    new Route('/emailnotverified', [$mG, $mP])
         ->action([SiteController::class, 'emailnotverified'])
         ->name('site/emailnotverified'),
-    Route::methods([$mG, $mP], '/team')
+    new Route('/team', [$mG, $mP])
         ->action([SiteController::class, 'team'])
         ->name('site/team'),
-    Route::methods([$mG, $mP], '/pricing')
+    new Route('/pricing', [$mG, $mP])
         ->action([SiteController::class, 'pricing'])
         ->name('site/pricing'),
-    Route::methods([$mG, $mP], '/gateway-status')
+    new Route('/gateway-status', [$mG, $mP])
         ->action([SiteController::class, 'gatewayStatus'])
         ->name('site/gateway-status'),
-    Route::methods([$mG, $mP], '/peppol-schematron-status')
+    new Route('/peppol-schematron-status', [$mG, $mP])
         ->action([SchematronStatusController::class, 'index'])
         ->name('site/peppol-schematron-status'),
-    Route::methods([$mG, $mP], '/php-status')
+    new Route('/php-status', [$mG, $mP])
         ->action([PhpStatusController::class, 'index'])
         ->name('site/php-status'),
-    Route::methods([$mG, $mP], '/peppol-status')
+    new Route('/peppol-status', [$mG, $mP])
         ->action([SiteController::class, 'peppolStatus'])
         ->name('site/peppol-status'),
     $getPostRoute(
@@ -130,59 +131,59 @@ return [
         [SiteController::class, 'hmrcApiStatus'],
         'site/hmrc-api-status',
     ),
-    Route::methods([$mG, $mP], '/testimonial')
+    new Route('/testimonial', [$mG, $mP])
         ->action([SiteController::class, 'testimonial'])
         ->name('site/testimonial'),
-    Route::methods([$mG, $mP], '/contact')
+    new Route('/contact', [$mG, $mP])
         ->action([SiteController::class, 'contact'])
         ->name('site/contact'),
-    Route::methods([$mG, $mP], '/gallery')
+    new Route('/gallery', [$mG, $mP])
         ->action([SiteController::class, 'gallery'])
         ->name('site/gallery'),
-    Route::methods([$mG, $mP], '/oauth2callbackresultunauthorised')
+    new Route('/oauth2callbackresultunauthorised', [$mG, $mP])
         ->action([SiteController::class, 'oauth2callbackresultunauthorised'])
         ->name('site/oauth2callbackresultunauthorised'),
-    Route::methods([$mG, $mP], '/usercancelledoauth2')
+    new Route('/usercancelledoauth2', [$mG, $mP])
         ->action([SiteController::class, 'usercancelledoauth2'])
         ->name('site/usercancelledoauth2'),
-    Route::methods([$mG, $mP], '/forgotalert')
+    new Route('/forgotalert', [$mG, $mP])
         ->action([SiteAuthController::class, 'forgotalert'])
         ->name('site/forgotalert'),
-    Route::methods([$mG, $mP], '/forgotemailfailed')
+    new Route('/forgotemailfailed', [$mG, $mP])
         ->action([SiteAuthController::class, 'forgotemailfailed'])
         ->name('site/forgotemailfailed'),
-    Route::methods([$mG, $mP], '/forgotusernotfound')
+    new Route('/forgotusernotfound', [$mG, $mP])
         ->action([SiteAuthController::class, 'forgotusernotfound'])
         ->name('site/forgotusernotfound'),
-    Route::methods([$mG, $mP], '/onetimepassworderror')
+    new Route('/onetimepassworderror', [$mG, $mP])
         ->action([SiteAuthController::class, 'onetimepassworderror'])
         ->name('site/onetimepassworderror'),
-    Route::methods([$mG, $mP], '/onetimepasswordfailure')
+    new Route('/onetimepasswordfailure', [$mG, $mP])
         ->action([SiteAuthController::class, 'onetimepasswordfailure'])
         ->name('site/onetimepasswordfailure'),
-    Route::methods([$mG, $mP], '/onetimepasswordsuccess')
+    new Route('/onetimepasswordsuccess', [$mG, $mP])
         ->action([SiteAuthController::class, 'onetimepasswordsuccess'])
         ->name('site/onetimepasswordsuccess'),
-    Route::methods([$mG, $mP], '/privacypolicy')
+    new Route('/privacypolicy', [$mG, $mP])
         ->action([SiteController::class, 'privacypolicy'])
         ->name('site/privacypolicy'),
-    Route::methods([$mG, $mP], '/resetpasswordfailed')
+    new Route('/resetpasswordfailed', [$mG, $mP])
         ->action([SiteAuthController::class, 'resetpasswordfailed'])
         ->name('site/resetpasswordfailed'),
-    Route::methods([$mG, $mP], '/resetpasswordsuccess')
+    new Route('/resetpasswordsuccess', [$mG, $mP])
         ->action([SiteAuthController::class, 'resetpasswordsuccess'])
         ->name('site/resetpasswordsuccess'),
-    Route::methods([$mG, $mP], '/signupfailed')
+    new Route('/signupfailed', [$mG, $mP])
         ->action([SiteAuthController::class, 'signupfailed'])
         ->name('site/signupfailed'),
-    Route::methods([$mG, $mP], '/signupsuccess')
+    new Route('/signupsuccess', [$mG, $mP])
         ->action([SiteAuthController::class, 'signupsuccess'])
         ->name('site/signupsuccess'),
-    Route::methods([$mG, $mP], '/termsofservice')
+    new Route('/termsofservice', [$mG, $mP])
         ->action([SiteController::class, 'termsofservice'])
         ->name('site/termsofservice'),
     // Auth
-    Route::methods([$mG, $mP], '/login')
+    new Route('/login', [$mG, $mP])
         // Outer: 300 total POSTs per 60 s on /login, regardless of IP.
         // Raised from 30 on 2026-07-28: a distributed bot run (dozens of
         // IPs, hundreds-to-thousands of hits each per
@@ -199,15 +200,15 @@ return [
         ->middleware(RateLimiter::perIp(5, 'login_route'))
         ->action([AuthController::class, 'login'])
         ->name('auth/login'),
-    Route::get('/authclient')
+    new Get('/authclient')
         ->action([AuthController::class, 'authclient'])
         ->name('auth/authclient'),
-    Route::methods([$mG, $mP], '/callback')
+    new Route('/callback', [$mG, $mP])
         ->middleware(LRM::class)
         ->middleware(AuthAction::class)
         ->action([AuthController::class, 'callback'])
         ->name('auth/callback'),
-    Route::methods([$mG, $mP], '/callbackDeveloperGovSandboxHmrc')
+    new Route('/callbackDeveloperGovSandboxHmrc', [$mG, $mP])
         ->middleware(LRM::class)
         ->action([AuthController::class, 'callbackDeveloperGovSandboxHmrc'])
         ->name('auth/callbackDeveloperGovSandboxHmrc'),
@@ -216,74 +217,71 @@ return [
      * github-access
      * Related logic: see AuthController function getTokenType($provider)
      */
-    Route::methods([$mG, $mP], '/callbackFacebook')
+    new Route('/callbackFacebook', [$mG, $mP])
         ->middleware(LRM::class)
         ->action([AuthController::class, 'callbackFacebook'])
         ->name('auth/callbackFacebook'),
-    Route::methods([$mG, $mP], '/callbackGithub')
+    new Route('/callbackGithub', [$mG, $mP])
         ->middleware(LRM::class)
         ->action([AuthController::class, 'callbackGithub'])
         ->name('auth/callbackGithub'),
-    Route::methods([$mG, $mP], '/callbackGoogle')
+    new Route('/callbackGoogle', [$mG, $mP])
         ->middleware(LRM::class)
         ->action([AuthController::class, 'callbackGoogle'])
         ->name('auth/callbackGoogle'),
-    Route::methods([$mG, $mP], '/callbackGovUk')
+    new Route('/callbackGovUk', [$mG, $mP])
         ->middleware(LRM::class)
         ->action([AuthController::class, 'callbackGovUk'])
         ->name('auth/callbackGovUk'),
-    Route::methods([$mG, $mP], '/callbackLinkedIn')
+    new Route('/callbackLinkedIn', [$mG, $mP])
         ->middleware(LRM::class)
         ->action([AuthController::class, 'callbackLinkedIn'])
         ->name('auth/callbackLinkedIn'),
-    Route::methods([$mG, $mP], '/callbackMicrosoftOnline')
+    new Route('/callbackMicrosoftOnline', [$mG, $mP])
         ->middleware(LRM::class)
         ->action([AuthController::class, 'callbackMicrosoftOnline'])
         ->name('auth/callbackMicrosoftOnline'),
-    Route::methods([$mG, $mP], '/callbackVKontakte')
+    new Route('/callbackVKontakte', [$mG, $mP])
         ->middleware(LRM::class)
         ->action([AuthController::class, 'callbackVKontakte'])
         ->name('auth/callbackVKontakte'),
-    Route::methods([$mG, $mP], '/callbackX')
+    new Route('/callbackX', [$mG, $mP])
         ->middleware(LRM::class)
         ->action([AuthController::class, 'callbackX'])
         ->name('auth/callbackX'),
-    Route::methods([$mG, $mP], '/callbackYandex')
+    new Route('/callbackYandex', [$mG, $mP])
         ->middleware(LRM::class)
         ->action([AuthController::class, 'callbackYandex'])
         ->name('auth/callbackYandex'),
-    Route::post('/logout')
+    new Post('/logout')
         ->action([AuthController::class, 'logout'])
         ->name('auth/logout'),
-    Route::methods([$mG, $mP], '/showSetup')
+    new Route('/showSetup', [$mG, $mP])
         ->middleware(LRM::class)
         ->action([AuthController::class, 'showSetup'])
         ->name('auth/showSetup'),
-    Route::methods([$mG, $mP], '/ajaxShowSetup')
+    new Route('/ajaxShowSetup', [$mG, $mP])
         ->middleware(LRM::class)
         ->action([AuthController::class, 'ajaxShowSetup'])
         ->name('auth/ajaxShowSetup'),
-    Route::methods([$mG, $mP], '/verifySetup')
+    new Route('/verifySetup', [$mG, $mP])
         ->action([AuthController::class, 'verifySetup'])
         ->name('auth/verifySetup'),
-    Route::methods([$mG, $mP], '/verifyLogin')
+    new Route('/verifyLogin', [$mG, $mP])
         ->action([AuthController::class, 'verifyLogin'])
         ->name('auth/verifyLogin'),
-    Route::methods([$mG, $mP], '/regenerateCodes')
+    new Route('/regenerateCodes', [$mG, $mP])
         ->middleware(RoutePermission::check(Permissions::VIEW_INV))
         ->action([AuthController::class, 'regenerateCodes'])
         ->name('auth/regenerateCodes'),
-    Route::methods([$mG, $mP], '/forgotpassword')
+    new Route('/forgotpassword', [$mG, $mP])
         // Global path counter — 5 POSTs per 60 s; triggers email so kept tight
         ->middleware(RateLimiter::global(5))
         // Per real-IP via CF-Connecting-IP; CAS fail → 429
         ->middleware(RateLimiter::perIp(2, 'forgot_route'))
         ->action([ForgotPasswordController::class, 'forgot'])
         ->name('auth/forgotpassword'),
-    Route::methods(
-        [$mG, $mP],
-        '/resetpassword/resetpassword/{token}'
-    )
+    new Route('/resetpassword/resetpassword/{token}', [$mG, $mP])
         // Global path counter — 10 POSTs per 60 s; token gate makes this low-traffic
         ->middleware(RateLimiter::global(10))
         // Per real-IP via CF-Connecting-IP; CAS fail → 429
@@ -292,51 +290,51 @@ return [
         ->name('auth/resetpassword'),
     // email-verification token is masked before sending by email
     // and must be unmasked after inbox click. Refer to userinv/signup
-    Route::methods([$mG, $mP], '/signup')
+    new Route('/signup', [$mG, $mP])
         // Fix #2: global path counter — blocks botnet waves regardless of IP
         ->middleware(RateLimiter::global(50, 10))
         // Fix #1 & #3: per real-IP via CF-Connecting-IP; CAS fail → 429
         ->middleware(RateLimiter::perIp(5, 'signup'))
         ->action([SignupController::class, 'signup'])
         ->name('auth/signup'),
-    Route::methods([$mG, $mP], '/change')
+    new Route('/change', [$mG, $mP])
         // Global path counter — 10 POSTs per 60 s regardless of IP
         ->middleware(RateLimiter::global(10))
         // Per real-IP via CF-Connecting-IP; CAS fail → 429
         ->middleware(RateLimiter::perIp(3, 'change_route'))
         ->action([ChangePasswordController::class, 'change'])
         ->name('auth/change'),
-    Group::create('/user')
+    new Group('/user')
         ->routes(
             // User
-            Route::methods(['GET', 'POST'], '[/{page:\d+}]')
+            new Route('[/{page:\d+}]', ['GET', 'POST'])
                 ->name('user/index')
                 ->action([UserController::class, 'index']),
             // Profile page
-            Route::get('/{login}')
+            new Get('/{login}')
                 ->action([UserController::class, 'profile'])
                 ->name('user/profile'),
         ),
-    Group::create('/api')
+    new Group('/api')
         ->middleware(XmlDataResponseMiddleware::class)
         ->middleware(ApiDataWrapper::class)
         ->routes(
-            Route::get('/info/v1')
+            new Get('/info/v1')
                 ->name('api/info/v1')
                 ->action(function (DRFI $responseFactory) {
                     return $responseFactory->createResponse(
                         ['version' => '1.0', 'author' => 'yiisoft']
                     );
                 }),
-            Route::get('/info/v2')
+            new Get('/info/v2')
                 ->name('api/info/v2')
                 ->middleware(JsonDataResponseMiddleware::class)
                 ->action(ApiInfo::class),
-            Route::get('/user')
+            new Get('/user')
                 ->name('api/user/index')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([ApiUserController::class, 'index']),
-            Route::get('/user/{login}')
+            new Get('/user/{login}')
                 ->name('api/user/profile')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->middleware(JsonDataResponseMiddleware::class)

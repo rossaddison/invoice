@@ -155,7 +155,7 @@ final class QuoteController extends BaseController
         $user_client = $ucR->repoUserquery($client_id);
         if (null !== $user_client) {
             $user_client_count = $ucR->repoUserquerycount($client_id);
-            if ($user_client_count == 1) {
+            if ($user_client_count === 1) { // LooseEqualityComparison
                 $user_id = $user_client->reqUserId();
                 $user = $uR->findById($user_id);
                 $user_inv = $uiR->repoUserInvUserIdquery($user_id);
@@ -222,7 +222,8 @@ final class QuoteController extends BaseController
          * ..\resources\views\invoice\setting\views partial_settings_taxes.php
          */
         $quote_tax_rate['include_item_tax'] =
-            ($this->sR->getSetting('default_include_item_tax') == '1' ? 1 : 0);
+            // LooseEqualityComparison
+            ($this->sR->getSetting('default_include_item_tax') === '1' ? 1 : 0);
         $quote_tax_rate['quote_tax_rate_amount'] = 0;
         if ($formHydrator->populate($quoteTaxRateForm, $quote_tax_rate)
                 && $quoteTaxRateForm->isValid()) {
@@ -283,8 +284,9 @@ final class QuoteController extends BaseController
         GR $gR
     ): void {
         $quote = $qR->repoQuoteUnloadedquery($quote_id);
-        if (!empty($quote) && ($quote->reqStatusId() == 1)
-            && ($quote->getNumber() == '')
+        // LooseEqualityComparison
+        if (!empty($quote) && ($quote->reqStatusId() === 1)
+            && ($quote->getNumber() === '') // LooseEqualityComparison
             // Generate new quote number if applicable
             && (int) $sR->getSetting('generate_quote_number_for_draft') === 0) {
             $quote_number = (string) $qR->getQuoteNumber(

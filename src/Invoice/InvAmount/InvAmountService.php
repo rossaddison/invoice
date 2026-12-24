@@ -179,9 +179,6 @@ final readonly class InvAmountService
                 $packHandleShipTotal = 0.00;
                 $packHandleShipTax = 0.00;
                 $taxTotal = 0.00;
-                /**
-                 * @var InvItem $item
-                 */
                 foreach ($items as $item) {
                     $invItemId = $item->reqId();
                     {

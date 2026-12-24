@@ -113,7 +113,7 @@ class DateHelper extends AbstractDateHelper
     public function isDate(string $date): bool
     {
         $d = DateTime::createFromFormat($this->style(), $date);
-        return $d && $d->format($this->style()) == $date;
+        return $d && $d->format($this->style()) === $date; // LooseEqualityComparison
     }
 
     /**

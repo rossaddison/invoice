@@ -137,7 +137,8 @@ echo H::openTag('div', ['class' => 'card']); //0
       echo H::closeTag('a'); //6
      echo H::closeTag('li'); //5
      // only show SO→Invoice button if status is 6 (invoice generate stage) and no invoice yet
-     if (!$so->hasLinkedInvoice() && !in_array($so->getStatusId(), [1,2,3,4,5])) {
+     if (!$so->hasLinkedInvoice()
+         && !in_array($so->getStatusId(), [1,2,3,4,5], true)) {
       if ($invEdit) {
        echo H::openTag('li'); //5
         echo H::openTag('a', [
@@ -286,7 +287,8 @@ echo H::openTag('div', ['class' => 'card']); //0
          echo H::closeTag('div'); //9
          echo H::openTag('div'); //9
           echo H::openTag('label', ['for' => 'salesorder_date_created']); //10
-           echo $vat == '0'
+           // LooseEqualityComparison
+           echo $vat === '0'
             ? $translator->translate('date.issued')
             : $translator->translate('salesorder.date.created');
           echo H::closeTag('label'); //10
@@ -362,7 +364,7 @@ echo H::openTag('div', ['class' => 'card']); //0
            foreach ($soStatuses as $key => $status) {
             echo new Option()
              ->value($key)
-             ->selected($key == $so->getStatusId())
+             ->selected((int) $key === $so->getStatusId()) // LooseEqualityComparison
              ->content(H::encode($status['label']));
            }
           echo H::closeTag('select'); //10
@@ -405,7 +407,7 @@ echo H::openTag('div', ['class' => 'card']); //0
           ]);
          echo H::closeTag('div'); //9
          // 2 => Terms Agreement Required, 8 => Rejected
-         if (in_array($so->getStatusId(), [2, 8]) && !$invEdit) {
+         if (in_array($so->getStatusId(), [2, 8], true) && !$invEdit) {
           echo H::openTag('div'); //9
            echo H::tag('br', '');
            echo H::a(

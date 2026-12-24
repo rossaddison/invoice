@@ -347,11 +347,8 @@ if (is_string($positions)) {
     $positionsArray = $positions;
 } elseif ($positions instanceof \Traversable) {
     $positionsArray = iterator_to_array($positions);
-} elseif ($positions === null) {
-    $positionsArray = [];
 } else {
-    // scalars / objects — cast to array as a last resort
-    $positionsArray = (array) $positions;
+    $positionsArray = [];
 }
 
 /**

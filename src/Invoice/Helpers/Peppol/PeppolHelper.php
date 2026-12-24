@@ -335,7 +335,7 @@ class PeppolHelper
             $inv->cpR
         );
         $note = $invoice->getNote() ?? '';
-        if (null == $note) {
+        if ('' === $note) { // LooseEqualityComparison
             throw new InvoiceNoteNf($this->t);
         }
         // Resolve PO number and optional SO id; throws SalesOrderNf / BuyerRefNf

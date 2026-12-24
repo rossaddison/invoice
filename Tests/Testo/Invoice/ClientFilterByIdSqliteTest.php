@@ -145,7 +145,10 @@ final class ClientFilterByIdSqliteTest
         return $this->manager ?? throw new \LogicException('database() first');
     }
 
-    /** @return list<int> the ids a reader returns, in its own order */
+    /**
+     * @return list<int> the ids a reader returns, in its own order
+     * @param EntityReader<array-key, array|object> $reader
+     */
     private static function ids(EntityReader $reader): array
     {
         $ids = [];

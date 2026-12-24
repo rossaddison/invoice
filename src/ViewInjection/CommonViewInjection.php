@@ -64,7 +64,7 @@ final readonly class CommonViewInjection implements CommonParametersInjectionInt
          * @var Company $company
          */
         foreach ($companies as $company) {
-            if ($company->getCurrent() == '1') {
+            if ($company->getCurrent() === 1) { // LooseEqualityComparison
                 $companyName = $company->getName();
                 $companyWeb = $company->getWeb();
                 $companySeoDescription = $company->getSeoDescription();

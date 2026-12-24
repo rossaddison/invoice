@@ -7,38 +7,39 @@ use App\Invoice\Report\ReportController;
 use App\Middleware\RoutePermission;
 use Yiisoft\Http\Method;
 use Yiisoft\Router\Route;
+use Yiisoft\Router\Route\Get;
 
 return [
     RoutePermission::invoiceGroup(
-        Route::get('/report')
+        new Get('/report')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([ReportController::class, 'index'])
                 ->name('report/index'),
-        Route::methods([Method::GET, Method::POST], '/sales_by_client_index')
+        new Route('/sales_by_client_index', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([ReportController::class, 'salesByClientIndex'])
                 ->name('report/salesByClientIndex'),
-        Route::methods([Method::GET, Method::POST], '/sales_by_product_index')
+        new Route('/sales_by_product_index', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([ReportController::class, 'salesByProductIndex'])
                 ->name('report/salesByProductIndex'),
-        Route::methods([Method::GET, Method::POST], '/sales_by_task_index')
+        new Route('/sales_by_task_index', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([ReportController::class, 'salesByTaskIndex'])
                 ->name('report/salesByTaskIndex'),
-        Route::methods([Method::GET, Method::POST], '/sales_by_year_index')
+        new Route('/sales_by_year_index', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([ReportController::class, 'salesByYearIndex'])
                 ->name('report/salesByYearIndex'),
-        Route::methods([Method::GET, Method::POST], '/invoice_aging_index')
+        new Route('/invoice_aging_index', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([ReportController::class, 'invoiceAgingIndex'])
                 ->name('report/invoiceAgingIndex'),
-        Route::methods([Method::GET, Method::POST], '/payment_history_index')
+        new Route('/payment_history_index', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([ReportController::class, 'paymentHistoryIndex'])
                 ->name('report/paymentHistoryIndex'),
-        Route::methods([Method::GET, Method::POST], '/sales_by_year')
+        new Route('/sales_by_year', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([ReportController::class, 'salesByYear'])
                 ->name('report/salesByYear'),

@@ -270,7 +270,7 @@ final class PostalAddressController extends BaseController
     /**
      * @return EntityReader
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     private function postaladdresses(PostalAddressRepository $paR): EntityReader
     {

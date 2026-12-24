@@ -38,6 +38,7 @@ final class SalesOrdersListWidget extends Widget
     private const string DOM_ID = 'SalesOrdersGridView';
     private const string ROUTE_INDEX = 'salesorder/index';
 
+    /** @var OffsetPaginator<array-key, array|object> */
     private ?OffsetPaginator $paginator = null;
     private ?SoR $soR = null;
     private ?SoAR $soaR = null;
@@ -64,6 +65,7 @@ final class SalesOrdersListWidget extends Widget
     // Immutable setters
     // -------------------------------------------------------------------------
 
+    /** @param OffsetPaginator<array-key, array|object> $paginator */
     public function withPaginator(OffsetPaginator $paginator): static
     {
         $new = clone $this;
@@ -424,7 +426,11 @@ final class SalesOrdersListWidget extends Widget
     // Columns
     // -------------------------------------------------------------------------
 
-    /** @return list<DataColumn|\Yiisoft\Yii\DataView\GridView\Column\CheckboxColumn> */
+    /**
+     * @return list<
+     *     DataColumn<*>|\Yiisoft\Yii\DataView\GridView\Column\CheckboxColumn
+     * >
+     */
     private function buildColumns(): array
     {
         \assert($this->soR !== null && $this->soaR !== null && $this->sR !== null);

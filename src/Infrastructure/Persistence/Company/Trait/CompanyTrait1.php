@@ -14,6 +14,12 @@ use RequireId;
  */
 trait CompanyTrait1
 {
+    /**
+     * @return ArrayCollection<
+     *     array-key,
+     *     \App\Infrastructure\Persistence\CompanyPrivate\CompanyPrivate
+     * >
+     */
     public function getCompanyPrivates(): ArrayCollection
     {
         return $this->companyPrivates;

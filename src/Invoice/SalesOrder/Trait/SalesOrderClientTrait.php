@@ -11,6 +11,7 @@ trait SalesOrderClientTrait
 {
     /**
      * @param int $client_id
+     * @return Select<object>
      */
     public function byClient(int $client_id): Select
     {
@@ -21,7 +22,7 @@ trait SalesOrderClientTrait
     /**
      * @param int $client_id
      * @param int $status_id
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function byClientSalesorderStatus(int $client_id, int $status_id): EntityReader
     {
@@ -57,7 +58,7 @@ trait SalesOrderClientTrait
 
     /**
      * @param int $client_id
-     * @return EntityReader
+     * @return EntityReader<array-key, array|object>
      */
     public function repoClient(int $client_id): EntityReader
     {

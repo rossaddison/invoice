@@ -71,7 +71,7 @@ echo H::openTag('div', $row); //1
           'value' => '1',
           'checked' => ($body[
           $kEnablePeppol
-         ] == '1') ? 'checked' : null
+         ] === '1') ? 'checked' : null // LooseEqualityComparison
          ]);
          echo H::openTag('label', ['class' => 'form-check-label', 'for' => 'enable_peppol']);
           echo H::a(
@@ -110,7 +110,8 @@ echo H::openTag('div', $row); //1
         ->value('1')
         ->selected(
          $body[$kPeppolDebugEmojis]
-         == '1'
+         // LooseEqualityComparison
+         === '1'
         )
         ->content($translator->translate('yes'));
       echo H::closeTag('select');
@@ -147,7 +148,8 @@ echo H::openTag('div', $row); //1
         ->selected(
          $body[
          $kPeppolDebugValidator
-        ] == '1'
+        // LooseEqualityComparison
+        ] === '1'
        )
         ->content($translator->translate('yes'));
       echo H::closeTag('select');
@@ -202,7 +204,7 @@ echo H::openTag('div', $row); //1
           'value' => '1',
           'checked' => ($body[
           $kEnableClientPeppol
-         ] == '1') ? 'checked' : null
+         ] === '1') ? 'checked' : null // LooseEqualityComparison
          ]);
          echo H::openTag('label', ['class' => 'form-check-label', 'for' => 'enable_client_peppol_defaults']);
           echo $translator->translate(
@@ -241,7 +243,7 @@ echo H::openTag('div', $row); //1
         ->value($val)
         ->selected(
          $body[$kCurrencyCodeFrom]
-         == $val
+         === $val // LooseEqualityComparison
         )
         ->content($val);
        }
@@ -275,7 +277,7 @@ echo H::openTag('div', $row); //1
         ->value($val)
         ->selected(
          $body[$kCurrencyCodeTo]
-         == $val
+         === $val // LooseEqualityComparison
         )
         ->content($val);
        }
@@ -310,7 +312,7 @@ echo H::openTag('div', $row); //1
         ->selected(
          $body[
          $kPeppolDocCurrency
-        ] == $val
+        ] === $val // LooseEqualityComparison
        )
         ->content($val);
        }
@@ -375,7 +377,8 @@ echo H::openTag('div', $row); //1
         'id' => 'auto_update_exchange_rate',
         'name' => $kAutoUpdateExchangeRate,
         'value' => '1',
-        'checked' => ($body[$kAutoUpdateExchangeRate] == '1') ? 'checked' : null
+        // LooseEqualityComparison
+        'checked' => ($body[$kAutoUpdateExchangeRate] === '1') ? 'checked' : null
        ]);
        echo H::openTag('label', ['class' => 'form-check-label', 'for' => 'auto_update_exchange_rate']);
         echo $translator->translate('peppol.auto.update.exchange.rate');
@@ -415,7 +418,7 @@ echo H::openTag('div', $row); //1
           'value' => '1',
           'checked' => ($body[
           $kIncludeDelivery
-         ] == '1') ? 'checked' : null
+         ] === '1') ? 'checked' : null // LooseEqualityComparison
          ]);
          echo H::openTag('label', ['class' => 'form-check-label', 'for' => 'include_delivery_period']);
           echo H::a(
@@ -455,7 +458,7 @@ echo H::openTag('div', $row); //1
          ->value($value['rdf:value'])
          ->selected(
           ($body[$kStandInCode]
-          ?? '') == $value['rdf:value']
+          ?? '') === $value['rdf:value'] // LooseEqualityComparison
          )
          ->content(
           $value['rdf:value'] . ' ' .
@@ -499,7 +502,8 @@ echo H::openTag('div', $row); //1
        echo  new Option()
         ->value('1')
         ->selected(
-         $body[$kPeppolXmlStream] == '1'
+         // LooseEqualityComparison
+         $body[$kPeppolXmlStream] === '1'
         )
         ->content($translator->translate('yes'));
       echo H::closeTag('select');

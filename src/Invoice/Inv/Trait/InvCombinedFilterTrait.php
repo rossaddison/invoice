@@ -29,6 +29,7 @@ use Yiisoft\Data\Cycle\Reader\EntityReader;
  */
 trait InvCombinedFilterTrait
 {
+    /** @return EntityReader<array-key, array|object> */
     public function filterCombined(
         InvIndexFilter $filter,
         HomeCareRunContext $run,
@@ -46,6 +47,10 @@ trait InvCombinedFilterTrait
         return $this->prepareDataReader($query);
     }
 
+    /**
+     * @param Select<object> $query
+     * @return Select<object>
+     */
     private function applyIdentifierConditions(Select $query, InvIndexFilter $filter): Select
     {
         if (isset($filter->filterInvNumber) && !empty($filter->filterInvNumber)) {
@@ -58,7 +63,6 @@ trait InvCombinedFilterTrait
                 ->where('deleted_at', null)
                 ->fetchAll();
             $parentIds = [];
-            /** @var Inv $parentInv */
             foreach ($parentInvs as $parentInv) {
                 $parentIds[] = (string) $parentInv->reqId();
             }
@@ -68,6 +72,10 @@ trait InvCombinedFilterTrait
         return $query;
     }
 
+    /**
+     * @param Select<object> $query
+     * @return Select<object>
+     */
     private function applyAmountConditions(Select $query, InvIndexFilter $filter): Select
     {
         $hasTotal = isset($filter->filterInvAmountTotal) && !empty($filter->filterInvAmountTotal);
@@ -101,6 +109,10 @@ trait InvCombinedFilterTrait
         return $query;
     }
 
+    /**
+     * @param Select<object> $query
+     * @return Select<object>
+     */
     private function applyClientConditions(Select $query, InvIndexFilter $filter): Select
     {
         if (isset($filter->filterClient) && !empty($filter->filterClient)) {
@@ -140,6 +152,8 @@ trait InvCombinedFilterTrait
      * threshold and to isolate the getLastErrors() rollover-date check
      * (see exactDateLikePrefix()'s own comment) as one clearly-named,
      * independently readable step.
+     * @param Select<object> $query
+     * @return Select<object>
      */
     private function applyExactDateCondition(
         Select $query,
@@ -179,6 +193,10 @@ trait InvCombinedFilterTrait
             ? $exactDate->format('Y-m-d') . '%' : '';
     }
 
+    /**
+     * @param Select<object> $query
+     * @return Select<object>
+     */
     private function applyFamilyAndRunConditions(
         Select $query,
         InvIndexFilter $filter,
@@ -238,12 +256,18 @@ trait InvCombinedFilterTrait
 
     /**
      * @param list<string> $ids
+     * @param Select<object> $query
+     * @return Select<object>
      */
     private function applyIdInCondition(Select $query, array $ids): Select
     {
         return $query->andWhere(['id' => $ids === [] ? '0' : ['in' => new Parameter($ids)]]);
     }
 
+    /**
+     * @param Select<object> $query
+     * @return Select<object>
+     */
     private function applyRunDateCondition(Select $query, HomeCareRunContext $run): Select
     {
         if ($run->applyDateFilter && $run->lastRunDate !== '') {

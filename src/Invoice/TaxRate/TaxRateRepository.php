@@ -12,13 +12,12 @@ use Yiisoft\Data\Cycle\Reader\EntityReader;
 use Yiisoft\Data\Cycle\Writer\EntityWriter;
 
 /**
- * @template TEntity of TaxRate
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<TaxRate>
  */
 final class TaxRateRepository extends Select\Repository
 {
     /**
-     * @param Select<TEntity> $select
+     * @param Select<TaxRate> $select
      * @param EntityWriter $entityWriter
      */
     public function __construct(Select $select, private readonly EntityWriter $entityWriter)
@@ -29,7 +28,7 @@ final class TaxRateRepository extends Select\Repository
     /**
      * Get taxRates without filter
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function findAllPreloaded(): EntityReader
     {
@@ -44,7 +43,7 @@ final class TaxRateRepository extends Select\Repository
      *
      * @return TaxRate|null
      *
-     * @psalm-return TEntity|null
+     * @psalm-return TaxRate|null
      */
     public function repoFirstByIdQuery(): ?TaxRate
     {
@@ -73,8 +72,8 @@ final class TaxRateRepository extends Select\Repository
     }
 
     /**
-     * @param Select $query
-     * @return EntityReader
+     * @param Select<object> $query
+     * @return EntityReader<array-key, array|object>
      */
     private function prepareDataReader(Select $query): EntityReader
     {

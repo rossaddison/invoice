@@ -48,7 +48,8 @@ echo H::openTag('div', ['class' => 'row']); //1
       'id' => 'no_front_terms_of_service_page',
       'name' => $snftosp,
       'value' => '1',
-      'checked' => ($body[$snftosp] == 1) ? 'checked' : null,
+      // LooseEqualityComparison
+      'checked' => ($body[$snftosp] === '1') ? 'checked' : null,
      ]);
      echo H::openTag('label', ['class' => 'form-check-label', 'for' => 'no_front_terms_of_service_page']);
       echo $translator->translate('setting.hide.from.front.page');

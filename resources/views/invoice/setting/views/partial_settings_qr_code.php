@@ -59,13 +59,16 @@ echo H::openTag('div', ['class' => 'row']); //1
        ]);
         $ecc_levels = ['0' => 'L', '1' => 'M', '2' => 'Q', '3' => 'H'];
         /**
-        * @var string $value
+        * @var int|string $value
         * @var string $label
         */
         foreach ($ecc_levels as $value => $label) {
         echo  new Option()
          ->value($value)
-         ->selected($value == ($body[$qrEcc] ?? '0'))
+         // LooseEqualityComparison
+         ->selected(
+          (string) $value === ($body[$qrEcc] ?? '0')
+         )
          ->content($label);
         }
        echo H::closeTag('select');

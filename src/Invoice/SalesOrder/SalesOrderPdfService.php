@@ -158,7 +158,7 @@ final readonly class SalesOrderPdfService
             'so_amount' => $soAmount,
             'cldr' => array_search(
                 $this->printLanguage($so),
-                $this->s->localeLanguageArray(),
+                $this->s->localeLanguageArray(), true
             ),
         ];
         return $this->webViewRenderer->renderPartialAsString(

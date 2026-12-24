@@ -13,13 +13,12 @@ use Yiisoft\Data\Cycle\Reader\EntityReader;
 use Yiisoft\Data\Cycle\Writer\EntityWriter;
 
 /**
- * @template TEntity of DeliveryLocation
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<DeliveryLocation>
  */
 final class DeliveryLocationRepository extends Select\Repository
 {
     /**
-     * @param Select<TEntity> $select
+     * @param Select<DeliveryLocation> $select
      * @param EntityWriter $entityWriter
      */
     public function __construct(Select $select, private readonly EntityWriter $entityWriter)
@@ -28,7 +27,7 @@ final class DeliveryLocationRepository extends Select\Repository
     }
 
     /**
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function findAllPreloaded(): EntityReader
     {
@@ -37,7 +36,7 @@ final class DeliveryLocationRepository extends Select\Repository
     }
 
     /**
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function getReader(): EntityReader
     {
@@ -69,6 +68,10 @@ final class DeliveryLocationRepository extends Select\Repository
         $this->entityWriter->delete([$del]);
     }
 
+    /**
+     * @param Select<object> $query
+     * @return EntityReader<array-key, array|object>
+     */
     private function prepareDataReader(Select $query): EntityReader
     {
         return (new EntityReader($query))->withSort(
@@ -79,7 +82,7 @@ final class DeliveryLocationRepository extends Select\Repository
 
     /**
      * @param int $id
-     * @psalm-return TEntity|null
+     * @psalm-return DeliveryLocation|null
      * @return DeliveryLocation|null
      */
     public function repoDeliveryLocationquery(int $id): ?DeliveryLocation
@@ -94,7 +97,7 @@ final class DeliveryLocationRepository extends Select\Repository
     /**
      * Get all delivery locations associated with a Client
      * @param int $client_id
-     * @return EntityReader
+     * @return EntityReader<array-key, array|object>
      */
     public function repoClientquery(int $client_id): EntityReader
     {

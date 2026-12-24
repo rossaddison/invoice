@@ -55,6 +55,7 @@ final class UrlKeyTest
 {
     /**
      * @param array<array-key, object> $items
+     * @return \Yiisoft\Data\Cycle\Reader\EntityReader<array-key, array|object>
      */
     private function entityReaderOf(array $items): \Yiisoft\Data\Cycle\Reader\EntityReader
     {

@@ -63,6 +63,12 @@ trait InvTrait1
         $this->invrecurring = new ArrayCollection();
     }
 
+    /**
+     * @return ArrayCollection<
+     *     array-key,
+     *     \App\Infrastructure\Persistence\InvRecurring\InvRecurring
+     * >
+     */
     public function getInvRecurring(): ArrayCollection
     {
         return $this->invrecurring;
@@ -78,6 +84,12 @@ trait InvTrait1
         $this->invsentlogs = new ArrayCollection();
     }
 
+    /**
+     * @return ArrayCollection<
+     *     array-key,
+     *     \App\Infrastructure\Persistence\InvSentLog\InvSentLog
+     * >
+     */
     public function getInvSentLogs(): ArrayCollection
     {
         return $this->invsentlogs;
@@ -88,6 +100,12 @@ trait InvTrait1
         $this->invsentlogs[] = $invSentLog;
     }
 
+    /**
+     * @return ArrayCollection<
+     *     array-key,
+     *     \App\Infrastructure\Persistence\InvItem\InvItem
+     * >
+     */
     public function getItems(): ArrayCollection
     {
         return $this->items;

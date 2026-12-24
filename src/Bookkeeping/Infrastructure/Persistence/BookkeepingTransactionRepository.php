@@ -21,13 +21,12 @@ use Yiisoft\Data\Cycle\Writer\EntityWriter;
  * class) rather than requiring a live database just to unit-test the
  * translation/orchestration logic in the class that depends on it.
  *
- * @template TEntity of BookkeepingTransaction
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<BookkeepingTransaction>
  */
 class BookkeepingTransactionRepository extends Select\Repository
 {
     /**
-     * @param Select<TEntity> $select
+     * @param Select<BookkeepingTransaction> $select
      */
     public function __construct(Select $select, private readonly EntityWriter $entityWriter)
     {

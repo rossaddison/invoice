@@ -29,7 +29,9 @@ final class PerformanceMetrics extends Widget
         }
         $status = opcache_get_status();
         $config = opcache_get_configuration();
-        $configDirectives = (array) $config['directives'];
+        $configDirectives = is_array($config)
+            ? (array) $config['directives']
+            : [];
         $performanceItems = self::buildPerformanceItems($status, $configDirectives);
         if (empty($performanceItems)) {
             $performanceItems[] = 'Opcache: Healthy configuration detected ✅.';
@@ -63,7 +65,8 @@ final class PerformanceMetrics extends Widget
                 . ($opcacheHitRate < 99 ? 'Hit rate dropped below 99% ({$opcacheHitRate}%). ' : '')
                 . 'Solution: Increase opcache.memory_consumption from ' . $memoryConsumption;
         }
-        if ($cacheFull && ($numCachedKeys == $maxCachedKeys)) {
+        // LooseEqualityComparison
+        if ($cacheFull && ($numCachedKeys === $maxCachedKeys)) {
             $items[] = 'Opcache: Cache full due to max files ({$maxCachedKeys}) reached. '
                 . 'Solution: Increase opcache.max_accelerated_files.';
         }

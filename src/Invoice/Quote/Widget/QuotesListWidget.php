@@ -35,6 +35,7 @@ final class QuotesListWidget extends Widget
 
     private const string DOM_ID = 'QuotesGridView';
 
+    /** @var OffsetPaginator<array-key, array|object> */
     private ?OffsetPaginator $paginator = null;
     private ?QR $qR = null;
     private ?SOR $soR = null;
@@ -58,6 +59,7 @@ final class QuotesListWidget extends Widget
     ) {
     }
 
+    /** @param OffsetPaginator<array-key, array|object> $paginator */
     public function withPaginator(OffsetPaginator $paginator): static
     {
         $new = clone $this;

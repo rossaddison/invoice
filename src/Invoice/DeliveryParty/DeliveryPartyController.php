@@ -171,7 +171,7 @@ final class DeliveryPartyController extends BaseController
     /**
      * @return \Yiisoft\Data\Cycle\Reader\EntityReader
      *
-     * @psalm-return \Yiisoft\Data\Cycle\Reader\EntityReader
+     * @psalm-return \Yiisoft\Data\Cycle\Reader\EntityReader<array-key, array|object>
      */
     private function deliveryparties(DeliveryPartyRepository $dpR): \Yiisoft\Data\Cycle\Reader\EntityReader
     {

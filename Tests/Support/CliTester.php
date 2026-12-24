@@ -11,14 +11,14 @@ use Codeception\Actor;
  *
  * @method void wantToTest($text)
  * @method void wantTo($text)
- * @method void execute($callable)
- * @method void expectTo($prediction)
- * @method void expect($prediction)
- * @method void amGoingTo($argumentation)
- * @method void am($role)
- * @method void lookForwardTo($achieveValue)
- * @method void comment($description)
- * @method void pause()
+ * @method $this execute($callable)
+ * @method $this expectTo($prediction)
+ * @method $this expect($prediction)
+ * @method $this amGoingTo($argumentation)
+ * @method $this am($role)
+ * @method $this lookForwardTo($achieveValue)
+ * @method $this comment($description)
+ * @method void pause($vars = [])
  *
  * @SuppressWarnings(PHPMD)
  */

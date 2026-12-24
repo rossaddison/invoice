@@ -50,7 +50,7 @@ trait QuoteGuestTrait
     /**
      * @param int $status_id
      * @param array $user_client
-     * @return EntityReader
+     * @return EntityReader<array-key, array|object>
      */
     public function repoGuestClientsSentViewedApprovedRejectedCancelled(
         int $status_id,
@@ -79,6 +79,7 @@ trait QuoteGuestTrait
         return $this->prepareDataReader($query);
     }
 
+    /** @return Select<object> */
     public function guestVisible(): Select
     {
         return $this->select()->where(['status_id' => ['in' => new Parameter([2,3,4,5])]]);
@@ -86,6 +87,7 @@ trait QuoteGuestTrait
 
     /**
      * @param string $url_key
+     * @return Select<object>
      */
     public function approveOrRejectQuoteByKey(string $url_key): Select
     {
@@ -96,7 +98,7 @@ trait QuoteGuestTrait
 
     /**
      * @param int $id
-     * @return Select
+     * @return Select<object>
      */
     public function approveOrRejectQuoteById(int $id): Select
     {

@@ -10,13 +10,12 @@ use Throwable;
 use Yiisoft\Data\Cycle\Writer\EntityWriter;
 
 /**
- * @template TEntity of RedirectClick
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<RedirectClick>
  */
 final class RedirectClickRepository extends Select\Repository
 {
     /**
-     * @param Select<TEntity> $select
+     * @param Select<RedirectClick> $select
      */
     public function __construct(Select $select, private readonly EntityWriter $entityWriter)
     {
@@ -46,7 +45,6 @@ final class RedirectClickRepository extends Select\Repository
      */
     public function countsByCountryQuery(string $linkKey): array
     {
-        /** @var list<RedirectClick> $clicks */
         $clicks = $this->select()
             ->where(['link_key' => $linkKey])
             ->fetchAll();

@@ -39,13 +39,13 @@ echo H::openTag('div', ['class' => 'row']); //1
          '1' => $translator->translate('yes')
         ];
         /**
-        * @var string $value
+        * @var int|string $value
         */
         foreach ($options as $value => $label) {
         echo  new Option()
          ->value($value)
          ->selected(
-          $value == ($body[$pe] ?? '0')
+          (string) $value === ($body[$pe] ?? '0') // LooseEqualityComparison
          )
          ->content($label);
         }

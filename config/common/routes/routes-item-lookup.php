@@ -7,26 +7,27 @@ use App\Invoice\ItemLookup\ItemLookupController;
 use App\Middleware\RoutePermission;
 use Yiisoft\Http\Method;
 use Yiisoft\Router\Route;
+use Yiisoft\Router\Route\Get;
 
 return [
     RoutePermission::invoiceGroup(
-        Route::get('/itemlookup')
+        new Get('/itemlookup')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([ItemLookupController::class, 'index'])
                 ->name('itemlookup/index'),
-        Route::methods([Method::GET, Method::POST], '/itemlookup/add')
+        new Route('/itemlookup/add', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([ItemLookupController::class, 'add'])
                 ->name('itemlookup/add'),
-        Route::methods([Method::GET, Method::POST], '/itemlookup/edit/{id}')
+        new Route('/itemlookup/edit/{id}', [Method::GET, Method::POST])
                 ->name('itemlookup/edit')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([ItemLookupController::class, 'edit']),
-        Route::methods([Method::GET, Method::POST], '/itemlookup/delete/{id}')
+        new Route('/itemlookup/delete/{id}', [Method::GET, Method::POST])
                 ->name('itemlookup/delete')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([ItemLookupController::class, 'delete']),
-        Route::methods([Method::GET, Method::POST], '/itemlookup/view/{id}')
+        new Route('/itemlookup/view/{id}', [Method::GET, Method::POST])
                 ->name('itemlookup/view')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([ItemLookupController::class, 'view']),

@@ -55,10 +55,10 @@ final readonly class NumberHelper
         $thousands_separator = $this->s->getSetting('thousands_separator');
         $decimal_point = $this->s->getSetting('decimal_point');
         $formatted = $this->currencyFormatter->format($amount, $decimal_point, $thousands_separator);
-        if ($currency_symbol_placement == 'before') {
+        if ($currency_symbol_placement === 'before') { // LooseEqualityComparison
             return $currency_symbol . $formatted;
         }
-        if ($currency_symbol_placement == 'afterspace') {
+        if ($currency_symbol_placement === 'afterspace') { // LooseEqualityComparison
             return $formatted . '&nbsp;' . $currency_symbol;
         }
         return $formatted . $currency_symbol;
@@ -377,7 +377,7 @@ final readonly class NumberHelper
     }
 
     /**
-     * @psalm-param IR<Inv> $iR
+     * @psalm-param IR $iR
      */
     private function invBalanceZeroSetToReadOnlyIfFullyPaid(
         IR $iR,
@@ -394,7 +394,7 @@ final readonly class NumberHelper
 // Force the user to set the status to read-only manually i.e. view..edit  if
 // it is a deliberate zero invoice i.e. `paid` and `total` equaling zero ....
 // here by only setting to read only if `paid` and `total` are greater than zero.
-                && $balance == 0.00
+                && $balance === 0.00 // LooseEqualityComparison
                 && ($invoice->getInvAmount()->getPaid() > 0.00)
                 && ($invoice->getInvAmount()->getTotal() > 0.00)) {
             $invoice->setIsReadOnly(true);

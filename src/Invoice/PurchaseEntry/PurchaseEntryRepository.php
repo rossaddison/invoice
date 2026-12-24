@@ -13,13 +13,12 @@ use Yiisoft\Data\Cycle\Writer\EntityWriter;
 use App\Invoice\PurchaseEntry\PurchaseEntryVatAggregator;
 
 /**
- * @template TEntity of PurchaseEntry
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<PurchaseEntry>
  */
 final class PurchaseEntryRepository extends Select\Repository implements PurchaseEntryRepositoryInterface
 {
     /**
-     * @param Select<TEntity> $select
+     * @param Select<PurchaseEntry> $select
      * @param EntityWriter $entityWriter
      */
     public function __construct(Select $select, private readonly EntityWriter $entityWriter)
@@ -28,7 +27,7 @@ final class PurchaseEntryRepository extends Select\Repository implements Purchas
     }
 
     /**
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function findAllPreloaded(): EntityReader
     {
@@ -36,7 +35,7 @@ final class PurchaseEntryRepository extends Select\Repository implements Purchas
     }
 
     /**
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function getReader(): EntityReader
     {
@@ -69,6 +68,10 @@ final class PurchaseEntryRepository extends Select\Repository implements Purchas
         $this->entityWriter->delete([$entry]);
     }
 
+    /**
+     * @param Select<object> $query
+     * @return EntityReader<array-key, array|object>
+     */
     private function prepareDataReader(Select $query): EntityReader
     {
         return (new EntityReader($query))->withSort(
@@ -80,7 +83,7 @@ final class PurchaseEntryRepository extends Select\Repository implements Purchas
     /**
      * @param int $id
      * @return PurchaseEntry|null
-     * @psalm-return TEntity|null
+     * @psalm-return PurchaseEntry|null
      */
     public function repoFindById(int $id): ?PurchaseEntry
     {
@@ -114,7 +117,7 @@ final class PurchaseEntryRepository extends Select\Repository implements Purchas
     /**
      * @param string $start YYYY-MM-DD
      * @param string $end   YYYY-MM-DD
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function repoFindForPeriod(string $start, string $end): EntityReader
     {

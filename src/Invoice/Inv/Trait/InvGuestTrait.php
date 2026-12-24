@@ -80,6 +80,7 @@ trait InvGuestTrait
                       ->count();
     }
 
+    /** @return Select<object> */
     public function repoClientGuestCount(int $inv_id, array $user_client = []): Select
     {
         return $this->select()
@@ -94,7 +95,7 @@ trait InvGuestTrait
     /**
      * @param int $status_id
      * @param array $user_client
-     * @return EntityReader
+     * @return EntityReader<array-key, array|object>
      */
     public function repoGuestClientsPostDraft(
         int $status_id,
@@ -192,6 +193,7 @@ trait InvGuestTrait
                     ->fetchAll();
     }
 
+    /** @return EntityReader<array-key, array|object> */
     public function guestVisible(): EntityReader
     {
         $query = $this->select()
@@ -220,7 +222,7 @@ trait InvGuestTrait
      * @param int $status_id
      * @param int $worker_id
      * @param bool $lead true for the one lead worker, who sees every HomeCare house
-     * @return EntityReader
+     * @return EntityReader<array-key, array|object>
      */
     public function repoWorkerVisible(
         int $status_id,
@@ -256,6 +258,10 @@ trait InvGuestTrait
             ->fetchAll();
     }
 
+    /**
+     * @param Select<object> $query
+     * @return EntityReader<array-key, array|object>
+     */
     private function workerVisibleDataReader(Select $query): EntityReader
     {
         return (new EntityReader($query))->withSort(
@@ -273,6 +279,7 @@ trait InvGuestTrait
      * Trait\GuestCalendar) walks exactly that relation chain per invoice
      * via Inv::getFirstItemCategorySecondaryId() -- same N+1 CodeRabbit
      * caught on the staff-side repoDateRangeQuery() in PR #1248.
+     * @return EntityReader<array-key, array|object>
      */
     public function repoWorkerDateRangeQuery(
         \DateTimeImmutable $from,
@@ -296,6 +303,7 @@ trait InvGuestTrait
      * inv/guest/calendar's client-scoped source query -- the
      * repoGuestClientsPostDraft() of the calendar feature. See
      * repoWorkerDateRangeQuery()'s own docblock for the eager-load reason.
+     * @return EntityReader<array-key, array|object>
      */
     public function repoGuestClientsDateRangeQuery(
         \DateTimeImmutable $from,
@@ -325,6 +333,7 @@ trait InvGuestTrait
      * Rollover-date rejection is shared with the staff-side
      * InvCombinedFilterTrait::applyExactDateCondition() via
      * exactDateLikePrefix() (PR #1252) rather than duplicated here.
+     * @return EntityReader<array-key, array|object>
      */
     public function filterGuestDateCreatedExact(
         string $filterDateCreatedExact,

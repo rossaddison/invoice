@@ -52,7 +52,7 @@ echo H::openTag('div', ['class' => 'row']); //1
      ]);
       echo new Option()->value('0')->content($translator->translate('no'));
       echo new Option()->value('1')
-          ->selected(($body[$cgos] ?? '0') == '1')
+          ->selected(($body[$cgos] ?? '0') === '1') // LooseEqualityComparison
           ->content($translator->translate('yes'));
      echo H::closeTag('select');
     echo H::closeTag('div'); //5

@@ -40,16 +40,16 @@ final class Cryptor
 
     public function __construct(private readonly string $cipher_algo = 'aes-256-ctr', private readonly string $hash_algo = 'sha256', private readonly int $format = self::FORMAT_B64)
     {
-        if (!in_array($this->cipher_algo, openssl_get_cipher_methods(true))) {
+        if (!in_array($this->cipher_algo, openssl_get_cipher_methods(true), true)) {
             throw new CryptorException("Cryptor:: - unknown cipher algo {$this->cipher_algo}");
         }
 
-        if (!in_array($this->hash_algo, openssl_get_md_methods(true))) {
+        if (!in_array($this->hash_algo, openssl_get_md_methods(true), true)) {
             throw new CryptorException("Cryptor:: - unknown hash algo {$this->hash_algo}");
         }
 
         $openBytes = openssl_cipher_iv_length($this->cipher_algo);
-        if ($openBytes != false) {
+        if ($openBytes !== false) { // LooseEqualityComparison
             $this->iv_num_bytes = $openBytes;
         }
     }
@@ -85,23 +85,21 @@ final class Cryptor
         $encrypted = openssl_encrypt($in, $this->cipher_algo, $keyhash, $opts, $iv);
 
         $errorString = openssl_error_string();
-        if (($encrypted === false) && ($errorString != false)) {
+        // LooseEqualityComparison
+        if (($encrypted === false) && ($errorString !== false)) {
             throw new CryptorException('Cryptor::encryptString() - Encryption failed: ' . $errorString);
         }
 
         // The result comprises the IV and encrypted data
-        if ($encrypted != false) {
+        if ($encrypted !== false) { // LooseEqualityComparison
             $res = $iv . $encrypted;
 
             // and format the result if required.
-            if ($fmt == self::FORMAT_B64) {
+            if ($fmt === self::FORMAT_B64) { // LooseEqualityComparison
                 $res = base64_encode($res);
-            } elseif ($fmt == self::FORMAT_HEX) {
+            } elseif ($fmt === self::FORMAT_HEX) { // LooseEqualityComparison
                 $unpacked = unpack('H*', $res);
-                if (is_array($unpacked)) {
-                    /** @var array $res */
-                    $res = $unpacked[1];
-                }
+                $res = $unpacked[1];
             }
 
             return $res;
@@ -127,9 +125,9 @@ final class Cryptor
         $raw = $in;
 
         // Restore the encrypted data if encoded
-        if ($fmt == self::FORMAT_B64) {
+        if ($fmt === self::FORMAT_B64) { // LooseEqualityComparison
             $raw = base64_decode($in);
-        } elseif ($fmt == self::FORMAT_HEX) {
+        } elseif ($fmt === self::FORMAT_HEX) { // LooseEqualityComparison
             $raw = pack('H*', $in);
         }
 
@@ -155,7 +153,8 @@ final class Cryptor
         $res = openssl_decrypt($raw, $this->cipher_algo, $keyhash, $opts, $iv);
 
         $errorString = openssl_error_string();
-        if (($res === false) && ($errorString != false)) {
+        // LooseEqualityComparison
+        if (($res === false) && ($errorString !== false)) {
             throw new CryptorException('Cryptor::decryptString - decryption failed: ' . $errorString);
         }
 

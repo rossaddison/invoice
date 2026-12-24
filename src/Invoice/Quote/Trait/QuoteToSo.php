@@ -242,7 +242,8 @@ trait QuoteToSo
             $client_id = (int) $so_body['client_id'];
             $user_client = $userDeps->ucR->repoUserquery($client_id);
             $user_client_count = $userDeps->ucR->repoUserquerycount($client_id);
-            if (null !== $user_client && $user_client_count == 1) {
+            // LooseEqualityComparison
+            if (null !== $user_client && $user_client_count === 1) {
                 // Only one user account per client
                 $user_id = $user_client->reqUserId();
                 $user = $userDeps->uR->findById($user_id);

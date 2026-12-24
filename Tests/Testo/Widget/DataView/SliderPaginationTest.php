@@ -24,6 +24,7 @@ final class SliderPaginationTest
 {
     /**
      * @param int<1, max> $page
+     * @return OffsetPaginator<array-key, array|object>
      */
     private function paginator(int $items = 55, int $page = 3): OffsetPaginator
     {

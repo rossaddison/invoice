@@ -6,30 +6,32 @@ use App\Auth\Permissions;
 use App\Invoice\HomeCareRunImport\HomeCareRunImportController;
 use App\Middleware\RoutePermission;
 use Yiisoft\Router\Route;
+use Yiisoft\Router\Route\Post;
+use Yiisoft\Router\Route\Get;
 
 return [
     RoutePermission::invoiceGroup(
-        Route::get('/homecarerunimport')
+        new Get('/homecarerunimport')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([HomeCareRunImportController::class, 'index'])
                 ->name('homecarerunimport/index'),
-        Route::post('/homecarerunimport/preview')
+        new Post('/homecarerunimport/preview')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([HomeCareRunImportController::class, 'preview'])
                 ->name('homecarerunimport/preview'),
-        Route::post('/homecarerunimport/template')
+        new Post('/homecarerunimport/template')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([HomeCareRunImportController::class, 'template'])
                 ->name('homecarerunimport/template'),
-        Route::post('/homecarerunimport/upload')
+        new Post('/homecarerunimport/upload')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([HomeCareRunImportController::class, 'upload'])
                 ->name('homecarerunimport/upload'),
-        Route::post('/homecarerunimport/save')
+        new Post('/homecarerunimport/save')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([HomeCareRunImportController::class, 'save'])
                 ->name('homecarerunimport/save'),
-        Route::post('/homecarerunimport/export')
+        new Post('/homecarerunimport/export')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([HomeCareRunImportController::class, 'export'])
                 ->name('homecarerunimport/export'),

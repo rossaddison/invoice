@@ -31,7 +31,8 @@ final class GuestPullPointOrderTest
         $dwellings = [];
         $invs = [];
         foreach ([1, 2, 3, 4] as $number) {
-            $dwelling = new Dwelling(family_id: 1, house_number_numeric: $number, postcode: 'AB12CD');
+            $dwelling = new Dwelling(family_id: 1, house_number_numeric: $number,
+                postcode: 'ZZ11AA');
             $dwelling->setId($number);
             $dwelling->setPullPoint(in_array($number, [2, 4], true));
             $dwellings[$number] = $dwelling;
@@ -42,10 +43,10 @@ final class GuestPullPointOrderTest
             $inv->setClient($client);
             $invs[] = $inv;
         }
-        /** @var DwellingRepository<Dwelling>&m\MockInterface $dwR */
+        /** @var DwellingRepository&m\MockInterface $dwR */
         $dwR = m::mock(DwellingRepository::class);
         $dwR->shouldReceive('repoDwellingQuery')->andReturnUsing(static fn (int $id): ?Dwelling => $dwellings[$id] ?? null);
-        /** @var FamilyRepository<Family>&m\MockInterface $fR */
+        /** @var FamilyRepository&m\MockInterface $fR */
         $fR = m::mock(FamilyRepository::class);
         $fR->shouldReceive('repoFamilyquery')->andReturn($family);
 

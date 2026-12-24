@@ -268,7 +268,6 @@ final readonly class StoreCoveHelper
         $incrementor = 0;
         $lineNumber = 1;
         $references = [];
-        /** @var InvItem $item */
         foreach ($invoice->getItems() as $item) {
             $soItemId = $item->getSoItemId();
             $soItem = $soiR->repoSalesOrderItemquery((int) $soItemId);
@@ -310,19 +309,20 @@ final readonly class StoreCoveHelper
      */
     public function validateSupplierContact(Contact $contact): void
     {
-        if (null == $contact->getElectronicMail()) {
+        if (($contact->getElectronicMail() ?? '')
+            === '') { // LooseEqualityComparison
             throw new ContactEmailNotFoundException($this->t);
         }
-        if (null == $contact->getName()) {
+        if (($contact->getName() ?? '') === '') { // LooseEqualityComparison
             throw new ContactNameNotFoundException($this->t);
         }
-        if (null == $contact->getFirstName()) {
+        if (($contact->getFirstName() ?? '') === '') { // LooseEqualityComparison
             throw new ContactFirstNameNotFoundException($this->t);
         }
-        if (null == $contact->getLastName()) {
+        if (($contact->getLastName() ?? '') === '') { // LooseEqualityComparison
             throw new ContactLastNameNotFoundException($this->t);
         }
-        if (null == $contact->getTelephone()) {
+        if (($contact->getTelephone() ?? '') === '') { // LooseEqualityComparison
             throw new ContactTelephoneNotFoundException($this->t);
         }
     }
@@ -615,7 +615,7 @@ final readonly class StoreCoveHelper
         );
         $routing_scheme_identifier = '';
         foreach ($store_cove_sender_array as $key => $value) {
-            if ($key == $identifier) {
+            if ($key === $identifier) { // LooseEqualityComparison
                 if ($identifier_basis === $this->t->translate(
                     'storecove.tax'
                 )) {
@@ -748,7 +748,7 @@ final readonly class StoreCoveHelper
                 CURLOPT_HTTPHEADER,
                 [
                         'Accept: application/json',
-                        "Authorization: Bearer $api_key_here",
+                        'Authorization: Bearer ' . (string) $api_key_here,
                         'Content-Type: application/json'
                     ]
             );

@@ -199,7 +199,8 @@ final class PeppolArrays
         $current_stand_in_code_value = '';
         foreach ($uncl2005_subset as $value) {
             $rdf_value = $value['rdf:value'];
-            if ($s->getSetting('stand_in_code') == $rdf_value) {
+            // LooseEqualityComparison
+            if ($s->getSetting('stand_in_code') === $rdf_value) {
                 $current_stand_in_code_value = $value['rdfs:comment'];
             }
         }

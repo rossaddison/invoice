@@ -140,7 +140,8 @@ final class InvAllowanceChargeController extends BaseController
          */
         foreach ($acis as $invAllowanceCharge) {
             $invNumber = $invAllowanceCharge->getInv()?->getNumber();
-            if (null !== $invNumber && !in_array($invNumber, $optionsDataInvNumbers)) {
+            if (($invNumber ?? '') !== ''
+                && !in_array($invNumber, $optionsDataInvNumbers, true)) {
                 $optionsDataInvNumbers[$invNumber] = $invNumber;
             }
         }
@@ -223,7 +224,7 @@ final class InvAllowanceChargeController extends BaseController
     /**
      * @return \Yiisoft\Data\Cycle\Reader\EntityReader
      *
-     * @psalm-return \Yiisoft\Data\Cycle\Reader\EntityReader
+     * @psalm-return \Yiisoft\Data\Cycle\Reader\EntityReader<array-key, array|object>
      */
     private function invallowancecharges(InvAllowanceChargeRepository $invallowancechargeRepository): \Yiisoft\Data\Cycle\Reader\EntityReader
     {

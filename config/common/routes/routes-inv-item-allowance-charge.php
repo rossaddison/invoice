@@ -7,44 +7,36 @@ use App\Invoice\InvItemAllowanceCharge\InvItemAllowanceChargeController;
 use App\Middleware\RoutePermission;
 use Yiisoft\Http\Method;
 use Yiisoft\Router\Route;
+use Yiisoft\Router\Route\Get;
 
 return [
     RoutePermission::invoiceGroup(
 
         // InvItemAllowanceCharge
-        Route::get('/invitemallowancecharge')
+        new Get('/invitemallowancecharge')
             ->middleware(RoutePermission::check(Permissions::EDIT_INV))
             ->action([InvItemAllowanceChargeController::class, 'index'])
             ->name('invitemallowancecharge/index'),
 
         // Add
-        Route::methods(
+        new Route(
+            '/invitemallowancecharge/add/{inv_item_id}',
             [Method::GET, Method::POST],
-            '/invitemallowancecharge/add/{inv_item_id}'
         )
             ->middleware(RoutePermission::check(Permissions::EDIT_INV))
             ->action([InvItemAllowanceChargeController::class, 'add'])
             ->name('invitemallowancecharge/add'),
 
         // Edit
-        Route::methods(
-            [Method::GET, Method::POST],
-            '/invitemallowancecharge/edit/{id}'
-        )
+        new Route('/invitemallowancecharge/edit/{id}', [Method::GET, Method::POST])
             ->middleware(RoutePermission::check(Permissions::EDIT_INV))
             ->action([InvItemAllowanceChargeController::class, 'edit'])
             ->name('invitemallowancecharge/edit'),
-        Route::methods(
-            [Method::GET, Method::POST],
-            '/invitemallowancecharge/delete/{id}'
-        )
+        new Route('/invitemallowancecharge/delete/{id}', [Method::GET, Method::POST])
                 ->name('invitemallowancecharge/delete')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([InvItemAllowanceChargeController::class, 'delete']),
-        Route::methods(
-            [Method::GET, Method::POST],
-            '/invitemallowancecharge/view/{id}'
-        )
+        new Route('/invitemallowancecharge/view/{id}', [Method::GET, Method::POST])
                 ->name('invitemallowancecharge/view')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([InvItemAllowanceChargeController::class, 'view']),

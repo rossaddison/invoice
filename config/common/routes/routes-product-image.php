@@ -7,26 +7,27 @@ use App\Invoice\ProductImage\ProductImageController;
 use App\Middleware\RoutePermission;
 use Yiisoft\Http\Method;
 use Yiisoft\Router\Route;
+use Yiisoft\Router\Route\Get;
 
 return [
     RoutePermission::invoiceGroup(
-        Route::get('/productimage')
+        new Get('/productimage')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([ProductImageController::class, 'index'])
                 ->name('productimage/index'),
-        Route::methods([Method::GET, Method::POST], '/productimage/add/{product_id}')
+        new Route('/productimage/add/{product_id}', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([ProductImageController::class, 'add'])
                 ->name('productimage/add'),
-        Route::methods([Method::GET, Method::POST], '/productimage/edit/{id}')
+        new Route('/productimage/edit/{id}', [Method::GET, Method::POST])
                 ->name('productimage/edit')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([ProductImageController::class, 'edit']),
-        Route::methods([Method::GET, Method::POST], '/productimage/delete/{id}')
+        new Route('/productimage/delete/{id}', [Method::GET, Method::POST])
                 ->name('productimage/delete')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([ProductImageController::class, 'delete']),
-        Route::methods([Method::GET, Method::POST], '/productimage/view/{id}')
+        new Route('/productimage/view/{id}', [Method::GET, Method::POST])
                 ->name('productimage/view')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([ProductImageController::class, 'view']),

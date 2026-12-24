@@ -153,7 +153,7 @@ final class OrderService
     {
         $inv = $this->d->iR->repoInvLoadInvAmountquery($invId);
         $invAmount = $inv?->getInvAmount();
-        if ($inv === null || $invAmount === null) {
+        if ($inv === null) {
             return null;
         }
 

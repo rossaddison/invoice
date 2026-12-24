@@ -154,7 +154,8 @@ trait ClientCustomFieldTrait
                 'custom_field_id' => $key,
                 'value'           => $value,
             ];
-            $model = $ccR->repoClientCustomCount($cId, (int) $key) == 1
+            // LooseEqualityComparison
+            $model = $ccR->repoClientCustomCount($cId, (int) $key) === 1
                 ? $ccR->repoFormValuequery($cId, (int) $key)
                 : new ClientCustom();
             if ($model instanceof ClientCustom) {

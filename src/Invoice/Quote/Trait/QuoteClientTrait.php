@@ -11,6 +11,7 @@ trait QuoteClientTrait
 {
     /**
      * @param int $client_id
+     * @return Select<object>
      */
     public function byClient(int $client_id): Select
     {
@@ -21,6 +22,7 @@ trait QuoteClientTrait
     /**
      * @param int $client_id
      * @param int $status_id
+     * @return EntityReader<array-key, array|object>
      */
     public function byClientQuoteStatus(int $client_id, int $status_id): EntityReader
     {
@@ -56,7 +58,7 @@ trait QuoteClientTrait
 
     /**
      * @param int $client_id
-     * @return EntityReader
+     * @return EntityReader<array-key, array|object>
      */
     public function repoClient(int $client_id): EntityReader
     {

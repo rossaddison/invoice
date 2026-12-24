@@ -84,8 +84,11 @@ $soStatusTab = static function (
         $label,
         $urlGenerator->generate('salesorder/guest', ['page' => 1, 'status' => $statusValue]),
         array_filter([
-            'class' => 'btn ' . ($status == $statusValue ? 'btn-primary' : $inactiveClass),
-            'aria-current' => $status == $statusValue ? 'page' : null,
+            // LooseEqualityComparison
+            'class' => 'btn '
+                . ((int) $status === $statusValue ? 'btn-primary' : $inactiveClass),
+            // LooseEqualityComparison
+            'aria-current' => (int) $status === $statusValue ? 'page' : null,
             ...$extraAttrs,
         ]),
     )->render();
@@ -138,7 +141,8 @@ $statusBar =   new Div()
     ->encode(false)
     ->render();
 
-echo $s->getSetting('disable_flash_messages') == '0' ? $alert : '';
+// LooseEqualityComparison
+echo $s->getSetting('disable_flash_messages') === '0' ? $alert : '';
 
 $columns = [
     new DataColumn(

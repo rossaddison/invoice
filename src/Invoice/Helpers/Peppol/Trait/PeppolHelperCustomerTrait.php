@@ -78,7 +78,7 @@ trait PeppolHelperCustomerTrait
             throw new ClientNf($this->t);
         }
         $postaladdress_id = $client->getPostaladdressId();
-        if (null == $postaladdress_id) {
+        if (null === $postaladdress_id) { // LooseEqualityComparison
             throw new BuyerPostAddNf($client->reqId());
         }
         $postaladdress = $paR->repoPostalAddressLoadedquery($postaladdress_id);

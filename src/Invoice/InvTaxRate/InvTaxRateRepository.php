@@ -11,13 +11,12 @@ use Yiisoft\Data\Cycle\Reader\EntityReader;
 use Yiisoft\Data\Cycle\Writer\EntityWriter;
 
 /**
- * @template TEntity of InvTaxRate
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<InvTaxRate>
  */
 final class InvTaxRateRepository extends Select\Repository
 {
     /**
-     * @param Select<TEntity> $select
+     * @param Select<InvTaxRate> $select
      * @param EntityWriter $entityWriter
      */
     public function __construct(Select $select, private readonly EntityWriter $entityWriter)
@@ -28,7 +27,7 @@ final class InvTaxRateRepository extends Select\Repository
     /**
      * Get invtaxrates  without filter
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function findAllPreloaded(): EntityReader
     {
@@ -39,7 +38,7 @@ final class InvTaxRateRepository extends Select\Repository
     }
 
     /**
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function getReader(): EntityReader
     {
@@ -76,8 +75,8 @@ final class InvTaxRateRepository extends Select\Repository
     }
 
     /**
-     * @param Select $query
-     * @return EntityReader
+     * @param Select<object> $query
+     * @return EntityReader<array-key, array|object>
      */
     private function prepareDataReader(Select $query): EntityReader
     {
@@ -103,7 +102,7 @@ final class InvTaxRateRepository extends Select\Repository
 
     /**
      * @param int $id
-     * @return TEntity|null
+     * @return InvTaxRate|null
      */
     public function repoInvTaxRatequery(int $id): ?InvTaxRate
     {
@@ -119,6 +118,7 @@ final class InvTaxRateRepository extends Select\Repository
     // load 'tax rate' so that we can use tax_rate_id through the BelongTo relation in the Entity
     // to access the parent tax rate table's percent name and percentage
     // which we will use in inv/view
+    /** @return EntityReader<array-key, array|object> */
     public function repoInvquery(int $inv_id): EntityReader
     {
         $query = $this->select()->load('tax_rate')->where(['inv_id' => $inv_id]);
@@ -127,7 +127,7 @@ final class InvTaxRateRepository extends Select\Repository
 
     /**
      * @param int $tax_rate_id
-     * @return TEntity|null
+     * @return InvTaxRate|null
      */
     public function repoTaxRatequery(int $tax_rate_id): ?InvTaxRate
     {
@@ -137,7 +137,7 @@ final class InvTaxRateRepository extends Select\Repository
 
     /**
      * @param int $inv_id
-     * @return EntityReader
+     * @return EntityReader<array-key, array|object>
      */
     public function repoGetInvTaxRateAmounts(int $inv_id): EntityReader
     {

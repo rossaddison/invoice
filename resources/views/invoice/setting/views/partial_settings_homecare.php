@@ -156,7 +156,8 @@ echo H::openTag('div', ['class' => 'row']); //1
       echo  new Option()
        ->value('1')
        ->selected(
-        $body[$shaie] == '1'
+        // LooseEqualityComparison
+        $body[$shaie] === '1'
       )
        ->content(
         $translator->translate('yes')
@@ -195,7 +196,7 @@ echo H::openTag('div', ['class' => 'row']); //1
        echo  new Option()
         ->value((string) $categorySecondaryId)
         ->selected(
-         $body[$shcrcsi] == (string) $categorySecondaryId
+         $body[$shcrcsi] === (string) $categorySecondaryId // LooseEqualityComparison
        )
         ->content(
          $categorySecondaryName
@@ -230,7 +231,7 @@ echo H::openTag('div', ['class' => 'row']); //1
        echo  new Option()
         ->value((string) $workerId)
         ->selected(
-         $body[$shlwi] == (string) $workerId
+         $body[$shlwi] === (string) $workerId // LooseEqualityComparison
        )
         ->content(
          $workerName

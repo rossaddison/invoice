@@ -38,7 +38,8 @@ echo H::openTag('div', ['class' => 'row']); //1
         * @var App\Infrastructure\Persistence\Group\Group $invoice_group
         */
         foreach ($gR->findAllPreloaded() as $invoice_group) {
-        $selected = $body[$settingKey] == $invoice_group->reqId();
+        // LooseEqualityComparison
+        $selected = $body[$settingKey] === (string) $invoice_group->reqId();
         echo  new Option()
          ->value($invoice_group->reqId())
          ->selected($selected)

@@ -10,90 +10,95 @@ use App\Middleware\RoutePermission;
 use Yiisoft\DataResponse\Middleware\JsonDataResponseMiddleware;
 use Yiisoft\Http\Method;
 use Yiisoft\Router\Route;
+use Yiisoft\Router\Route\Post;
+use Yiisoft\Router\Route\Get;
 
 return [
     RoutePermission::invoiceGroup(
-        Route::get('/family[/page/{page:\d+}]')
+        new Get('/family[/page/{page:\d+}]')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([FamilyController::class, 'index'])
                 ->name('family/index'),
-        Route::methods([Method::GET, Method::POST], '/family/test')
+        new Route('/family/test', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->middleware(JsonDataResponseMiddleware::class)
                 ->action([FamilyController::class])
                 ->name('family/test'),
-        Route::methods([Method::GET, Method::POST], '/family/add')
+        new Route('/family/add', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([FamilyController::class, 'add'])
                 ->name('family/add'),
-        Route::methods([Method::GET, Method::POST], '/family/edit/{id}')
+        new Route('/family/edit/{id}', [Method::GET, Method::POST])
                 ->name('family/edit')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([FamilyController::class, 'edit']),
-        Route::methods([Method::GET, Method::POST], '/family/delete/{id}')
+        new Route('/family/delete/{id}', [Method::GET, Method::POST])
                 ->name('family/delete')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([FamilyController::class, 'delete']),
 
         // Dependency Dropdown form Load _search form
-        Route::methods([Method::GET, Method::POST], '/family/search')
+        new Route('/family/search', [Method::GET, Method::POST])
             ->name('family/search')
             ->middleware(RoutePermission::check(Permissions::EDIT_INV))
             ->action([FamilyController::class, 'search']),
 
         // Dependency Dropdown form Load CategorySecondary items after
         // category_primary_id selection
-        Route::methods(
+        new Route(
+            '/family/secondaries/{category_primary_id}',
             [Method::GET, Method::POST],
-            '/family/secondaries/{category_primary_id}'
         )
             ->name('family/secondaries')
             ->middleware(RoutePermission::check(Permissions::EDIT_INV))
             ->action([FamilyController::class, 'secondaries']),
 
         // Dependency Dropdown form Load Family Names
-        Route::methods([Method::GET, Method::POST], '/family/names/{category_secondary_id}')
+        new Route(
+            '/family/names/{category_secondary_id}',
+            [Method::GET, Method::POST],
+        )
             ->name('family/names')
             ->middleware(RoutePermission::check(Permissions::EDIT_INV))
             ->action([FamilyController::class, 'names']),
 
         // Dependency Dropdown form Load Products associated with family id
-        Route::methods([Method::GET, Method::POST], '/family/products/{id}')
+        new Route('/family/products/{id}', [Method::GET, Method::POST])
             ->name('family/products')
             ->middleware(RoutePermission::check(Permissions::EDIT_INV))
             ->action([FamilyController::class, 'products']),
-        Route::methods([Method::GET, Method::POST], '/family/view/{id}')
+        new Route('/family/view/{id}', [Method::GET, Method::POST])
                 ->name('family/view')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([FamilyController::class, 'view']),
 
         // Generate products from selected families
-        Route::methods([Method::GET, Method::POST], '/family/generateProducts')
+        new Route('/family/generateProducts', [Method::GET, Method::POST])
             ->name('family/generateProducts')
             ->middleware(RoutePermission::check(Permissions::EDIT_INV))
             ->action([FamilyController::class, 'generateProducts']),
 
         // Generate dwellings (one per house number of the comma list) from the ticked families; only while Home Care
         // is switched on. A plain form post, so it needs no JavaScript.
-        Route::post('/family/generateDwellings')
+        new Post('/family/generateDwellings')
             ->name('family/generateDwellings')
             ->middleware(RoutePermission::check(Permissions::EDIT_INV))
             ->action([GenerateDwellingsAction::class, 'generate']),
 
         // Cleaning run: display drag-and-drop street order page
-        Route::get('/family/street-order')
+        new Get('/family/street-order')
             ->name('family/streetOrder')
             ->middleware(RoutePermission::check(Permissions::EDIT_INV))
             ->action([FamilyStreetOrderController::class, 'streetOrder']),
 
         // Cleaning run: the street order as a run sheet PDF, with the same category filters as the page
-        Route::get('/family/street-order/pdf')
+        new Get('/family/street-order/pdf')
             ->name('family/streetOrderPdf')
             ->middleware(RoutePermission::check(Permissions::EDIT_INV))
             ->action([FamilyStreetOrderController::class, 'streetOrderPdf']),
 
         // Cleaning run: persist new street order (called by TypeScript drag-and-drop)
-        Route::post('/family/reorder')
+        new Post('/family/reorder')
             ->name('family/reorder')
             ->middleware(RoutePermission::check(Permissions::EDIT_INV))
             ->middleware(JsonDataResponseMiddleware::class)

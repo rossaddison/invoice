@@ -29,7 +29,9 @@ use Yiisoft\Html\Html;
     </div>
 <div class="quote-properties">
     <label for="quote_date_created">
-        <?= $vat == '0' ? $translator->translate('date.issued') : $translator->translate('quote.date'); ?>
+        <?= $vat === '0'
+    ? $translator->translate('date.issued')
+    : $translator->translate('quote.date'); ?>
     </label>
     <input name="quote_date_created" id="quote_date_created" disabled
            class="form-control"

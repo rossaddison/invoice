@@ -83,19 +83,19 @@ $this->beginPage();
         <td><?= H::encode($dueInvoice['invoice_number']); ?></td>
         <td style="<?= $style1px ?>">
             <?= $dueInvoice['invoice_balance'] > 0 ? '<strong>' : ''; ?>
-            <?= H::encode($dueInvoice['range_index'] == 1 ?
+            <?= H::encode($dueInvoice['range_index'] === 1 ?
                     $numberHelper->formatCurrency(
                         $dueInvoice['invoice_balance']) : ''); ?>
         </td>
         <td style="<?= $style1px ?>">
             <?= $dueInvoice['invoice_balance'] > 0 ? '<strong>' : ''; ?>
-            <?= H::encode($dueInvoice['range_index'] == 2 ?
+            <?= H::encode($dueInvoice['range_index'] === 2 ?
                     $numberHelper->formatCurrency(
                         $dueInvoice['invoice_balance']) : ''); ?>
         </td>
         <td style="<?= $style1px ?>">
             <?= $dueInvoice['invoice_balance'] > 0 ? '<strong>' : ''; ?>
-            <?= H::encode($dueInvoice['range_index'] == 3 ?
+            <?= H::encode($dueInvoice['range_index'] === 3 ?
                     $numberHelper->formatCurrency(
                         $dueInvoice['invoice_balance']) : ''); ?>
         </td>

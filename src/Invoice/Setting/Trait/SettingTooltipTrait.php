@@ -1147,7 +1147,8 @@ trait SettingTooltipTrait
      */
     public function infoIcon(string $setting, ?bool $debug_mode = null): string
     {
-        $debugMode = $debug_mode ?? ($_ENV['YII_DEBUG'] == 'true');
+        // LooseEqualityComparison
+        $debugMode = $debug_mode ?? ($_ENV['YII_DEBUG'] === 'true');
         if (!$debugMode) {
             return '';
         }

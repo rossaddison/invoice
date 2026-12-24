@@ -80,6 +80,7 @@ final readonly class DwellingService
      * side) with DwellingRepository (the anti-join), keeping each repository self-contained rather than
      * having one reach into the other's table directly — same composition-at-the-service-layer pattern
      * CategorySecondaryService already uses with CategoryPrimaryRepository.
+     * @return EntityReader<array-key, array|object>
      */
     public function repoUnclaimedDwellings(int $familyId): EntityReader
     {

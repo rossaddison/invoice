@@ -39,7 +39,8 @@ use Yiisoft\Html\Tag\Button;
                                          */
                                         foreach ($families as $family) { ?>
                                         <option value="<?= $family->reqId(); ?>"
-                                            <?php if (isset($filter_family) && $family->reqId() == $filter_family) {
+                                            <?php if (isset($filter_family)
+    && $family->reqId() === $filter_family) {
                                                 echo ' selected="selected"';
                                             } ?>>
                                             <?= H::encode($family->getFamilyName() ?? ''); ?>

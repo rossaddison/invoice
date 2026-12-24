@@ -67,7 +67,7 @@ echo H::openTag('div', $row) . "\n"; //1
          ->value($taxRateId)
          ->selected(
           $body[$sditr]
-          == $taxRateId
+          === (string) $taxRateId // LooseEqualityComparison
          )
          ->content($content) . "\n";
         }
@@ -107,7 +107,7 @@ echo H::openTag('div', $row) . "\n"; //1
          ->value($taxRateId)
          ->selected(
           $body[$sdtr]
-          == $taxRateId
+          === (string) $taxRateId // LooseEqualityComparison
          )
          ->content($content) . "\n";
         }
@@ -143,7 +143,8 @@ echo H::openTag('div', $row) . "\n"; //1
          ->value('0')
          ->selected(
           $body[$include]
-          == '0'
+          // LooseEqualityComparison
+          === '0'
          )
          ->content($translator->translate(
           'apply.before.item.tax'
@@ -152,7 +153,8 @@ echo H::openTag('div', $row) . "\n"; //1
          ->value('1')
          ->selected(
           $body[$include]
-          == '1'
+          // LooseEqualityComparison
+          === '1'
          )
          ->content($translator->translate(
           'apply.after.item.tax'
@@ -190,7 +192,7 @@ echo H::openTag('div', $row) . "\n"; //1
          ->value($year['value'])
          ->selected(
          $body[$tyf]
-         == (string) $year['value']
+         === (string) $year['value'] // LooseEqualityComparison
         )
          ->content((string) $year['value'])
         . "\n";
@@ -227,7 +229,7 @@ echo H::openTag('div', $row) . "\n"; //1
          ->value($month)
          ->selected(
           $body[$tym]
-          == $month
+          === $month // LooseEqualityComparison
          )
          ->content($month) . "\n";
         }
@@ -267,7 +269,7 @@ echo H::openTag('div', $row) . "\n"; //1
          ->value($day)
          ->selected(
           $body[$tyd]
-          == $day
+          === $day // LooseEqualityComparison
          )
          ->content($day) . "\n";
         }

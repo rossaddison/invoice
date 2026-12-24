@@ -17,7 +17,7 @@ use Yiisoft\Data\Cycle\Writer\EntityWriter;
 final class HomeCareInvitationRepositoryTest
 {
     /**
-     * @param m\MockInterface&Select $select
+     * @param m\MockInterface&Select<object> $select
      * @return array{HomeCareInvitationRepository, m\MockInterface}
      */
     private function repository(m\MockInterface $select): array

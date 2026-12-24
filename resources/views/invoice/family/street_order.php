@@ -23,7 +23,8 @@ use Yiisoft\Html\Html as H;
  * @psalm-var list<array{url: string, first: int, last: int}> $routeLegs Google Maps routes of the chosen category, empty until one is chosen
  */
 
-echo $s->getSetting('disable_flash_messages') == '0' ? $alert : '';
+// LooseEqualityComparison
+echo $s->getSetting('disable_flash_messages') === '0' ? $alert : '';
 
 echo H::openTag('div', ['class' => 'row']);
  echo H::openTag('div', ['class' => 'col-12 col-md-8 offset-md-2']);

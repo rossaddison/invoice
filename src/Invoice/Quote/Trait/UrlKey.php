@@ -47,7 +47,7 @@ trait UrlKey
         QuoteUrlKeyUserDeps $ud,
     ): ?Response {
         $quote = $repos->qR->repoUrlKeyGuestLoaded($urlKey);
-        if (!$quote || !in_array($quote->reqStatusId(), [2, 3, 4, 5, 6])) {
+        if (!$quote || !in_array($quote->reqStatusId(), [2, 3, 4, 5, 6], true)) {
             return null;
         }
         if (!$this->isUserAuthorizedForQuote($quote, $ud)) {
@@ -67,7 +67,7 @@ trait UrlKey
         if (!$user_inv || !$user_client || !$user_inv->getActive()) {
             return false;
         }
-        return $user_inv->getType() == 1;
+        return $user_inv->getType() === 1; // LooseEqualityComparison
     }
 
     private function buildAndRenderQuote(

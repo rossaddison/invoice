@@ -13,13 +13,12 @@ use Yiisoft\Data\Cycle\Reader\EntityReader;
 use Yiisoft\Data\Cycle\Writer\EntityWriter;
 
 /**
- * @template TEntity of SalesOrderItem
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<SalesOrderItem>
  */
 final class SalesOrderItemRepository extends Select\Repository
 {
     /**
-     * @param Select<TEntity> $select
+     * @param Select<SalesOrderItem> $select
      * @param EntityWriter $entityWriter
      */
     public function __construct(Select $select, private readonly EntityWriter $entityWriter)
@@ -30,7 +29,7 @@ final class SalesOrderItemRepository extends Select\Repository
     /**
      * Get salesorderitems  without filter
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function findAllPreloaded(): EntityReader
     {
@@ -40,7 +39,7 @@ final class SalesOrderItemRepository extends Select\Repository
     }
 
     /**
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function getReader(): EntityReader
     {
@@ -73,6 +72,10 @@ final class SalesOrderItemRepository extends Select\Repository
         $this->entityWriter->delete([$salesorderitem]);
     }
 
+    /**
+     * @param Select<object> $query
+     * @return EntityReader<array-key, array|object>
+     */
     private function prepareDataReader(Select $query): EntityReader
     {
         return (new EntityReader($query))->withSort(
@@ -84,7 +87,7 @@ final class SalesOrderItemRepository extends Select\Repository
     /**
      * @return SalesOrderItem|null
      *
-     * @psalm-return TEntity|null
+     * @psalm-return SalesOrderItem|null
      */
     public function repoSalesOrderItemquery(int $id): ?SalesOrderItem
     {
@@ -96,7 +99,7 @@ final class SalesOrderItemRepository extends Select\Repository
     /**
      * Get all items id's that belong to a specific salesorder
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function repoSalesOrderItemIdquery(int $salesorder_id): EntityReader
     {
@@ -109,7 +112,7 @@ final class SalesOrderItemRepository extends Select\Repository
     /**
      * Get all items belonging to salesorder
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function repoSalesOrderquery(int $salesorder_id): EntityReader
     {
@@ -134,7 +137,7 @@ final class SalesOrderItemRepository extends Select\Repository
      * Get selection of salesorder items from all salesorder_items
      *
      * @param array $item_ids
-     * @return EntityReader
+     * @return EntityReader<array-key, array|object>
      */
     public function findinSalesOrderItems(array $item_ids): EntityReader
     {

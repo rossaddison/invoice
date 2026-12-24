@@ -17,8 +17,7 @@ use Yiisoft\Data\Cycle\Reader\EntityReader;
 use Yiisoft\Data\Cycle\Writer\EntityWriter;
 
 /**
- * @template TEntity of Product
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<Product>
  */
 final class ProductRepository extends Select\Repository implements ProductRepositoryInterface
 {
@@ -26,7 +25,7 @@ final class ProductRepository extends Select\Repository implements ProductReposi
     use ProductWebshopQueryTrait;
 
     /**
-    * @param Select<TEntity> $select
+    * @param Select<Product> $select
     *
     * @param EntityWriter $entityWriter
     */
@@ -38,7 +37,7 @@ final class ProductRepository extends Select\Repository implements ProductReposi
     /**
      * Get products without filter
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function findAllPreloaded(): EntityReader
     {
@@ -52,7 +51,7 @@ final class ProductRepository extends Select\Repository implements ProductReposi
     /**
      * Get products with non-zero prices for invoice/quote selection
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function findAllPreloadedWithPrice(): EntityReader
     {
@@ -65,7 +64,7 @@ final class ProductRepository extends Select\Repository implements ProductReposi
     }
 
     /**
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function getReader(): EntityReader
     {
@@ -73,6 +72,7 @@ final class ProductRepository extends Select\Repository implements ProductReposi
             ->withSort(Sort::only(['id'])->withOrder(['id' => 'desc']));
     }
 
+    /** @return EntityReader<array-key, array|object> */
     public function withFiltering(?string $product_sku): EntityReader
     {
         if (null !== $product_sku) {
@@ -109,6 +109,10 @@ final class ProductRepository extends Select\Repository implements ProductReposi
         $this->entityWriter->delete([$product]);
     }
 
+    /**
+     * @param Select<object> $query
+     * @return EntityReader<array-key, array|object>
+     */
     private function prepareDataReader(Select $query): EntityReader
     {
         return (new EntityReader($query))->withSort(
@@ -142,6 +146,7 @@ final class ProductRepository extends Select\Repository implements ProductReposi
      * filter silently dropped eager-loading too. This always preloads them.
      *
      * @param array<array-key, mixed> $queryParams
+     * @return EntityReader<array-key, array|object>
      */
     public function filterCombined(array $queryParams): EntityReader
     {
@@ -166,7 +171,7 @@ final class ProductRepository extends Select\Repository implements ProductReposi
      *
      * @return Product|null
      *
-     * @psalm-return TEntity|null
+     * @psalm-return Product|null
      */
     #[\Override]
     public function repoProductquery(int $product_id): ?Product
@@ -194,7 +199,7 @@ final class ProductRepository extends Select\Repository implements ProductReposi
 
     /**
      * Assist in checking for existing products when generating from family
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function repoProductWithFamilyIdQuery(
         string $product_name,
@@ -219,7 +224,7 @@ final class ProductRepository extends Select\Repository implements ProductReposi
      * Get products with filter using views/invoice/product/modal_product_lookups_inv or ...quote
      * Excludes zero-valued products for invoice/quote selection
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function repoProductwithfamilyquery(string $product_name, string $family_id): EntityReader
     {
@@ -252,7 +257,7 @@ final class ProductRepository extends Select\Repository implements ProductReposi
      * Get selection of products from all products
      *
      * @param array $product_ids
-     * @return EntityReader
+     * @return EntityReader<array-key, array|object>
      */
     public function findinProducts(array $product_ids): EntityReader
     {

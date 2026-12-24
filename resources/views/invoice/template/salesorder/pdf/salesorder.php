@@ -163,17 +163,21 @@ $translator->setLocale($cldr);
       $rowNum++;
       $rowClass = ($rowNum % 2 === 1) ? 'odd' : 'even';
       $salesorder_item_amount = $soiaR->repoSalesOrderItemAmountquery($item->reqId());
-      if ($s->getSetting('enable_peppol') == '1') {
+      if ($s->getSetting('enable_peppol') === '1') { // LooseEqualityComparison
        $itemId = $item->reqId();
        $salesOrderItemAllowanceCharges = $acsoiR->repoSalesOrderItemquery($itemId);
        /**
         * @var App\Infrastructure\Persistence\SalesOrderItemAllowanceCharge\SalesOrderItemAllowanceCharge $salesOrderItemAllowanceCharge
         */
        foreach ($salesOrderItemAllowanceCharges as $salesOrderItemAllowanceCharge) {
-        $isCharge = ($salesOrderItemAllowanceCharge->getAllowanceCharge()?->getIdentifier() == 1 ? true : false);
+        // LooseEqualityComparison
+        $isCharge = ($salesOrderItemAllowanceCharge
+            ->getAllowanceCharge()?->getIdentifier() === true ? true : false);
         echo H::openTag('tr'); //5
          echo H::openTag('td', ['colspan' => $show_item_discounts ? '5' : '4']); //6
-          echo $salesOrderItemAllowanceCharge->getAllowanceCharge()?->getIdentifier() == '1'
+          // LooseEqualityComparison
+          echo $salesOrderItemAllowanceCharge
+              ->getAllowanceCharge()?->getIdentifier() === true
            ? $translator->translate('allowance.or.charge.charge')
            : '(' . $translator->translate('allowance.or.charge.allowance') . ')';
           echo $translator->translate('allowance.or.charge.reason.code') . ': ' . ($salesOrderItemAllowanceCharge->getAllowanceCharge()?->getReasonCode() ?? '#');
@@ -254,8 +258,8 @@ $translator->setLocale($cldr);
        $tdEnd);
      echo H::closeTag('tr'); //5
     endif;
-    if ($s->getSetting('enable_peppol') == '1') {
-     if ($so_amount->getPackhandleshipTotal() != 0.00) :
+    if ($s->getSetting('enable_peppol') === '1') { // LooseEqualityComparison
+     if ($so_amount->getPackhandleshipTotal() !== 0.00) : // LooseEqualityComparison
       echo H::openTag('tr'); //5
        echo H::tag('td',
         H::encode($translator->translate('allowance.or.charge.shipping.handling.packaging')),
@@ -266,10 +270,11 @@ $translator->setLocale($cldr);
         $tdEnd);
       echo H::closeTag('tr'); //5
      endif;
-     if ($so_amount->getPackhandleshipTax() != 0.00) :
+     if ($so_amount->getPackhandleshipTax() !== 0.00) : // LooseEqualityComparison
       echo H::openTag('tr'); //5
        echo H::tag('td',
-        H::encode($vat == '1'
+        // LooseEqualityComparison
+        H::encode($vat === '1'
          ? $translator->translate('allowance.or.charge.shipping.handling.packaging.vat')
          : $translator->translate('allowance.or.charge.shipping.handling.packaging.tax')),
         array_merge($tdEnd, ['colspan' => $colSpanVal]));
@@ -300,7 +305,7 @@ $translator->setLocale($cldr);
       echo H::closeTag('tr'); //5
      endforeach;
     endif;
-    if ($vat == '0') :
+    if ($vat === '0') : // LooseEqualityComparison
      if ($salesorder->getDiscountAmount() !== 0.00) :
       echo H::openTag('tr'); //5
        echo H::tag('td',

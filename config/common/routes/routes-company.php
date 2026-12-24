@@ -7,26 +7,27 @@ use App\Invoice\Company\CompanyController;
 use App\Middleware\RoutePermission;
 use Yiisoft\Http\Method;
 use Yiisoft\Router\Route;
+use Yiisoft\Router\Route\Get;
 
 return [
     RoutePermission::invoiceGroup(
-        Route::get('/company')
+        new Get('/company')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([CompanyController::class, 'index'])
                 ->name('company/index'),
-        Route::methods([Method::GET, Method::POST], '/company/add')
+        new Route('/company/add', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([CompanyController::class, 'add'])
                 ->name('company/add'),
-        Route::methods([Method::GET, Method::POST], '/company/edit/{id}')
+        new Route('/company/edit/{id}', [Method::GET, Method::POST])
                 ->name('company/edit')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([CompanyController::class, 'edit']),
-        Route::methods([Method::GET, Method::POST], '/company/delete/{id}')
+        new Route('/company/delete/{id}', [Method::GET, Method::POST])
                 ->name('company/delete')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([CompanyController::class, 'delete']),
-        Route::methods([Method::GET, Method::POST], '/company/view/{id}')
+        new Route('/company/view/{id}', [Method::GET, Method::POST])
                 ->name('company/view')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([CompanyController::class, 'view']),

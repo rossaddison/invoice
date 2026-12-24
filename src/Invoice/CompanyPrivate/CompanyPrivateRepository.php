@@ -12,13 +12,12 @@ use Yiisoft\Data\Cycle\Reader\EntityReader;
 use Yiisoft\Data\Cycle\Writer\EntityWriter;
 
 /**
- * @template TEntity of CompanyPrivate
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<CompanyPrivate>
  */
 final class CompanyPrivateRepository extends Select\Repository
 {
     /**
-     * @param Select<TEntity> $select
+     * @param Select<CompanyPrivate> $select
      * @param EntityWriter $entityWriter
      */
     public function __construct(Select $select, private readonly EntityWriter $entityWriter)
@@ -27,7 +26,7 @@ final class CompanyPrivateRepository extends Select\Repository
     }
 
     /**
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function findAllPreloaded(): EntityReader
     {
@@ -36,7 +35,7 @@ final class CompanyPrivateRepository extends Select\Repository
     }
 
     /**
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function getReader(): EntityReader
     {
@@ -69,6 +68,10 @@ final class CompanyPrivateRepository extends Select\Repository
         $this->entityWriter->delete([$companyprivate]);
     }
 
+    /**
+     * @param Select<object> $query
+     * @return EntityReader<array-key, array|object>
+     */
     private function prepareDataReader(Select $query): EntityReader
     {
         return (new EntityReader($query))->withSort(
@@ -80,7 +83,7 @@ final class CompanyPrivateRepository extends Select\Repository
     /**
      * @return CompanyPrivate|null
      *
-     * @psalm-return TEntity|null
+     * @psalm-return CompanyPrivate|null
      */
     public function repoCompanyPrivatequery(int $id): ?CompanyPrivate
     {
@@ -94,7 +97,7 @@ final class CompanyPrivateRepository extends Select\Repository
      *
      * @return CompanyPrivate|null
      *
-     * @psalm-return TEntity|null
+     * @psalm-return CompanyPrivate|null
      */
     public function repoCompanyPrivateActive(): ?CompanyPrivate
     {
@@ -116,7 +119,7 @@ final class CompanyPrivateRepository extends Select\Repository
     /**
      * @return CompanyPrivate|null
      *
-     * @psalm-return TEntity|null
+     * @psalm-return CompanyPrivate|null
      */
     public function repoCompanyquery(int $id): ?CompanyPrivate
     {

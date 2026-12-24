@@ -102,12 +102,12 @@ final class SettingToggleController extends BaseController
     {
         $setting = $this->sR->withKey('signup_automatically_assign_client');
         if ($setting) {
-            if ($setting->getSettingValue() == '0') {
+            if ($setting->getSettingValue() === '0') { // LooseEqualityComparison
                 $setting->setSettingValue('1');
                 $this->sR->save($setting);
                 return $this->webService->getRedirectResponse('site/index');
             }
-            if ($setting->getSettingValue() == '1') {
+            if ($setting->getSettingValue() === '1') { // LooseEqualityComparison
                 $setting->setSettingValue('0');
                 $this->sR->save($setting);
                 return $this->webService->getRedirectResponse('site/index');
@@ -255,12 +255,12 @@ final class SettingToggleController extends BaseController
     {
         $setting = $this->sR->repoSettingquery((int) $currentRoute->getArgument('setting_id'));
         if ($setting) {
-            if ($setting->getSettingValue() == '0') {
+            if ($setting->getSettingValue() === '0') { // LooseEqualityComparison
                 $setting->setSettingValue('1');
                 $this->sR->save($setting);
                 return $this->webService->getRedirectResponse('inv/index');
             }
-            if ($setting->getSettingValue() == '1') {
+            if ($setting->getSettingValue() === '1') { // LooseEqualityComparison
                 $setting->setSettingValue('0');
                 $this->sR->save($setting);
                 return $this->webService->getRedirectResponse('inv/index');

@@ -12,13 +12,12 @@ use Yiisoft\Data\Cycle\Reader\EntityReader;
 use Yiisoft\Data\Cycle\Writer\EntityWriter;
 
 /**
- * @template TEntity of Worker
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<Worker>
  */
 final class WorkerRepository extends Select\Repository
 {
     /**
-     * @param Select<TEntity> $select
+     * @param Select<Worker> $select
      * @param EntityWriter $entityWriter
      */
     public function __construct(Select $select, private readonly EntityWriter $entityWriter)
@@ -29,7 +28,7 @@ final class WorkerRepository extends Select\Repository
     /**
      * Get workers without filter
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function findAllPreloaded(): EntityReader
     {
@@ -41,7 +40,7 @@ final class WorkerRepository extends Select\Repository
      * Active workers, for the inv/index allocation dropdown.
      *
      * @return array<int, Worker>
-     * @psalm-return array<int, TEntity>
+     * @psalm-return array<int, Worker>
      */
     public function findAllActive(): array
     {
@@ -56,7 +55,7 @@ final class WorkerRepository extends Select\Repository
      * worker-assignment select — see UserInvRoleTrait::assignWorkerRole().
      *
      * @return array<int, Worker>
-     * @psalm-return array<int, TEntity>
+     * @psalm-return array<int, Worker>
      */
     public function findAllActiveUnlinked(): array
     {
@@ -68,7 +67,7 @@ final class WorkerRepository extends Select\Repository
 
     /**
      * @return Worker|null
-     * @psalm-return TEntity|null
+     * @psalm-return Worker|null
      */
     public function findByUserId(int $user_id): ?Worker
     {
@@ -97,6 +96,10 @@ final class WorkerRepository extends Select\Repository
         $this->entityWriter->delete([$worker]);
     }
 
+    /**
+     * @param Select<object> $query
+     * @return EntityReader<array-key, array|object>
+     */
     private function prepareDataReader(Select $query): EntityReader
     {
         return (new EntityReader($query))->withSort(
@@ -114,7 +117,7 @@ final class WorkerRepository extends Select\Repository
 
     /**
      * @return Worker|null
-     * @psalm-return TEntity|null
+     * @psalm-return Worker|null
      */
     public function repoWorkerquery(int $worker_id): ?Worker
     {

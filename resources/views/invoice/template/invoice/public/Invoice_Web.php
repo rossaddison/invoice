@@ -109,20 +109,25 @@ echo H::openTag('html', ['lang' => $translator->translate('cldr')]); //0
        echo H::closeTag('a'); //7
        endif;
        // on the public invoice link the only way to pay is Stripe, through the link's own pay page
-       if ($maskPersonalData && $s->getSetting('enable_online_payments') == 1
+       // LooseEqualityComparison
+       if ($maskPersonalData && $s->getSetting('enable_online_payments') === '1'
         && $s->getSetting('gateway_stripe_enabled') === '1' && $inv_amount->getBalance() > 0) :
         echo H::openTag('a', ['href' => $urlGenerator->generate('inv/publicStripePay', ['url_key' => $inv_url_key]), 'class' => 'btn btn-success']);
          echo H::tag('i', '', ['class' => 'bi bi-credit-card']);
          echo $translator->translate('pay.now');
         echo H::closeTag('a');
        endif;
-       if (!$maskPersonalData && $s->getSetting('enable_online_payments') == 1 && $inv_amount->getBalance() > 0) :
+       // LooseEqualityComparison
+       if (!$maskPersonalData && $s->getSetting('enable_online_payments') === '1'
+           && $inv_amount->getBalance() > 0) :
         echo H::openTag('a', ['href' => $urlGenerator->generate('paymentinformation/inform', ['url_key' => $inv_url_key, 'gateway' => $client_chosen_gateway]), 'class' => 'btn btn-success']); //7
          echo H::tag('i', '', ['class' => 'bi bi-credit-card']);
          echo $translator->translate('pay.now') . ' ' . str_replace('_', ' ', $client_chosen_gateway);
         echo H::closeTag('a'); //7
        endif;
-       if ($s->getSetting('enable_online_payments') == 1 && $inv_amount->getBalance() == 0) :
+       // LooseEqualityComparison
+       if ($s->getSetting('enable_online_payments') === '1'
+           && (float) $inv_amount->getBalance() === 0.0) :
         echo H::tag('a', $translator->translate('paid'), ['href' => '', 'class' => 'btn btn-success']);
        endif;
       echo H::closeTag('div'); //6
@@ -271,17 +276,21 @@ echo H::openTag('html', ['lang' => $translator->translate('cldr')]); //0
            $query = $iiaR->repoInvItemAmountquery($item->reqId());
            echo H::tag('td', $numberHelper->formatCurrency(null !== $query ? $query->getSubtotal() : 0.00), $amtClass);
           echo H::closeTag('tr'); //10
-          if ($s->getSetting('enable_peppol') == '1') {
+          if ($s->getSetting('enable_peppol') === '1') { // LooseEqualityComparison
            $invItemAllowanceCharges = $aciiR->repoInvItemquery($item->reqId());
            /**
             * @var InvItemAllowanceCharge $invItemAllowanceCharge
             */
            foreach ($invItemAllowanceCharges as $invItemAllowanceCharge) {
-            $isCharge = ($invItemAllowanceCharge->getAllowanceCharge()?->getIdentifier() == 1 ? true : false);
+            // LooseEqualityComparison
+            $isCharge = ($invItemAllowanceCharge
+                ->getAllowanceCharge()?->getIdentifier() === true ? true : false);
             echo H::openTag('tr'); //10
              echo H::openTag('td', ['colspan' => '5']); //11
               echo H::openTag('b'); //12
-               echo $invItemAllowanceCharge->getAllowanceCharge()?->getIdentifier() == '1'
+               // LooseEqualityComparison
+               echo $invItemAllowanceCharge
+                   ->getAllowanceCharge()?->getIdentifier() === true
                 ? $translator->translate('allowance.or.charge.charge')
                 : '(' . $translator->translate('allowance.or.charge.allowance') . ')';
               echo H::closeTag('b'); //12
@@ -323,8 +332,9 @@ echo H::openTag('html', ['lang' => $translator->translate('cldr')]); //0
            echo H::closeTag('td'); //11
           echo H::closeTag('tr'); //10
          endif;
-         if ($s->getSetting('enable_peppol') == '1') {
-          if ($inv_amount->getPackhandleshipTotal() != 0.00) :
+         if ($s->getSetting('enable_peppol') === '1') { // LooseEqualityComparison
+          // LooseEqualityComparison
+          if ($inv_amount->getPackhandleshipTotal() !== 0.00) :
            echo H::openTag('tr'); //10
             echo H::tag('td', '', $noBB4);
             echo H::tag('td', $translator->translate('allowance.or.charge.shipping.handling.packaging'), $textRight);
@@ -333,11 +343,13 @@ echo H::openTag('html', ['lang' => $translator->translate('cldr')]); //0
              $amtClass);
            echo H::closeTag('tr'); //10
           endif;
-          if ($inv_amount->getPackhandleshipTax() != 0.00) :
+          // LooseEqualityComparison
+          if ($inv_amount->getPackhandleshipTax() !== 0.00) :
            echo H::openTag('tr'); //10
             echo H::tag('td', '', $noBB4);
             echo H::openTag('td', $textRight); //11
-             echo $vat == '1'
+             // LooseEqualityComparison
+             echo $vat === '1'
               ? $translator->translate('allowance.or.charge.shipping.handling.packaging.vat')
               : $translator->translate('allowance.or.charge.shipping.handling.packaging.tax');
             echo H::closeTag('td'); //11
@@ -407,7 +419,7 @@ echo H::openTag('html', ['lang' => $translator->translate('cldr')]); //0
          echo H::closeTag('tbody'); //9
         echo H::closeTag('table'); //8
        echo H::closeTag('div'); //7
-       if ($inv_amount->getBalance() == 0) {
+       if ((float) $inv_amount->getBalance() === 0.0) { // LooseEqualityComparison
         echo H::tag('img', '', ['src' => '/img/paid.png', 'class' => 'paid-stamp']);
        }
        if ($is_overdue) {

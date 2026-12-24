@@ -265,8 +265,10 @@ final class Stage6PeppolTest
             if (!$category instanceof \DOMElement) {
                 continue;
             }
-            $pairs[] = $xpath->evaluate('string(cbc:ID)', $category)
-                . '|' . $xpath->evaluate('number(cbc:Percent)', $category);
+            $id = $xpath->evaluate('string(cbc:ID)', $category);
+            $percent = $xpath->evaluate('number(cbc:Percent)', $category);
+            $pairs[] = (is_scalar($id) ? (string) $id : '')
+                . '|' . (is_scalar($percent) ? (string) $percent : '');
         }
         Assert::true($pairs !== []);
         Assert::same(array_values(array_unique($pairs)), $pairs);

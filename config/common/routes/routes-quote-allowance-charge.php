@@ -7,32 +7,36 @@ use App\Invoice\QuoteAllowanceCharge\QuoteAllowanceChargeController;
 use App\Middleware\RoutePermission;
 use Yiisoft\Http\Method;
 use Yiisoft\Router\Route;
+use Yiisoft\Router\Route\Get;
 
 return [
     RoutePermission::invoiceGroup(
 
         // QuoteAllowanceCharge
-        Route::get('/quoteallowancecharge[/page/{page:\d+}]')
+        new Get('/quoteallowancecharge[/page/{page:\d+}]')
             ->middleware(RoutePermission::check(Permissions::EDIT_INV))
             ->action([QuoteAllowanceChargeController::class, 'index'])
             ->name('quoteallowancecharge/index'),
 
         // Add
-        Route::methods([Method::GET, Method::POST], '/quoteallowancecharge/add/{quote_id}')
+        new Route(
+            '/quoteallowancecharge/add/{quote_id}',
+            [Method::GET, Method::POST],
+        )
             ->middleware(RoutePermission::check(Permissions::EDIT_INV))
             ->action([QuoteAllowanceChargeController::class, 'add'])
             ->name('quoteallowancecharge/add'),
 
         // Edit
-        Route::methods([Method::GET, Method::POST], '/quoteallowancecharge/edit/{id}')
+        new Route('/quoteallowancecharge/edit/{id}', [Method::GET, Method::POST])
             ->name('quoteallowancecharge/edit')
             ->middleware(RoutePermission::check(Permissions::EDIT_INV))
             ->action([QuoteAllowanceChargeController::class, 'edit']),
-        Route::methods([Method::GET, Method::POST], '/quoteallowancecharge/delete/{id}')
+        new Route('/quoteallowancecharge/delete/{id}', [Method::GET, Method::POST])
                 ->name('quoteallowancecharge/delete')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([QuoteAllowanceChargeController::class, 'delete']),
-        Route::methods([Method::GET, Method::POST], '/quoteallowancecharge/view/{id}')
+        new Route('/quoteallowancecharge/view/{id}', [Method::GET, Method::POST])
                 ->name('quoteallowancecharge/view')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([QuoteAllowanceChargeController::class, 'view']),

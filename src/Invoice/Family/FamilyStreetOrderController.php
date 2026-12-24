@@ -152,7 +152,7 @@ final class FamilyStreetOrderController extends BaseController
      * @param array<array-key, mixed> $queryParams
      *
      * @return array{
-     *     streets: \Yiisoft\Data\Cycle\Reader\EntityReader,
+     *     streets: \Yiisoft\Data\Cycle\Reader\EntityReader<array-key, array|object>,
      *     secondaries: array<array-key, string>,
      *     secondaryId: int,
      *     categories: array<array-key, string>,

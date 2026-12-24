@@ -151,7 +151,7 @@ trait SettingMiscTrait
     {
         if ($debugMode) {
             $count = $this->repoCount('debug_mode');
-            if ($count == 1) {
+            if ($count === 1) { // LooseEqualityComparison
                 $setting = $this->withKey('debug_mode');
                 if (null !== $setting) {
                     $setting->setSettingValue('1');
@@ -166,7 +166,7 @@ trait SettingMiscTrait
         }
         if (!$debugMode) {
             $count = $this->repoCount('debug_mode');
-            if ($count == 1) {
+            if ($count === 1) { // LooseEqualityComparison
                 $setting = $this->withKey('debug_mode');
                 if (null !== $setting) {
                     $setting->setSettingValue('0');
@@ -188,9 +188,9 @@ trait SettingMiscTrait
     public function signupAutomaticallyAssignClient(
         bool $signupAutomaticallyAssignClient
     ): void {
-        if ($signupAutomaticallyAssignClient == true) {
+        if ($signupAutomaticallyAssignClient === true) { // LooseEqualityComparison
             $count = $this->repoCount('signup_automatically_assign_client');
-            if ($count == 1) {
+            if ($count === 1) { // LooseEqualityComparison
                 $setting = $this->withKey('signup_automatically_assign_client');
                 if (null !== $setting) {
                     $setting->setSettingValue('1');
@@ -205,7 +205,7 @@ trait SettingMiscTrait
         }
         if (!$signupAutomaticallyAssignClient) {
             $count = $this->repoCount('signup_automatically_assign_client');
-            if ($count == 1) {
+            if ($count === 1) { // LooseEqualityComparison
                 $setting = $this->withKey('signup_automatically_assign_client');
                 if (null !== $setting) {
                     $setting->setSettingValue('0');
@@ -311,7 +311,7 @@ trait SettingMiscTrait
     }
 
     /**
-     * @param OffsetPaginator $paginator
+     * @param OffsetPaginator<array-key, array|object> $paginator
      * @param TranslatorInterface $translator
      * @param int $max
      * @param string $entity_plural

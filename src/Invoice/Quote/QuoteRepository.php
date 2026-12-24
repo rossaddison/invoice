@@ -20,8 +20,7 @@ use Yiisoft\Data\Cycle\Reader\EntityReader;
 use Yiisoft\Data\Cycle\Writer\EntityWriter;
 
 /**
- * @template TEntity of Quote
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<Quote>
  */
 final class QuoteRepository extends Select\Repository
 {
@@ -33,7 +32,7 @@ final class QuoteRepository extends Select\Repository
     use QuoteStatusTrait;
 
     /**
-     * @param Select<TEntity> $select
+     * @param Select<Quote> $select
      * @param EntityWriter $entityWriter
      */
     public function __construct(
@@ -47,7 +46,7 @@ final class QuoteRepository extends Select\Repository
     /**
      * Get Quotes with filter
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function findAllWithStatus(int $status_id): EntityReader
     {
@@ -62,7 +61,7 @@ final class QuoteRepository extends Select\Repository
 
     /**
      * @param int $delivery_location_id
-     * @return EntityReader
+     * @return EntityReader<array-key, array|object>
      */
     public function findAllWithDeliveryLocation(int $delivery_location_id): EntityReader
     {
@@ -88,7 +87,7 @@ final class QuoteRepository extends Select\Repository
     /**
      * Get quotes  without filter
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function findAllPreloaded(): EntityReader
     {
@@ -98,7 +97,7 @@ final class QuoteRepository extends Select\Repository
     }
 
     /**
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function getReader(): EntityReader
     {
@@ -133,8 +132,8 @@ final class QuoteRepository extends Select\Repository
     }
 
     /**
-     * @param Select $query
-     * @return EntityReader
+     * @param Select<object> $query
+     * @return EntityReader<array-key, array|object>
      */
     private function prepareDataReader(Select $query): EntityReader
     {
@@ -147,7 +146,7 @@ final class QuoteRepository extends Select\Repository
     /**
      * @return Quote|null
      *
-     * @psalm-return TEntity|null
+     * @psalm-return Quote|null
      */
     public function repoQuoteUnLoadedquery(int $id): ?Quote
     {
@@ -159,7 +158,7 @@ final class QuoteRepository extends Select\Repository
     /**
      * @return Quote|null
      *
-     * @psalm-return TEntity|null
+     * @psalm-return Quote|null
      */
     public function repoQuoteLoadedquery(int $id): ?Quote
     {

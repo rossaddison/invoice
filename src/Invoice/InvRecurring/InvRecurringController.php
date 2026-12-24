@@ -117,7 +117,7 @@ final class InvRecurringController extends BaseController
         if (null === $baseInvoice) {
             return $this->webService->getNotFoundResponse();
         }
-        if ($baseInvoice->reqStatusId() != 2) {
+        if ($baseInvoice->reqStatusId() !== 2) { // LooseEqualityComparison
             $this->flashMessage('danger', $this->translator->translate('recurring.status.sent.only') . '❗');
             return $this->webService->getRedirectResponse('inv/view', ['id' => $inv_id]);
         }
@@ -292,7 +292,7 @@ final class InvRecurringController extends BaseController
         if (null === $baseInvoice) {
             return $this->factory->createResponse(Json::encode(['success' => 0, 'message' => '']));
         }
-        if ($baseInvoice->reqStatusId() != 2) {
+        if ($baseInvoice->reqStatusId() !== 2) { // LooseEqualityComparison
             return $this->factory->createResponse(Json::encode(['success' => 0, 'message' => $this->translator->translate('recurring.status.sent.only')]));
         }
         $invRecurring = new InvRecurring();

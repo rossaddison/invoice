@@ -59,7 +59,10 @@ final class ProductServiceFindOrCreateHouseNumberTest
         $mock = m::mock(Unit::class);
         return $mock;
     }
-    /** @param list<Product> $items */
+    /**
+     * @param list<Product> $items
+     * @return EntityReader<array-key, array|object>
+     */
     private function readerYielding(array $items): EntityReader
     {
         /** @var EntityReader&m\MockInterface $reader */

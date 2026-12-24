@@ -33,7 +33,8 @@ use Yiisoft\Yii\DataView\YiiRouter\UrlCreator;
  * @psalm-var positive-int $page
  */
 
-echo $s->getSetting('disable_flash_messages') == '0' ? $alert : '';
+// LooseEqualityComparison
+echo $s->getSetting('disable_flash_messages') === '0' ? $alert : '';
 
 $toolbarReset =  new A()
     ->addAttributes(['type' => 'reset'])
@@ -82,7 +83,7 @@ $columns = [
         'tax_rate_default',
         header: $translator->translate('default'),
         content: static fn (TaxRate $model) => Html::encode(
-                $model->getTaxRateDefault() == '1' ?
+                $model->getTaxRateDefault() === true ? // LooseEqualityComparison
                 ($translator->translate('active') . ' ' . '✔️') :
          $translator->translate('inactive') . ' ' . '❌'),
     ),

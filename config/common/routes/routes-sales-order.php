@@ -7,72 +7,76 @@ use App\Invoice\SalesOrder\SalesOrderController;
 use App\Middleware\RoutePermission;
 use Yiisoft\Http\Method;
 use Yiisoft\Router\Route;
+use Yiisoft\Router\Route\Get;
 
 return [
     RoutePermission::invoiceGroup(
-        Route::get(
+        new Get(
             '/client_salesorders[/page/{page:\d+}[/status/{status:\d+}]]'
         )
                 ->middleware(RoutePermission::check(Permissions::VIEW_INV))
                 ->action([SalesOrderController::class, 'guest'])
                 ->name('salesorder/guest'),
-        Route::methods([Method::GET, Method::POST], '/salesorder/agreeToTerms/{url_key}')
+        new Route('/salesorder/agreeToTerms/{url_key}', [Method::GET, Method::POST])
                 ->name('salesorder/agreeToTerms')
                 ->middleware(RoutePermission::check(Permissions::VIEW_INV))
                 ->action([SalesOrderController::class, 'agreeToTerms']),
-        Route::methods([Method::GET, Method::POST], '/salesorder/edit/{id}')
+        new Route('/salesorder/edit/{id}', [Method::GET, Method::POST])
                 ->name('salesorder/edit')
                 ->middleware(RoutePermission::check(Permissions::VIEW_INV))
                 ->action([SalesOrderController::class, 'edit']),
-        Route::methods([Method::GET, Method::POST], '/salesorder/pdf/{include}')
+        new Route('/salesorder/pdf/{include}', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::VIEW_INV))
                 ->action([SalesOrderController::class, 'pdf'])
                 ->name('salesorder/pdf'),
-        Route::methods([Method::GET, Method::POST], '/salesorder/reject/{url_key}')
+        new Route('/salesorder/reject/{url_key}', [Method::GET, Method::POST])
                 ->name('salesorder/reject')
                 ->middleware(RoutePermission::check(Permissions::VIEW_INV))
                 ->action([SalesOrderController::class, 'reject']),
-        Route::methods([Method::GET, Method::POST], '/salesorder/view/{id}')
+        new Route('/salesorder/view/{id}', [Method::GET, Method::POST])
                 ->name('salesorder/view')
                 ->middleware(RoutePermission::check(Permissions::VIEW_INV))
                 ->action([SalesOrderController::class, 'view']),
-        Route::methods([Method::GET, Method::POST], '/salesorder/urlKey/{key}')
+        new Route('/salesorder/urlKey/{key}', [Method::GET, Method::POST])
                 ->name('salesorder/urlKey')
                 ->middleware(RoutePermission::check(Permissions::VIEW_INV))
                 ->action([SalesOrderController::class, 'urlKey']),
-        Route::get('/salesorder[/page/{page:\d+}[/status/{status:\d+}]]')
+        new Get('/salesorder[/page/{page:\d+}[/status/{status:\d+}]]')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([SalesOrderController::class, 'index'])
                 ->name('salesorder/index'),
-        Route::methods([Method::GET, Method::POST], '/salesorder/delete/{id}')
+        new Route('/salesorder/delete/{id}', [Method::GET, Method::POST])
                 ->name('salesorder/delete')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([SalesOrderController::class, 'delete']),
-        Route::methods([Method::GET, Method::POST], '/salesorder/soToInvoice/{id}')
+        new Route('/salesorder/soToInvoice/{id}', [Method::GET, Method::POST])
                 ->name('salesorder/soToInvoice')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([SalesOrderController::class, 'soToInvoiceConfirm']),
-        Route::methods([Method::GET, Method::POST], '/salesorder/soToInvoiceConfirm')
+        new Route('/salesorder/soToInvoiceConfirm', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([SalesOrderController::class, 'soToInvoiceConfirm'])
                 ->name('salesorder/soToInvoiceConfirm'),
-        Route::methods([Method::GET, Method::POST], '/salesorder/changeStatus')
+        new Route('/salesorder/changeStatus', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([SalesOrderController::class, 'changeStatus'])
                 ->name('salesorder/changeStatus'),
-        Route::methods([Method::GET, Method::POST], '/salesorder/sendOrderResponse/{id}')
+        new Route('/salesorder/sendOrderResponse/{id}', [Method::GET, Method::POST])
                 ->name('salesorder/sendOrderResponse')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([SalesOrderController::class, 'sendOrderResponse']),
-        Route::get('/salesorder/previewOrderResponse/{id}')
+        new Get('/salesorder/previewOrderResponse/{id}')
                 ->name('salesorder/previewOrderResponse')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([SalesOrderController::class, 'previewOrderResponse']),
-        Route::methods([Method::GET, Method::POST], '/salesorder/sendOrderResponsePerLine/{id}')
+        new Route(
+            '/salesorder/sendOrderResponsePerLine/{id}',
+            [Method::GET, Method::POST],
+        )
                 ->name('salesorder/sendOrderResponsePerLine')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([SalesOrderController::class, 'sendOrderResponsePerLine']),
-        Route::get('/salesorder/previewOrderResponsePerLine/{id}')
+        new Get('/salesorder/previewOrderResponsePerLine/{id}')
                 ->name('salesorder/previewOrderResponsePerLine')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([SalesOrderController::class, 'previewOrderResponsePerLine']),

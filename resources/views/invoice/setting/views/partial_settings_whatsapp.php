@@ -48,7 +48,8 @@ echo H::openTag('div', $row); //1
          'id' => 'enable_whatsapp',
          'name' => $enable,
          'value' => '1',
-         'checked' => ($body[$enable] == '1') ? 'checked' : null
+         // LooseEqualityComparison
+         'checked' => ($body[$enable] === '1') ? 'checked' : null
         ]);
         echo H::openTag('label', ['class' => 'form-check-label', 'for' => 'enable_whatsapp']);
          echo H::a(

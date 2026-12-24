@@ -10,39 +10,39 @@ use Yiisoft\Router\Route;
 
 return [
     RoutePermission::invoiceGroup(
-        Route::methods([Method::GET, Method::POST], '/generator/entity/{id}')
+        new Route('/generator/entity/{id}', [Method::GET, Method::POST])
                 ->name('generator/entity')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([GeneratorCodeController::class, 'entity']),
-        Route::methods([Method::GET, Method::POST], '/generator/repo/{id}')
+        new Route('/generator/repo/{id}', [Method::GET, Method::POST])
                 ->name('generator/repo')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([GeneratorCodeController::class, 'repo']),
-        Route::methods([Method::GET, Method::POST], '/generator/service/{id}')
+        new Route('/generator/service/{id}', [Method::GET, Method::POST])
                 ->name('generator/service')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([GeneratorCodeController::class, 'service']),
-        Route::methods([Method::GET, Method::POST], '/generator/controller/{id}')
+        new Route('/generator/controller/{id}', [Method::GET, Method::POST])
                 ->name('generator/controller')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([GeneratorCodeController::class, 'controller']),
-        Route::methods([Method::GET, Method::POST], '/generator/form/{id}')
+        new Route('/generator/form/{id}', [Method::GET, Method::POST])
                 ->name('generator/form')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([GeneratorCodeController::class, 'form']),
-        Route::methods([Method::GET, Method::POST], '/generator/_index/{id}')
+        new Route('/generator/_index/{id}', [Method::GET, Method::POST])
                 ->name('generator/_index')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([GeneratorCodeController::class, 'generatorIndex']),
-        Route::methods([Method::GET, Method::POST], '/generator/_form/{id}')
+        new Route('/generator/_form/{id}', [Method::GET, Method::POST])
                 ->name('generator/_form')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([GeneratorCodeController::class, 'generatorForm']),
-        Route::methods([Method::GET, Method::POST], '/generator/_view/{id}')
+        new Route('/generator/_view/{id}', [Method::GET, Method::POST])
                 ->name('generator/_view')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([GeneratorCodeController::class, 'generatorView']),
-        Route::methods([Method::GET, Method::POST], '/generator/_route/{id}')
+        new Route('/generator/_route/{id}', [Method::GET, Method::POST])
                 ->name('generator/_route')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([GeneratorCodeController::class, 'generatorRoute']),

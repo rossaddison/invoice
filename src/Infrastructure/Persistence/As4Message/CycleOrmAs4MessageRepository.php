@@ -21,8 +21,7 @@ use Yiisoft\Data\Reader\Sort;
  * is responsible only for persistence and the one atomic SQL operation
  * (claimForRetry) that must bypass the ORM to guarantee concurrency safety.
  *
- * @template TEntity of As4Message
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<As4Message>
  */
 final class CycleOrmAs4MessageRepository extends Select\Repository implements As4MessageRepositoryInterface
 {
@@ -30,7 +29,7 @@ final class CycleOrmAs4MessageRepository extends Select\Repository implements As
     private const int CLAIM_TTL_SECONDS = 600;
 
     /**
-     * @param Select<TEntity> $select
+     * @param Select<As4Message> $select
      */
     public function __construct(
         Select $select,
@@ -139,6 +138,7 @@ final class CycleOrmAs4MessageRepository extends Select\Repository implements As
         $this->entityWriter->write([$message]);
     }
 
+    /** @return EntityReader<array-key, array|object> */
     public function findAllMessages(): EntityReader
     {
         return $this->prepareDataReader($this->select());
@@ -155,6 +155,7 @@ final class CycleOrmAs4MessageRepository extends Select\Repository implements As
      * against the live schema rather than assumed.
      *
      * @param array<array-key, mixed> $queryParams
+     * @return EntityReader<array-key, array|object>
      */
     public function filterCombined(array $queryParams): EntityReader
     {
@@ -192,6 +193,10 @@ final class CycleOrmAs4MessageRepository extends Select\Repository implements As
         return $this->select()->where(['id' => $id])->fetchOne() ?: null;
     }
 
+    /**
+     * @param Select<object> $query
+     * @return EntityReader<array-key, array|object>
+     */
     private function prepareDataReader(Select $query): EntityReader
     {
         return (new EntityReader($query))->withSort(

@@ -18,7 +18,9 @@ use Yiisoft\Yii\DataView\Pagination\PaginationWidgetInterface;
 final class GridPagination
 {
     /**
-     * @param PaginationWidgetInterface<OffsetPaginator> $widget
+     * @param PaginationWidgetInterface<
+     *     OffsetPaginator<array-key, array|object>
+     * > $widget
      * @return PaginationWidgetInterface<PaginatorInterface>
      */
     public static function forGrid(PaginationWidgetInterface $widget): PaginationWidgetInterface

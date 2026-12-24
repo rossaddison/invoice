@@ -339,7 +339,8 @@ final readonly class SalesOrderItemService
         $acsois = $this->acsoiR->repoSalesOrderItemquery($sales_order_item_id);
         /** @var SalesOrderItemAllowanceCharge $acsoi */
         foreach ($acsois as $acsoi) {
-            if ($acsoi->getAllowanceCharge()?->getIdentifier() == '1') {
+            // LooseEqualityComparison
+            if ($acsoi->getAllowanceCharge()?->getIdentifier() === true) {
                 $all_charges += (float) $acsoi->getAmount();
                 $adjustments_vat += (float) $acsoi->getVatOrTax();
             } else {

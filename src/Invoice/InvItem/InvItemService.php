@@ -173,7 +173,8 @@ final readonly class InvItemService
         foreach ($copyAcs as $copyAc) {
             // If the parent allowancecharge is a charge, add to total to
             // appear in InvItemAmount charge total
-            if ($copyAc->getAllowanceCharge()?->getIdentifier() == 1) {
+            // LooseEqualityComparison
+            if ($copyAc->getAllowanceCharge()?->getIdentifier() === true) {
                 $accumulativeChargeTotal += (float) $copyAc->getAmount();
             }
         }
@@ -191,7 +192,8 @@ final readonly class InvItemService
         foreach ($copyAcs as $copyAc) {
             // If the parent allowancecharge is an allowance, add to total to
             // appear in InvItemAmount allowance total
-            if ($copyAc->getAllowanceCharge()?->getIdentifier() == 0) {
+            // LooseEqualityComparison
+            if ($copyAc->getAllowanceCharge()?->getIdentifier() !== true) {
                 $accumulativeAllowanceTotal += (float) $copyAc->getAmount();
             }
         }
@@ -484,7 +486,8 @@ final readonly class InvItemService
         $aciis = $this->aciiR->repoInvItemquery($inv_item_id);
         /** @var \App\Infrastructure\Persistence\InvItemAllowanceCharge\InvItemAllowanceCharge $acii */
         foreach ($aciis as $acii) {
-            if ($acii->getAllowanceCharge()?->getIdentifier() == '1') {
+            // LooseEqualityComparison
+            if ($acii->getAllowanceCharge()?->getIdentifier() === true) {
                 $all_charges += (float) $acii->getAmount();
                 $all_charges_vat += (float) $acii->getVatOrTax();
             } else {

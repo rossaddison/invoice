@@ -10,31 +10,31 @@ use Yiisoft\Router\Route;
 
 return [
     RoutePermission::invoiceGroup(
-        Route::methods([Method::GET, Method::POST], '/invitem/view/{id}')
+        new Route('/invitem/view/{id}', [Method::GET, Method::POST])
                 ->name('invitem/view')
                 ->middleware(RoutePermission::check(Permissions::VIEW_INV))
                 ->action([InvItemController::class, 'view']),
-        Route::methods([Method::POST], '/invitem/addProduct')
+        new Route('/invitem/addProduct', [Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([InvItemController::class, 'addProduct'])
                 ->name('invitem/addProduct'),
-        Route::methods([Method::POST], '/invitem/addTask')
+        new Route('/invitem/addTask', [Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([InvItemController::class, 'addTask'])
                 ->name('invitem/addTask'),
-        Route::methods([Method::GET, Method::POST], '/invitem/editProduct/{id}')
+        new Route('/invitem/editProduct/{id}', [Method::GET, Method::POST])
                 ->name('invitem/editProduct')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([InvItemController::class, 'editProduct']),
-        Route::methods([Method::GET, Method::POST], '/invitem/editTask/{id}')
+        new Route('/invitem/editTask/{id}', [Method::GET, Method::POST])
                 ->name('invitem/editTask')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([InvItemController::class, 'editTask']),
-        Route::methods([Method::GET, Method::POST], '/invitem/delete/{id}')
+        new Route('/invitem/delete/{id}', [Method::GET, Method::POST])
                 ->name('invitem/delete')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([InvItemController::class, 'delete']),
-        Route::methods([Method::GET, Method::POST], '/invitem/multiple')
+        new Route('/invitem/multiple', [Method::GET, Method::POST])
                 ->name('invitem/multiple')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([InvItemController::class, 'multiple']),

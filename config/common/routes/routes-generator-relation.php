@@ -7,26 +7,27 @@ use App\Invoice\GeneratorRelation\GeneratorRelationController;
 use App\Middleware\RoutePermission;
 use Yiisoft\Http\Method;
 use Yiisoft\Router\Route;
+use Yiisoft\Router\Route\Get;
 
 return [
     RoutePermission::invoiceGroup(
-        Route::get('/generatorrelation')
+        new Get('/generatorrelation')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([GeneratorRelationController::class, 'index'])
                 ->name('generatorrelation/index'),
-        Route::methods([Method::GET, Method::POST], '/generatorrelation/add')
+        new Route('/generatorrelation/add', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([GeneratorRelationController::class, 'add'])
                 ->name('generatorrelation/add'),
-        Route::methods([Method::GET, Method::POST], '/generatorrelation/edit/{id}')
+        new Route('/generatorrelation/edit/{id}', [Method::GET, Method::POST])
                 ->name('generatorrelation/edit')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([GeneratorRelationController::class, 'edit']),
-        Route::methods([Method::GET, Method::POST], '/generatorrelation/delete/{id}')
+        new Route('/generatorrelation/delete/{id}', [Method::GET, Method::POST])
                 ->name('generatorrelation/delete')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([GeneratorRelationController::class, 'delete']),
-        Route::methods([Method::GET, Method::POST], '/generatorrelation/view/{id}')
+        new Route('/generatorrelation/view/{id}', [Method::GET, Method::POST])
                 ->name('generatorrelation/view')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([GeneratorRelationController::class, 'view']),

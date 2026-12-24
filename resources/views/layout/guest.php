@@ -125,7 +125,7 @@ use Yiisoft\Bootstrap5\NavStyle;
 $assetManager->register($appCdnNotNodeModule ? AppCdn::class : AppNm::class);
 $assetManager->register($invCdnNotNodeModule ? InvCdn::class : InvNm::class);
 $assetManager->register($bootstrap5CdnNotNodeModule ? BsCdn::class : BsNm::class);
-$s->getSetting('monospace_amounts') == 1 ?
+$s->getSetting('monospace_amounts') === '1' ? // LooseEqualityComparison
         $assetManager->register(MonospaceAsset::class) : '';
 $assetManager->register(BraintreeDropInOneThirtyThreeSevenAsset::class);
 

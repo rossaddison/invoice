@@ -60,6 +60,7 @@ final class InvsGroupingHelper
     /**
      * @param  callable(Inv): string $getGroupValue
      * @return array<string, array{count: int, total: float, paid: float, balance: float}>
+     * @param OffsetPaginator<array-key, array|object> $paginator
      */
     public static function computeGroupTotals(
         OffsetPaginator $paginator,
@@ -107,6 +108,8 @@ final class InvsGroupingHelper
     /**
      * @param callable(Inv): string $getGroupValue
      * @param array<string, array{count: int, total: float, paid: float, balance: float}> $groupTotals
+     * @param GridView<*> $gridView
+     * @return GridView<*>
      */
     public static function applyGrouping(
         GridView $gridView,

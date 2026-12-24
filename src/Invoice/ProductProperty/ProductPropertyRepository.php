@@ -12,13 +12,12 @@ use Yiisoft\Data\Cycle\Reader\EntityReader;
 use Yiisoft\Data\Cycle\Writer\EntityWriter;
 
 /**
- * @template TEntity of ProductProperty
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<ProductProperty>
  */
 final class ProductPropertyRepository extends Select\Repository
 {
     /**
-     * @param Select<TEntity> $select
+     * @param Select<ProductProperty> $select
      * @param EntityWriter $entityWriter
      */
     public function __construct(Select $select, private readonly EntityWriter $entityWriter)
@@ -29,7 +28,7 @@ final class ProductPropertyRepository extends Select\Repository
     /**
      * Get productpropertys  without filter
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function findAllPreloaded(): EntityReader
     {
@@ -40,7 +39,7 @@ final class ProductPropertyRepository extends Select\Repository
 
     /**
      * @param int $product_id
-     * @return EntityReader
+     * @return EntityReader<array-key, array|object>
      */
     public function findAllProduct(int $product_id): EntityReader
     {
@@ -50,7 +49,7 @@ final class ProductPropertyRepository extends Select\Repository
     }
 
     /**
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function getReader(): EntityReader
     {
@@ -69,7 +68,7 @@ final class ProductPropertyRepository extends Select\Repository
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
      * @param array|ProductProperty $productproperty
-     * @psalm-param TEntity $productproperty
+     * @psalm-param ProductProperty $productproperty
      * @throws Throwable
      */
     public function save(array|ProductProperty $productproperty): void
@@ -89,8 +88,8 @@ final class ProductPropertyRepository extends Select\Repository
     }
 
     /**
-     * @param Select $query
-     * @return EntityReader
+     * @param Select<object> $query
+     * @return EntityReader<array-key, array|object>
      */
     private function prepareDataReader(Select $query): EntityReader
     {
@@ -102,7 +101,7 @@ final class ProductPropertyRepository extends Select\Repository
 
     /**
      * @param int $id
-     * @psalm-return TEntity|null
+     * @psalm-return ProductProperty|null
      * @return ProductProperty|null
      */
     public function repoProductPropertyLoadedquery(int $id): ?ProductProperty

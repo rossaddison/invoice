@@ -33,7 +33,8 @@ trait PeppolHelperTaxTrait
      */
     public function descriptionCode(Inv $invoice, DelRepo $delRepo): string
     {
-        if ($this->s->getSetting('include_delivery_period') == '1'
+        // LooseEqualityComparison
+        if ($this->s->getSetting('include_delivery_period') === '1'
                             && !empty($this->s->getSetting('stand_in_code'))) {
             if ((int) $invoice->getDeliveryLocationId() > 0) {
                 $delivery = $delRepo->repoInvoicequery($invoice->reqId());
@@ -264,9 +265,8 @@ trait PeppolHelperTaxTrait
     private function distinctItemTaxRateIds(Inv $invoice): array
     {
         $ids = [];
-        /** @var InvItem $item */
         foreach ($invoice->getItems() as $item) {
-            if (!in_array($item->reqTaxRateId(), $ids)) {
+            if (!in_array($item->reqTaxRateId(), $ids, true)) {
                 $ids[] = $item->reqTaxRateId();
             }
         }
@@ -336,9 +336,8 @@ trait PeppolHelperTaxTrait
         float &$taxable_amount_total,
         float &$tax_amount_total,
     ): void {
-        /** @var InvItem $item */
         foreach ($invoice->getItems() as $item) {
-            if ($id == $item->getTaxRate()?->reqId()) {
+            if ($id === $item->getTaxRate()?->reqId()) { // LooseEqualityComparison
                 $item_amount = $iiaR->repoInvItemAmountquery($item->reqId());
                 if (null !== $item_amount) {
                     $item_sub_total = $item_amount->getSubtotal();

@@ -149,9 +149,6 @@ final readonly class QuoteAmountService
                 $packHandleShipTotal = 0.00;
                 $packHandleShipTax = 0.00;
                 $taxTotal = 0.00;
-                /**
-                 * @var QuoteItem $item
-                 */
                 foreach ($items as $item) {
                     $quoteItemId = $item->reqId();
                     $quoteItemAmount = $qiaR->repoQuoteItemAmountquery(

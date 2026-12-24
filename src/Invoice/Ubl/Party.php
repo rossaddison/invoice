@@ -36,7 +36,7 @@ class Party implements XmlSerializable
      */
     private function validate(): void
     {
-        if (null == $this->endpointID) {
+        if (($this->endpointID ?? '') === '') { // LooseEqualityComparison
             /**
              * Error
              * Location: invoice_8x8vShcxINV111_peppol
@@ -58,7 +58,8 @@ class Party implements XmlSerializable
     public function xmlSerialize(Writer $writer): void
     {
         $this->validate();
-        if (null !== $this->endpointID && null !== $this->endpointID_schemeID) {
+        if (($this->endpointID ?? '') !== ''
+            && null !== $this->endpointID_schemeID) {
             $writer->write([
                 [
                     'name' => Schema::CBC . 'EndpointID',

@@ -55,6 +55,7 @@ final class InvRecurringCronServiceTest
 {
     /**
      * @param list<mixed> $items
+     * @return EntityReader<array-key, array|object>
      */
     private function fakeReader(array $items): EntityReader
     {

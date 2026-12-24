@@ -49,7 +49,8 @@ use Yiisoft\Html\Html as H;
 // block copy-pasted byte-for-byte).
 echo $calendarStyle;
 
-echo $s->getSetting('disable_flash_messages') == '0' ? $alert : '';
+// LooseEqualityComparison
+echo $s->getSetting('disable_flash_messages') === '0' ? $alert : '';
 
 $carouselItems = [];
 foreach ($months as $monthData) {

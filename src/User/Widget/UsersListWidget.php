@@ -24,6 +24,7 @@ final class UsersListWidget extends Widget
 {
     private const string DOM_ID = 'UsersGridView';
 
+    /** @var OffsetPaginator<array-key, array|object> */
     private ?OffsetPaginator $paginator = null;
     private ?SR $sR = null;
 
@@ -34,6 +35,7 @@ final class UsersListWidget extends Widget
     ) {
     }
 
+    /** @param OffsetPaginator<array-key, array|object> $paginator */
     public function withPaginator(OffsetPaginator $paginator): static
     {
         $new = clone $this;

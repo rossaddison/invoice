@@ -7,48 +7,49 @@ use App\Invoice\Client\ClientController;
 use App\Middleware\RoutePermission;
 use Yiisoft\Http\Method;
 use Yiisoft\Router\Route;
+use Yiisoft\Router\Route\Get;
 
 return [
     RoutePermission::invoiceGroup(
-        Route::get('/client[/page/{page:\d+}[/active/{active}]]')
+        new Get('/client[/page/{page:\d+}[/active/{active}]]')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([ClientController::class, 'index'])
                 ->name('client/index'),
-        Route::methods([Method::GET, Method::POST], '/client/add/{origin}')
+        new Route('/client/add/{origin}', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([ClientController::class, 'add'])
                 ->name('client/add'),
-        Route::methods([Method::GET, Method::POST], '/edit-a-client/{id}/{origin}')
+        new Route('/edit-a-client/{id}/{origin}', [Method::GET, Method::POST])
                 ->name('client/edit')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([ClientController::class, 'edit']),
-        Route::methods([Method::GET, Method::POST], '/client/editSubmit')
+        new Route('/client/editSubmit', [Method::GET, Method::POST])
                 ->name('client/editSubmit')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([ClientController::class, 'editSubmit']),
-        Route::methods([Method::GET, Method::POST], '/client/delete/{id}')
+        new Route('/client/delete/{id}', [Method::GET, Method::POST])
                 ->name('client/delete')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([ClientController::class, 'delete']),
-        Route::methods([Method::GET, Method::POST], '/client/guest')
+        new Route('/client/guest', [Method::GET, Method::POST])
                 ->name('client/guest')
                 ->middleware(RoutePermission::check(Permissions::EDIT_CLIENT_PEPPOL))
                 ->action([ClientController::class, 'guest']),
-        Route::methods([Method::GET, Method::POST], '/client/saveClientNoteNew')
+        new Route('/client/saveClientNoteNew', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([ClientController::class, 'saveClientNoteNew'])
                 ->name('client/saveClientNoteNew'),
-        Route::methods([Method::GET, Method::POST], '/client/deleteClientNote')
+        new Route('/client/deleteClientNote', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([ClientController::class, 'deleteClientNote'])
                 ->name('client/deleteClientNote'),
-        Route::methods([Method::GET, Method::POST], '/client/loadClientNotes')
+        new Route('/client/loadClientNotes', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([ClientController::class, 'loadClientNotes'])
                 ->name('client/loadClientNotes'),
-        Route::methods(
+        new Route(
+            '/client/view/{id}[/page/{page:\d+}[/status/{status}]]',
             [Method::GET, Method::POST],
-            '/client/view/{id}[/page/{page:\d+}[/status/{status}]]'
         )
                 ->name('client/view')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
@@ -56,7 +57,7 @@ return [
 
         // Lets staff print a client's home-care QR code on their
         // behalf (many customers are elderly and lack printer access)
-        Route::get('/client/printQrCode/{id:\d+}')
+        new Get('/client/printQrCode/{id:\d+}')
             ->name('client/printQrCode')
             ->middleware(RoutePermission::check(Permissions::EDIT_INV))
             ->action([ClientController::class, 'printQrCode']),

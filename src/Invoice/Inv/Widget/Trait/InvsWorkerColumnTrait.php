@@ -26,6 +26,7 @@ use Yiisoft\Yii\DataView\GridView\Column\DataColumn;
  */
 trait InvsWorkerColumnTrait
 {
+    /** @return DataColumn<*> */
     private function buildWorkerColumn(InvsColumnParams $p, bool $homeCareEnabled): DataColumn
     {
         $t             = $this->translator;
@@ -89,6 +90,7 @@ trait InvsWorkerColumnTrait
         );
     }
 
+    /** @return DataColumn<*> */
     private function buildQuickPayColumn(bool $visible = true): DataColumn
     {
         $t  = $this->translator;

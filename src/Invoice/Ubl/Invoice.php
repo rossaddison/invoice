@@ -188,7 +188,8 @@ class Invoice implements XmlSerializable
         $currencyCode = $this->getDocumentCurrencyCode();
         $writer->write([
             Schema::CBC . 'DocumentCurrencyCode' =>
-                $this->sR->getSetting('peppol_debug_with_emojis') == '1'
+                // LooseEqualityComparison
+                $this->sR->getSetting('peppol_debug_with_emojis') === '1'
                     ? '➡' . $currencyCode . '➡'
                     : $currencyCode,
         ]);

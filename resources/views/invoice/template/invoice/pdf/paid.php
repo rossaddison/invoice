@@ -241,7 +241,9 @@ $translator->setLocale($cldr);
          nl2br(H::encode($invItemAllowanceCharge->getAllowanceCharge()?->getReason())));
         echo H::tag('td', '', $tdEnd);
         $amount   = $invItemAllowanceCharge->getAmount();
-        $isCharge = ($invItemAllowanceCharge->getAllowanceCharge()?->getIdentifier() == 1 ? true : false);
+        // LooseEqualityComparison
+        $isCharge = ($invItemAllowanceCharge
+            ->getAllowanceCharge()?->getIdentifier() === true ? true : false);
         echo H::tag('td',
          H::encode(($isCharge ? '' : '(') . $s->formatCurrency($amount) .
           ($isCharge ? '' : ')')),
@@ -298,7 +300,7 @@ $translator->setLocale($cldr);
        $tdEnd);
      echo H::closeTag('tr'); //5
     endif;
-    if ($vat == '0') :
+    if ($vat === '0') : // LooseEqualityComparison
      /**
       * @var App\Infrastructure\Persistence\InvTaxRate\InvTaxRate $inv_tax_rate
       */
@@ -315,7 +317,7 @@ $translator->setLocale($cldr);
       echo H::closeTag('tr'); //5
      endforeach;
     endif;
-    if ($vat == '0') :
+    if ($vat === '0') : // LooseEqualityComparison
      if ($inv->getDiscountAmount() !== 0.00) :
       echo H::openTag('tr'); //5
        echo H::tag('td',
@@ -340,14 +342,16 @@ $translator->setLocale($cldr);
     echo H::closeTag('tr'); //5
     echo H::openTag('tr'); //5
      echo H::tag('td',
-      H::encode($vat == '1'
+      // LooseEqualityComparison
+      H::encode($vat === '1'
        ? $translator->translate('allowance.or.charge.shipping.handling.packaging.vat')
        : $translator->translate('allowance.or.charge.shipping.handling.packaging.tax')),
       ['colspan' => '6', 'class' => 'text-end']);
      $total = $inv_amount->getPackHandleShipTotal();
      $tax   = $inv_amount->getPackHandleShipTax();
      echo H::tag('td',
-      $total != 0 ? number_format(100 * ($tax / $total), 2) : '0.00',
+      // LooseEqualityComparison
+      $total !== 0.0 ? number_format(100 * ($tax / $total), 2) : '0.00',
       $tdEnd);
      echo H::tag('td',
       H::encode($s->formatCurrency($inv_amount->getPackHandleShipTax())),

@@ -24,7 +24,8 @@ use Yiisoft\Translator\TranslatorInterface;
  * @psalm-var array<array-key, array<array-key, string>|string> $optionsDataFamiliesDropdownFilter
  */
 
-echo $s->getSetting('disable_flash_messages') == '0' ? $alert : '';
+// LooseEqualityComparison
+echo $s->getSetting('disable_flash_messages') === '0' ? $alert : '';
 
 echo ProductsListWidget::widget()
     ->withPaginator($paginator)
@@ -36,5 +37,6 @@ echo ProductsListWidget::widget()
     ->withSortString($sortString)
     ->withOptionsDataProductsDropdownFilter($optionsDataProductsDropdownFilter)
     ->withOptionsDataFamiliesDropdownFilter($optionsDataFamiliesDropdownFilter)
-    ->withStickyHeader($s->getSetting('grid_sticky_header') == '1')
+    // LooseEqualityComparison
+    ->withStickyHeader($s->getSetting('grid_sticky_header') === '1')
     ->render();

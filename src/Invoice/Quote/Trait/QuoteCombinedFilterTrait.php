@@ -28,6 +28,7 @@ trait QuoteCombinedFilterTrait
 {
     /**
      * @param array<array-key, mixed> $queryParams
+     * @return EntityReader<array-key, array|object>
      */
     public function filterCombined(
         QuoteIndexFilter $filter,
@@ -46,6 +47,8 @@ trait QuoteCombinedFilterTrait
 
     /**
      * @param array<array-key, mixed> $queryParams
+     * @param Select<object> $query
+     * @return Select<object>
      */
     private function applyQuoteNumberCondition(Select $query, array $queryParams): Select
     {
@@ -58,6 +61,8 @@ trait QuoteCombinedFilterTrait
 
     /**
      * @param array<array-key, mixed> $queryParams
+     * @param Select<object> $query
+     * @return Select<object>
      */
     private function applyQuoteAmountTotalCondition(Select $query, array $queryParams): Select
     {
@@ -69,6 +74,10 @@ trait QuoteCombinedFilterTrait
         return $query->load('quoteAmount')->andWhere(['quoteAmount.total' => $quoteAmountTotal]);
     }
 
+    /**
+     * @param Select<object> $query
+     * @return Select<object>
+     */
     private function applyClientCondition(Select $query, QuoteIndexFilter $filter): Select
     {
         if (!isset($filter->filterClient) || empty($filter->filterClient)) {

@@ -52,6 +52,7 @@ final class SliderPagination extends Widget implements PaginationWidgetInterface
      */
     public const DELEGATED_MARKER = 'data-yii-dataview-pagination-slider';
 
+    /** @var OffsetPaginator<array-key, array|object> */
     private ?OffsetPaginator $paginator = null;
     private bool $showOnSinglePage = false;
 
@@ -317,6 +318,7 @@ final class SliderPagination extends Widget implements PaginationWidgetInterface
             : str_replace(PaginationContext::URL_PLACEHOLDER, urlencode((string) $page), $context->nextUrlPattern);
     }
 
+    /** @return OffsetPaginator<array-key, array|object> */
     private function getPaginator(): OffsetPaginator
     {
         return $this->paginator ?? throw new PaginatorNotSetException();

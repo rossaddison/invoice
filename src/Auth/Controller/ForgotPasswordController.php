@@ -149,7 +149,7 @@ final class ForgotPasswordController
             $identityId,
             self::REQUEST_PASSWORD_RESET_TOKEN
         );
-        if (null == $tokenRecord) {
+        if (null === $tokenRecord) { // LooseEqualityComparison
             return $this->requestPasswordResetToken($identityId, $tR);
         }
         $tokenString = $tokenRecord->getToken();

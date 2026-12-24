@@ -373,7 +373,7 @@ final class TaskController extends BaseController
     /**
      * @return \Yiisoft\Data\Cycle\Reader\EntityReader
      *
-     * @psalm-return \Yiisoft\Data\Cycle\Reader\EntityReader
+     * @psalm-return \Yiisoft\Data\Cycle\Reader\EntityReader<array-key, array|object>
      */
     private function tasks(tR $tR): \Yiisoft\Data\Cycle\Reader\EntityReader
     {

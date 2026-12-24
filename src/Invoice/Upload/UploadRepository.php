@@ -12,13 +12,12 @@ use Yiisoft\Data\Cycle\Reader\EntityReader;
 use Yiisoft\Data\Cycle\Writer\EntityWriter;
 
 /**
- * @template TEntity of Upload
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<Upload>
  */
 final class UploadRepository extends Select\Repository
 {
     /**
-     * @param Select<TEntity> $select
+     * @param Select<Upload> $select
      * @param EntityWriter $entityWriter
      */
     public function __construct(Select $select, private readonly EntityWriter $entityWriter)
@@ -57,7 +56,7 @@ final class UploadRepository extends Select\Repository
     /**
      * Get uploads  without filter
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function findAllPreloaded(): EntityReader
     {
@@ -67,7 +66,7 @@ final class UploadRepository extends Select\Repository
     }
 
     /**
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function getReader(): EntityReader
     {
@@ -103,6 +102,10 @@ final class UploadRepository extends Select\Repository
         $this->entityWriter->delete([$upload]);
     }
 
+    /**
+     * @param Select<object> $query
+     * @return EntityReader<array-key, array|object>
+     */
     private function prepareDataReader(Select $query): EntityReader
     {
         return (new EntityReader($query))->withSort(
@@ -125,7 +128,7 @@ final class UploadRepository extends Select\Repository
     /**
      * Get uploads
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function repoUploadUrlClientquery(string $url_key, int $client_id): EntityReader
     {

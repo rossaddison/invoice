@@ -59,7 +59,8 @@ echo H::openTag('div', $row); //1
         foreach ($invoice_groups as $invoice_group) {
         echo  new Option()
          ->value($invoice_group->reqId())
-         ->selected($body[$dqg] == $invoice_group->reqId())
+         // LooseEqualityComparison
+         ->selected($body[$dqg] === (string) $invoice_group->reqId())
          ->content(
           $invoice_group->getName() ?? ''
          );
@@ -133,7 +134,7 @@ echo H::openTag('div', $row); //1
          );
         echo  new Option()
          ->value('1')
-         ->selected($body[$gqn] == '1')
+         ->selected($body[$gqn] === '1') // LooseEqualityComparison
          ->content(
           $translator->translate('yes')
          );
@@ -172,7 +173,7 @@ echo H::openTag('div', $row); //1
          );
         echo  new Option()
          ->value('1')
-         ->selected($body[$qsp] == '1')
+         ->selected($body[$qsp] === '1') // LooseEqualityComparison
          ->content(
           $translator->translate('yes')
          );
@@ -223,7 +224,7 @@ echo H::openTag('div', $row); //1
         foreach ($pdf_quote_templates as $quote_template) {
          echo  new Option()
          ->value($quote_template)
-         ->selected($body[$pqt] == $quote_template)
+         ->selected($body[$pqt] === $quote_template) // LooseEqualityComparison
          ->content(ucfirst($quote_template));
         }
        echo H::closeTag('select');
@@ -252,7 +253,7 @@ echo H::openTag('div', $row); //1
         foreach ($public_quote_templates as $quote_template) {
          echo  new Option()
          ->value($quote_template)
-         ->selected($body[$pubQt] == $quote_template)
+         ->selected($body[$pubQt] === $quote_template) // LooseEqualityComparison
          ->content(ucfirst($quote_template));
         }
 
@@ -282,8 +283,9 @@ echo H::openTag('div', $row); //1
         foreach ($email_templates_quote as $email_template) {
          echo  new Option()
          ->value($email_template->reqEmailTemplateId())
-         ->selected($body['settings[email_quote_template]'] ==
-            $email_template->reqEmailTemplateId())
+         // LooseEqualityComparison
+         ->selected($body['settings[email_quote_template]'] ===
+            (string) $email_template->reqEmailTemplateId())
          ->content(
           $email_template
           ->getEmailTemplateTitle()

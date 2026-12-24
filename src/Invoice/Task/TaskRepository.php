@@ -14,13 +14,12 @@ use Yiisoft\Data\Cycle\Writer\EntityWriter;
 use Yiisoft\Translator\TranslatorInterface as Translator;
 
 /**
- * @template TEntity of Task
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<Task>
  */
 final class TaskRepository extends Select\Repository
 {
     /**
-    * @param Select<TEntity> $select
+    * @param Select<Task> $select
     * @param EntityWriter $entityWriter
     */
     public function __construct(Select $select, private readonly EntityWriter $entityWriter, private readonly Translator $translator)
@@ -31,7 +30,7 @@ final class TaskRepository extends Select\Repository
     /**
      * Get tasks  without filter
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function findAllPreloaded(): EntityReader
     {
@@ -42,7 +41,7 @@ final class TaskRepository extends Select\Repository
     /**
      * Get tasks with non-zero prices for invoice/quote selection
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function findAllPreloadedWithPrice(): EntityReader
     {
@@ -54,7 +53,7 @@ final class TaskRepository extends Select\Repository
     }
 
     /**
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function getReader(): EntityReader
     {
@@ -88,8 +87,8 @@ final class TaskRepository extends Select\Repository
     }
 
     /**
-     * @param Select $query
-     * @return EntityReader
+     * @param Select<object> $query
+     * @return EntityReader<array-key, array|object>
      */
     private function prepareDataReader(Select $query): EntityReader
     {
@@ -102,7 +101,7 @@ final class TaskRepository extends Select\Repository
     /**
      * @return Task|null
      *
-     * @psalm-return TEntity|null
+     * @psalm-return Task|null
      */
     public function repoTaskquery(int $id): ?Task
     {
@@ -114,7 +113,7 @@ final class TaskRepository extends Select\Repository
     /**
      * Get tasks  with filter
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function repoTaskStatusquery(int $status): EntityReader
     {
@@ -126,7 +125,7 @@ final class TaskRepository extends Select\Repository
 
     /**
      * @param array $task_ids
-     * @return EntityReader
+     * @return EntityReader<array-key, array|object>
      */
     public function findinTasks(array $task_ids): EntityReader
     {

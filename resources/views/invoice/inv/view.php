@@ -70,7 +70,7 @@ use Yiisoft\Html\Tag\Option;
  */
 
 $settingTabIndex = 'setting/tabIndex';
-$peppolEnabled = $s->getSetting('enable_peppol') == '1';
+$peppolEnabled = $s->getSetting('enable_peppol') === '1'; // LooseEqualityComparison
 // Which PeppolSendServiceInterface implementation inv/peppolSend actually
 // routes to — see PeppolSendServiceRouter's own docblock for the same
 // default-to-storecove fallback mirrored here, so this label can't drift
@@ -210,7 +210,9 @@ $breadcrumbLinks = [
          active: false,
          attributes: [
              'data-bs-toggle' => 'tooltip',
-             'title' => $s->getSetting('generate_invoice_number_for_draft') == '1' ? '✅' : '❌',
+             // LooseEqualityComparison
+             'title' => $s->getSetting('generate_invoice_number_for_draft') === '1'
+                 ? '✅' : '❌',
          ],
          encodeLabel: false,
      ),
@@ -225,7 +227,9 @@ $breadcrumbLinks = [
          active: false,
          attributes: [
              'data-bs-toggle' => 'tooltip',
-             'title' => $s->getSetting('mark_invoices_sent_pdf') == '1' ? '✅' : '❌',
+             // LooseEqualityComparison
+             'title' => $s->getSetting('mark_invoices_sent_pdf') === '1' ? '✅'
+                 : '❌',
          ],
          encodeLabel: false,
      ),
@@ -256,7 +260,8 @@ $breadcrumbLinks = [
          active: false,
          attributes: [
              'data-bs-toggle' => 'tooltip',
-             'title' => $s->getSetting('include_zugferd') == '1' ? '✅' : '❌',
+             // LooseEqualityComparison
+             'title' => $s->getSetting('include_zugferd') === '1' ? '✅' : '❌',
          ],
          encodeLabel: false,
      ),
@@ -271,7 +276,8 @@ $breadcrumbLinks = [
          active: false,
          attributes: [
              'data-bs-toggle' => 'tooltip',
-             'title' => $s->getSetting('pdf_watermark') == '1' ? '✅' : '❌',
+             // LooseEqualityComparison
+             'title' => $s->getSetting('pdf_watermark') === '1' ? '✅' : '❌',
          ],
          encodeLabel: false,
      ),
@@ -286,7 +292,8 @@ $breadcrumbLinks = [
          active: false,
          attributes: [
              'data-bs-toggle' => 'tooltip',
-             'title' => $s->getSetting('pdf_stream_inv') == '1' ? '✅' : '❌',
+             // LooseEqualityComparison
+             'title' => $s->getSetting('pdf_stream_inv') === '1' ? '✅' : '❌',
          ],
          encodeLabel: false,
      ),
@@ -301,7 +308,8 @@ $breadcrumbLinks = [
          active: false,
          attributes: [
              'data-bs-toggle' => 'tooltip',
-             'title' => $s->getSetting('pdf_archive_inv') == '1' ? '✅' : '❌',
+             // LooseEqualityComparison
+             'title' => $s->getSetting('pdf_archive_inv') === '1' ? '✅' : '❌',
          ],
          encodeLabel: false,
      ),
@@ -316,7 +324,8 @@ $breadcrumbLinks = [
          active: false,
          attributes: [
              'data-bs-toggle' => 'tooltip',
-             'title' => $s->getSetting('pdf_html_inv') == '1' ? '✅' : '❌',
+             // LooseEqualityComparison
+             'title' => $s->getSetting('pdf_html_inv') === '1' ? '✅' : '❌',
          ],
          encodeLabel: false,
      ),
@@ -440,7 +449,9 @@ $breadcrumbLinks = [
          active: false,
          attributes: [
              'data-bs-toggle' => 'tooltip',
-             'title' => $s->getSetting('automatic_email_on_recur') == '1' ? '✅' : '❌',
+             // LooseEqualityComparison
+             'title' => $s->getSetting('automatic_email_on_recur') === '1' ? '✅'
+                 : '❌',
          ],
          encodeLabel: false,
      ),
@@ -470,7 +481,9 @@ $breadcrumbLinks = [
          active: false,
          attributes: [
              'data-bs-toggle' => 'tooltip',
-             'title' => $s->getSetting('mark_invoices_sent_copy') == '1' ? '✅' : '❌',
+             // LooseEqualityComparison
+             'title' => $s->getSetting('mark_invoices_sent_copy') === '1' ? '✅'
+                 : '❌',
          ],
          encodeLabel: false,
      ),
@@ -489,7 +502,8 @@ if ($peppolEnabled) {
          active: false,
          attributes: [
              'data-bs-toggle' => 'tooltip',
-             'title' => $s->getSetting('enable_peppol') == '1' ? '✅' : '❌',
+             // LooseEqualityComparison
+             'title' => $s->getSetting('enable_peppol') === '1' ? '✅' : '❌',
          ],
          encodeLabel: false,
      ),
@@ -568,7 +582,9 @@ if ($peppolEnabled) {
          active: false,
          attributes: [
              'data-bs-toggle' => 'tooltip',
-             'title' => $s->getSetting('include_delivery_period') == '1' ? '✅' : '❌',
+             // LooseEqualityComparison
+             'title' => $s->getSetting('include_delivery_period') === '1' ? '✅'
+                 : '❌',
          ],
          encodeLabel: false,
      ),
@@ -583,7 +599,8 @@ if ($peppolEnabled) {
          active: false,
          attributes: [
              'data-bs-toggle' => 'tooltip',
-             'title' => $s->getSetting('peppol_xml_stream') == '1' ? '✅' : '❌',
+             // LooseEqualityComparison
+             'title' => $s->getSetting('peppol_xml_stream') === '1' ? '✅' : '❌',
          ],
          encodeLabel: false,
      ),
@@ -598,7 +615,9 @@ if ($peppolEnabled) {
          active: false,
          attributes: [
              'data-bs-toggle' => 'tooltip',
-             'title' => $s->getSetting('peppol_debug_with_emojis') == '1' ? '✅' : '❌',
+             // LooseEqualityComparison
+             'title' => $s->getSetting('peppol_debug_with_emojis') === '1' ? '✅'
+                 : '❌',
          ],
          encodeLabel: false,
      ),
@@ -613,7 +632,10 @@ if ($peppolEnabled) {
          active: false,
          attributes: [
              'data-bs-toggle' => 'tooltip',
-             'title' => $s->getSetting('peppol_debug_with_internal_validator') == '1' ? '✅' : '❌',
+             // LooseEqualityComparison
+             'title' => $s
+                 ->getSetting('peppol_debug_with_internal_validator') === '1' ? '✅'
+                     : '❌',
          ],
          encodeLabel: false,
      ),
@@ -682,7 +704,8 @@ $fc           = 'form-control form-control-lg';
 $invProp      = 'invoice-properties';
 $dropdownItem = 'dropdown-item';
 $biDash       = 'bi bi-dash-lg';
-echo $s->getSetting('disable_flash_messages') == '0' ? $alert : '';
+// LooseEqualityComparison
+echo $s->getSetting('disable_flash_messages') === '0' ? $alert : '';
 echo $modal_delete_inv;
 if ($vat === '0') {
     echo $modal_add_inv_tax;
@@ -1118,7 +1141,7 @@ endif;
 // Options ... Pay Now
 // Show the pay now button if not a draft and the user has viewPayment
 // permission ie. not editPayment permission
-if ((in_array($inv->reqStatusId(), [2, 3])
+if ((in_array($inv->reqStatusId(), [2, 3], true)
         && $invAmountBalance > 0)
         && $paymentView) {
     /**
@@ -1195,7 +1218,7 @@ if ((in_array($inv->reqStatusId(), [2, 3])
         echo H::closeTag('li');
     }
 }
-if ((in_array($inv->reqStatusId(), [1]))) {
+if ((in_array($inv->reqStatusId(), [1], true))) {
     echo H::openTag('li');
         echo H::openTag('a', [
                 'href' => '#modal-message-inv',
@@ -1221,7 +1244,7 @@ echo H::openTag('li');
   echo ' ' . H::encode($translator->translate('download.pdf'));
  echo H::closeTag('a');
 // Options ... Modal PDF
-if ($s->getSetting('pdf_stream_inv') == '1') {
+if ($s->getSetting('pdf_stream_inv') === '1') { // LooseEqualityComparison
     echo H::openTag('a', [
         'href' => '#inv-to-modal-pdf',
         'data-bs-toggle' => 'modal',
@@ -1285,7 +1308,7 @@ if ($invEdit) {
       echo ' ' . H::encode($translator->translate('send.email'));
      echo H::closeTag('a');
     echo H::closeTag('li');
-    if ($s->getSetting('enable_telegram') == '1') {
+    if ($s->getSetting('enable_telegram') === '1') { // LooseEqualityComparison
         echo H::openTag('li');
          echo H::openTag('a', [
              'href' => $urlGenerator->generate('telegram/sendInvoice',
@@ -1634,7 +1657,8 @@ if ($vat === '1') {
          foreach ($inv_statuses as $key => $status) {
             echo  new Option()
             ->value($key)
-            ->selected($key == (string) $form->getStatusId())
+            // LooseEqualityComparison
+            ->selected((int) $key === (int) $form->getStatusId())
             ->content(H::encode((string) $status['label']));
          }
          echo H::closeTag('select');

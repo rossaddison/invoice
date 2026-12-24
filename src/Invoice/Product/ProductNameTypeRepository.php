@@ -15,8 +15,7 @@ use Cycle\ORM\Select;
  * #[Entity(repository: ...)] attribute) — wired explicitly in config/common/di/cycle.php, following the
  * same explicit-Select pattern already used for CycleOrmAs4MessageRepository.
  *
- * @template TEntity of Product
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<Product>
  */
 final class ProductNameTypeRepository extends Select\Repository
 {
@@ -30,7 +29,7 @@ final class ProductNameTypeRepository extends Select\Repository
      *
      * @return Product|null
      *
-     * @psalm-return TEntity|null
+     * @psalm-return Product|null
      */
     public function repoProductByNameAndTypeQuery(string $product_name, string $product_type): ?Product
     {

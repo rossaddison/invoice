@@ -155,11 +155,14 @@ final class PaymentInformationController
                            $this->openBankingProviderRegistry->getProviderConfig($provider) : null;
         // Determine if provider is 'wonderful' by examining if the apiToken
         //  is filled
-        $isWonderful = ($ctx->client_chosen_gateway == 'Open_Banking_With_Wonderful')
+        // LooseEqualityComparison
+        $isWonderful = ($ctx
+            ->client_chosen_gateway === 'Open_Banking_With_Wonderful')
                 && (strlen($this->sR->getSetting(
                     'gateway_open_banking_with_wonderful_apiToken'
                 )) > 0);
-        $isTink = ($ctx->client_chosen_gateway == 'Open_Banking_With_Tink');
+        // LooseEqualityComparison
+        $isTink = ($ctx->client_chosen_gateway === 'Open_Banking_With_Tink');
         // Prepare view data
         $viewData = [
             'alert'                  => $this->alert(),
@@ -363,7 +366,7 @@ final class PaymentInformationController
         $balance = $invoice_amount_record->getBalance();
         $total   = $invoice_amount_record->getTotal();
         $disable_form = false;
-        if (0.00 == $balance) {
+        if (0.00 === $balance) { // LooseEqualityComparison
             $this->flashMessage('warning', $this->translator->translate('already.paid'));
             $disable_form = true;
         }
@@ -587,6 +590,7 @@ final class PaymentInformationController
         array $sandbox_url_array,
     ): Response {
         $body               = $request->getParsedBody() ?? [];
+        $body               = is_array($body) ? $body : [];
         $paymentMethodNonce = (string) ($body['payment_method_nonce'] ?? '');
         $transactionResult  = $this->braintreePaymentService->processTransaction(
             $ctx->balance,

@@ -45,7 +45,8 @@ final readonly class InvPdfService
             return '';
         }
         $invCustomValues = $this->customValues($invId);
-        if ($this->s->getSetting('mark_invoices_sent_pdf') == 1) {
+        // LooseEqualityComparison
+        if ($this->s->getSetting('mark_invoices_sent_pdf') === '1') {
             $this->markSentIfApplicable($invId);
             $this->s->invoiceMarkSent($invId, $this->coreDeps->iR);
         }
@@ -249,7 +250,7 @@ final readonly class InvPdfService
             'inv_amount' => $invAmount,
             'cldr' => array_search(
                 $this->printLanguage($inv),
-                $this->s->localeLanguageArray(),
+                $this->s->localeLanguageArray(), true
             ),
         ];
         return $this->webViewRenderer->renderPartialAsString(
@@ -264,10 +265,14 @@ final readonly class InvPdfService
         $overdueTemplate = $this->s->getSetting('pdf_invoice_template_overdue');
         $defaultTemplate = $this->s->getSetting('pdf_invoice_template');
         return match (true) {
-            $statusId == 4 && !empty($paidTemplate)    => $paidTemplate,
-            $statusId == 4                             => 'paid',
-            $statusId == 5 && !empty($overdueTemplate) => $overdueTemplate,
-            $statusId == 5                             => 'overdue',
+            // LooseEqualityComparison
+            $statusId === 4 && !empty($paidTemplate)    => $paidTemplate,
+            // LooseEqualityComparison
+            $statusId === 4                             => 'paid',
+            // LooseEqualityComparison
+            $statusId === 5 && !empty($overdueTemplate) => $overdueTemplate,
+            // LooseEqualityComparison
+            $statusId === 5                             => 'overdue',
             default => $defaultTemplate !== '' ? $defaultTemplate : 'invoice',
         };
     }
@@ -384,7 +389,8 @@ final readonly class InvPdfService
 
     private function generateNumber(int $groupId): mixed
     {
-        if ($this->s->getSetting('generate_invoice_number_for_draft') == '0') {
+        // LooseEqualityComparison
+        if ($this->s->getSetting('generate_invoice_number_for_draft') === '0') {
             return $this->coreDeps->iR->getInvNumber($groupId, $this->coreDeps->gR);
         }
         return '';

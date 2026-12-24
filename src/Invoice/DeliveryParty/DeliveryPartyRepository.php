@@ -12,13 +12,12 @@ use Yiisoft\Data\Cycle\Reader\EntityReader;
 use Yiisoft\Data\Cycle\Writer\EntityWriter;
 
 /**
- * @template TEntity of DeliveryParty
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<DeliveryParty>
  */
 final class DeliveryPartyRepository extends Select\Repository
 {
     /**
-     * @param Select<TEntity> $select
+     * @param Select<DeliveryParty> $select
      * @param EntityWriter $entityWriter
      */
     public function __construct(Select $select, private readonly EntityWriter $entityWriter)
@@ -29,7 +28,7 @@ final class DeliveryPartyRepository extends Select\Repository
     /**
      * Get deliverypartys  without filter
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function findAllPreloaded(): EntityReader
     {
@@ -38,7 +37,7 @@ final class DeliveryPartyRepository extends Select\Repository
     }
 
     /**
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function getReader(): EntityReader
     {
@@ -57,7 +56,7 @@ final class DeliveryPartyRepository extends Select\Repository
     /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
      * @param array|DeliveryParty $deliveryparty
-     * @psalm-param TEntity $deliveryparty
+     * @psalm-param DeliveryParty $deliveryparty
      * @throws Throwable
      */
     public function save(array|DeliveryParty $deliveryparty): void
@@ -77,8 +76,8 @@ final class DeliveryPartyRepository extends Select\Repository
     }
 
     /**
-     * @param Select $query
-     * @return EntityReader
+     * @param Select<object> $query
+     * @return EntityReader<array-key, array|object>
      */
     private function prepareDataReader(Select $query): EntityReader
     {
@@ -90,7 +89,7 @@ final class DeliveryPartyRepository extends Select\Repository
 
     /**
      * @param int $id
-     * @psalm-return TEntity|null
+     * @psalm-return DeliveryParty|null
      * @return DeliveryParty|null
      */
     public function repoDeliveryPartyquery(int $id): ?DeliveryParty

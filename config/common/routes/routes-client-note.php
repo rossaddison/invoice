@@ -7,27 +7,28 @@ use App\Invoice\ClientNote\ClientNoteController;
 use App\Middleware\RoutePermission;
 use Yiisoft\Http\Method;
 use Yiisoft\Router\Route;
+use Yiisoft\Router\Route\Get;
 
 return [
     RoutePermission::invoiceGroup(
         // ************************************ pVI's *********************************
-        Route::methods([Method::GET, Method::POST], '/clientnote/view/{id}')
+        new Route('/clientnote/view/{id}', [Method::GET, Method::POST])
             ->name('clientnote/view')
             ->middleware(RoutePermission::check(Permissions::VIEW_INV))
             ->action([ClientNoteController::class, 'view']),
-        Route::get('/clientnote')
+        new Get('/clientnote')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([ClientNoteController::class, 'index'])
                 ->name('clientnote/index'),
-        Route::methods([Method::GET, Method::POST], '/clientnote/add')
+        new Route('/clientnote/add', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([ClientNoteController::class, 'add'])
                 ->name('clientnote/add'),
-        Route::methods([Method::GET, Method::POST], '/clientnote/edit/{id}')
+        new Route('/clientnote/edit/{id}', [Method::GET, Method::POST])
                 ->name('clientnote/edit')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([ClientNoteController::class, 'edit']),
-        Route::methods([Method::GET, Method::POST], '/clientnote/delete/{id}')
+        new Route('/clientnote/delete/{id}', [Method::GET, Method::POST])
                 ->name('clientnote/delete')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([ClientNoteController::class, 'delete']),

@@ -18,7 +18,8 @@ use Yiisoft\Html\Tag\Form;
  * @var string $alert
  */
 
-echo $s->getSetting('disable_flash_messages') == '0' ? $alert : '';
+// LooseEqualityComparison
+echo $s->getSetting('disable_flash_messages') === '0' ? $alert : '';
 
 $previous = new DateTimeImmutable(sprintf('%04d-%02d-01', $year, $month))->modify('-1 month');
 $next = new DateTimeImmutable(sprintf('%04d-%02d-01', $year, $month))->modify('+1 month');

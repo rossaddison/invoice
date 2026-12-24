@@ -12,13 +12,12 @@ use Yiisoft\Data\Cycle\Writer\EntityWriter;
  * Deliberately not final -- see BookkeepingTransactionRepository's own
  * docblock for why (Mockery-mockability without a live database).
  *
- * @template TEntity of BookkeepingTransactionLine
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<BookkeepingTransactionLine>
  */
 class BookkeepingTransactionLineRepository extends Select\Repository
 {
     /**
-     * @param Select<TEntity> $select
+     * @param Select<BookkeepingTransactionLine> $select
      */
     public function __construct(Select $select, private readonly EntityWriter $entityWriter)
     {

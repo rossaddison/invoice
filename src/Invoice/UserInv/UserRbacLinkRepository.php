@@ -11,13 +11,12 @@ use Yiisoft\Data\Cycle\Writer\EntityWriter;
 use Yiisoft\Rbac\AssignmentsStorageInterface;
 
 /**
- * @template TEntity of UserRbacLink
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<UserRbacLink>
  */
 final class UserRbacLinkRepository extends Select\Repository
 {
     /**
-     * @param Select<TEntity> $select
+     * @param Select<UserRbacLink> $select
      */
     public function __construct(
         Select $select,
@@ -78,7 +77,6 @@ final class UserRbacLinkRepository extends Select\Repository
     {
         $map = [];
         foreach ($this->select()->load('user_inv') as $link) {
-            /** @var UserRbacLink $link */
             $uid = $link->getUserId();
             if ($uid !== null) {
                 $map[$uid] = true;

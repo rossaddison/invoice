@@ -26,7 +26,8 @@ use Yiisoft\Yii\DataView\YiiRouter\UrlCreator;
  * @var string $csrf
  */
 
-echo $s->getSetting('disable_flash_messages') == '0' ? $alert : '';
+// LooseEqualityComparison
+echo $s->getSetting('disable_flash_messages') === '0' ? $alert : '';
 
 $toolbarReset =  new A()
     ->addAttributes(['type' => 'reset'])
@@ -46,7 +47,7 @@ $columns = [
         'current',
         header: $translator->translate('active'),
         content: static fn (Company $model) => Html::encode(
-            $model->getCurrent() == '1' ?
+            $model->getCurrent() === 1 ? // LooseEqualityComparison
                 ($translator->translate('active') . ' ' . '✔️') :
                 $translator->translate('inactive') . ' ' . '❌'),
     ),

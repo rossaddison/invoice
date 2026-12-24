@@ -155,6 +155,7 @@ final class RunAreaTest extends TestCase
         $this->assertSame([$day], $repository->repoWithoutAreaquery());
     }
 
+    /** @param Select<object> $select */
     private function categoryPrimaryRepository(Select $select): CategoryPrimaryRepository
     {
         $repository = (new \ReflectionClass(CategoryPrimaryRepository::class))->newInstanceWithoutConstructor();

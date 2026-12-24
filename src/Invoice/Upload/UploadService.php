@@ -70,7 +70,8 @@ final readonly class UploadService
         // see vendor/yiisoft/files/src/FileHelper::unlink will delete the file
         $realTargetPath = realpath($targetPath);
         $realFilePath = realpath($file_path);
-        if (($realTargetPath != false) && ($realFilePath != false)) {
+        // LooseEqualityComparison
+        if (($realTargetPath !== false) && ($realFilePath !== false)) {
             str_starts_with($realTargetPath, $realFilePath)
                 ? FileHelper::unlink($file_path)
                 : '';

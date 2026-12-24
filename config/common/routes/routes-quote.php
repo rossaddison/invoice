@@ -7,25 +7,26 @@ use App\Invoice\Quote\QuoteController;
 use App\Middleware\RoutePermission;
 use Yiisoft\Http\Method;
 use Yiisoft\Router\Route;
+use Yiisoft\Router\Route\Get;
 
 return [
     RoutePermission::invoiceGroup(
-        Route::get('/client_quotes[/page/{page:\d+}[/status/{status:\d+}]]')
+        new Get('/client_quotes[/page/{page:\d+}[/status/{status:\d+}]]')
                 ->middleware(RoutePermission::check(Permissions::VIEW_INV))
                 ->action([QuoteController::class, 'guest'])
                 ->name('quote/guest'),
-        Route::methods([Method::GET, Method::POST], '/quote/pdf/{include}')
+        new Route('/quote/pdf/{include}', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::VIEW_INV))
                 ->action([QuoteController::class, 'pdf'])
                 ->name('quote/pdf'),
         // Staff only: it takes the quote id, client and group from the request with no ownership check, and
         // the button that calls it (QuoteToolbar) is shown only to edit.inv. VIEW_INV let any observer
         // create sales orders from any quote.
-        Route::methods([Method::GET, Method::POST], '/quote/quoteToSoConfirm')
+        new Route('/quote/quoteToSoConfirm', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([QuoteController::class, 'quoteToSoConfirm'])
                 ->name('quote/quoteToSoConfirm'),
-        Route::methods([Method::GET, Method::POST], '/quote/view/{id}')
+        new Route('/quote/view/{id}', [Method::GET, Method::POST])
                 ->name('quote/view')
                 ->middleware(RoutePermission::check(Permissions::VIEW_INV))
                 ->action([QuoteController::class, 'view']),
@@ -33,108 +34,108 @@ return [
         // The individual must have been give the url on the email sent and also
         // have been assigned the observer role under resources/rbac/items by using
         // assignRole command at command prompt
-        Route::methods([Method::GET, Method::POST], '/quote/urlKey/{url_key}')
+        new Route('/quote/urlKey/{url_key}', [Method::GET, Method::POST])
             ->name('quote/urlKey')
             ->middleware(RoutePermission::check(Permissions::VIEW_INV))
             ->action([QuoteController::class, 'urlKey']),
 
         // The individual that is sent the quote approves with/without a purchase
         // order number
-        Route::methods([Method::GET, Method::POST], '/quote/approve')
+        new Route('/quote/approve', [Method::GET, Method::POST])
             ->name('quote/approve')
             ->middleware(RoutePermission::check(Permissions::VIEW_INV))
             ->action([QuoteController::class, 'approve']),
 
         // The individual that is sent the quote rejects it.
-        Route::methods([Method::GET, Method::POST], '/quote/reject/{url_key}')
+        new Route('/quote/reject/{url_key}', [Method::GET, Method::POST])
             ->name('quote/reject')
             ->middleware(RoutePermission::check(Permissions::VIEW_INV))
             ->action([QuoteController::class, 'reject']),
-        Route::methods([Method::GET, Method::POST], '/quote/add/{origin}')
+        new Route('/quote/add/{origin}', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([QuoteController::class, 'add'])
                 ->name('quote/add'),
-        Route::methods([Method::GET, Method::POST], '/quote/emailStage0/{id}')
+        new Route('/quote/emailStage0/{id}', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([QuoteController::class, 'emailStage0'])
                 ->name('quote/emailStage0'),
-        Route::methods([Method::GET, Method::POST], '/quote/emailStage2/{id}')
+        new Route('/quote/emailStage2/{id}', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([QuoteController::class, 'emailStage2'])
                 ->name('quote/emailStage2'),
-        Route::get('/quote[/page/{page:\d+}[/status/{status:\d+}]]')
+        new Get('/quote[/page/{page:\d+}[/status/{status:\d+}]]')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([QuoteController::class, 'index'])
                 ->name('quote/index'),
-        Route::methods([Method::GET, Method::POST], '/quote/saveCustom')
+        new Route('/quote/saveCustom', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([QuoteController::class, 'saveCustom'])
                 ->name('quote/saveCustom'),
-        Route::methods([Method::GET, Method::POST], '/quote/saveQuoteTaxRate')
+        new Route('/quote/saveQuoteTaxRate', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([QuoteController::class, 'saveQuoteTaxRate'])
                 ->name('quote/saveQuoteTaxRate'),
-        Route::methods([Method::GET, Method::POST], '/quote/changeStatus')
+        new Route('/quote/changeStatus', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([QuoteController::class, 'changeStatus'])
                 ->name('quote/changeStatus'),
-        Route::methods([Method::GET, Method::POST], '/quote/deleteQuoteTaxRate/{id}')
+        new Route('/quote/deleteQuoteTaxRate/{id}', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([QuoteController::class, 'deleteQuoteTaxRate'])
                 ->name('quote/deleteQuoteTaxRate'),
-        Route::methods([Method::GET, Method::POST], '/quote/deleteQuoteItem/{id}')
+        new Route('/quote/deleteQuoteItem/{id}', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([QuoteController::class, 'deleteQuoteItem'])
                 ->name('quote/deleteQuoteItem'),
-        Route::methods([Method::GET, Method::POST], '/quote/pdfDashboardIncludeCf/{id}')
+        new Route('/quote/pdfDashboardIncludeCf/{id}', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::VIEW_INV))
                 ->action([QuoteController::class, 'pdfDashboardIncludeCf'])
                 ->name('quote/pdfDashboardIncludeCf'),
-        Route::methods([Method::GET, Method::POST], '/quote/pdfDashboardExcludeCf/{id}')
+        new Route('/quote/pdfDashboardExcludeCf/{id}', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::VIEW_INV))
                 ->action([QuoteController::class, 'pdfDashboardExcludeCf'])
                 ->name('quote/pdfDashboardExcludeCf'),
-        Route::methods([Method::GET, Method::POST], '/quote/modalcreate')
+        new Route('/quote/modalcreate', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([QuoteController::class, 'modalcreate'])
                 ->name('quote/modalcreate'),
-        Route::methods([Method::GET, Method::POST], '/quote/confirm')
+        new Route('/quote/confirm', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([QuoteController::class, 'confirm'])
                 ->name('quote/confirm'),
-        Route::methods([Method::GET, Method::POST], '/quote/createConfirm')
+        new Route('/quote/createConfirm', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([QuoteController::class, 'createConfirm'])
                 ->name('quote/createConfirm'),
-        Route::methods([Method::GET, Method::POST], '/quote/quoteToInvoiceConfirm')
+        new Route('/quote/quoteToInvoiceConfirm', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([QuoteController::class, 'quoteToInvoiceConfirm'])
                 ->name('quote/quoteToInvoiceConfirm'),
-        Route::methods([Method::GET, Method::POST], '/quote/quoteToQuoteConfirm')
+        new Route('/quote/quoteToQuoteConfirm', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([QuoteController::class, 'quoteToQuoteConfirm'])
                 ->name('quote/quoteToQuoteConfirm'),
-        Route::methods([Method::GET, Method::POST], '/quote/modalChangeClient')
+        new Route('/quote/modalChangeClient', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([QuoteController::class, 'modalChangeClient'])
                 ->name('quote/modalChangeClient'),
-        Route::methods([Method::GET, Method::POST], '/quote/edit/{id}')
+        new Route('/quote/edit/{id}', [Method::GET, Method::POST])
                 ->name('quote/edit')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([QuoteController::class, 'edit']),
-        Route::methods([Method::GET, Method::POST], '/quote/test')
+        new Route('/quote/test', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([QuoteController::class, 'test'])
                 ->name('quote/test'),
-        Route::methods([Method::GET, Method::POST], '/quote/save')
+        new Route('/quote/save', [Method::GET, Method::POST])
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([QuoteController::class, 'save'])
                 ->name('quote/save'),
-        Route::methods([Method::GET, Method::POST], '/quote/delete/{id}')
+        new Route('/quote/delete/{id}', [Method::GET, Method::POST])
                 ->name('quote/delete')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([QuoteController::class, 'delete']),
-        Route::methods([Method::GET, Method::POST], '/quote/generateQuotePdf/{url_key}')
+        new Route('/quote/generateQuotePdf/{url_key}', [Method::GET, Method::POST])
                 ->name('quote/generateQuotePdf')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([QuoteController::class, 'generateQuotePdf']),

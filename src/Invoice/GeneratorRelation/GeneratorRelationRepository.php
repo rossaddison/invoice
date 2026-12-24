@@ -12,13 +12,12 @@ use Yiisoft\Data\Cycle\Reader\EntityReader;
 use Yiisoft\Data\Cycle\Writer\EntityWriter;
 
 /**
- * @template TEntity of GentorRelation
- * @extends Select\Repository<TEntity>
+ * @extends Select\Repository<GentorRelation>
  */
 final class GeneratorRelationRepository extends Select\Repository
 {
     /**
-     * @param Select<TEntity> $select
+     * @param Select<GentorRelation> $select
      * @param EntityWriter $entityWriter
      */
     public function __construct(Select $select, private readonly EntityWriter $entityWriter)
@@ -29,7 +28,7 @@ final class GeneratorRelationRepository extends Select\Repository
     /**
      * Get generatorrelations without filter
      *
-     * @psalm-return EntityReader
+     * @psalm-return EntityReader<array-key, array|object>
      */
     public function findAllPreloaded(): EntityReader
     {
@@ -37,6 +36,7 @@ final class GeneratorRelationRepository extends Select\Repository
         return $this->prepareDataReader($query);
     }
 
+    /** @return EntityReader<array-key, array|object> */
     public function findRelations(int $id): EntityReader
     {
         $query = $this->select()->load('gentor')->where('gentor_id', $id);
@@ -63,6 +63,10 @@ final class GeneratorRelationRepository extends Select\Repository
         $this->entityWriter->delete([$generatorrelation]);
     }
 
+    /**
+     * @param Select<object> $query
+     * @return EntityReader<array-key, array|object>
+     */
     private function prepareDataReader(Select $query): EntityReader
     {
         return (new EntityReader($query))->withSort(
@@ -74,7 +78,7 @@ final class GeneratorRelationRepository extends Select\Repository
     /**
      * @return GentorRelation|null
      *
-     * @psalm-return TEntity|null
+     * @psalm-return GentorRelation|null
      */
     public function repoGeneratorRelationquery(int $id): ?GentorRelation
     {

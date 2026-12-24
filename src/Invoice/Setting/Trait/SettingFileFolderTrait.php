@@ -20,9 +20,9 @@ trait SettingFileFolderTrait
     {
         $directories = [];
         $scanDir = scandir($base_dir);
-        if ($scanDir != false) {
+        if ($scanDir !== false) { // LooseEqualityComparison
             foreach ($scanDir as $file) {
-                if ($file == '.' || $file == '..') {
+                if ($file === '.' || $file === '..') { // LooseEqualityComparison
                     continue;
                 }
                 $dir = $base_dir . DIRECTORY_SEPARATOR . $file;
@@ -77,7 +77,8 @@ trait SettingFileFolderTrait
             'esmtp_port' =>
                 $params['yiisoft/mailer-symfony']['esmtpTransport']['port'],
             'use_send_mail' =>
-                $params['yiisoft/mailer-symfony']['useSendmail'] == 1 ?
+                // LooseEqualityComparison
+                $params['yiisoft/mailer-symfony']['useSendmail'] === '1' ?
                     $this->translator->translate('true') :
                     $this->translator->translate('false'),
         ];
@@ -106,9 +107,10 @@ trait SettingFileFolderTrait
         $templates = [];
         $pdf = scandir($aliases->get('@pdf'), SCANDIR_SORT_ASCENDING);
         $public = scandir($aliases->get('@public'), SCANDIR_SORT_ASCENDING);
-        if (($type == 'pdf') && ($pdf != false)) {
+        if (($type === 'pdf') && ($pdf !== false)) { // LooseEqualityComparison
             $templates = array_diff($pdf, ['..', '.']);
-        } elseif (($type == 'public') && ($public != false)) {
+        // LooseEqualityComparison
+        } elseif (($type === 'public') && ($public !== false)) {
             $templates = array_diff($public, ['..', '.']);
         }
         return $this->removeExtension($templates);
@@ -127,9 +129,10 @@ trait SettingFileFolderTrait
         $templates = [];
         $scanPdf = scandir($aliases->get('@pdf'), SCANDIR_SORT_ASCENDING);
         $scanPublic = scandir($aliases->get('@public'), SCANDIR_SORT_ASCENDING);
-        if (($type == 'pdf') && ($scanPdf != false)) {
+        if (($type === 'pdf') && ($scanPdf !== false)) { // LooseEqualityComparison
             $templates = array_diff($scanPdf, ['..', '.']);
-        } elseif (($type == 'public') && ($scanPublic != false)) {
+        // LooseEqualityComparison
+        } elseif (($type === 'public') && ($scanPublic !== false)) {
             $templates = array_diff($scanPublic, ['..', '.']);
         }
         return $this->removeExtension($templates);

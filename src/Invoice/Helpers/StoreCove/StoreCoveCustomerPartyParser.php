@@ -53,7 +53,7 @@ final readonly class StoreCoveCustomerPartyParser
             throw new PeppolClientNotFoundException($this->t);
         }
         $postaladdress_id = $client->getPostaladdressId();
-        if (null == $postaladdress_id) {
+        if (null === $postaladdress_id) { // LooseEqualityComparison
             throw new PeppolBuyerPostalAddressNotFoundException($client->reqId());
         }
         // The postal address is loaded by its own id. repoClient() filters by PostalAddress.client_id, so

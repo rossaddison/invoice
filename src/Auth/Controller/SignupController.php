@@ -150,7 +150,9 @@ final class SignupController
                     $signupForm->getConsentPeriodicInvoice(),
                     $signupForm->getConsentTelegramOutstanding(),
                 );
-                $role = $uR->repoCount() == 1 ? AppConstants::ROLE_ADMIN : AppConstants::ROLE_OBSERVER;
+                // LooseEqualityComparison
+                $role = $uR->repoCount() === 1 ? AppConstants::ROLE_ADMIN
+                    : AppConstants::ROLE_OBSERVER;
                 if (!$this->assignRoleAndVerify($userId, $role)) {
                     $redirect = $this->webService->getRedirectResponse('site/signupfailed');
                 } else {
@@ -236,7 +238,8 @@ final class SignupController
         $randomAndTimeToken = $this->getEmailVerificationToken($user, $deps->tR);
         $confirmUrl = $this->confirmUrl($this->signupLanguage($currentRoute), $_language, $randomAndTimeToken);
         $linkText = $this->translator->translate('email.link.click.confirm');
-        if (($this->sR->getSetting('email_send_method') == 'symfony')
+        // LooseEqualityComparison
+        if (($this->sR->getSetting('email_send_method') === 'symfony')
                 || ($this->sR->mailerEnabled())) {
             $configEmail = $this->sR->getConfigAdminEmail();
             $tta = $this->translator->translate('administrator');

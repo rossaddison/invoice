@@ -82,7 +82,7 @@ trait UrlKey
     private function openForSignedInCustomer(int $invId, InvUrlKeyRepoDeps $repos): void
     {
         $this->session->set('inv_id', $invId);
-        if ($repos->itrR->repoCount($invId) == 0) {
+        if ($repos->itrR->repoCount($invId) === 0) { // LooseEqualityComparison
             $this->flashMessage(
                 'warning',
                 $this->translator->translate('tax.rate.active.not')
