@@ -79,17 +79,20 @@ Leave only one PHP module file active:
 
 ```bash
 (
-  cd /etc/apache2/conf.d &&
-  ls | grep -i php &&
-  mv php83-module.conf php83-module.conf.disabled &&
-  mv php84-module.conf php84-module.conf.disabled
+  cd /etc/apache2/conf.d || exit 1
+  ls | grep -i php
+  for f in php83-module.conf php84-module.conf; do
+    [ -f "$f" ] && mv "$f" "$f.disabled"
+  done
 )
 httpd -t
 rc-service apache2 restart       # or: httpd -k restart
 ```
 
 The brackets run the `cd` in a subshell, so you stay in your application
-folder for the later commands.
+folder for the later commands. Each old file is tested on its own, so one
+that is already disabled does not stop the others being disabled. Replace
+the names in the `for` line with the old versions you actually have.
 
 Only the file for the PHP you want (for example `php85-module.conf`) should
 end in `.conf`. Files ending in `.disabled` or `.bak` are not loaded.
