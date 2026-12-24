@@ -31,7 +31,11 @@ final class StoreCoveOnboardingRoutesTest
     /**
      * Renders a view with the given variables, the way the renderer does.
      *
-     * @param array<string, mixed> $variables
+     * @param array{
+     *     translator: TranslatorInterface,
+     *     urlGenerator: UrlGeneratorInterface,
+     *     csrf: string
+     * } $variables
      */
     private function renderOnboarding(array $variables): string
     {
@@ -46,7 +50,7 @@ final class StoreCoveOnboardingRoutesTest
     }
 
     /**
-     * @param array<string, mixed> $variables
+     * @param array{result: string, message: string, status: string} $variables
      */
     private function renderApiResult(array $variables): string
     {
