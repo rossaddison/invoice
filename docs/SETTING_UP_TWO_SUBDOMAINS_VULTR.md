@@ -440,6 +440,15 @@ php yii cache/clear
 rc-service apache2 restart
 ```
 
+**Never skip `composer install` after a `git pull`.** A pull can raise the
+version of a package in `composer.lock`, and the new code then calls classes
+that the old `vendor` folder does not have, for example
+`Class "Yiisoft\Router\Route\Get" not found`. Because the whole site is built
+from the route files, that one missing class stops **every** page, and
+`php yii cache/clear` fails with it too. Read the last lines of the
+`composer install` output: if it printed an error or ended in `Killed`, the
+install did not finish, so see section 5 and run it again. Do the same on
+every site on the server, since each has its own `vendor` folder.
 `php yii cache/clear` empties the file-based cache; the restart empties the
 route cache held in the web server's memory (APCu), which the command line
 cannot reach. Do both. The route cache is only on under `YII_ENV=prod`, and a
