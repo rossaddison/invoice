@@ -31,6 +31,9 @@ final class ConfigAndLanguageFilesLoadTest
         'di-delegates-web', 'di-providers', 'di-providers-web',
     ];
 
+    /** The environments YII_ENV can select: each has its own params overlay. */
+    private const array ENVIRONMENTS = ['dev', 'prod', 'test'];
+
     private const array CONSOLE_GROUPS = [
         'params-console', 'di', 'di-console', 'bootstrap', 'bootstrap-console',
         'events', 'events-console', 'di-delegates', 'di-delegates-console',
@@ -45,11 +48,14 @@ final class ConfigAndLanguageFilesLoadTest
     /**
      * @param list<string> $events
      */
-    private function config(string $paramsGroup, array $events): Config
-    {
+    private function config(
+        string $paramsGroup,
+        array $events,
+        string $environment,
+    ): Config {
         return new Config(
             new ConfigPaths($this->root(), 'config'),
-            'test',
+            $environment,
             [
                 ReverseMerge::groups(...$events),
                 RecursiveMerge::groups($paramsGroup, 'params', ...$events),
@@ -71,6 +77,7 @@ final class ConfigAndLanguageFilesLoadTest
         string $paramsGroup,
         array $events,
         array $groups,
+        string $environment,
         array &$counts,
     ): array {
         $problems = [];
@@ -84,7 +91,7 @@ final class ConfigAndLanguageFilesLoadTest
             },
         );
         try {
-            $config = $this->config($paramsGroup, $events);
+            $config = $this->config($paramsGroup, $events, $environment);
             foreach ($groups as $group) {
                 $counts[$group] = count($config->get($group));
             }
@@ -98,41 +105,52 @@ final class ConfigAndLanguageFilesLoadTest
 
     public function theWebConfigurationGroupsLoadWithoutWarnings(): void
     {
-        $counts = [];
-        $problems = $this->loadGroups(
-            'params-web',
-            ['events', 'events-web'],
-            self::WEB_GROUPS,
-            $counts,
-        );
+        foreach (self::ENVIRONMENTS as $environment) {
+            $counts = [];
+            $problems = $this->loadGroups(
+                'params-web',
+                ['events', 'events-web'],
+                self::WEB_GROUPS,
+                $environment,
+                $counts,
+            );
 
-        Assert::same($problems, []);
-        Assert::true($counts['di-web'] > 100);
-        Assert::true($counts['params-web'] > 20);
+            Assert::same($problems, []);
+            Assert::true($counts['di-web'] > 100);
+            Assert::true($counts['params-web'] > 20);
+        }
     }
 
     public function theConsoleConfigurationGroupsLoadWithoutWarnings(): void
     {
-        $counts = [];
-        $problems = $this->loadGroups(
-            'params-console',
-            ['events', 'events-console'],
-            self::CONSOLE_GROUPS,
-            $counts,
-        );
+        foreach (self::ENVIRONMENTS as $environment) {
+            $counts = [];
+            $problems = $this->loadGroups(
+                'params-console',
+                ['events', 'events-console'],
+                self::CONSOLE_GROUPS,
+                $environment,
+                $counts,
+            );
 
-        Assert::same($problems, []);
-        Assert::true($counts['di-console'] > 100);
+            Assert::same($problems, []);
+            Assert::true($counts['di-console'] > 100);
+        }
     }
 
     public function everyRouteIsARouteOrAGroup(): void
     {
         $savedEnv = $_ENV;
-        $_ENV = Dotenv::createArrayBacked($this->root(), '.env.example')
-            ->load() + $_ENV;
+        $example = Dotenv::createArrayBacked($this->root(), '.env.example')
+            ->load();
+        $_ENV = $example + $_ENV;
         try {
-            $routes = $this->config('params-web', ['events', 'events-web'])
-                ->get('routes');
+            // the environment .env.example selects, as the entry points use it
+            $routes = $this->config(
+                'params-web',
+                ['events', 'events-web'],
+                $example['YII_ENV'] ?? 'dev',
+            )->get('routes');
         } finally {
             $_ENV = $savedEnv;
         }
@@ -166,18 +184,39 @@ final class ConfigAndLanguageFilesLoadTest
     private function appLanguage(): array
     {
         require dirname(__DIR__, 3) . '/src/Invoice/Language/English/app_lang.php';
+        // A file that no longer fills $lang gives an empty array, which the
+        // test below rejects (it expects over a thousand messages).
         /** @var array<string, string> $lang */
+        $lang = get_defined_vars()['lang'] ?? [];
+
         return $lang;
+    }
+
+    /**
+     * The canonical English messages: the file the translator reads and the
+     * one app_lang.php is generated from.
+     *
+     * @return array<string, string>
+     */
+    private function canonicalLanguage(): array
+    {
+        /** @var array<string, string> $messages */
+        $messages = require dirname(__DIR__, 3)
+            . '/resources/messages/en/app.php';
+
+        return $messages;
     }
 
     public function theEnglishLanguageFilesAreArraysOfStringTranslations(): void
     {
         $app = $this->appLanguage();
         $diff = $this->diffLanguage();
+        $canonical = $this->canonicalLanguage();
 
         Assert::true(count($app) > 1000);
         Assert::true(count($diff) > 10);
-        foreach ([$app, $diff] as $messages) {
+        Assert::true(count($canonical) > 1000);
+        foreach ([$app, $diff, $canonical] as $messages) {
             $notText = array_filter(
                 $messages,
                 static fn (mixed $text): bool => !is_string($text),
