@@ -831,7 +831,7 @@ return [
   'email.default.none.set' => 'No default has been set',
   'email.exception' => 'Emailing Exception.',
   'signup.mail.saved.to.file.warning' =>
-    'Warning: this site is in development mode (YII_ENV=dev), so emails, including the sign-up confirmation email, are saved to a file and are NOT sent. You will not receive a confirmation link. The administrator must set YII_ENV=prod in the .env file.',
+    'Warning: this site is in development mode (YII_ENV=dev), so emails, including the sign-up confirmation email, are saved to a file and are NOT sent. You will not receive a confirmation link. The administrator can set MAIL_TO_FILE=0 in the .env file to send real email while testing, or YII_ENV=prod for a live site.',
   'signup.failed.turnstile' =>
     'The sign-up security check (Cloudflare Turnstile) failed, or is not set up for this site. No account was created. If you are the administrator, enter the Turnstile keys in Settings, or create the first user from the console.',
   'signup.failed.role' =>

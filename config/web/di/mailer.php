@@ -25,5 +25,8 @@ use Yiisoft\Mailer\MailerInterface;
  * test the confirmation email through a real inbox. Unset or any other value
  * leaves the behaviour above exactly as it was.
  */
-// The rule lives in MailDelivery so the sign-up pages warn on exactly this condition.
-return MailDelivery::savesToFile($_ENV) ? [MailerInterface::class => FileMailer::class] : [];
+// The rule lives in MailDelivery, so the sign-up pages warn on exactly
+// this condition.
+return MailDelivery::savesToFile($_ENV)
+    ? [MailerInterface::class => FileMailer::class]
+    : [];
