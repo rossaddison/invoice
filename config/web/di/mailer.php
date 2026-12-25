@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Auth\MailDelivery;
 use Yiisoft\Mailer\FileMailer;
 use Yiisoft\Mailer\MailerInterface;
 
@@ -24,7 +25,8 @@ use Yiisoft\Mailer\MailerInterface;
  * test the confirmation email through a real inbox. Unset or any other value
  * leaves the behaviour above exactly as it was.
  */
-$mailToFile = ($_ENV['YII_ENV'] ?? '') === 'dev'
-    && !in_array(strtolower(trim($_ENV['MAIL_TO_FILE'] ?? '')), ['0', 'false', 'no', 'off'], true);
-
-return $mailToFile ? [MailerInterface::class => FileMailer::class] : [];
+// The rule lives in MailDelivery, so the sign-up pages warn on exactly
+// this condition.
+return MailDelivery::savesToFile($_ENV)
+    ? [MailerInterface::class => FileMailer::class]
+    : [];

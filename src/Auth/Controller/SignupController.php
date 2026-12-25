@@ -10,7 +10,9 @@ use App\Infrastructure\Persistence\User\User;
 use App\User\UserRepository as uR;
 use App\Auth\AuthService;
 use App\Auth\Form\SignupForm;
+use App\Auth\MailDelivery;
 use App\Auth\SignupConfirmationEmail;
+use App\Auth\SignupFailureReason;
 use App\Auth\Trait\ClassList;
 use App\Auth\Trait\Oauth2;
 use App\Auth\Trait\TurnstileVerification;
@@ -133,7 +135,7 @@ final class SignupController
             $body = (array) $request->getParsedBody();
             $remoteIp = $this->clientIp->resolve($request) ?? '';
             if (!$this->verifyTurnstileRequired((string) ($body['cf-turnstile-response'] ?? ''), $remoteIp)) {
-                return $this->webService->getRedirectResponse('site/signupfailed');
+                return $this->signupFailed(SignupFailureReason::Turnstile);
             }
         }
 
@@ -154,7 +156,7 @@ final class SignupController
                 $role = $uR->repoCount() === 1 ? AppConstants::ROLE_ADMIN
                     : AppConstants::ROLE_OBSERVER;
                 if (!$this->assignRoleAndVerify($userId, $role)) {
-                    $redirect = $this->webService->getRedirectResponse('site/signupfailed');
+                    $redirect = $this->signupFailed(SignupFailureReason::Role);
                 } else {
                     $redirect = $this->processSendSignupEmail($user, $currentRoute, $deps);
                 }
@@ -182,7 +184,19 @@ final class SignupController
             'request' => $request,
             'idpList' => $this->idpList($codeChallenge),
             'turnstileSiteKey' => $this->sR->getSetting('turnstile_site_key'),
+            'mailWarning' => MailDelivery::savesToFile($_ENV)
+                ? $this->translator->translate('signup.mail.saved.to.file.warning')
+                : '',
         ]);
+    }
+
+    private function signupFailed(SignupFailureReason $reason): ResponseInterface
+    {
+        return $this->webService->getRedirectResponse(
+            'site/signupfailed',
+            [],
+            $reason->queryParameters(),
+        );
     }
 
     private function buildOpenBankingAuthUrl(string $openBankChoice): string
@@ -261,7 +275,7 @@ final class SignupController
                 $this->mailer->send($email);
             } catch (\Exception $e) {
                 $this->logger->error($e->getMessage());
-                return $this->webService->getRedirectResponse('site/signupfailed');
+                return $this->signupFailed(SignupFailureReason::Mail);
             }
         }
         return null;

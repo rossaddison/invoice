@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use App\Auth\Form\HomeCareSignupForm;
+use Yiisoft\Bootstrap5\Alert;
+use Yiisoft\Bootstrap5\AlertVariant;
 use Yiisoft\FormModel\Field as F;
 use Yiisoft\Html\Html as H;
 use Yiisoft\Html\Tag\Form;
@@ -20,6 +22,7 @@ use Yiisoft\Translator\TranslatorInterface;
  * @var string                     $csrf
  * @var array<string, list<string>> $errors
  * @var string                     $turnstileSiteKey
+ * @var string                     $mailWarning
  * @var list<int>                  $allowedPrices
  * @var array<int, string>         $categorySecondaryOptions
  * @var array<string, string>      $serviceOptions Empty unless the business offers several services
@@ -35,6 +38,14 @@ if ($turnstileSiteKey !== '') {
         \Yiisoft\View\WebView::POSITION_END,
         ['async' => true, 'defer' => true],
     );
+}
+
+if ($mailWarning !== '') {
+    echo Alert::widget()
+        ->addClass('shadow')
+        ->variant(AlertVariant::WARNING)
+        ->body($mailWarning)
+        ->render();
 }
 
 $priceOptions = [];

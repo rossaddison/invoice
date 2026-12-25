@@ -35,6 +35,7 @@ use Yiisoft\Router\CurrentRoute;
 use Yiisoft\Router\FastRoute\UrlGenerator;
 use Yiisoft\Session\SessionInterface;
 use Yiisoft\Translator\TranslatorInterface as Translator;
+use Yiisoft\Yii\View\Renderer\WebViewRenderer;
 
 /**
  * The generic /signup action: who is turned away, what happens before the email is confirmed.
@@ -44,7 +45,13 @@ use Yiisoft\Translator\TranslatorInterface as Translator;
 #[Test]
 final class SignupControllerTest
 {
-    /** @param array<string, object> $extra properties to set besides the setting repository and web service */
+    /** @var array<string, string> the query of the last redirect made */
+    private array $redirectQuery = [];
+
+    /** @var array<string, mixed> the parameters of the last view rendered */
+    private array $rendered = [];
+
+    /** @param array<string, object|string> $extra properties to set besides the setting repository and web service */
     private function makeController(string $stopSigningUp = '', string $turnstileSecret = '', array $extra = []): SignupController
     {
         $sR = TypedMock::of(SettingRepository::class);
@@ -54,9 +61,17 @@ final class SignupControllerTest
 
         $webService = TypedMock::of(WebControllerService::class);
         $webService->shouldReceive('getRedirectResponse')->andReturnUsing(
-            static fn (string $url): ResponseInterface => new HttpFactory()
-                ->createResponse(302)
-                ->withHeader(Header::LOCATION, $url),
+            function (
+                string $url,
+                array $arguments = [],
+                array $query = [],
+            ): ResponseInterface {
+                /** @var array<string, string> $query */
+                $this->redirectQuery = $query;
+                return new HttpFactory()
+                    ->createResponse(302)
+                    ->withHeader(Header::LOCATION, $url);
+            },
         );
 
         $reflection = new \ReflectionClass(SignupController::class);
@@ -114,6 +129,7 @@ final class SignupControllerTest
         // open_banking_provider is read first and is '' here, so no provider URL is built
 
         Assert::same($this->signup($controller)->getHeaderLine(Header::LOCATION), 'site/signupfailed');
+        Assert::same($this->redirectQuery, ['reason' => 'turnstile']);
     }
 
     public function aPostIsRefusedWhenNoTurnstileSecretIsConfigured(): void
@@ -183,6 +199,123 @@ final class SignupControllerTest
         );
 
         Assert::same($response->getHeaderLine(Header::LOCATION), 'site/signupfailed');
+        Assert::same($this->redirectQuery, ['reason' => 'role']);
+    }
+
+    /**
+     * @return array<string, mixed> the parameters the form page was rendered with
+     */
+    private function formPageParameters(string $yiiEnv, string $mailToFile): array
+    {
+        $renderer = TypedMock::of(WebViewRenderer::class);
+        $renderer->shouldReceive('render')->andReturnUsing(
+            function (string $view, array $params = []): ResponseInterface {
+                /** @var array<string, mixed> $params */
+                $this->rendered = $params;
+                return new HttpFactory()->createResponse(200);
+            },
+        );
+        $translator = TypedMock::of(Translator::class);
+        $translator->shouldReceive('translate')->andReturnUsing(
+            static fn (string $key): string => $key,
+        );
+        $session = TypedMock::of(SessionInterface::class);
+        $session->shouldReceive('set');
+        $session->shouldReceive('get')->andReturn(null);
+        $form = TypedMock::of(SignupForm::class);
+        $form->shouldReceive('isValidated')->andReturn(false);
+        $hydrator = TypedMock::of(FormHydrator::class);
+        $hydrator->shouldReceive('populateFromPostAndValidate')
+            ->andReturn(false);
+        $controller = $this->makeController(extra: [
+            'webViewRenderer' => $renderer,
+            'translator' => $translator,
+            'session' => $session,
+            'telegramToken' => 'virtual-token',
+        ]);
+        $request = new HttpFactory()
+            ->createServerRequest('GET', 'https://example.test/en/signup');
+
+        $saved = $_ENV;
+        $_ENV['YII_ENV'] = $yiiEnv;
+        $_ENV['MAIL_TO_FILE'] = $mailToFile;
+        try {
+            $this->rendered = [];
+            $controller->signup(
+                $this->authService(true),
+                TypedMock::of(CurrentRoute::class),
+                $hydrator,
+                $request,
+                $form,
+                TypedMock::build(SignupDeps::class),
+            );
+        } finally {
+            $_ENV = $saved;
+        }
+
+        return $this->rendered;
+    }
+
+    public function theFormWarnsWhenDevModeSavesEmailToAFile(): void
+    {
+        Assert::same(
+            $this->formPageParameters('dev', '')['mailWarning'],
+            'signup.mail.saved.to.file.warning',
+        );
+    }
+
+    public function theFormHasNoWarningOnProdOrWhenMailToFileIsOff(): void
+    {
+        Assert::same($this->formPageParameters('prod', '')['mailWarning'], '');
+        Assert::same($this->formPageParameters('dev', '0')['mailWarning'], '');
+    }
+
+    public function aMailerExceptionRedirectsToTheFailedPageWithTheMailReason(): void
+    {
+        $identity = TypedMock::of(Identity::class);
+        $identity->shouldReceive('getId')->andReturn('5');
+        $user = TypedMock::of(User::class);
+        $user->shouldReceive('getEmail')->andReturn('new.user@example.test');
+        $user->shouldReceive('getLogin')->andReturn('virtualtest');
+        $user->shouldReceive('getIdentity')->andReturn($identity);
+        $tR = TypedMock::of(TokenRepository::class);
+        $tR->shouldReceive('save');
+        $sR = TypedMock::of(SettingRepository::class);
+        $sR->shouldReceive('getSetting')->andReturnUsing(
+            static fn (string $key): string => $key === 'email_send_method'
+                ? 'symfony' : '',
+        );
+        $sR->shouldReceive('getConfigAdminEmail')->andReturn('admin@example.test');
+        $sR->shouldReceive('localeLanguageArray')->andReturn(['en' => 'English']);
+        $translator = TypedMock::of(Translator::class);
+        $translator->shouldReceive('translate')->andReturnUsing(
+            static fn (string $key): string => $key,
+        );
+        $urlGenerator = TypedMock::of(UrlGenerator::class);
+        $urlGenerator->shouldReceive('generateAbsolute')
+            ->andReturn('https://example.test/confirm');
+        $mailer = TypedMock::of(MailerInterface::class);
+        $mailer->shouldReceive('send')->andThrow(new \RuntimeException('smtp down'));
+        $route = TypedMock::of(CurrentRoute::class);
+        $route->shouldReceive('getArgument')->with('_language')->andReturn('en');
+
+        $controller = $this->makeController(extra: [
+            'sR' => $sR,
+            'translator' => $translator,
+            'urlGenerator' => $urlGenerator,
+            'mailer' => $mailer,
+            'logger' => new NullLogger(),
+        ]);
+        $result = new \ReflectionMethod($controller, 'processSendSignupEmail')
+            ->invoke(
+                $controller,
+                $user,
+                $route,
+                TypedMock::build(SignupDeps::class, ['tR' => $tR]),
+            );
+
+        Assert::true($result instanceof ResponseInterface);
+        Assert::same($this->redirectQuery, ['reason' => 'mail']);
     }
 
     public function theConfirmationEmailCarriesTheLinkInBothTheHtmlAndThePlainTextPart(): void

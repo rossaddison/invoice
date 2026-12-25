@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Auth\SignupFailureReason;
 use Psr\Http\Message\ResponseInterface as Response;
+use Psr\Http\Message\ServerRequestInterface as Request;
 use Yiisoft\Yii\View\Renderer\WebViewRenderer;
 
 final class SiteAuthController
@@ -54,9 +56,15 @@ final class SiteAuthController
         return $this->webViewRenderer->render('resetpasswordsuccess');
     }
 
-    public function signupfailed(): Response
+    public function signupfailed(Request $request): Response
     {
-        return $this->webViewRenderer->render('signupfailed');
+        $reason = SignupFailureReason::fromQuery(
+            $request->getQueryParams()[SignupFailureReason::QUERY_PARAMETER] ?? null,
+        );
+        return $this->webViewRenderer->render('signupfailed', [
+            'reasonKey' => $reason?->messageKey(),
+            'accountCreated' => $reason?->createdAnAccount() ?? true,
+        ]);
     }
 
     public function signupsuccess(): Response
