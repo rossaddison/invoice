@@ -66,6 +66,7 @@ final class SettingController extends BaseController
         private SettingService $settingService,
         private DataResponseFactoryInterface $factory,
         private OpenBankingProviderRegistryInterface $openBankingProviderRegistry,
+        private DefaultTaxRatesAndUnit $defaultTaxRates,
         SessionInterface $session,
         sR $sR,
         TranslatorInterface $translator,
@@ -611,6 +612,7 @@ final class SettingController extends BaseController
                 $this->tabIndexDebugModeEnsureAllSettingsIncluded(true, $key, $value, $settings, $numberhelper);
             }
         }
+        $this->defaultTaxRates->ensureForSubmitted($settings);
         return null;
     }
 

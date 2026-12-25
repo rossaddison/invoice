@@ -12,6 +12,7 @@ use App\Invoice\Family\FamilyRepository;
 use App\Invoice\Family\FamilyService;
 use App\Invoice\Product\ProductNameTypeRepository;
 use App\Invoice\Product\ProductService;
+use App\Invoice\Setting\DefaultTaxRatesAndUnit;
 use App\Invoice\TaxRate\TaxRateRepository;
 use App\Invoice\Unit\UnitRepository;
 
@@ -21,7 +22,8 @@ use App\Invoice\Unit\UnitRepository;
  * (see ServiceType), so they are there from the start instead of appearing with the first sign up. The
  * price is 0.00 on purpose: the price of each house lives on the invoice line.
  *
- * A Product needs a street (family), a tax rate and a unit. The first tax rate and unit are used.
+ * A Product needs a street (family), a tax rate and a unit. The default tax
+ * rate (else the first) and the first unit are used.
  * With no street yet a placeholder one is put under the first run, so a product is not tied to a real
  * street; nothing ever looks a product up by that street. A product already in the catalogue is left
  * alone.
@@ -38,6 +40,7 @@ final readonly class ServiceProducts
         private CategorySecondaryRepository $csR,
         private TaxRateRepository $trR,
         private UnitRepository $uR,
+        private DefaultTaxRatesAndUnit $defaults,
     ) {
     }
 
@@ -52,7 +55,9 @@ final readonly class ServiceProducts
         if ([] === $missing) {
             return true;
         }
-        $taxRate = $this->trR->repoFirstByIdQuery();
+        $this->defaults->ensureUnit();
+        $this->defaults->ensureTaxRatesForCurrentSetting();
+        $taxRate = $this->trR->repoDefaultOrFirstQuery();
         $unit = $this->uR->repoFirstByIdQuery();
         $familyId = $this->anyFamilyId();
         if (null === $taxRate || null === $unit || null === $familyId) {
