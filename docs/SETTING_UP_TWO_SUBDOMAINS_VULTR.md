@@ -213,6 +213,31 @@ every request.
 An empty `DB_NAME` falls back to the default database name of the main
 install, and an empty `DB_USERNAME` to `root`. Always set all three.
 
+Set them without opening an editor (run in the site's folder; each line only
+changes the value after `=`). The last command prints the result, names only
+and no secrets:
+
+```bash
+cd /var/www/a
+sed -i 's/^YII_ENV=.*/YII_ENV=prod/' .env
+sed -i 's/^YII_DEBUG=.*/YII_DEBUG=false/' .env
+grep -E '^(YII_ENV|YII_DEBUG|SESSION_COOKIE_SECURE|MAIL_TO_FILE)=' .env
+rc-service apache2 restart
+```
+
+**Is your mail stuck on this?** If emails never arrive and nothing reports an
+error, look for saved mail files. Any `.eml` files here mean the site is
+still in `dev` mode and has been saving every email instead of sending it:
+
+```bash
+ls -l runtime/mail | head
+```
+
+Open one with `less runtime/mail/<file>.eml` to read exactly what would have
+been sent. After switching to `YII_ENV=prod` and restarting Apache, the same
+action sends a real email through your SMTP settings. (To send real mail
+while still on `dev`, set `MAIL_TO_FILE=0`; use that only for a short test.)
+
 Test that the site's own database user works. The command loads `.env` with
 the application's own loader, so the password is never typed or shown on
 screen (do not use `parse_ini_file`: the example's comments break it). It
