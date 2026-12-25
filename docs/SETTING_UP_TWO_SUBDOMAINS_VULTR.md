@@ -23,7 +23,9 @@ requests. Where a command needs a password, type it at the prompt.
 1. **Its own clone** of the repository (own `vendor`, `node_modules`,
    `runtime`, `.env`).
 2. **Its own database and database user.** A user that can reach only its own
-   database means a mistake in one site cannot touch another.
+   database means a mistake in one site cannot reach another site's data
+   through the database. (It does not separate the secrets on disk: see the
+   note after this list.)
 3. **Its own `COOKIE_SECRET_KEY`** in `.env`. Two sites sharing one key can
    read each other's signed cookies. Create one per site:
 
@@ -36,6 +38,14 @@ requests. Where a command needs a password, type it at the prompt.
    ```bash
    grep '^COOKIE_SECRET_KEY=' .env | cut -d= -f2 | tr -d '\n' | wc -c
    ```
+
+**What this does not isolate.** Both sites run under the same Apache user
+(`apache`), and each `.env` is readable by that user. Code running in one
+site could therefore read the other site's `.env` (database password and
+cookie key). Separate database users limit what a database login can do; they
+do not separate the web processes. If you host sites for people who do not
+trust each other, give each site its own web user (for example separate
+PHP-FPM pools), which is beyond this guide.
 
 A database for VAT-registered documents and one for non-VAT documents must
 also be separate: a database never switches VAT mode.
@@ -129,18 +139,8 @@ Notes from experience:
   SHOW GRANTS FOR 'a_user'@'localhost';
   ```
 
-Test that the site's own user works, reading the password from the site's
-`.env` so it is never typed or shown on screen:
-
-```bash
-cd /var/www/a
-php -r '
-$e = parse_ini_file(".env");
-$p = new PDO("mysql:host=localhost;dbname=".$e["DB_NAME"], $e["DB_USERNAME"], $e["DB_PASSWORD"]);
-echo $p->query("SELECT 1")->fetchColumn(), PHP_EOL;'
-```
-
-It prints `1` when the name, user and password agree.
+Once the site's clone and `.env` exist (sections 5 and 6), test that its own
+user works: see the end of section 6.
 
 ## 5. Get the code and install it
 
@@ -172,13 +172,26 @@ Create the writable folders and give them to the web server user:
 ```bash
 mkdir -p runtime public/assets
 chown -R apache:apache runtime public/assets resources/rbac
-chmod -R 775 runtime public/assets
+chown -R apache:apache src/Invoice/Uploads public/logo
+chmod -R 775 runtime public/assets src/Invoice/Uploads public/logo
 ```
+
+`src/Invoice/Uploads` and `public/logo` are where company logos, customer
+files and product images are saved. A clone made as root leaves them
+unwritable for Apache, so uploads fail until they are handed over.
 
 ## 6. The `.env` file
 
 Copy the example and edit it: its own `DB_NAME`, `DB_USERNAME`,
 `DB_PASSWORD`, `COOKIE_SECRET_KEY`, and the mail settings.
+
+The example is made for development. **On a public server change these:**
+
+| Setting | Set it to | Why |
+|---------|-----------|-----|
+| `YII_ENV` | `prod` | Under `dev` **every email is written to `runtime/mail/*.eml` and never sent**, even with SMTP set up (unless `MAIL_TO_FILE=0`). `prod` also turns on the route cache, so restart Apache after a deploy that changes routes. |
+| `YII_DEBUG` | `false` | `true` shows stack traces and file paths to visitors. |
+| `SESSION_COOKIE_SECURE` | `true`, but only after HTTPS works (section 8) | Stops the login cookie being sent over plain HTTP. |
 
 ```bash
 cp .env.example .env
@@ -199,6 +212,23 @@ every request.
 
 An empty `DB_NAME` falls back to the default database name of the main
 install, and an empty `DB_USERNAME` to `root`. Always set all three.
+
+Test that the site's own database user works. The command loads `.env` with
+the application's own loader, so the password is never typed or shown on
+screen (do not use `parse_ini_file`: the example's comments break it). It
+prints `1`, or the error:
+
+```bash
+cd /var/www/a
+php -r '
+require "vendor/autoload.php";
+$e = Dotenv\Dotenv::createArrayBacked(getcwd())->load();
+$h = $e["DB_HOST_IP_ADDRESS"] ?: "localhost";
+try {
+  $p = new PDO("mysql:host=$h;dbname=".$e["DB_NAME"], $e["DB_USERNAME"], $e["DB_PASSWORD"]);
+  echo $p->query("SELECT 1")->fetchColumn(), PHP_EOL;
+} catch (Throwable $t) { echo $t->getMessage(), PHP_EOL; }'
+```
 
 ## 7. Apache: one virtual host for each site
 
@@ -276,6 +306,9 @@ certbot renew --dry-run
 
 Start with a short HSTS (`max-age=300`) and raise it once everything works.
 
+Once `https://` answers 200 for a site, set `SESSION_COOKIE_SECURE=true` in
+that site's `.env` and restart Apache. Before that, logging in would fail.
+
 ## 9. First start of each site
 
 Load the site once in the browser so the tables are created, then count them:
@@ -344,6 +377,14 @@ chown -R apache:apache runtime resources/rbac
 rc-service apache2 restart
 ```
 
+If the pulled commits changed an entity or added a table, the saved schema
+(`runtime/schema.php`) is out of date, because with `BUILD_DATABASE` empty the
+application reads that file. Rebuild it, as described in
+`config/common/params.php` ("Modifying entities"): take a backup first
+(section 12), set `BUILD_DATABASE=true` in `.env`, delete
+`runtime/schema.php`, load one page, then set `BUILD_DATABASE=` back to empty.
+Skip this when no entity or table changed.
+
 ## 12. Back up before you change things
 
 ```bash
@@ -366,4 +407,5 @@ A backup that only lives on the server is lost with the server: copy
 | Browser warns about the certificate | host not covered by the certificate: section 8 |
 | `ERROR 1396` in MariaDB | `ALTER USER` on a user that does not exist: section 4 |
 | Sign-up says the email was not sent | Turnstile has no keys: section 9 |
+| No email ever arrives, but nothing errors | `YII_ENV=dev` saves mail to `runtime/mail`: section 6 |
 | Garbled pound sign in Settings | old installer default: section 9 |
