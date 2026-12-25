@@ -66,6 +66,7 @@ final class SettingController extends BaseController
         private SettingService $settingService,
         private DataResponseFactoryInterface $factory,
         private OpenBankingProviderRegistryInterface $openBankingProviderRegistry,
+        private DefaultTaxRatesAndUnit $defaultTaxRates,
         SessionInterface $session,
         sR $sR,
         TranslatorInterface $translator,
@@ -610,6 +611,11 @@ final class SettingController extends BaseController
             } else {
                 $this->tabIndexDebugModeEnsureAllSettingsIncluded(true, $key, $value, $settings, $numberhelper);
             }
+        }
+        if (isset($settings[VatModeGuard::VAT_SETTING])) {
+            $this->defaultTaxRates->ensureTaxRates(
+                $settings[VatModeGuard::VAT_SETTING] === '1',
+            );
         }
         return null;
     }

@@ -12,6 +12,7 @@ use App\Invoice\Family\FamilyRepository;
 use App\Invoice\Family\FamilyService;
 use App\Invoice\Product\ProductNameTypeRepository;
 use App\Invoice\Product\ProductService;
+use App\Invoice\Setting\DefaultTaxRatesAndUnit;
 use App\Invoice\TaxRate\TaxRateRepository;
 use App\Invoice\Unit\UnitRepository;
 
@@ -38,6 +39,7 @@ final readonly class ServiceProducts
         private CategorySecondaryRepository $csR,
         private TaxRateRepository $trR,
         private UnitRepository $uR,
+        private DefaultTaxRatesAndUnit $defaults,
     ) {
     }
 
@@ -52,6 +54,8 @@ final readonly class ServiceProducts
         if ([] === $missing) {
             return true;
         }
+        $this->defaults->ensureUnit();
+        $this->defaults->ensureTaxRatesForCurrentSetting();
         $taxRate = $this->trR->repoFirstByIdQuery();
         $unit = $this->uR->repoFirstByIdQuery();
         $familyId = $this->anyFamilyId();

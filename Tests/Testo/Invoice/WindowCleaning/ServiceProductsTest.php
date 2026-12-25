@@ -15,6 +15,7 @@ use App\Invoice\Family\FamilyRepository;
 use App\Invoice\Family\FamilyService;
 use App\Invoice\Product\ProductNameTypeRepository;
 use App\Invoice\Product\ProductService;
+use App\Invoice\Setting\DefaultTaxRatesAndUnit;
 use App\Invoice\TaxRate\TaxRateRepository;
 use App\Invoice\Unit\UnitRepository;
 use App\Invoice\WindowCleaning\ServiceProducts;
@@ -103,7 +104,20 @@ final class ServiceProductsTest
         $uR = m::mock(UnitRepository::class);
         $uR->shouldReceive('repoFirstByIdQuery')->andReturn($hasUnit ? $unit : null);
 
-        return new ServiceProducts($productService, $nameType, $fR, $fS, $csR, $trR, $uR);
+        /** @var DefaultTaxRatesAndUnit&m\MockInterface $defaults */
+        $defaults = m::mock(DefaultTaxRatesAndUnit::class);
+        $defaults->shouldReceive('ensureUnit', 'ensureTaxRatesForCurrentSetting');
+
+        return new ServiceProducts(
+            $productService,
+            $nameType,
+            $fR,
+            $fS,
+            $csR,
+            $trR,
+            $uR,
+            $defaults,
+        );
     }
 
     public function itDoesNothingWhenEveryProductIsAlreadyInTheCatalogue(): void
