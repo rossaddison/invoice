@@ -830,6 +830,14 @@ return [
   'email.default' => 'Default',
   'email.default.none.set' => 'No default has been set',
   'email.exception' => 'Emailing Exception.',
+  'signup.mail.saved.to.file.warning' =>
+    'Warning: this site is in development mode (YII_ENV=dev), so emails, including the sign-up confirmation email, are saved to a file and are NOT sent. You will not receive a confirmation link. The administrator must set YII_ENV=prod in the .env file.',
+  'signup.failed.turnstile' =>
+    'The sign-up security check (Cloudflare Turnstile) failed, or is not set up for this site. No account was created. If you are the administrator, enter the Turnstile keys in Settings, or create the first user from the console.',
+  'signup.failed.role' =>
+    'Your account was created but could not be given its permissions, so it cannot be activated. Please contact the administrator.',
+  'signup.failed.mail' =>
+    'Your account was created but the confirmation email could not be sent. Please contact the administrator. If you are the administrator, check the mail settings and the application log.',
   'email.from.dropdown' => 'From Email Dropdown Email'
     . ' Addresses to be included in MailerQuote'
     . ' Form and MailerInv Form',

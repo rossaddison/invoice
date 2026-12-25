@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Auth\Controller;
 
 use App\Auth\AuthService;
+use App\Auth\MailDelivery;
+use App\Auth\SignupFailureReason;
 use App\Auth\Form\HomeCareSignupForm;
 use App\Auth\HomeCareHouseDecision;
 use App\Auth\HomeCareSignupEmailService;
@@ -97,7 +99,11 @@ final class HomeCareSignupController
             $body = (array) $request->getParsedBody();
             $remoteIp = $this->clientIp->resolve($request) ?? '';
             if (!$this->verifyTurnstileRequired((string) ($body['cf-turnstile-response'] ?? ''), $remoteIp)) {
-                return $this->webService->getRedirectResponse('site/signupfailed');
+                return $this->webService->getRedirectResponse(
+                    'site/signupfailed',
+                    [],
+                    SignupFailureReason::Turnstile->queryParameters(),
+                );
             }
         }
 
@@ -127,6 +133,9 @@ final class HomeCareSignupController
             'categorySecondaryOptions' => $categorySecondaryOptions,
             'serviceOptions' => $signupForm->serviceOptions(),
             'turnstileSiteKey' => $this->sR->getSetting('turnstile_site_key'),
+            'mailWarning' => MailDelivery::savesToFile($_ENV)
+                ? $this->translator->translate('signup.mail.saved.to.file.warning')
+                : '',
         ]);
     }
 
