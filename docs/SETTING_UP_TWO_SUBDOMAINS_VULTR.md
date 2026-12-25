@@ -162,6 +162,41 @@ npm ci --omit=dev --ignore-scripts
   is nothing to copy. Run `npm ci --omit=dev --ignore-scripts` in the site's
   folder, delete the empty `public/assets/<hash>` folder it names, and reload.
   Repeat for every site: each clone has its own `node_modules`.
+* **Check that `composer install` finished.** An install that stopped part
+  way (out of memory, a missing PHP extension, or run before the final
+  `git pull`) leaves `vendor` half empty, and the site fails on the first
+  route file that needs a missing package, for example
+  `Class "Yiisoft\Router\Route\Get" not found`. Whenever `composer install`
+  printed an error, or you are unsure it finished, run it again: it is safe
+  to repeat and only installs what is missing. Check the last lines of its
+  output for errors, and, as one example, that a package the error names is
+  there:
+
+  ```bash
+  composer install --no-dev --prefer-dist --optimize-autoloader --no-interaction
+  ls vendor/yiisoft/router/src/Route/Get.php
+  ```
+
+  Use `composer install`, never `composer update`: only `install` follows
+  `composer.lock`. Two different memory problems look alike:
+
+  * Composer prints `Allowed memory size ... exhausted`: PHP's own limit.
+    Run `COMPOSER_MEMORY_LIMIT=-1 composer install --no-dev ...`.
+  * The output just ends in `Killed`: Linux ran out of memory and stopped
+    Composer. A higher PHP limit does not help. Add swap (below), then
+    re-run `composer install`.
+
+  ```bash
+  fallocate -l 2G /swapfile && chmod 600 /swapfile
+  mkswap /swapfile && swapon /swapfile
+  echo '/swapfile none swap sw 0 0' >> /etc/fstab
+  rc-update add swap boot
+  free -m
+  ```
+
+  After repairing a site that is already configured (not on a fresh
+  clone, where `.env` does not exist until section 6), run
+  `php yii cache/clear` and restart Apache.
 * `--ignore-scripts` stops the `prepare` script, which only sets up
   developer git hooks.
 * If git says the repository has "dubious ownership", the clone is owned by
@@ -437,6 +472,7 @@ A backup that only lives on the server is lost with the server: copy
 | Site shows the wrong (older) PHP | several `phpXX-module.conf` loaded: section 3 |
 | 500, log names a missing folder | `composer install` / `npm ci` not run: section 5 |
 | `Asset files not found ... bootstrap.min.css` | `npm ci --omit=dev --ignore-scripts` not run in that site: section 5 |
+| `Class "Yiisoft\Router\Route\Get" not found` (or another missing class) | `composer install` did not finish: section 5 |
 | `NXDOMAIN` | A record missing, or made at the wrong DNS provider: section 2 |
 | Browser warns about the certificate | host not covered by the certificate: section 8 |
 | `ERROR 1396` in MariaDB | `ALTER USER` on a user that does not exist: section 4 |
