@@ -78,11 +78,32 @@ final readonly class DefaultTaxRatesAndUnit
 
     private function addRate(string $name, float $percent, bool $default): void
     {
+        if ($default) {
+            $this->clearDefaults();
+        }
         $rate = new TaxRate();
         $rate->setTaxRateName($name);
         $rate->setTaxRatePercent($percent);
         $rate->setTaxRateDefault($default);
         $this->taxRates->save($rate);
+    }
+
+    /**
+     * Exactly one rate is the default: the one about to be added takes over.
+     */
+    private function clearDefaults(): void
+    {
+        $previous = [];
+        /** @var TaxRate $rate */
+        foreach ($this->taxRates->findAllPreloaded() as $rate) {
+            if ($rate->getTaxRateDefault()) {
+                $previous[] = $rate;
+            }
+        }
+        foreach ($previous as $rate) {
+            $rate->setTaxRateDefault(false);
+            $this->taxRates->save($rate);
+        }
     }
 
     private function hasRateAboveZero(): bool

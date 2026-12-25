@@ -70,13 +70,26 @@ apk list --installed | grep -E 'php|apache2|mariadb'
 
 Only one PHP module may be loaded by Apache. Every `conf.d/*.conf` file is
 read, so several `phpXX-module.conf` files load the **oldest** PHP (the first
-alphabetically). Disable the old ones, then **fully restart** (not
-`graceful`):
+alphabetically).
+
+First see which module files exist, and decide which **one** PHP version you
+keep (this project needs PHP 8.4 or newer):
 
 ```bash
-for f in /etc/apache2/conf.d/php83-module.conf /etc/apache2/conf.d/php84-module.conf; do
-  [ -f "$f" ] && mv "$f" "$f.disabled"
+ls /etc/apache2/conf.d/php*-module.conf
+```
+
+Then disable **only the others**. This example keeps PHP 8.5 and disables
+the 8.3 and 8.4 files; change `KEEP` to the version you chose, and never
+disable the file of the version you keep:
+
+```bash
+KEEP=php85
+for f in /etc/apache2/conf.d/php*-module.conf; do
+  case "$f" in *"/$KEEP-module.conf") continue ;; esac
+  mv "$f" "$f.disabled"
 done
+ls /etc/apache2/conf.d/php*-module.conf     # exactly one file is listed
 httpd -t && rc-service apache2 restart
 ```
 
@@ -267,11 +280,20 @@ Create the first administrator from the console (the sign-up page refuses
 to work until its bot check, Cloudflare Turnstile, has keys, so this is the
 reliable way on a new site):
 
+The command takes the password as an argument, so read it into a variable
+without echoing it. It then never appears on screen or in the shell history:
+
 ```bash
 cd /var/www/a
-php yii user/create LOGIN 'PASSWORD' you@example.com 1
+read -rs ADMIN_PW; echo
+php yii user/create LOGIN "$ADMIN_PW" you@example.com 1
+unset ADMIN_PW
 chown -R apache:apache runtime resources/rbac
 ```
+
+A password given as an argument is visible to other users of the server in
+the process list while the command runs, so do this on a server only you
+log in to, and change the password in the application afterwards.
 
 The last argument `1` makes the user an administrator. Run it as root, then
 hand the folders back to Apache, or the site cannot write its cache.

@@ -108,6 +108,20 @@ final class DefaultTaxRatesAndUnitTest
         Assert::same($this->rates, [['Standard', 20.0, true]]);
     }
 
+    public function enablingVatAfterANonVatInstallLeavesOnlyStandardAsDefault(): void
+    {
+        $zero = $this->rate(0.0);
+        $zero->setTaxRateName('Zero');
+        $zero->setTaxRateDefault(true);
+        $this->defaults([$zero])->ensureTaxRates(true);
+
+        Assert::false($zero->getTaxRateDefault());
+        Assert::same(
+            $this->rates,
+            [['Zero', 0.0, false], ['Standard', 20.0, true]],
+        );
+    }
+
     public function itAddsNothingWhenARateAboveZeroAlreadyExists(): void
     {
         $this->defaults([$this->rate(5.0)])->ensureTaxRates(true);

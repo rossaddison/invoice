@@ -99,7 +99,8 @@ final class ServiceProductsTest
         $unit->setId(4);
         /** @var TaxRateRepository&m\MockInterface $trR */
         $trR = m::mock(TaxRateRepository::class);
-        $trR->shouldReceive('repoFirstByIdQuery')->andReturn($hasTaxRate ? $taxRate : null);
+        $trR->shouldReceive('repoDefaultOrFirstQuery')
+            ->andReturn($hasTaxRate ? $taxRate : null);
         /** @var UnitRepository&m\MockInterface $uR */
         $uR = m::mock(UnitRepository::class);
         $uR->shouldReceive('repoFirstByIdQuery')->andReturn($hasUnit ? $unit : null);
