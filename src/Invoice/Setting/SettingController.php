@@ -612,11 +612,7 @@ final class SettingController extends BaseController
                 $this->tabIndexDebugModeEnsureAllSettingsIncluded(true, $key, $value, $settings, $numberhelper);
             }
         }
-        if (isset($settings[VatModeGuard::VAT_SETTING])) {
-            $this->defaultTaxRates->ensureTaxRates(
-                $settings[VatModeGuard::VAT_SETTING] === '1',
-            );
-        }
+        $this->defaultTaxRates->ensureForSubmitted($settings);
         return null;
     }
 

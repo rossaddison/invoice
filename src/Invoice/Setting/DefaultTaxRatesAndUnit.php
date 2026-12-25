@@ -50,6 +50,20 @@ final readonly class DefaultTaxRatesAndUnit
         );
     }
 
+    /**
+     * Called with the settings posted from the Settings page: only a post
+     * that carries the VAT setting touches the tax rates.
+     *
+     * @param array<string, string> $settings
+     */
+    public function ensureForSubmitted(array $settings): void
+    {
+        if (!isset($settings[VatModeGuard::VAT_SETTING])) {
+            return;
+        }
+        $this->ensureTaxRates($settings[VatModeGuard::VAT_SETTING] === '1');
+    }
+
     public function ensureTaxRates(bool $vatRegistered): void
     {
         $count = $this->taxRates->repoCountAll();

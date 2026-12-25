@@ -140,6 +140,22 @@ final class DefaultTaxRatesAndUnitTest
         Assert::count($this->rates, 2);
     }
 
+    public function onlyASettingsPostCarryingTheVatSettingTouchesTheRates(): void
+    {
+        $this->defaults([])->ensureForSubmitted(['business_type' => 'x']);
+        Assert::count($this->rates, 0);
+
+        $this->defaults([])->ensureForSubmitted(
+            ['enable_vat_registration' => '1'],
+        );
+        Assert::count($this->rates, 2);
+
+        $this->defaults([])->ensureForSubmitted(
+            ['enable_vat_registration' => '0'],
+        );
+        Assert::same($this->rates, [['Zero', 0.0, true]]);
+    }
+
     public function itAddsAVisitUnitOnlyWhenThereIsNoUnit(): void
     {
         $this->defaults([])->ensureUnit();
