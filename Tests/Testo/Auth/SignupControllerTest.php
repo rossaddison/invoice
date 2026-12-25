@@ -44,6 +44,9 @@ use Yiisoft\Translator\TranslatorInterface as Translator;
 #[Test]
 final class SignupControllerTest
 {
+    /** @var array<string, string> the query of the last redirect made */
+    private array $redirectQuery = [];
+
     /** @param array<string, object> $extra properties to set besides the setting repository and web service */
     private function makeController(string $stopSigningUp = '', string $turnstileSecret = '', array $extra = []): SignupController
     {
@@ -54,9 +57,17 @@ final class SignupControllerTest
 
         $webService = TypedMock::of(WebControllerService::class);
         $webService->shouldReceive('getRedirectResponse')->andReturnUsing(
-            static fn (string $url): ResponseInterface => new HttpFactory()
-                ->createResponse(302)
-                ->withHeader(Header::LOCATION, $url),
+            function (
+                string $url,
+                array $arguments = [],
+                array $query = [],
+            ): ResponseInterface {
+                /** @var array<string, string> $query */
+                $this->redirectQuery = $query;
+                return new HttpFactory()
+                    ->createResponse(302)
+                    ->withHeader(Header::LOCATION, $url);
+            },
         );
 
         $reflection = new \ReflectionClass(SignupController::class);
@@ -114,6 +125,7 @@ final class SignupControllerTest
         // open_banking_provider is read first and is '' here, so no provider URL is built
 
         Assert::same($this->signup($controller)->getHeaderLine(Header::LOCATION), 'site/signupfailed');
+        Assert::same($this->redirectQuery, ['reason' => 'turnstile']);
     }
 
     public function aPostIsRefusedWhenNoTurnstileSecretIsConfigured(): void
@@ -183,6 +195,55 @@ final class SignupControllerTest
         );
 
         Assert::same($response->getHeaderLine(Header::LOCATION), 'site/signupfailed');
+        Assert::same($this->redirectQuery, ['reason' => 'role']);
+    }
+
+    public function aMailerExceptionRedirectsToTheFailedPageWithTheMailReason(): void
+    {
+        $identity = TypedMock::of(Identity::class);
+        $identity->shouldReceive('getId')->andReturn('5');
+        $user = TypedMock::of(User::class);
+        $user->shouldReceive('getEmail')->andReturn('new.user@example.test');
+        $user->shouldReceive('getLogin')->andReturn('virtualtest');
+        $user->shouldReceive('getIdentity')->andReturn($identity);
+        $tR = TypedMock::of(TokenRepository::class);
+        $tR->shouldReceive('save');
+        $sR = TypedMock::of(SettingRepository::class);
+        $sR->shouldReceive('getSetting')->andReturnUsing(
+            static fn (string $key): string => $key === 'email_send_method'
+                ? 'symfony' : '',
+        );
+        $sR->shouldReceive('getConfigAdminEmail')->andReturn('admin@example.test');
+        $sR->shouldReceive('localeLanguageArray')->andReturn(['en' => 'English']);
+        $translator = TypedMock::of(Translator::class);
+        $translator->shouldReceive('translate')->andReturnUsing(
+            static fn (string $key): string => $key,
+        );
+        $urlGenerator = TypedMock::of(UrlGenerator::class);
+        $urlGenerator->shouldReceive('generateAbsolute')
+            ->andReturn('https://example.test/confirm');
+        $mailer = TypedMock::of(MailerInterface::class);
+        $mailer->shouldReceive('send')->andThrow(new \RuntimeException('smtp down'));
+        $route = TypedMock::of(CurrentRoute::class);
+        $route->shouldReceive('getArgument')->with('_language')->andReturn('en');
+
+        $controller = $this->makeController(extra: [
+            'sR' => $sR,
+            'translator' => $translator,
+            'urlGenerator' => $urlGenerator,
+            'mailer' => $mailer,
+            'logger' => new NullLogger(),
+        ]);
+        $result = new \ReflectionMethod($controller, 'processSendSignupEmail')
+            ->invoke(
+                $controller,
+                $user,
+                $route,
+                TypedMock::build(SignupDeps::class, ['tR' => $tR]),
+            );
+
+        Assert::true($result instanceof ResponseInterface);
+        Assert::same($this->redirectQuery, ['reason' => 'mail']);
     }
 
     public function theConfirmationEmailCarriesTheLinkInBothTheHtmlAndThePlainTextPart(): void

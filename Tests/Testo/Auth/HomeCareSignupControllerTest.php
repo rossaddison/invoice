@@ -42,6 +42,9 @@ use Yiisoft\Yii\View\Renderer\WebViewRenderer;
 #[Test]
 final class HomeCareSignupControllerTest
 {
+    /** @var array<string, string> the query of the last redirect made */
+    private array $redirectQuery = [];
+
     private function makeController(
         bool $guest = true,
         string $stopSetting = '',
@@ -58,9 +61,17 @@ final class HomeCareSignupControllerTest
 
         $webService = TypedMock::of(WebControllerService::class);
         $webService->shouldReceive('getRedirectResponse')->andReturnUsing(
-            static fn (string $url): ResponseInterface => new HttpFactory()
-                ->createResponse(302)
-                ->withHeader(Header::LOCATION, $url),
+            function (
+                string $url,
+                array $arguments = [],
+                array $query = [],
+            ): ResponseInterface {
+                /** @var array<string, string> $query */
+                $this->redirectQuery = $query;
+                return new HttpFactory()
+                    ->createResponse(302)
+                    ->withHeader(Header::LOCATION, $url);
+            },
         );
 
         $renderer = TypedMock::of(WebViewRenderer::class);
@@ -158,6 +169,7 @@ final class HomeCareSignupControllerTest
         );
 
         Assert::same($this->location($response), 'site/signupfailed');
+        Assert::same($this->redirectQuery, ['reason' => 'turnstile']);
     }
 
     public function aFailedVerificationEmailLeavesTheUserAndPendingRowBehind(): void
@@ -239,6 +251,7 @@ final class HomeCareSignupControllerTest
         );
 
         Assert::same($this->location($response), 'site/signupfailed');
+        Assert::same($this->redirectQuery, ['reason' => 'turnstile']);
     }
 
     /** @return array{0: HomeCareSignupConfirmDeps, 1: TokenRepository&m\MockInterface, 2: HomeCarePendingSignupRepository&m\MockInterface} */
