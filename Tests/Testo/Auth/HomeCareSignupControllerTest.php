@@ -9,6 +9,7 @@ use App\Auth\Controller\HomeCareSignupConfirmDeps;
 use App\Auth\Controller\HomeCareSignupController;
 use App\Auth\Controller\HomeCareSignupDeps;
 use App\Auth\Form\HomeCareSignupForm;
+use App\Invoice\CategorySecondary\CategorySecondaryRepository;
 use App\Auth\HomeCareSignupEmailService;
 use App\Auth\TokenRepository;
 use App\Infrastructure\Persistence\HomeCarePendingSignup\HomeCarePendingSignup;
@@ -45,6 +46,9 @@ final class HomeCareSignupControllerTest
     /** @var array<string, string> the query of the last redirect made */
     private array $redirectQuery = [];
 
+    /** @var array<string, mixed> the parameters of the last view rendered */
+    private array $rendered = [];
+
     private function makeController(
         bool $guest = true,
         string $stopSetting = '',
@@ -77,9 +81,16 @@ final class HomeCareSignupControllerTest
         $renderer = TypedMock::of(WebViewRenderer::class);
         $renderer->shouldReceive('withControllerName')->andReturnSelf();
         $renderer->shouldReceive('render')->andReturnUsing(
-            static fn (string $view, array $params = []): ResponseInterface => new HttpFactory()
-                ->createResponse(200)
-                ->withHeader('X-View', $view . ':' . (string) ($params['outcome'] ?? '')),
+            function (string $view, array $params = []): ResponseInterface {
+                /** @var array<string, mixed> $params */
+                $this->rendered = $params;
+                return new HttpFactory()
+                    ->createResponse(200)
+                    ->withHeader(
+                        'X-View',
+                        $view . ':' . (string) ($params['outcome'] ?? ''),
+                    );
+            },
         );
 
         $translator = TypedMock::of(TranslatorInterface::class);
@@ -116,6 +127,55 @@ final class HomeCareSignupControllerTest
     private function location(ResponseInterface $response): string
     {
         return $response->getHeaderLine(Header::LOCATION);
+    }
+
+    /**
+     * @return array<string, mixed> the parameters the form page was rendered with
+     */
+    private function formPageParameters(string $yiiEnv, string $mailToFile): array
+    {
+        $saved = $_ENV;
+        $_ENV['YII_ENV'] = $yiiEnv;
+        $_ENV['MAIL_TO_FILE'] = $mailToFile;
+        try {
+            $form = TypedMock::of(HomeCareSignupForm::class);
+            $form->shouldReceive('isValidated')->andReturn(false);
+            $form->shouldReceive('serviceOptions')->andReturn([]);
+            $hydrator = TypedMock::of(FormHydrator::class);
+            $hydrator->shouldReceive('populateFromPostAndValidate')
+                ->andReturn(false);
+            $csR = TypedMock::of(CategorySecondaryRepository::class);
+            $csR->shouldReceive('optionsDataCategorySecondaries')
+                ->andReturn([]);
+            $this->rendered = [];
+            $this->makeController()->signup(
+                $this->request('GET'),
+                $this->routeInEnglish(),
+                $hydrator,
+                $form,
+                TypedMock::build(HomeCareSignupDeps::class, ['csR' => $csR]),
+            );
+        } finally {
+            $_ENV = $saved;
+        }
+
+        return $this->rendered;
+    }
+
+    public function theFormWarnsWhenDevModeSavesEmailToAFile(): void
+    {
+        $parameters = $this->formPageParameters('dev', '');
+
+        Assert::same(
+            $parameters['mailWarning'],
+            'signup.mail.saved.to.file.warning',
+        );
+    }
+
+    public function theFormHasNoWarningOnProdOrWhenMailToFileIsOff(): void
+    {
+        Assert::same($this->formPageParameters('prod', '')['mailWarning'], '');
+        Assert::same($this->formPageParameters('dev', '0')['mailWarning'], '');
     }
 
     public function aLoggedInUserIsSentAwayWithoutTheFormBeingTouched(): void

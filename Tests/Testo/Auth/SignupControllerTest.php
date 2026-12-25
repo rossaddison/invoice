@@ -35,6 +35,7 @@ use Yiisoft\Router\CurrentRoute;
 use Yiisoft\Router\FastRoute\UrlGenerator;
 use Yiisoft\Session\SessionInterface;
 use Yiisoft\Translator\TranslatorInterface as Translator;
+use Yiisoft\Yii\View\Renderer\WebViewRenderer;
 
 /**
  * The generic /signup action: who is turned away, what happens before the email is confirmed.
@@ -47,7 +48,10 @@ final class SignupControllerTest
     /** @var array<string, string> the query of the last redirect made */
     private array $redirectQuery = [];
 
-    /** @param array<string, object> $extra properties to set besides the setting repository and web service */
+    /** @var array<string, mixed> the parameters of the last view rendered */
+    private array $rendered = [];
+
+    /** @param array<string, object|string> $extra properties to set besides the setting repository and web service */
     private function makeController(string $stopSigningUp = '', string $turnstileSecret = '', array $extra = []): SignupController
     {
         $sR = TypedMock::of(SettingRepository::class);
@@ -196,6 +200,74 @@ final class SignupControllerTest
 
         Assert::same($response->getHeaderLine(Header::LOCATION), 'site/signupfailed');
         Assert::same($this->redirectQuery, ['reason' => 'role']);
+    }
+
+    /**
+     * @return array<string, mixed> the parameters the form page was rendered with
+     */
+    private function formPageParameters(string $yiiEnv, string $mailToFile): array
+    {
+        $renderer = TypedMock::of(WebViewRenderer::class);
+        $renderer->shouldReceive('render')->andReturnUsing(
+            function (string $view, array $params = []): ResponseInterface {
+                /** @var array<string, mixed> $params */
+                $this->rendered = $params;
+                return new HttpFactory()->createResponse(200);
+            },
+        );
+        $translator = TypedMock::of(Translator::class);
+        $translator->shouldReceive('translate')->andReturnUsing(
+            static fn (string $key): string => $key,
+        );
+        $session = TypedMock::of(SessionInterface::class);
+        $session->shouldReceive('set');
+        $session->shouldReceive('get')->andReturn(null);
+        $form = TypedMock::of(SignupForm::class);
+        $form->shouldReceive('isValidated')->andReturn(false);
+        $hydrator = TypedMock::of(FormHydrator::class);
+        $hydrator->shouldReceive('populateFromPostAndValidate')
+            ->andReturn(false);
+        $controller = $this->makeController(extra: [
+            'webViewRenderer' => $renderer,
+            'translator' => $translator,
+            'session' => $session,
+            'telegramToken' => 'virtual-token',
+        ]);
+        $request = new HttpFactory()
+            ->createServerRequest('GET', 'https://example.test/en/signup');
+
+        $saved = $_ENV;
+        $_ENV['YII_ENV'] = $yiiEnv;
+        $_ENV['MAIL_TO_FILE'] = $mailToFile;
+        try {
+            $this->rendered = [];
+            $controller->signup(
+                $this->authService(true),
+                TypedMock::of(CurrentRoute::class),
+                $hydrator,
+                $request,
+                $form,
+                TypedMock::build(SignupDeps::class),
+            );
+        } finally {
+            $_ENV = $saved;
+        }
+
+        return $this->rendered;
+    }
+
+    public function theFormWarnsWhenDevModeSavesEmailToAFile(): void
+    {
+        Assert::same(
+            $this->formPageParameters('dev', '')['mailWarning'],
+            'signup.mail.saved.to.file.warning',
+        );
+    }
+
+    public function theFormHasNoWarningOnProdOrWhenMailToFileIsOff(): void
+    {
+        Assert::same($this->formPageParameters('prod', '')['mailWarning'], '');
+        Assert::same($this->formPageParameters('dev', '0')['mailWarning'], '');
     }
 
     public function aMailerExceptionRedirectsToTheFailedPageWithTheMailReason(): void
