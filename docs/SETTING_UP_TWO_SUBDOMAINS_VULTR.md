@@ -166,17 +166,36 @@ npm ci --omit=dev --ignore-scripts
   way (out of memory, a missing PHP extension, or run before the final
   `git pull`) leaves `vendor` half empty, and the site fails on the first
   route file that needs a missing package, for example
-  `Class "Yiisoft\Router\Route\Get" not found`. Check, and re-run it if the
-  file is missing:
+  `Class "Yiisoft\Router\Route\Get" not found`. Whenever `composer install`
+  printed an error, or you are unsure it finished, run it again: it is safe
+  to repeat and only installs what is missing. Check the last lines of its
+  output for errors, and, as one example, that a package the error names is
+  there:
 
   ```bash
-  ls vendor/yiisoft/router/src/Route/Get.php
   composer install --no-dev --prefer-dist --optimize-autoloader --no-interaction
+  ls vendor/yiisoft/router/src/Route/Get.php
   ```
 
   Use `composer install`, never `composer update`: only `install` follows
-  `composer.lock`. On a 1 vCPU / 2 GB server, if the output ends in `Killed`,
-  add swap or run it with `COMPOSER_MEMORY_LIMIT=-1`. Afterwards run
+  `composer.lock`. Two different memory problems look alike:
+
+  * Composer prints `Allowed memory size ... exhausted`: PHP's own limit.
+    Run `COMPOSER_MEMORY_LIMIT=-1 composer install --no-dev ...`.
+  * The output just ends in `Killed`: Linux ran out of memory and stopped
+    Composer. A higher PHP limit does not help. Add swap (below), then
+    re-run `composer install`.
+
+  ```bash
+  fallocate -l 2G /swapfile && chmod 600 /swapfile
+  mkswap /swapfile && swapon /swapfile
+  echo '/swapfile none swap sw 0 0' >> /etc/fstab
+  rc-update add swap boot
+  free -m
+  ```
+
+  After repairing a site that is already configured (not on a fresh
+  clone, where `.env` does not exist until section 6), run
   `php yii cache/clear` and restart Apache.
 * `--ignore-scripts` stops the `prepare` script, which only sets up
   developer git hooks.

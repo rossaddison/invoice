@@ -491,6 +491,13 @@ if (null !== $currentPath && $isGuest) {
 }
 
 if (!$isGuest) {
+    // A social login holds the provider's account id: show the provider's
+    // icon instead of the login.
+    $providerIconClass = DisplayLogin::providerIconClass($user->getLogin());
+    $logoutLabel = $providerIconClass === null
+        ? Html::encode($user->getLogin() . ' ' . $t->translate('logout'))
+        : (new I())->addClass($providerIconClass . ' me-1')->render()
+            . Html::encode($t->translate('logout'));
     echo  new Form()
     ->post($urlGenerator->generate('auth/logout'))
     ->csrf($csrf)
@@ -498,8 +505,7 @@ if (!$isGuest) {
     . Html::openTag('div', ['class' => 'guest-logout'])
     . Button::submit(
         (new I())->addClass('bi bi-box-arrow-right me-1')->render()
-        . Html::encode(DisplayLogin::of($user->getLogin())
-        . ' ' . $t->translate('logout')))
+        . $logoutLabel)
         ->encode(false)
         ->addClass('btn btn-outline-danger guest-logout-btn')
     . Html::closeTag('div')

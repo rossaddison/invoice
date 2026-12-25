@@ -11,16 +11,27 @@ use Testo\Test;
 final class DisplayLoginTest
 {
     #[Test]
-    public function chosenLoginKeepsItsDigits(): void
+    public function chosenLoginHasNoProviderIcon(): void
     {
-        Assert::same(DisplayLogin::of('virtual_admin_1'), 'virtual_admin_1');
+        Assert::same(DisplayLogin::providerIconClass('virtual_admin_1'), null);
+        Assert::same(DisplayLogin::providerIconClass('github_admin_1'), null);
+        Assert::same(DisplayLogin::providerIconClass('google'), null);
     }
 
     #[Test]
-    public function socialLoginsHideTheProviderId(): void
+    public function socialLoginsGetTheirProviderIcon(): void
     {
-        Assert::same(DisplayLogin::of('facebook64738329name'), 'facebookname');
-        Assert::same(DisplayLogin::of('github123g'), 'githubg');
-        Assert::same(DisplayLogin::of('google9876'), 'google');
+        Assert::same(
+            DisplayLogin::providerIconClass('facebook64738329name'),
+            'bi bi-facebook',
+        );
+        Assert::same(
+            DisplayLogin::providerIconClass('github123g'),
+            'bi bi-github',
+        );
+        Assert::same(
+            DisplayLogin::providerIconClass('google9876'),
+            'bi bi-google',
+        );
     }
 }

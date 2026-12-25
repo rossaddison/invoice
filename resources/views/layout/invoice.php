@@ -241,15 +241,20 @@ if ($bootstrap5LayoutInvoiceNavbarSticky) {
 
 echo $navBar->begin();
 
-// Logout
+// Logout. A social login holds the provider's account id, so show the
+// provider's icon instead of the login.
+$providerIconClass = DisplayLogin::providerIconClass($userLogin);
+$logoutLabel = $providerIconClass === null
+    ? Html::encode($t->translate('menu.logout', ['login' => $userLogin]))
+    : new I()->addClass($providerIconClass . ' me-1')->render()
+        . Html::encode($t->translate('logout'));
 echo  new Form()
 ->post($urlGenerator->generate('auth/logout'))
 ->csrf($csrf)
 ->open()
 . Button::submit(
     new I()->addClass('bi bi-box-arrow-right me-1')->render()
-    . Html::encode($t->translate('menu.logout',
-        ['login' => Html::encode(DisplayLogin::of($userLogin))])),
+    . $logoutLabel,
 )->encode(false)
 ->addClass('btn btn-outline-danger')
 ->addStyle('font-size: '
