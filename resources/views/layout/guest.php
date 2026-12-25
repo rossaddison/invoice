@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Auth\DisplayLogin;
 use App\Invoice\Asset\InvoiceCdnAsset as InvCdn;
 use App\Invoice\Asset\InvoiceNodeModulesAsset as InvNm;
 use App\Invoice\Asset\MonospaceAsset;
@@ -497,7 +498,7 @@ if (!$isGuest) {
     . Html::openTag('div', ['class' => 'guest-logout'])
     . Button::submit(
         (new I())->addClass('bi bi-box-arrow-right me-1')->render()
-        . Html::encode((preg_replace('/\d+/', '', $user->getLogin()) ?? '')
+        . Html::encode(DisplayLogin::of($user->getLogin())
         . ' ' . $t->translate('logout')))
         ->encode(false)
         ->addClass('btn btn-outline-danger guest-logout-btn')

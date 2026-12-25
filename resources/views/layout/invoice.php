@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Auth\DisplayLogin;
 use App\Invoice\Family\FamilyLabel;
 use App\Invoice\Asset\InvoiceCdnAsset as InvCdn;
 use App\Invoice\Asset\InvoiceNodeModulesAsset as InvNm;
@@ -248,7 +249,7 @@ echo  new Form()
 . Button::submit(
     new I()->addClass('bi bi-box-arrow-right me-1')->render()
     . Html::encode($t->translate('menu.logout',
-        ['login' => Html::encode(preg_replace('/\d+/', '', $userLogin))])),
+        ['login' => Html::encode(DisplayLogin::of($userLogin))])),
 )->encode(false)
 ->addClass('btn btn-outline-danger')
 ->addStyle('font-size: '

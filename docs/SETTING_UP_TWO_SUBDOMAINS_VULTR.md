@@ -162,6 +162,22 @@ npm ci --omit=dev --ignore-scripts
   is nothing to copy. Run `npm ci --omit=dev --ignore-scripts` in the site's
   folder, delete the empty `public/assets/<hash>` folder it names, and reload.
   Repeat for every site: each clone has its own `node_modules`.
+* **Check that `composer install` finished.** An install that stopped part
+  way (out of memory, a missing PHP extension, or run before the final
+  `git pull`) leaves `vendor` half empty, and the site fails on the first
+  route file that needs a missing package, for example
+  `Class "Yiisoft\Router\Route\Get" not found`. Check, and re-run it if the
+  file is missing:
+
+  ```bash
+  ls vendor/yiisoft/router/src/Route/Get.php
+  composer install --no-dev --prefer-dist --optimize-autoloader --no-interaction
+  ```
+
+  Use `composer install`, never `composer update`: only `install` follows
+  `composer.lock`. On a 1 vCPU / 2 GB server, if the output ends in `Killed`,
+  add swap or run it with `COMPOSER_MEMORY_LIMIT=-1`. Afterwards run
+  `php yii cache/clear` and restart Apache.
 * `--ignore-scripts` stops the `prepare` script, which only sets up
   developer git hooks.
 * If git says the repository has "dubious ownership", the clone is owned by
@@ -437,6 +453,7 @@ A backup that only lives on the server is lost with the server: copy
 | Site shows the wrong (older) PHP | several `phpXX-module.conf` loaded: section 3 |
 | 500, log names a missing folder | `composer install` / `npm ci` not run: section 5 |
 | `Asset files not found ... bootstrap.min.css` | `npm ci --omit=dev --ignore-scripts` not run in that site: section 5 |
+| `Class "Yiisoft\Router\Route\Get" not found` (or another missing class) | `composer install` did not finish: section 5 |
 | `NXDOMAIN` | A record missing, or made at the wrong DNS provider: section 2 |
 | Browser warns about the certificate | host not covered by the certificate: section 8 |
 | `ERROR 1396` in MariaDB | `ALTER USER` on a user that does not exist: section 4 |
