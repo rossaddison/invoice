@@ -172,13 +172,15 @@ Create the writable folders and give them to the web server user:
 ```bash
 mkdir -p runtime public/assets
 chown -R apache:apache runtime public/assets resources/rbac
-chown -R apache:apache src/Invoice/Uploads public/logo
-chmod -R 775 runtime public/assets src/Invoice/Uploads public/logo
+mkdir -p public/products
+chown -R apache:apache src/Invoice/Uploads public/logo public/products
+chmod -R 775 runtime public/assets src/Invoice/Uploads public/logo public/products
 ```
 
-`src/Invoice/Uploads` and `public/logo` are where company logos, customer
-files and product images are saved. A clone made as root leaves them
-unwritable for Apache, so uploads fail until they are handed over.
+`src/Invoice/Uploads` holds customer files and company private logos,
+`public/logo` the company logo, and `public/products` the product images. A
+clone made as root leaves them unwritable for Apache, so each kind of upload
+fails until its folder is handed over.
 
 ## 6. The `.env` file
 
@@ -189,7 +191,7 @@ The example is made for development. **On a public server change these:**
 
 | Setting | Set it to | Why |
 |---------|-----------|-----|
-| `YII_ENV` | `prod` | Under `dev` **every email is written to `runtime/mail/*.eml` and never sent**, even with SMTP set up (unless `MAIL_TO_FILE=0`). `prod` also turns on the route cache, so restart Apache after a deploy that changes routes. |
+| `YII_ENV` | `prod` | Under `dev` **every email is written to `runtime/mail/*.eml` and never sent**, even with SMTP set up (unless `MAIL_TO_FILE=0`). `prod` also turns on the route cache: after a deploy that changes routes run `php yii cache/clear` **and** restart Apache (see section 11). |
 | `YII_DEBUG` | `false` | `true` shows stack traces and file paths to visitors. |
 | `SESSION_COOKIE_SECURE` | `true`, but only after HTTPS works (section 8) | Stops the login cookie being sent over plain HTTP. |
 
@@ -399,8 +401,15 @@ git pull
 composer install --no-dev --prefer-dist --optimize-autoloader --no-interaction
 npm ci --omit=dev --ignore-scripts
 chown -R apache:apache runtime resources/rbac
+php yii cache/clear
 rc-service apache2 restart
 ```
+
+`php yii cache/clear` empties the file-based cache; the restart empties the
+route cache held in the web server's memory (APCu), which the command line
+cannot reach. Do both. The route cache is only on under `YII_ENV=prod`, and a
+page added or changed by the update can keep answering 404 until both are
+done. See `docs/YII_ENV_ROUTE_CACHE_AND_DEPLOY_JULY_2026.md`.
 
 If the pulled commits changed an entity or added a table, the saved schema
 (`runtime/schema.php`) is out of date, because with `BUILD_DATABASE` empty the
