@@ -154,6 +154,14 @@ npm ci --omit=dev --ignore-scripts
 
 * Without `vendor` or `node_modules` the site answers **500**, and the log
   names a missing folder such as `node_modules/bootstrap/dist/css`.
+* **Do not skip `npm ci`.** It is the step most often forgotten, and it gives
+  the error page `InvalidConfigException: Asset files not found:
+  "/var/www/a/public/assets/<hash>/bootstrap.min.css"` on every page, before
+  you can even log in. The application copies Bootstrap from `node_modules`
+  into `public/assets` on the first request, so without `node_modules` there
+  is nothing to copy. Run `npm ci --omit=dev --ignore-scripts` in the site's
+  folder, delete the empty `public/assets/<hash>` folder it names, and reload.
+  Repeat for every site: each clone has its own `node_modules`.
 * `--ignore-scripts` stops the `prepare` script, which only sets up
   developer git hooks.
 * If git says the repository has "dubious ownership", the clone is owned by
@@ -353,6 +361,7 @@ A backup that only lives on the server is lost with the server: copy
 |--------------|--------------|
 | Site shows the wrong (older) PHP | several `phpXX-module.conf` loaded: section 3 |
 | 500, log names a missing folder | `composer install` / `npm ci` not run: section 5 |
+| `Asset files not found ... bootstrap.min.css` | `npm ci --omit=dev --ignore-scripts` not run in that site: section 5 |
 | `NXDOMAIN` | A record missing, or made at the wrong DNS provider: section 2 |
 | Browser warns about the certificate | host not covered by the certificate: section 8 |
 | `ERROR 1396` in MariaDB | `ALTER USER` on a user that does not exist: section 4 |
