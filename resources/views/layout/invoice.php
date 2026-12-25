@@ -243,11 +243,10 @@ echo $navBar->begin();
 
 // Logout. A social login holds the provider's account id, so show the
 // provider's icon instead of the login.
-$providerIconClass = DisplayLogin::providerIconClass($userLogin);
-$logoutLabel = $providerIconClass === null
+$providerIcon = DisplayLogin::providerIcon($userLogin);
+$logoutLabel = $providerIcon === null
     ? Html::encode($t->translate('menu.logout', ['login' => $userLogin]))
-    : new I()->addClass($providerIconClass . ' me-1')->render()
-        . Html::encode($t->translate('logout'));
+    : $providerIcon . ' ' . Html::encode($t->translate('logout'));
 echo  new Form()
 ->post($urlGenerator->generate('auth/logout'))
 ->csrf($csrf)

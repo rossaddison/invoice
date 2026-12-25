@@ -13,25 +13,48 @@ final class DisplayLoginTest
     #[Test]
     public function chosenLoginHasNoProviderIcon(): void
     {
-        Assert::same(DisplayLogin::providerIconClass('virtual_admin_1'), null);
-        Assert::same(DisplayLogin::providerIconClass('github_admin_1'), null);
-        Assert::same(DisplayLogin::providerIconClass('google'), null);
+        foreach ([
+            'virtual_admin_1',
+            'github_admin_1',
+            'google',
+            'twitter_fan',
+            'govuk-user',
+            'ms12',
+        ] as $login) {
+            Assert::same(DisplayLogin::providerIcon($login), null);
+        }
     }
 
     #[Test]
-    public function socialLoginsGetTheirProviderIcon(): void
+    public function fontIconProvidersGetTheirIcon(): void
     {
-        Assert::same(
-            DisplayLogin::providerIconClass('facebook64738329name'),
-            'bi bi-facebook',
-        );
-        Assert::same(
-            DisplayLogin::providerIconClass('github123g'),
-            'bi bi-github',
-        );
-        Assert::same(
-            DisplayLogin::providerIconClass('google9876'),
-            'bi bi-google',
-        );
+        $expected = [
+            'facebook64738329name' => 'bi bi-facebook',
+            'github123g' => 'bi bi-github',
+            'google9876' => 'bi bi-google',
+            'twitter55virtualname' => 'bi bi-twitter',
+            'linkedInVirtual Person' => 'bi bi-linkedin',
+            'ms1234' => 'bi bi-microsoft',
+        ];
+        foreach ($expected as $login => $class) {
+            $icon = (string) DisplayLogin::providerIcon($login);
+            Assert::true(str_contains($icon, $class));
+        }
+    }
+
+    #[Test]
+    public function imageProvidersGetTheirImage(): void
+    {
+        $expected = [
+            'govuk4455' => '/img/govuk-opengraph-image.png',
+            'hmrc9988' => '/img/govuk-opengraph-image.png',
+            'yxvirtual.user1234' => '/img/yandex-24.jpg',
+            'Virtual Person1234' => '/img/vkontakte-24.jpg',
+            'fullname unknown5678' => '/img/vkontakte-24.jpg',
+        ];
+        foreach ($expected as $login => $src) {
+            $icon = (string) DisplayLogin::providerIcon($login);
+            Assert::true(str_contains($icon, $src));
+        }
     }
 }

@@ -493,11 +493,10 @@ if (null !== $currentPath && $isGuest) {
 if (!$isGuest) {
     // A social login holds the provider's account id: show the provider's
     // icon instead of the login.
-    $providerIconClass = DisplayLogin::providerIconClass($user->getLogin());
-    $logoutLabel = $providerIconClass === null
+    $providerIcon = DisplayLogin::providerIcon($user->getLogin());
+    $logoutLabel = $providerIcon === null
         ? Html::encode($user->getLogin() . ' ' . $t->translate('logout'))
-        : (new I())->addClass($providerIconClass . ' me-1')->render()
-            . Html::encode($t->translate('logout'));
+        : $providerIcon . ' ' . Html::encode($t->translate('logout'));
     echo  new Form()
     ->post($urlGenerator->generate('auth/logout'))
     ->csrf($csrf)
