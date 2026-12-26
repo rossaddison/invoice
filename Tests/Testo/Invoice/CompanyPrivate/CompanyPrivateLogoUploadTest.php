@@ -63,6 +63,11 @@ final class CompanyPrivateLogoUploadTest
     /** @var list<string> */
     private array $rendered = [];
 
+    /** @var list<array<string, mixed>> */
+    private array $renderedParameters = [];
+
+    private int $alertsRendered = 0;
+
     /** @var list<array{CompanyPrivate, array<array-key, mixed>}> */
     private array $saved = [];
 
@@ -87,6 +92,8 @@ final class CompanyPrivateLogoUploadTest
         $this->flashes = [];
         $this->redirects = [];
         $this->rendered = [];
+        $this->renderedParameters = [];
+        $this->alertsRendered = 0;
         $this->saved = [];
         $this->repositorySaves = [];
         $this->populated = [];
@@ -129,13 +136,26 @@ final class CompanyPrivateLogoUploadTest
         /** @var Response&m\MockInterface $page */
         $page = m::mock(Response::class);
         $rendered = &$this->rendered;
+        $renderedParameters = &$this->renderedParameters;
+        $alertsRendered = &$this->alertsRendered;
         /** @var WebViewRenderer&m\MockInterface $views */
         $views = m::mock(WebViewRenderer::class);
         $views->shouldReceive('withControllerName')->andReturnSelf();
         $views->shouldReceive('withLayout')->andReturnSelf();
+        $views->shouldReceive('renderPartialAsString')->andReturnUsing(
+            static function () use (&$alertsRendered): string {
+                $alertsRendered++;
+                return 'ALERT';
+            },
+        );
         $views->shouldReceive('render')->andReturnUsing(
-            static function (string $view) use (&$rendered, $page): Response {
+            /** @param array<string, mixed> $parameters */
+            static function (
+                string $view,
+                array $parameters = [],
+            ) use (&$rendered, &$renderedParameters, $page): Response {
                 $rendered[] = $view;
+                $renderedParameters[] = $parameters;
                 return $page;
             },
         );
@@ -312,6 +332,11 @@ final class CompanyPrivateLogoUploadTest
         return $request;
     }
 
+    private function shownAlert(): mixed
+    {
+        return $this->renderedParameters[0]['alert'] ?? null;
+    }
+
     /** @return list<string> */
     private function warnings(): array
     {
@@ -351,6 +376,7 @@ final class CompanyPrivateLogoUploadTest
         $controller->add($this->get(), $this->hydrator(true), $this->companies());
 
         Assert::same($this->rendered, ['_form']);
+        Assert::same($this->shownAlert(), 'ALERT');
         $this->cleanUp();
     }
 
@@ -379,6 +405,7 @@ final class CompanyPrivateLogoUploadTest
 
         Assert::same($this->rendered, ['_form']);
         Assert::same($this->redirects, []);
+        Assert::same($this->shownAlert(), 'ALERT');
         Assert::same($this->warnings(), ['company.private.logo.no.file']);
         $this->cleanUp();
     }
@@ -421,6 +448,7 @@ final class CompanyPrivateLogoUploadTest
             str_starts_with($warnings[0], 'company.private.logo.refused|'),
         );
         Assert::same($this->populated, [['vat_id' => 'ZZ123']]);
+        Assert::same($this->shownAlert(), 'ALERT');
         Assert::same($this->saved, []);
         Assert::same(glob($this->private . '/*'), []);
         $this->cleanUp();
@@ -438,6 +466,7 @@ final class CompanyPrivateLogoUploadTest
         );
 
         Assert::same($this->redirects, ['companyprivate/index']);
+        Assert::same($this->alertsRendered, 0);
         Assert::same(count($this->saved), 1);
         $stored = (string) ($this->saved[0][1]['logo_filename'] ?? '');
         Assert::true(str_ends_with($stored, '_my_logo.png'));
@@ -521,14 +550,29 @@ final class CompanyPrivateLogoUploadTest
         $file = $this->upload('<svg/>', 'new.svg');
 
         $controller->edit(
-            $this->post(['logo_filename' => $file]),
+            $this->post(
+                ['logo_filename' => $file],
+                ['existing_logo_filename' => 'old.png', 'vat_id' => 'ZZ123'],
+            ),
             $this->route(),
             $this->hydrator(true),
             $this->repository($model),
             $this->companies(),
         );
 
-        Assert::same($this->redirects, ['companyprivate/index']);
+        Assert::same($this->rendered, ['_form']);
+        Assert::same($this->redirects, []);
+        Assert::same($this->saved, []);
+        Assert::same($this->repositorySaves, []);
+        Assert::same($this->shownAlert(), 'ALERT');
+        Assert::same(
+            $this->populated,
+            [[
+                'existing_logo_filename' => 'old.png',
+                'vat_id' => 'ZZ123',
+                'logo_filename' => 'old.png',
+            ]],
+        );
         $warnings = $this->warnings();
         Assert::same(count($warnings), 1);
         Assert::true(
@@ -553,6 +597,7 @@ final class CompanyPrivateLogoUploadTest
             $this->companies(),
         );
 
+        Assert::same($this->alertsRendered, 0);
         $stored = (string) $model->getLogoFilename();
         Assert::true(str_ends_with($stored, '_new.png'));
         Assert::true(is_file($this->private . DIRECTORY_SEPARATOR . $stored));

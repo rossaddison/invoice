@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Invoice\PaymentInformation;
 
 use App\Infrastructure\Persistence\Company\Company;
-use App\Infrastructure\Persistence\CompanyPrivate\CompanyPrivate;
+use App\Invoice\CompanyPrivate\CompanyLogoChooser;
 use App\Invoice\Company\CompanyRepository as compR;
 use App\Invoice\CompanyPrivate\CompanyPrivateRepository as cPR;
 use App\Invoice\Setting\SettingRepository as sR;
@@ -26,28 +26,30 @@ final class PaymentInformationLogoRenderer
         $companies           = $this->compR->findAllPreloaded();
         $companyPrivates     = $this->cPR->findAllPreloaded();
         $companyLogoFileName = '';
+        $companyLogoWidth    = 0;
+        $companyLogoHeight   = 0;
+        $companyLogoMargin   = 0;
+        $today               = new \DateTimeImmutable('now');
         /**
          * @var Company $company
          */
         foreach ($companies as $company) {
             if (1 === $company->getCurrent()) { // LooseEqualityComparison
-                /**
-                 * @var CompanyPrivate $private
-                 */
-                foreach ($companyPrivates as $private) {
-                    if ($private->reqCompanyId() === $company->reqId()) {
-                        $companyLogoFileName = $private->getLogoFilename();
-                        $companyLogoWidth    = $private->getLogoWidth() ?? 0;
-                        $companyLogoHeight   = $private->getLogoHeight() ?? 0;
-                        $companyLogoMargin   = $private->getLogoMargin() ?? 0;
-                    }
+                $chooser = new CompanyLogoChooser();
+                $id = $company->reqId();
+                $private = $chooser->choose($companyPrivates, $id, $today);
+                if (null !== $private) {
+                    $companyLogoFileName = (string) $private->getLogoFilename();
+                    $companyLogoWidth    = $private->getLogoWidth() ?? 0;
+                    $companyLogoHeight   = $private->getLogoHeight() ?? 0;
+                    $companyLogoMargin   = $private->getLogoMargin() ?? 0;
                 }
+                break;
             }
-            break;
         }
-        $src = (null !== $companyLogoFileName
+        $src = ('' !== $companyLogoFileName
             ? '/logo/' . $companyLogoFileName
-            : '/site/logo.png');
+            : '/site/' . $this->sR->publicLogo() . '.png');
         return $this->webViewRenderer->renderPartialAsString(
             '//invoice/paymentinformation/logo/companyLogo',
             [
@@ -55,9 +57,9 @@ final class PaymentInformationLogoRenderer
                 // LooseEqualityComparison
                 'tooltipTitle' => '1' === $this->sR->getSetting('debug_mode') ? $src
                     : '',
-                'logoWidth'    => $companyLogoWidth ?? 0,
-                'logoHeight'   => $companyLogoHeight ?? 0,
-                'logoMargin'   => $companyLogoMargin ?? 0,
+                'logoWidth'    => $companyLogoWidth,
+                'logoHeight'   => $companyLogoHeight,
+                'logoMargin'   => $companyLogoMargin,
             ],
         );
     }

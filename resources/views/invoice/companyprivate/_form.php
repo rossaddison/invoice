@@ -9,12 +9,14 @@ use Yiisoft\Html\Tag\Form;
 /**
  * @var App\Invoice\CompanyPrivate\CompanyPrivateForm $form
  * @var App\Invoice\Helpers\DateHelper $dateHelper
+ * @var App\Invoice\Setting\SettingRepository $s
  * @var App\Widget\Button $button
  * @var App\Widget\CompanyPrivateFormFields $formFields
  * @var Yiisoft\View\View $this
  * @var Yiisoft\Router\UrlGeneratorInterface $urlGenerator
  * @var Yiisoft\Translator\TranslatorInterface $translator
  * @var array $companies
+ * @var string $alert
  * @var string $company_public
  * @var string $csrf
  * @var string $actionName
@@ -40,6 +42,10 @@ use Yiisoft\Html\Tag\Form;
     ->csrf($csrf)
     ->id('CompanyPrivateForm')
     ->open() ?>
+<?=
+    // LooseEqualityComparison
+    $s->getSetting('disable_flash_messages') === '0' ? $alert : '';
+?>
 
     <?= Html::openTag('div', ['id' => 'headerbar']); ?>
         <?= Html::openTag('h1', ['class' => 'headerbar-title']); ?>

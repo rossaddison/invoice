@@ -103,4 +103,18 @@ trait CompanyPrivateTrait1
     {
         $this->bacs_sort_code = $bacs_sort_code;
     }
+
+    /**
+     * Whether this record's logo is the one to show on the given day. Both
+     * ends are inclusive, and a date left blank does not limit the logo.
+     */
+    public function isLogoCurrentOn(\DateTimeImmutable $day): bool
+    {
+        $date = $day->format('Y-m-d');
+        $start = $this->getStartDate()?->format('Y-m-d');
+        $end = $this->getEndDate()?->format('Y-m-d');
+
+        return (null === $start || $start <= $date)
+            && (null === $end || $end >= $date);
+    }
 }
