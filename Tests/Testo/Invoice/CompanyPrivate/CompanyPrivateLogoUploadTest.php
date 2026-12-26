@@ -19,7 +19,9 @@ use GuzzleHttp\Psr7\UploadedFile;
 use Mockery as m;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface;
+use Psr\Http\Message\StreamInterface;
 use Psr\Http\Message\UploadedFileInterface;
+use RuntimeException;
 use Testo\Assert;
 use Testo\Test;
 use Yiisoft\Aliases\Aliases;
@@ -67,6 +69,9 @@ final class CompanyPrivateLogoUploadTest
     /** @var list<CompanyPrivate> */
     private array $repositorySaves = [];
 
+    /** @var list<array<array-key, mixed>> */
+    private array $populated = [];
+
     private function folder(): string
     {
         $path = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'logo_'
@@ -84,6 +89,7 @@ final class CompanyPrivateLogoUploadTest
         $this->rendered = [];
         $this->saved = [];
         $this->repositorySaves = [];
+        $this->populated = [];
 
         /** @var UserService&m\MockInterface $userService */
         $userService = m::mock(UserService::class);
@@ -189,6 +195,16 @@ final class CompanyPrivateLogoUploadTest
     {
         /** @var FormHydrator&m\MockInterface $hydrator */
         $hydrator = m::mock(FormHydrator::class);
+        $populated = &$this->populated;
+        $hydrator->shouldReceive('populate')->andReturnUsing(
+            static function (
+                CompanyPrivateForm $form,
+                mixed $data,
+            ) use (&$populated): bool {
+                $populated[] = is_array($data) ? $data : [];
+                return true;
+            },
+        );
         $hydrator->shouldReceive('populateAndValidate')->andReturnUsing(
             static function (CompanyPrivateForm $form) use ($valid): bool {
                 $result = new Result();
@@ -361,7 +377,8 @@ final class CompanyPrivateLogoUploadTest
             $this->companies(),
         );
 
-        Assert::same($this->redirects, ['companyprivate/add']);
+        Assert::same($this->rendered, ['_form']);
+        Assert::same($this->redirects, []);
         Assert::same($this->warnings(), ['company.private.logo.no.file']);
         $this->cleanUp();
     }
@@ -377,7 +394,7 @@ final class CompanyPrivateLogoUploadTest
             $this->companies(),
         );
 
-        Assert::same($this->redirects, ['companyprivate/add']);
+        Assert::same($this->rendered, ['_form']);
         Assert::same(
             $this->warnings(),
             ['company.private.logo.upload.error|' . UPLOAD_ERR_INI_SIZE],
@@ -391,17 +408,19 @@ final class CompanyPrivateLogoUploadTest
         $file = $this->upload('<svg/>', 'logo.svg');
 
         $controller->add(
-            $this->post(['logo_filename' => $file]),
+            $this->post(['logo_filename' => $file], ['vat_id' => 'ZZ123']),
             $this->hydrator(true),
             $this->companies(),
         );
 
-        Assert::same($this->redirects, ['companyprivate/add']);
+        Assert::same($this->rendered, ['_form']);
+        Assert::same($this->redirects, []);
         $warnings = $this->warnings();
         Assert::same(count($warnings), 1);
         Assert::true(
             str_starts_with($warnings[0], 'company.private.logo.refused|'),
         );
+        Assert::same($this->populated, [['vat_id' => 'ZZ123']]);
         Assert::same($this->saved, []);
         Assert::same(glob($this->private . '/*'), []);
         $this->cleanUp();
@@ -543,6 +562,27 @@ final class CompanyPrivateLogoUploadTest
         $this->cleanUp();
     }
 
+    public function editWhenTheNewLogoCannotBeSavedKeepsTheOldOneAndSaysSo(): void
+    {
+        $controller = $this->controller();
+        $model = $this->companyPrivate();
+        $real = $this->upload($this->png(), 'new.png');
+        $file = new UploadThatCannotMove($real);
+
+        $controller->edit(
+            $this->post(['logo_filename' => $file]),
+            $this->route(),
+            $this->hydrator(true),
+            $this->repository($model),
+            $this->companies(),
+        );
+
+        Assert::same($model->getLogoFilename(), 'old.png');
+        Assert::same($this->warnings(), ['company.private.logo.not.saved']);
+        Assert::same(glob($this->public . '/*'), []);
+        $this->cleanUp();
+    }
+
     public function editWithNoNewFileKeepsTheExistingLogo(): void
     {
         $controller = $this->controller();
@@ -593,5 +633,51 @@ final class CompanyPrivateLogoUploadTest
         Assert::true($refused);
         Assert::same(file_get_contents($target), 'existing');
         $this->cleanUp();
+    }
+}
+
+/**
+ * A real upload whose move always fails, as when the folder refuses the file.
+ */
+final readonly class UploadThatCannotMove implements UploadedFileInterface
+{
+    public function __construct(private UploadedFileInterface $inner)
+    {
+    }
+
+    #[\Override]
+    public function getStream(): StreamInterface
+    {
+        return $this->inner->getStream();
+    }
+
+    #[\Override]
+    public function moveTo(string $targetPath): void
+    {
+        throw new RuntimeException('The folder refused the file.');
+    }
+
+    #[\Override]
+    public function getSize(): ?int
+    {
+        return $this->inner->getSize();
+    }
+
+    #[\Override]
+    public function getError(): int
+    {
+        return $this->inner->getError();
+    }
+
+    #[\Override]
+    public function getClientFilename(): ?string
+    {
+        return $this->inner->getClientFilename();
+    }
+
+    #[\Override]
+    public function getClientMediaType(): ?string
+    {
+        return $this->inner->getClientMediaType();
     }
 }

@@ -108,7 +108,10 @@ final class CompanyPrivateController extends BaseController
             $problem = $this->logoUploadProblem($file);
             if (null !== $problem || !$file instanceof UploadedFileInterface) {
                 $this->flashMessage('warning', (string) $problem);
-                return $this->webService->getRedirectResponse('companyprivate/add');
+                // keep what was typed: only the file needs replacing
+                $formHydrator->populate($form, $body);
+                $parameters['form'] = $form;
+                return $this->webViewRenderer->render('_form', $parameters);
             }
 
             $originalFileName = basename((string) $file->getClientFilename()); // Extract original file name
@@ -227,11 +230,17 @@ final class CompanyPrivateController extends BaseController
             $this->flashMessage('warning', $problem);
             return $existingLogoFilename;
         }
-        return $this->fileUploadingErrors(
+        $notSaved = $this->fileUploadingErrors(
             $file,
             $targetFileName,
             $targetPublicLogo,
-        ) ? $existingLogoFilename : $modifiedOriginalFileName;
+        );
+        if ($notSaved) {
+            $key = 'company.private.logo.not.saved';
+            $this->flashMessage('warning', $this->translator->translate($key));
+            return $existingLogoFilename;
+        }
+        return $modifiedOriginalFileName;
     }
 
     /**

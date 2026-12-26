@@ -489,6 +489,8 @@ return [
   'company.private.logo.height' => 'Logo Height',
   'company.private.logo.margin' => 'Logo Margin',
   'company.private.logo.no.file' => 'Choose a logo file to upload.',
+  'company.private.logo.not.saved' => 'The new logo could not be saved, so the'
+    . ' existing logo was kept.',
   'company.private.logo.refused' => 'The logo was refused: {reasons}',
   'company.private.logo.upload.error' => 'The logo upload failed with PHP'
     . ' error code {code}. The server may limit the file size.',
