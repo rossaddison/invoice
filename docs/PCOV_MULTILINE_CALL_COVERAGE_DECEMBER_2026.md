@@ -29,7 +29,8 @@ $this->flashMessage(
 Writing the same calls on one line. Same behaviour, same tests:
 
 ```php
-$this->flashMessage('warning', (string) $problem);
+$message = $problem ?? $this->translator->translate('company.private.logo.no.file');
+$this->flashMessage('warning', $message);
 ```
 
 | Pull request #203 | New lines to cover | Uncovered | New-code coverage |
