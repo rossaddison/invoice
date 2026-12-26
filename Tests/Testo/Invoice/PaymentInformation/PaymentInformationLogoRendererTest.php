@@ -76,8 +76,11 @@ final class PaymentInformationLogoRendererTest
      * @param list<CompanyPrivate> $logos
      * @return array<string, mixed>
      */
-    private function parameters(array $companies, array $logos): array
-    {
+    private function parameters(
+        array $companies,
+        array $logos,
+        string $publicLogo = 'logo',
+    ): array {
         $this->rendered = [];
         $rendered = &$this->rendered;
         $companyRepository = TypedMock::of(CompanyRepository::class);
@@ -88,6 +91,7 @@ final class PaymentInformationLogoRendererTest
             ->andReturn($this->reader($logos));
         $settings = TypedMock::of(SettingRepository::class);
         $settings->shouldReceive('getSetting')->andReturn('0');
+        $settings->shouldReceive('publicLogo')->andReturn($publicLogo);
         $views = TypedMock::of(WebViewRenderer::class);
         $views->shouldReceive('renderPartialAsString')->andReturnUsing(
             /** @param array<string, mixed> $parameters */
@@ -162,6 +166,30 @@ final class PaymentInformationLogoRendererTest
         );
 
         Assert::same($parameters['src'], '/logo/brand.png');
+    }
+
+    public function theConfiguredPublicLogoIsTheFallback(): void
+    {
+        $parameters = $this->parameters(
+            [$this->company(1, 1)],
+            [],
+            'brand_default',
+        );
+
+        Assert::same($parameters['src'], '/site/brand_default.png');
+    }
+
+    public function aScheduledLogoBeatsAnUndatedOneWhicheverRowComesLast(): void
+    {
+        $parameters = $this->parameters(
+            [$this->company(1, 1)],
+            [
+                $this->logo('seasonal.png', '2000-01-01', '2999-01-01'),
+                $this->logo('default.png', null, null),
+            ],
+        );
+
+        Assert::same($parameters['src'], '/logo/seasonal.png');
     }
 
     public function noCompaniesShowsTheDefault(): void

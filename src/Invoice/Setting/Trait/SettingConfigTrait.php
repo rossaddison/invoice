@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Invoice\Setting\Trait;
 
 use App\Infrastructure\Persistence\Company\Company;
-use App\Infrastructure\Persistence\CompanyPrivate\CompanyPrivate;
+use App\Invoice\CompanyPrivate\CompanyLogoChooser;
 use Yiisoft\Config\ConfigInterface;
 use Yiisoft\Yii\Runner\Http\HttpApplicationRunner;
 
@@ -44,16 +44,15 @@ trait SettingConfigTrait
                 'phone' => $company->getPhone(),
                 'fax' => $company->getFax(),
             ];
-            /**
-             * @var CompanyPrivate $private
-             */
-            foreach ($this->compPR->findAllPreloaded() as $private) {
-                // site's logo: the one whose start and end dates include today
-                if ($private->reqCompanyId() === $company->reqId()
-                    && $private->isLogoCurrentOn(new \DateTimeImmutable('now'))) {
-                    $companyLogoFileNameWithSuffix =
-                            (string) $private->getLogoFilename();
-                }
+            // site's logo: the one whose start and end dates include today
+            $private = (new CompanyLogoChooser())->choose(
+                $this->compPR->findAllPreloaded(),
+                $company->reqId(),
+                new \DateTimeImmutable('now'),
+            );
+            if (null !== $private) {
+                $companyLogoFileNameWithSuffix =
+                        (string) $private->getLogoFilename();
             }
             $company_array['logofilenamewithsuffix'] =
                 (!empty($companyLogoFileNameWithSuffix) ?

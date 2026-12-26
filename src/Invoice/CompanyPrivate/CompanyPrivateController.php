@@ -111,6 +111,7 @@ final class CompanyPrivateController extends BaseController
                 // keep what was typed: only the file needs replacing
                 $formHydrator->populate($form, $body);
                 $parameters['form'] = $form;
+                $parameters['alert'] = $this->alert();
                 return $this->webViewRenderer->render('_form', $parameters);
             }
 
@@ -133,6 +134,7 @@ final class CompanyPrivateController extends BaseController
                 $parameters['errors'] = $form->getValidationResult()->getErrorMessagesIndexedByProperty();
             }
         }
+        $parameters['alert'] = $this->alert();
         return $this->webViewRenderer->render('_form', $parameters);
     }
 
@@ -292,6 +294,7 @@ final class CompanyPrivateController extends BaseController
                 $body['logo_filename'] = $existing_logo_filename;
                 $formHydrator->populate($form, $body);
                 $parameters['form'] = $form;
+                $parameters['alert'] = $this->alert();
                 return $this->webViewRenderer->render('_form', $parameters);
             }
             $body['logo_filename'] = $hasNewFile
@@ -332,7 +335,11 @@ final class CompanyPrivateController extends BaseController
             }
             $parameters['errors'] = $form->getValidationResult()->getErrorMessagesIndexedByProperty();
         }
-        return $redirect ?? $this->webViewRenderer->render('_form', $parameters);
+        if (null !== $redirect) {
+            return $redirect;
+        }
+        $parameters['alert'] = $this->alert();
+        return $this->webViewRenderer->render('_form', $parameters);
     }
 
     /**

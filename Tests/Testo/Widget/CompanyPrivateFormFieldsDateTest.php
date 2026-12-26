@@ -22,14 +22,17 @@ use Yiisoft\Translator\TranslatorInterface;
 #[Test]
 final class CompanyPrivateFormFieldsDateTest
 {
-    private function html(mixed $startDate): string
+    private function html(mixed $startDate, string $field = 'start_date'): string
     {
         $form = new CompanyPrivateForm();
-        (new ReflectionProperty(CompanyPrivateForm::class, 'start_date'))->setValue($form, $startDate);
+        $property = new ReflectionProperty(CompanyPrivateForm::class, $field);
+        $property->setValue($form, $startDate);
         $translator = TypedMock::of(TranslatorInterface::class);
         $translator->shouldIgnoreMissing('');
 
-        return (new CompanyPrivateFormFields($translator))->companyPrivateDateField($form, 'start_date', 'Start date');
+        $fields = new CompanyPrivateFormFields($translator);
+
+        return $fields->companyPrivateDateField($form, $field, 'Date');
     }
 
     public function aRealDateIsShownAsYearMonthDay(): void
@@ -42,6 +45,21 @@ final class CompanyPrivateFormFieldsDateTest
         $today = (new \DateTimeImmutable('now'))->format('Y-m-d');
 
         Assert::true(str_contains($this->html('not a date'), 'value="' . $today . '"'));
+    }
+
+    public function aSubmittedDateIsKeptWhenTheFormIsShownAgain(): void
+    {
+        Assert::true(str_contains($this->html('2027-01-31'), 'value="2027-01-31"'));
+        $end = $this->html('2027-01-31', 'end_date');
+        Assert::true(str_contains($end, 'value="2027-01-31"'));
+    }
+
+    public function anImpossibleSubmittedDateFallsBackToToday(): void
+    {
+        $today = (new \DateTimeImmutable('now'))->format('Y-m-d');
+
+        $html = $this->html('2027-02-30');
+        Assert::true(str_contains($html, 'value="' . $today . '"'));
     }
 
     public function aBlankStringLeavesTheFieldEmptyNotToday(): void

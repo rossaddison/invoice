@@ -175,7 +175,11 @@ final readonly class CompanyPrivateFormFields
         if ($value instanceof \DateTimeInterface) {
             $formattedValue = $value->format('Y-m-d');
         } elseif (is_string($value) && '' !== $value) {
-            $formattedValue = (new \DateTimeImmutable('now'))->format('Y-m-d');
+            $parsed = \DateTimeImmutable::createFromFormat('!Y-m-d', $value);
+            $valid = false !== $parsed && $parsed->format('Y-m-d') === $value;
+            $formattedValue = $valid
+                ? $value
+                : (new \DateTimeImmutable('now'))->format('Y-m-d');
         }
 
         return Field::date($form, $fieldName)

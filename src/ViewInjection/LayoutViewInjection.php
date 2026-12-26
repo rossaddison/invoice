@@ -8,7 +8,7 @@ use App\Auth\Permissions;
 use App\Infrastructure\Persistence\Identity\Identity;
 // Entities
 use App\Infrastructure\Persistence\Company\Company;
-use App\Infrastructure\Persistence\CompanyPrivate\CompanyPrivate;
+use App\Invoice\CompanyPrivate\CompanyLogoChooser;
 // Repositories
 use App\Invoice\Company\CompanyRepository;
 use App\Invoice\CompanyPrivate\CompanyPrivateRepository;
@@ -255,6 +255,7 @@ final readonly class LayoutViewInjection implements LayoutParametersInjectionInt
         $companies = $this->companyRepository->findAllPreloaded();
         $companyPrivates = $this->companyPrivateRepository->findAllPreloaded();
         $today = new \DateTimeImmutable('now');
+        $chooser = new CompanyLogoChooser();
 
         /**
          * @var Company $company
@@ -269,17 +270,16 @@ final readonly class LayoutViewInjection implements LayoutParametersInjectionInt
                 $data['companyLinkedIn'] = $company->getLinkedIn() ?? '';
                 $data['companyWhatsApp'] = $company->getWhatsApp() ?? '';
                 $data['companyEmail'] = $company->getEmail() ?? '';
-                /**
-                 * @var CompanyPrivate $private
-                 */
-                foreach ($companyPrivates as $private) {
-                    if ($private->reqCompanyId() === $company->reqId()
-                        && $private->isLogoCurrentOn($today)) {
-                        $data['companyLogoFileName'] = $private->getLogoFilename() ?? '';
-                        $data['companyLogoWidth'] = $private->getLogoWidth() ?? 80;
-                        $data['companyLogoHeight'] = $private->getLogoHeight() ?? 40;
-                        $data['companyLogoMargin'] = $private->getLogoMargin() ?? 10;
-                    }
+                $private = $chooser->choose(
+                    $companyPrivates,
+                    $company->reqId(),
+                    $today,
+                );
+                if (null !== $private) {
+                    $data['companyLogoFileName'] = $private->getLogoFilename() ?? '';
+                    $data['companyLogoWidth'] = $private->getLogoWidth() ?? 80;
+                    $data['companyLogoHeight'] = $private->getLogoHeight() ?? 40;
+                    $data['companyLogoMargin'] = $private->getLogoMargin() ?? 10;
                 }
             }
         }

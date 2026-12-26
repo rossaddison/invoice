@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Invoice\PaymentInformation;
 
 use App\Infrastructure\Persistence\Company\Company;
-use App\Infrastructure\Persistence\CompanyPrivate\CompanyPrivate;
+use App\Invoice\CompanyPrivate\CompanyLogoChooser;
 use App\Invoice\Company\CompanyRepository as compR;
 use App\Invoice\CompanyPrivate\CompanyPrivateRepository as cPR;
 use App\Invoice\Setting\SettingRepository as sR;
@@ -35,24 +35,23 @@ final class PaymentInformationLogoRenderer
          */
         foreach ($companies as $company) {
             if (1 === $company->getCurrent()) { // LooseEqualityComparison
-                /**
-                 * @var CompanyPrivate $private
-                 */
-                foreach ($companyPrivates as $private) {
-                    if ($private->reqCompanyId() === $company->reqId()
-                        && $private->isLogoCurrentOn($today)) {
-                        $companyLogoFileName = (string) $private->getLogoFilename();
-                        $companyLogoWidth    = $private->getLogoWidth() ?? 0;
-                        $companyLogoHeight   = $private->getLogoHeight() ?? 0;
-                        $companyLogoMargin   = $private->getLogoMargin() ?? 0;
-                    }
+                $private = (new CompanyLogoChooser())->choose(
+                    $companyPrivates,
+                    $company->reqId(),
+                    $today,
+                );
+                if (null !== $private) {
+                    $companyLogoFileName = (string) $private->getLogoFilename();
+                    $companyLogoWidth    = $private->getLogoWidth() ?? 0;
+                    $companyLogoHeight   = $private->getLogoHeight() ?? 0;
+                    $companyLogoMargin   = $private->getLogoMargin() ?? 0;
                 }
                 break;
             }
         }
         $src = ('' !== $companyLogoFileName
             ? '/logo/' . $companyLogoFileName
-            : '/site/logo.png');
+            : '/site/' . $this->sR->publicLogo() . '.png');
         return $this->webViewRenderer->renderPartialAsString(
             '//invoice/paymentinformation/logo/companyLogo',
             [
