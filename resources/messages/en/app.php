@@ -488,6 +488,10 @@ return [
   'company.private.logo' => 'Company Logo',
   'company.private.logo.height' => 'Logo Height',
   'company.private.logo.margin' => 'Logo Margin',
+  'company.private.logo.no.file' => 'Choose a logo file to upload.',
+  'company.private.logo.refused' => 'The logo was refused: {reasons}',
+  'company.private.logo.upload.error' => 'The logo upload failed with PHP'
+    . ' error code {code}. The server may limit the file size.',
   'company.private.logo.width' => 'Logo Width',
   'company.private.logo.will.be.removed.from.uploads.and.public.folder' =>
     'Logo will be deleted from'
