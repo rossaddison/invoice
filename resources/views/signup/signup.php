@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use App\Auth\Form\SignupForm;
 use App\Widget\Button;
+use Yiisoft\Bootstrap5\Alert;
+use Yiisoft\Bootstrap5\AlertVariant;
 use Yiisoft\{FormModel\Field as F, Html\Html as H, Html\Tag\Form,
     Router\UrlGeneratorInterface, Translator\TranslatorInterface,
     View\WebView, Yii\AuthClient\Widget\AuthChoice};
@@ -23,6 +25,7 @@ use Yiisoft\{FormModel\Field as F, Html\Html as H, Html\Tag\Form,
  * @var string                                  $selectedOpenBankingProvider
  * @var array<string, list<string>>             $errors
  * @var string                                  $turnstileSiteKey
+ * @var string                                  $mailWarning
  */
 $this->setTitle($translator->translate('menu.signup'));
 if ($turnstileSiteKey !== '') {
@@ -31,6 +34,13 @@ if ($turnstileSiteKey !== '') {
         \Yiisoft\View\WebView::POSITION_END,
         ['async' => true, 'defer' => true],
     );
+}
+if ($mailWarning !== '') {
+    echo Alert::widget()
+        ->addClass('shadow')
+        ->variant(AlertVariant::WARNING)
+        ->body($mailWarning)
+        ->render();
 }
 echo H::openTag('div', ['class' => (string) $class[1]]);
  echo H::openTag('div', ['class' => (string) $class[2]]);
