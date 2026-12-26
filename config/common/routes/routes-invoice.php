@@ -17,29 +17,24 @@ return [
             ->action([ICLR::class, 'index'])
             ->name('invoice/index'),
 
-        // Step 1: After https://app.storecove.com/en/docs 1.1.1
-        // and 1.1.2 completed
-        new Get('/store_cove_call_api')
+        // Storecove getting-started helpers
+        // (https://app.storecove.com/en/docs 1.1.3 and 1.1.5). Each call
+        // is made to Storecove with the stored API key, so a request that
+        // only reads a page must never trigger one: the page is a GET, the
+        // calls are POST and so carry the CSRF check. Use a sandbox API
+        // key. The legal-entity and identifier helpers that sent
+        // hard-coded data through GET were removed.
+        new Get('/store_cove_onboarding')
+            ->middleware(RoutePermission::check(Permissions::EDIT_INV))
+            ->action([ICLR::class, 'storeCoveOnboarding'])
+            ->name('invoice/storeCoveOnboarding'),
+        // Step 1.1.3 - make your first API call
+        new Post('/store_cove_call_api')
             ->middleware(RoutePermission::check(Permissions::EDIT_INV))
             ->action([ICLR::class, 'storeCoveCallApi'])
             ->name('invoice/storeCoveCallApi'),
-
-        // Step 2 - 1.1.4 a
-        new Get('/store_cove_call_api_get_legal_entity_id')
-            ->middleware(RoutePermission::check(Permissions::EDIT_INV))
-            ->action([ICLR::class,
-                'storeCoveCallApiGetLegalEntityId'])
-            ->name('invoice/storeCoveCallApiGetLegalEntityId'),
-
-        // Step 3a and/or LEGAL entity identifier - 1.1.4 b
-        new Get('/store_cove_call_api_legal_entity_identifier')
-            ->middleware(RoutePermission::check(Permissions::EDIT_INV))
-            ->action([ICLR::class,
-                'storeCoveCallApiLegalEntityIdentifier'])
-            ->name('invoice/storeCoveCallApiLegalEntityIdentifier'),
-
-        // Step 4 - 1.1.5
-        new Get('/store_cove_send_test_json_invoice')
+        // Step 1.1.5 - send your first (test) invoice
+        new Post('/store_cove_send_test_json_invoice')
             ->middleware(RoutePermission::check(Permissions::EDIT_INV))
             ->action([ICLR::class, 'storeCoveSendTestJsonInvoice'])
             ->name('invoice/storeCoveSendTestJsonInvoice'),

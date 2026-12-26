@@ -591,6 +591,8 @@ return [
     'Store Cove Setup Api Call - Legal Entity Successful',
   'curl.store.cove.api.setup.successful' =>
     'Store Cove Setup Api Call Successful',
+  'curl.store.cove.api.send.test.json.invoice.successful' =>
+    'Store Cove Send Test Json Invoice Successful',
   'currency' => 'Currency',
   'currency.and.number.settings' => 'Currency and Number Settings',
   'currency.code' => 'Currency Code',
@@ -1430,6 +1432,12 @@ prior to importing and no existing documents e.g. Invoices.',
   'layout.password.otp.use.6.digit.code' => 'Use your 6-digit code instead',
   'layout.rbac.assign-role' => 'Assign RBAC role to user',
   'layout.remember' => 'Remember me',
+  'store.cove.onboarding.title' => 'Storecove: getting started',
+  'curl.store.cove.api.http.refused' =>
+    'Storecove refused the request with HTTP status',
+  'store.cove.onboarding.sandbox.warning' =>
+    'These buttons call Storecove with the API key saved in Settings. '
+    . 'Use a sandbox key only: the second button submits a test document.',
   'session.expired' => 'Your session has expired',
   'session.expired.log.in.again' => 'For your security you were signed out. Please log in again to continue.',
   'layout.reset' => 'Reset',
