@@ -90,4 +90,17 @@ final class ClientFormFieldsTest
 
         Assert::same('01234567890', $this->valueAttribute($html));
     }
+    public function theEmailFieldIsNotMarkedRequired(): void
+    {
+        $form = new ClientForm();
+        $form->client_email = 'virtual@example.test';
+
+        $html = $this->fields()->clientEmailField($form);
+
+        Assert::same(preg_match('/\srequired[\s=>]/', $html), 0);
+        Assert::true(
+            str_contains($html, 'hint.this.field.is.not.required'),
+        );
+        Assert::true(str_contains($html, 'virtual@example.test'));
+    }
 }
