@@ -902,6 +902,7 @@ return [
     . ' It will be automatically inserted into the textfield.',
   'email.template.type' => 'Email Template Type',
   'email.templates' => 'Email Templates',
+  'batch.email.preview.no.email' => 'No email address: skipped',
   'batch.email.skipped.no.email' => 'Invoices not emailed because their'
     . ' client has no email address: {count}',
   'email.to.address.missing' => 'You have to specify'

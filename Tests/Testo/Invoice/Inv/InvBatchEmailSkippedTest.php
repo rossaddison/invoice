@@ -48,6 +48,9 @@ final class InvBatchEmailSkippedTest
             $iR->shouldReceive('repoInvLoadedquery')->with($id)->andReturn($inv);
         }
         $iR->shouldReceive('repoInvLoadedquery')->with(99)->andReturn(null);
+        $translator = TypedMock::of(TranslatorInterface::class);
+        $translator->shouldReceive('translate')
+            ->andReturnUsing(static fn (string $id): string => $id);
         $ucR = TypedMock::of(UserClientRepository::class);
         $ucR->shouldReceive('repoUserquery')->andReturn(null);
         $deps = new InvBatchEmailDeps(
@@ -64,7 +67,7 @@ final class InvBatchEmailSkippedTest
         return new InvBatchEmailService(
             TypedMock::of(SettingRepository::class),
             TypedMock::of(SessionInterface::class),
-            TypedMock::of(TranslatorInterface::class),
+            $translator,
             TypedMock::of(LoggerInterface::class),
             TypedMock::of(MailerInterface::class),
             $deps,
@@ -102,7 +105,10 @@ final class InvBatchEmailSkippedTest
         Assert::same($rows[0]['email'], 'virtual@example.test');
         Assert::same($rows[0]['source'], 'Client record');
         Assert::same($rows[1]['email'], '');
-        Assert::same($rows[1]['source'], 'No email address: skipped');
+        Assert::same(
+            $rows[1]['source'],
+            'batch.email.preview.no.email',
+        );
     }
     public function theNewMessageKeyIsInTheEnglishFile(): void
     {
@@ -110,6 +116,7 @@ final class InvBatchEmailSkippedTest
         $messages = require dirname(__DIR__, 4)
             . '/resources/messages/en/app.php';
 
+        Assert::true(isset($messages['batch.email.preview.no.email']));
         Assert::true(isset($messages['batch.email.skipped.no.email']));
         Assert::true(str_contains(
             $messages['batch.email.skipped.no.email'],
