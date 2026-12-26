@@ -521,14 +521,28 @@ final class CompanyPrivateLogoUploadTest
         $file = $this->upload('<svg/>', 'new.svg');
 
         $controller->edit(
-            $this->post(['logo_filename' => $file]),
+            $this->post(
+                ['logo_filename' => $file],
+                ['existing_logo_filename' => 'old.png', 'vat_id' => 'ZZ123'],
+            ),
             $this->route(),
             $this->hydrator(true),
             $this->repository($model),
             $this->companies(),
         );
 
-        Assert::same($this->redirects, ['companyprivate/index']);
+        Assert::same($this->rendered, ['_form']);
+        Assert::same($this->redirects, []);
+        Assert::same($this->saved, []);
+        Assert::same($this->repositorySaves, []);
+        Assert::same(
+            $this->populated,
+            [[
+                'existing_logo_filename' => 'old.png',
+                'vat_id' => 'ZZ123',
+                'logo_filename' => 'old.png',
+            ]],
+        );
         $warnings = $this->warnings();
         Assert::same(count($warnings), 1);
         Assert::true(
