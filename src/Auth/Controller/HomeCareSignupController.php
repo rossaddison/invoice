@@ -99,11 +99,9 @@ final class HomeCareSignupController
             $body = (array) $request->getParsedBody();
             $remoteIp = $this->clientIp->resolve($request) ?? '';
             if (!$this->verifyTurnstileRequired((string) ($body['cf-turnstile-response'] ?? ''), $remoteIp)) {
-                return $this->webService->getRedirectResponse(
-                    'site/signupfailed',
-                    [],
-                    SignupFailureReason::Turnstile->queryParameters(),
-                );
+                $route = 'site/signupfailed';
+                $query = SignupFailureReason::Turnstile->queryParameters();
+                return $this->webService->getRedirectResponse($route, [], $query);
             }
         }
 

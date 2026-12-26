@@ -23,18 +23,9 @@ final class MailDelivery
         if (($env['YII_ENV'] ?? '') !== 'dev') {
             return false;
         }
-        return !in_array(
-            strtolower(trim(self::text($env, 'MAIL_TO_FILE'))),
-            self::SEND_FOR_REAL,
-            true,
-        );
-    }
-
-    /**
-     * @param array<array-key, mixed> $env
-     */
-    private static function text(array $env, string $key): string
-    {
-        return is_string($env[$key] ?? null) ? $env[$key] : '';
+        $setting = is_string($env['MAIL_TO_FILE'] ?? null)
+            ? strtolower(trim($env['MAIL_TO_FILE']))
+            : '';
+        return !in_array($setting, self::SEND_FOR_REAL, true);
     }
 }

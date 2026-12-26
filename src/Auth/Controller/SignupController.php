@@ -192,11 +192,9 @@ final class SignupController
 
     private function signupFailed(SignupFailureReason $reason): ResponseInterface
     {
-        return $this->webService->getRedirectResponse(
-            'site/signupfailed',
-            [],
-            $reason->queryParameters(),
-        );
+        $route = 'site/signupfailed';
+        $query = $reason->queryParameters();
+        return $this->webService->getRedirectResponse($route, [], $query);
     }
 
     private function buildOpenBankingAuthUrl(string $openBankChoice): string

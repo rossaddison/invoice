@@ -96,11 +96,9 @@ final readonly class HomeCareSignupEmailService
                 $this->mailer->send($email);
             } catch (\Exception $e) {
                 $this->logger->error($e->getMessage());
-                return $this->webService->getRedirectResponse(
-                    'site/signupfailed',
-                    [],
-                    SignupFailureReason::Mail->queryParameters(),
-                );
+                $route = 'site/signupfailed';
+                $query = SignupFailureReason::Mail->queryParameters();
+                return $this->webService->getRedirectResponse($route, [], $query);
             }
         }
         return null;

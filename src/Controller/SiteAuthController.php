@@ -58,13 +58,13 @@ final class SiteAuthController
 
     public function signupfailed(Request $request): Response
     {
-        $reason = SignupFailureReason::fromQuery(
-            $request->getQueryParams()[SignupFailureReason::QUERY_PARAMETER] ?? null,
-        );
-        return $this->webViewRenderer->render('signupfailed', [
-            'reasonKey' => $reason?->messageKey(),
-            'accountCreated' => $reason?->createdAnAccount() ?? true,
-        ]);
+        $param = SignupFailureReason::QUERY_PARAMETER;
+        $query = $request->getQueryParams();
+        $reason = SignupFailureReason::fromQuery($query[$param] ?? null);
+        $parameters = [];
+        $parameters['reasonKey'] = $reason?->messageKey();
+        $parameters['accountCreated'] = $reason?->createdAnAccount() ?? true;
+        return $this->webViewRenderer->render('signupfailed', $parameters);
     }
 
     public function signupsuccess(): Response
