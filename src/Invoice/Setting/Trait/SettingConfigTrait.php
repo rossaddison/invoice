@@ -45,11 +45,10 @@ trait SettingConfigTrait
                 'fax' => $company->getFax(),
             ];
             // site's logo: the one whose start and end dates include today
-            $private = (new CompanyLogoChooser())->choose(
-                $this->compPR->findAllPreloaded(),
-                $company->reqId(),
-                new \DateTimeImmutable('now'),
-            );
+            $chooser = new CompanyLogoChooser();
+            $all = $this->compPR->findAllPreloaded();
+            $now = new \DateTimeImmutable('now');
+            $private = $chooser->choose($all, $company->reqId(), $now);
             if (null !== $private) {
                 $companyLogoFileNameWithSuffix =
                         (string) $private->getLogoFilename();

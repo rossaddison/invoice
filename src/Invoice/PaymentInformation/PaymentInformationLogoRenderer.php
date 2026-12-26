@@ -35,11 +35,9 @@ final class PaymentInformationLogoRenderer
          */
         foreach ($companies as $company) {
             if (1 === $company->getCurrent()) { // LooseEqualityComparison
-                $private = (new CompanyLogoChooser())->choose(
-                    $companyPrivates,
-                    $company->reqId(),
-                    $today,
-                );
+                $chooser = new CompanyLogoChooser();
+                $id = $company->reqId();
+                $private = $chooser->choose($companyPrivates, $id, $today);
                 if (null !== $private) {
                     $companyLogoFileName = (string) $private->getLogoFilename();
                     $companyLogoWidth    = $private->getLogoWidth() ?? 0;

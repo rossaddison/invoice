@@ -79,11 +79,10 @@ final readonly class CommonViewInjection implements CommonParametersInjectionInt
                 $arbitrationBody = $company->getArbitrationBody();
                 $arbitrationJurisdiction = $company->getArbitrationJurisdiction();
                 // site's logo: the one whose start and end dates include today
-                $private = (new CompanyLogoChooser())->choose(
-                    $companyPrivates,
-                    $company->reqId(),
-                    new \DateTimeImmutable('now'),
-                );
+                $chooser = new CompanyLogoChooser();
+                $id = $company->reqId();
+                $now = new \DateTimeImmutable('now');
+                $private = $chooser->choose($companyPrivates, $id, $now);
                 if (null !== $private) {
                     $companyLogoFileName = $private->getLogoFilename() ?? '';
                     $companyLogoWidth = $private->getLogoWidth();

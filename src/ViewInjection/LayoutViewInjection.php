@@ -270,11 +270,8 @@ final readonly class LayoutViewInjection implements LayoutParametersInjectionInt
                 $data['companyLinkedIn'] = $company->getLinkedIn() ?? '';
                 $data['companyWhatsApp'] = $company->getWhatsApp() ?? '';
                 $data['companyEmail'] = $company->getEmail() ?? '';
-                $private = $chooser->choose(
-                    $companyPrivates,
-                    $company->reqId(),
-                    $today,
-                );
+                $companyId = $company->reqId();
+                $private = $chooser->choose($companyPrivates, $companyId, $today);
                 if (null !== $private) {
                     $data['companyLogoFileName'] = $private->getLogoFilename() ?? '';
                     $data['companyLogoWidth'] = $private->getLogoWidth() ?? 80;
