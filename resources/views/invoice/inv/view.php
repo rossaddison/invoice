@@ -1504,7 +1504,7 @@ if ($inv->reqStatusId() === 1
                   . H::encode($inv->getClient()?->getClientMobile());
          echo H::closeTag('div');
      }
-     if (null !== $inv->getClient()?->getClientEmail()) {
+     if ('' !== ($inv->getClient()?->getClientEmail() ?? '')) {
          echo H::openTag('div', ['class' => 'client-email']);
           echo H::encode($translator->translate('email'))
                   . ":\u{00A0}"

@@ -76,8 +76,8 @@ final readonly class ClientFormFields
                 'id'           => 'client_email',
                 'autocomplete' => 'email',
             ])
-            ->required(true)
-            ->hint($this->translator->translate('hint.this.field.is.required'))
+            ->required(false)
+            ->hint($this->translator->translate('hint.this.field.is.not.required'))
             ->render();
     }
 

@@ -75,6 +75,18 @@ final readonly class StoreCoveHelper
      * @throws PeppolClientsAccountingCostNotFoundException
      * @return string
      */
+    /**
+     * The addresses Storecove may also email the invoice to: none when the
+     * client has no email, since the email is optional.
+     *
+     * @return list<string>
+     */
+    private function clientEmails(Inv $invoice): array
+    {
+        $email = $invoice->getClient()?->getClientEmail() ?? '';
+        return '' === trim($email) ? [] : [$email];
+    }
+
     private function accountingCost(Inv $invoice, cpR $cpR): string
     {
         $client = $invoice->getClient();
@@ -483,9 +495,7 @@ final readonly class StoreCoveHelper
                                 $tax_scheme_id,
                     ],
                 ],
-                'emails' => [
-                    0 => $invoice->getClient()?->getClientEmail(),
-                ],
+                'emails' => $this->clientEmails($invoice),
                 'workflow' => 'full',
             ],
             'attachments' => $this->buildAttachmentsArray($invoice, $net->upR),

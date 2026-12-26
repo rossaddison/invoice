@@ -66,8 +66,7 @@ final class ClientForm extends FormModel implements PropertyTranslatorProviderIn
     #[Length(min: 0, max: 20, skipOnEmpty: true)]
     #[Regex('/^\+[1-9]\d{1,14}$/', skipOnEmpty: true)]
     public ?string $client_mobile = '';
-    #[Required]
-    #[Email()]
+    #[Email(skipOnEmpty: true)]
     #[Length(min: 0, max: 254, skipOnEmpty: true)]
     public ?string $client_email = '';
     #[Length(min: 0, max: 50, skipOnEmpty: true)]
