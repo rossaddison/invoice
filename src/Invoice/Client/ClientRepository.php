@@ -203,6 +203,10 @@ final class ClientRepository extends Select\Repository implements ClientReposito
      */
     public function findByEmail(string $email): ?Client
     {
+        // an empty email is "no email": it must not match clients without one
+        if ('' === trim($email)) {
+            return null;
+        }
         $query = $this
             ->select()
             ->where(['client_email' => $email]);
