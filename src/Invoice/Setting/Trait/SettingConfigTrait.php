@@ -48,13 +48,9 @@ trait SettingConfigTrait
              * @var CompanyPrivate $private
              */
             foreach ($this->compPR->findAllPreloaded() as $private) {
+                // site's logo: the one whose start and end dates include today
                 if ($private->reqCompanyId() === $company->reqId()
-                    // site's logo: take the first logo where the current date
-                    //  falls within the logo's start and end dates
-                    && $private->getStartDate()?->format('Y-m-d')
-                            < (new \DateTimeImmutable('now'))->format('Y-m-d')
-                    && ($private->getEndDate()?->format('Y-m-d')
-                            > (new \DateTimeImmutable('now'))->format('Y-m-d'))) {
+                    && $private->isLogoCurrentOn(new \DateTimeImmutable('now'))) {
                     $companyLogoFileNameWithSuffix =
                             (string) $private->getLogoFilename();
                 }

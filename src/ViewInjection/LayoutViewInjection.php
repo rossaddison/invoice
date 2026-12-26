@@ -254,6 +254,7 @@ final readonly class LayoutViewInjection implements LayoutParametersInjectionInt
 
         $companies = $this->companyRepository->findAllPreloaded();
         $companyPrivates = $this->companyPrivateRepository->findAllPreloaded();
+        $today = new \DateTimeImmutable('now');
 
         /**
          * @var Company $company
@@ -273,12 +274,7 @@ final readonly class LayoutViewInjection implements LayoutParametersInjectionInt
                  */
                 foreach ($companyPrivates as $private) {
                     if ($private->reqCompanyId() === $company->reqId()
-                        && (
-                            $private->getStartDate()?->format('Y-m-d')
-                           < (new \DateTimeImmutable('now'))->format('Y-m-d')
-                           && $private->getEndDate()?->format('Y-m-d')
-                           > (new \DateTimeImmutable('now'))->format('Y-m-d')
-                        )) {
+                        && $private->isLogoCurrentOn($today)) {
                         $data['companyLogoFileName'] = $private->getLogoFilename() ?? '';
                         $data['companyLogoWidth'] = $private->getLogoWidth() ?? 80;
                         $data['companyLogoHeight'] = $private->getLogoHeight() ?? 40;

@@ -13,8 +13,9 @@ use Tests\Testo\Support\TypedMock;
 use Yiisoft\Translator\TranslatorInterface;
 
 /**
- * The company's start date field: a real date is shown as Y-m-d, anything else (a blank, or a string a failed save left
- * behind) falls back to today's date, and no date at all leaves the field empty. Virtual data only.
+ * The company's start date field: a real date is shown as Y-m-d, a string a
+ * failed save left behind falls back to today's date, and no date at all, or a
+ * blank one (a new record), leaves the field empty. Virtual data only.
  *
  * @see CompanyPrivateFormFields::companyPrivateDateField()
  */
@@ -41,6 +42,14 @@ final class CompanyPrivateFormFieldsDateTest
         $today = (new \DateTimeImmutable('now'))->format('Y-m-d');
 
         Assert::true(str_contains($this->html('not a date'), 'value="' . $today . '"'));
+    }
+
+    public function aBlankStringLeavesTheFieldEmptyNotToday(): void
+    {
+        $today = (new \DateTimeImmutable('now'))->format('Y-m-d');
+
+        Assert::false(str_contains($this->html(''), 'value="' . $today . '"'));
+        Assert::false(str_contains($this->html(''), 'value="2'));
     }
 
     public function noDateLeavesTheFieldEmpty(): void

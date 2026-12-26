@@ -26,6 +26,10 @@ final class PaymentInformationLogoRenderer
         $companies           = $this->compR->findAllPreloaded();
         $companyPrivates     = $this->cPR->findAllPreloaded();
         $companyLogoFileName = '';
+        $companyLogoWidth    = 0;
+        $companyLogoHeight   = 0;
+        $companyLogoMargin   = 0;
+        $today               = new \DateTimeImmutable('now');
         /**
          * @var Company $company
          */
@@ -35,17 +39,18 @@ final class PaymentInformationLogoRenderer
                  * @var CompanyPrivate $private
                  */
                 foreach ($companyPrivates as $private) {
-                    if ($private->reqCompanyId() === $company->reqId()) {
-                        $companyLogoFileName = $private->getLogoFilename();
+                    if ($private->reqCompanyId() === $company->reqId()
+                        && $private->isLogoCurrentOn($today)) {
+                        $companyLogoFileName = (string) $private->getLogoFilename();
                         $companyLogoWidth    = $private->getLogoWidth() ?? 0;
                         $companyLogoHeight   = $private->getLogoHeight() ?? 0;
                         $companyLogoMargin   = $private->getLogoMargin() ?? 0;
                     }
                 }
+                break;
             }
-            break;
         }
-        $src = (null !== $companyLogoFileName
+        $src = ('' !== $companyLogoFileName
             ? '/logo/' . $companyLogoFileName
             : '/site/logo.png');
         return $this->webViewRenderer->renderPartialAsString(
@@ -55,9 +60,9 @@ final class PaymentInformationLogoRenderer
                 // LooseEqualityComparison
                 'tooltipTitle' => '1' === $this->sR->getSetting('debug_mode') ? $src
                     : '',
-                'logoWidth'    => $companyLogoWidth ?? 0,
-                'logoHeight'   => $companyLogoHeight ?? 0,
-                'logoMargin'   => $companyLogoMargin ?? 0,
+                'logoWidth'    => $companyLogoWidth,
+                'logoHeight'   => $companyLogoHeight,
+                'logoMargin'   => $companyLogoMargin,
             ],
         );
     }

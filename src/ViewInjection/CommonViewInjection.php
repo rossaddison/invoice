@@ -78,17 +78,14 @@ final readonly class CommonViewInjection implements CommonParametersInjectionInt
                 $companyEmail = $company->getEmail();
                 $arbitrationBody = $company->getArbitrationBody();
                 $arbitrationJurisdiction = $company->getArbitrationJurisdiction();
+                $today = new \DateTimeImmutable('now');
                 /**
                  * @var CompanyPrivate $private
                  */
                 foreach ($companyPrivates as $private) {
-                    // site's logo: take the first logo where the current date falls within
-                    // the logo's start and end dates
+                    // site's logo: the one whose start and end dates include today
                     if ($private->reqCompanyId() === $company->reqId()
-                        && ($private->getStartDate()?->format('Y-m-d') <
-                            (new \DateTimeImmutable('now'))->format('Y-m-d'))
-                        && ($private->getEndDate()?->format('Y-m-d') >
-                            (new \DateTimeImmutable('now'))->format('Y-m-d'))) {
+                        && $private->isLogoCurrentOn($today)) {
                         $companyLogoFileName = $private->getLogoFilename() ?? '';
                         $companyLogoWidth = $private->getLogoWidth();
                         $companyLogoHeight = $private->getLogoHeight();
