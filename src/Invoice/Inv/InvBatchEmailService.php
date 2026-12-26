@@ -165,10 +165,9 @@ final readonly class InvBatchEmailService
     {
         $resolver = new ClientEmailResolver($this->d->ucR);
         $email    = $resolver->forClient($clientId, $sampleInv->getClient());
+        $noEmail  = 'batch.email.preview.no.email';
         $source   = match (true) {
-            '' === $email => $this->translator->translate(
-                'batch.email.preview.no.email',
-            ),
+            '' === $email => $this->translator->translate($noEmail),
             '' !== $resolver->userEmail($clientId) => 'User account',
             default => 'Client record',
         };

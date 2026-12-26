@@ -71,17 +71,10 @@ trait Email
         if ($inv_id === null || !($invoice instanceof Inv)) {
             return $this->webService->getRedirectResponse('inv/index');
         }
-        $toEmail = $recipientEmail->forClient(
-            $invoice->reqClientId(),
-            $invoice->getClient(),
-        );
+        $client = $invoice->getClient();
+        $toEmail = $recipientEmail->forClient($invoice->reqClientId(), $client);
         return $this->renderEmailStage0(
-            $head,
-            $invoice,
-            $inv_id,
-            $d,
-            $template_helper,
-            $toEmail,
+            $head, $invoice, $inv_id, $d, $template_helper, $toEmail,
         );
     }
 

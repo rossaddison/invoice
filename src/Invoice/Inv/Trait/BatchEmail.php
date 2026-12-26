@@ -57,13 +57,9 @@ trait BatchEmail
 
         $skipped = $batchEmailService->countWithoutEmail($invIds);
         if ($skipped > 0) {
-            $this->flashMessage(
-                'warning',
-                $this->translator->translate(
-                    'batch.email.skipped.no.email',
-                    ['count' => $skipped],
-                ),
-            );
+            $key = 'batch.email.skipped.no.email';
+            $message = $this->translator->translate($key, ['count' => $skipped]);
+            $this->flashMessage('warning', $message);
         }
         $success = $batchEmailService->sendBatch($invIds, $emailTemplateId, $etR, $selectedFromEmail);
         return $this->factory->createResponse(Json::encode(['success' => $success ? 1 : 0]));

@@ -74,17 +74,10 @@ trait Email
         if ($quote_id === null || !($quote instanceof Quote)) {
             return $this->webService->getRedirectResponse('quote/index');
         }
-        $toEmail = $recipientEmail->forClient(
-            $quote->reqClientId(),
-            $quote->getClient(),
-        );
+        $client = $quote->getClient();
+        $toEmail = $recipientEmail->forClient($quote->reqClientId(), $client);
         return $this->renderEmailStage0Quote(
-            $head,
-            $quote,
-            $quote_id,
-            $d,
-            $template_helper,
-            $toEmail,
+            $head, $quote, $quote_id, $d, $template_helper, $toEmail,
         );
     }
 
