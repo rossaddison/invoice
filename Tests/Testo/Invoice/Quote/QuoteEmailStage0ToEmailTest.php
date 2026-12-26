@@ -237,10 +237,10 @@ final class QuoteEmailStage0Harness
     }
 
     public function generateQuoteNumberIfApplicable(
-        int $quote_id,
-        QuoteRepository $qR,
-        SettingRepository $sR,
-        GroupRepository $gR,
+        int $_quoteId,
+        QuoteRepository $_qR,
+        SettingRepository $_sR,
+        GroupRepository $_gR,
     ): void {
         throw new LogicException('Not exercised by this test.');
     }

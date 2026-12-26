@@ -233,10 +233,10 @@ final class InvEmailStage0Harness
     }
 
     public function generateInvNumberIfApplicable(
-        int $inv_id,
-        InvRepository $iR,
-        SettingRepository $sR,
-        GroupRepository $gR,
+        int $_invId,
+        InvRepository $_iR,
+        SettingRepository $_sR,
+        GroupRepository $_gR,
     ): void {
         throw new LogicException('Not exercised by this test.');
     }
