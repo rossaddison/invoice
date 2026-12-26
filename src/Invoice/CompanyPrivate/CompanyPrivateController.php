@@ -107,15 +107,8 @@ final class CompanyPrivateController extends BaseController
             $file = $request->getUploadedFiles()['logo_filename'] ?? null;
             $problem = $this->logoUploadProblem($file);
             if (null !== $problem || !$file instanceof UploadedFileInterface) {
-                $this->flashMessage(
-                    'warning',
-                    $problem ?? $this->translator->translate(
-                        'company.private.logo.no.file',
-                    ),
-                );
-                return $this->webService->getRedirectResponse(
-                    'companyprivate/add',
-                );
+                $this->flashMessage('warning', (string) $problem);
+                return $this->webService->getRedirectResponse('companyprivate/add');
             }
 
             $originalFileName = basename((string) $file->getClientFilename()); // Extract original file name
@@ -181,16 +174,16 @@ final class CompanyPrivateController extends BaseController
             return $this->translator->translate('company.private.logo.no.file');
         }
         if (UPLOAD_ERR_OK !== $file->getError()) {
-            return $this->translator->translate(
-                'company.private.logo.upload.error',
-                ['code' => $file->getError()],
-            );
+            $key = 'company.private.logo.upload.error';
+            return $this->translator->translate($key, ['code' => $file->getError()]);
         }
         $reasons = $this->logoCheck()->problems($file);
-        return [] === $reasons ? null : $this->translator->translate(
-            'company.private.logo.refused',
-            ['reasons' => implode(' ', $reasons)],
-        );
+        if ([] === $reasons) {
+            return null;
+        }
+        $key = 'company.private.logo.refused';
+        $args = ['reasons' => implode(' ', $reasons)];
+        return $this->translator->translate($key, $args);
     }
 
     /**
