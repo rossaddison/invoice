@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Invoice\Inv;
 
 use App\Infrastructure\Persistence\{Inv\Inv, InvSentLog\InvSentLog};
+use App\Invoice\Client\ClientEmailResolver;
 use App\Invoice\EmailTemplate\EmailTemplateRepository as ETR;
 use App\Invoice\Helpers\{
     MailerHelper, MailerHelperCustomDeps, MailerSendParams, ParseTemplateDeps, TemplateHelper,
@@ -162,17 +163,13 @@ final readonly class InvBatchEmailService
      */
     private function buildClientPreview(int $clientId, Inv $sampleInv): array
     {
-        $userClient = $this->d->ucR->repoUserquery($clientId);
-        if ($userClient !== null) {
-            $email  = $userClient->getUser()?->getEmail() ?? '';
-            $source = 'User account';
-        } else {
-            $email  = $sampleInv->getClient()?->getClientEmail() ?? '';
-            $source = 'Client record';
-        }
-        if ('' === $email) {
-            $source = 'No email address: skipped';
-        }
+        $resolver = new ClientEmailResolver($this->d->ucR);
+        $email    = $resolver->forClient($clientId, $sampleInv->getClient());
+        $source   = match (true) {
+            '' === $email => 'No email address: skipped',
+            '' !== $resolver->userEmail($clientId) => 'User account',
+            default => 'Client record',
+        };
         return [
             'client'        => $sampleInv->getClient()?->getClientFullName() ?? 'Unknown',
             'email'         => $email,
@@ -183,14 +180,8 @@ final readonly class InvBatchEmailService
 
     private function resolveEmail(int $clientId, Inv $sampleInv): string
     {
-        $userClient = $this->d->ucR->repoUserquery($clientId);
-        if ($userClient !== null) {
-            $email = $userClient->getUser()?->getEmail() ?? '';
-            if ($email !== '') {
-                return $email;
-            }
-        }
-        return $sampleInv->getClient()?->getClientEmail() ?? '';
+        return (new ClientEmailResolver($this->d->ucR))
+            ->forClient($clientId, $sampleInv->getClient());
     }
 
     /**

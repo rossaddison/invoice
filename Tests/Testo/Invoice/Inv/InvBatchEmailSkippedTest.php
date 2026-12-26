@@ -41,6 +41,7 @@ final class InvBatchEmailSkippedTest
         foreach ($emailByInvoiceId as $id => $email) {
             $client = TypedMock::of(Client::class);
             $client->shouldReceive('getClientEmail')->andReturn($email);
+            $client->shouldReceive('getClientFullName')->andReturn('Virtual Test');
             $inv = new Inv();
             $inv->setClientId($id);
             $inv->setClient($client);
@@ -92,6 +93,17 @@ final class InvBatchEmailSkippedTest
         Assert::same($service->countWithoutEmail([99, 2]), 1);
     }
 
+    public function thePreviewNamesTheSourceOfEachAddress(): void
+    {
+        $service = $this->service([1 => 'virtual@example.test', 2 => '']);
+
+        $rows = $service->preview([1, 2]);
+
+        Assert::same($rows[0]['email'], 'virtual@example.test');
+        Assert::same($rows[0]['source'], 'Client record');
+        Assert::same($rows[1]['email'], '');
+        Assert::same($rows[1]['source'], 'No email address: skipped');
+    }
     public function theNewMessageKeyIsInTheEnglishFile(): void
     {
         /** @var array<string, string> $messages */
