@@ -55,6 +55,16 @@ trait BatchEmail
             ? ($fdR->repoFromDropDownLoadedquery($fromDropDownId)?->getEmail() ?? '')
             : '';
 
+        $skipped = $batchEmailService->countWithoutEmail($invIds);
+        if ($skipped > 0) {
+            $this->flashMessage(
+                'warning',
+                $this->translator->translate(
+                    'batch.email.skipped.no.email',
+                    ['count' => $skipped],
+                ),
+            );
+        }
         $success = $batchEmailService->sendBatch($invIds, $emailTemplateId, $etR, $selectedFromEmail);
         return $this->factory->createResponse(Json::encode(['success' => $success ? 1 : 0]));
     }

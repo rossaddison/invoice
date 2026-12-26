@@ -902,6 +902,8 @@ return [
     . ' It will be automatically inserted into the textfield.',
   'email.template.type' => 'Email Template Type',
   'email.templates' => 'Email Templates',
+  'batch.email.skipped.no.email' => 'Invoices not emailed because their'
+    . ' client has no email address: {count}',
   'email.to.address.missing' => 'You have to specify'
     . ' an email address the email should be sent to.',
   'email.warning.draft' => 'Draft invoices must first'

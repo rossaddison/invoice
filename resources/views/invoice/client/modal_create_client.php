@@ -30,8 +30,15 @@ use Yiisoft\Html\Html;
             <input type="text" class="form-control form-control-lg" name="client_surname" id="client_surname" placeholder="<?= $translator->translate('client.surname'); ?>" value="<?= Html::encode($body['client_surname'] ?? '') ?>">
         </div>
         <div class="mb-3">
-            <label for="client_email" class="form-label"><?= $translator->translate('email'); ?></label>
-            <input type="text" class="form-control form-control-lg" name="client_email" id="client_email" placeholder="<?= $translator->translate('email'); ?>" value="<?= Html::encode($body['client_email'] ?? '') ?>">
+            <label for="client_email" class="form-label">
+                <?= $translator->translate('email'); ?>
+            </label>
+            <input type="text"
+                   class="form-control form-control-lg"
+                   name="client_email"
+                   id="client_email"
+                   placeholder="<?= $translator->translate('email'); ?>"
+                   value="<?= Html::encode($body['client_email'] ?? '') ?>">
         </div>
         <div class="modal-header">
             <div class="btn-group">

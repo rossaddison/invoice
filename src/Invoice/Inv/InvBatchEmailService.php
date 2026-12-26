@@ -51,6 +51,27 @@ final readonly class InvBatchEmailService
     }
 
     /**
+     * How many of these invoices sendBatch() will skip because neither the
+     * client's linked user nor the client has an email address.
+     *
+     * @param list<int> $invIds
+     */
+    public function countWithoutEmail(array $invIds): int
+    {
+        $count = 0;
+        foreach ($invIds as $invId) {
+            $inv = $this->d->iR->repoInvLoadedquery($invId);
+            if ($inv === null || $inv->blocksSending()) {
+                continue;
+            }
+            if ('' === $this->resolveEmail($inv->reqClientId(), $inv)) {
+                ++$count;
+            }
+        }
+        return $count;
+    }
+
+    /**
      * @param list<int> $invIds
      */
     public function sendBatch(array $invIds, int $emailTemplateId, ETR $etR, string $selectedFromEmail = ''): bool
@@ -148,6 +169,9 @@ final readonly class InvBatchEmailService
         } else {
             $email  = $sampleInv->getClient()?->getClientEmail() ?? '';
             $source = 'Client record';
+        }
+        if ('' === $email) {
+            $source = 'No email address: skipped';
         }
         return [
             'client'        => $sampleInv->getClient()?->getClientFullName() ?? 'Unknown',
