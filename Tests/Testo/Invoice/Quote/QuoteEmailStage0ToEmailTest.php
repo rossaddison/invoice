@@ -22,10 +22,13 @@ use App\Invoice\Quote\QuoteRepository;
 use App\Invoice\Quote\Trait\Email;
 use App\Invoice\QuoteCustom\QuoteCustomRepository;
 use App\Invoice\SalesOrderCustom\SalesOrderCustomRepository;
+use App\Invoice\Group\GroupRepository;
 use App\Invoice\Setting\SettingRepository;
+use App\Service\WebControllerService;
 use App\Invoice\UserClient\UserClientRepository;
 use App\Invoice\UserInv\UserInvRepository;
 use Generator;
+use LogicException;
 use GuzzleHttp\Psr7\Response;
 use Mockery as m;
 use Psr\Http\Message\ResponseInterface;
@@ -34,6 +37,7 @@ use Testo\Assert;
 use Testo\Test;
 use Tests\Testo\Support\TypedMock;
 use Yiisoft\Data\Cycle\Reader\EntityReader;
+use Yiisoft\DataResponse\ResponseFactory\DataResponseFactoryInterface;
 use Yiisoft\Mailer\MailerInterface;
 use Yiisoft\Session\SessionInterface;
 use Yiisoft\Translator\TranslatorInterface;
@@ -81,6 +85,8 @@ final class QuoteEmailStage0ToEmailTest
             TypedMock::of(LoggerInterface::class),
             TypedMock::of(MailerInterface::class),
             $renderer,
+            TypedMock::of(WebControllerService::class),
+            TypedMock::of(DataResponseFactoryInterface::class),
         );
     }
 
@@ -202,11 +208,17 @@ final class QuoteEmailStage0Harness
         public LoggerInterface $logger,
         public MailerInterface $mailer,
         public WebViewRenderer $webViewRenderer,
+        public WebControllerService $webService,
+        public DataResponseFactoryInterface $factory,
     ) {
     }
 
+    /** @var list<array{string, string}> */
+    public array $flashes = [];
+
     public function flashMessage(string $level, string $message): void
     {
+        $this->flashes[] = [$level, $message];
     }
 
     public function alert(): string
@@ -222,5 +234,14 @@ final class QuoteEmailStage0Harness
         return $unloaded
             ? $qR->repoQuoteUnLoadedquery($id)
             : $qR->repoQuoteLoadedquery($id);
+    }
+
+    public function generateQuoteNumberIfApplicable(
+        int $quote_id,
+        QuoteRepository $qR,
+        SettingRepository $sR,
+        GroupRepository $gR,
+    ): void {
+        throw new LogicException('Not exercised by this test.');
     }
 }

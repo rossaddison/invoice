@@ -193,7 +193,7 @@ echo Html::script($js3)->type('module');
                     </div>
                     <?= Html::tag('label', $translator->translate('to.email')) ?>
                     <?= Field::email($form, 'to_email')
-                        ->addInputAttributes(['value' => Html::encode($toEmail)])
+                        ->addInputAttributes(['value' => $toEmail])
                         ->hideLabel()
                         ->required(true); ?>
 

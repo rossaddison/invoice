@@ -10,11 +10,11 @@ use App\Invoice\Inv\InvBatchEmailService;
 use App\Invoice\Inv\Trait\BatchEmail;
 use Closure;
 use GuzzleHttp\Psr7\Response;
-use Psr\Http\Message\ResponseInterface;
 use GuzzleHttp\Psr7\ServerRequest;
 use Testo\Assert;
 use Testo\Test;
 use Tests\Testo\Support\TypedMock;
+use Yiisoft\DataResponse\ResponseFactory\DataResponseFactoryInterface;
 use Yiisoft\Translator\TranslatorInterface;
 
 /**
@@ -45,11 +45,10 @@ final class BatchEmailControllerTest
             $this->flashes[] = [$level, $message];
         };
 
-        return new BatchEmailHarness(
-            $translator,
-            new FakeResponseFactory(),
-            $onFlash(...),
-        );
+        $factory = TypedMock::of(DataResponseFactoryInterface::class);
+        $factory->shouldReceive('createResponse')->andReturn(new Response());
+
+        return new BatchEmailHarness($translator, $factory, $onFlash(...));
     }
 
     private function run(int $skipped): void
@@ -96,15 +95,6 @@ final class BatchEmailControllerTest
     }
 }
 
-/** Stands in for the controller's response factory. */
-final class FakeResponseFactory
-{
-    public function createResponse(string $data): ResponseInterface
-    {
-        return new Response(200, [], $data);
-    }
-}
-
 /** Hosts the real BatchEmail trait with just what it needs from a controller. */
 final class BatchEmailHarness
 {
@@ -112,7 +102,7 @@ final class BatchEmailHarness
 
     public function __construct(
         public TranslatorInterface $translator,
-        public FakeResponseFactory $factory,
+        public DataResponseFactoryInterface $factory,
         private Closure $onFlash,
     ) {
     }
