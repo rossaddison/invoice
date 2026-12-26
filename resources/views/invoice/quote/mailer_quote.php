@@ -14,6 +14,7 @@ use Yiisoft\Html\Tag\Form;
  * @var Yiisoft\View\View $this
  * @var Yiisoft\Router\UrlGeneratorInterface $urlGenerator
  * @var Yiisoft\Translator\TranslatorInterface $translator
+ * @var string $toEmail
  * @var string $actionName
  * @var string $alert
  * @var string $csrf
@@ -146,7 +147,7 @@ echo Html::script($js3)->type('module');
                             . ' #'
                             . ($quote->getNumber() ?? '#')
                             . ' => '
-                            . ($quote->getClient()?->getClientEmail() ?? '#') ?>
+                            . ($toEmail !== '' ? $toEmail : '#') ?>
                     </h1>
                 </div>
                 <div class="card-body p-5 text-center">
@@ -192,7 +193,7 @@ echo Html::script($js3)->type('module');
                     </div>
                     <?= Html::tag('label', $translator->translate('to.email')) ?>
                     <?= Field::email($form, 'to_email')
-                        ->addInputAttributes(['value' => Html::encode($quote->getClient()?->getClientEmail())])
+                        ->addInputAttributes(['value' => $toEmail])
                         ->hideLabel()
                         ->required(true); ?>
 

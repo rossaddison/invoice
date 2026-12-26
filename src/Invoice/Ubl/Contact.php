@@ -86,7 +86,7 @@ class Contact implements XmlSerializable
             ]);
         }
 
-        if ($this->electronicMail !== null) {
+        if ($this->electronicMail !== null && $this->electronicMail !== '') {
             $writer->write([
                 Schema::CBC . 'ElectronicMail' => $this->electronicMail,
             ]);

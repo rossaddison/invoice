@@ -18,6 +18,7 @@ use Yiisoft\Html\Tag\Input;
  * @var string $actionName
  * @var string $alert
  * @var string $csrf
+ * @var string $toEmail
  * @var string $settingStatusPdfTemplate
  * @var string $templateTags
  * @psalm-var array<array-key, array<array-key, string>|string> $dropdownTitlesOfEmailTemplates
@@ -145,7 +146,7 @@ echo Html::script($js5)->type('module');
                             . ' #'
                             . ($invoice->getNumber() ?? '#')
                             . ' => '
-                            . ($invoice->getClient()?->getClientEmail() ?? '') ?>
+                            . $toEmail ?>
                     </h1>
                 </div>
                 <div class="card-body p-5 text-center">
@@ -191,7 +192,7 @@ echo Html::script($js5)->type('module');
                     </div>
                     <?= Html::tag('label', $translator->translate('to.email')) ?>
                     <?= Field::email($form, 'to_email')
-                        ->addInputAttributes(['value' => Html::encode($invoice->getClient()?->getClientEmail())])
+                        ->addInputAttributes(['value' => $toEmail])
                         ->required(true)
                         ->hideLabel() ?>
 

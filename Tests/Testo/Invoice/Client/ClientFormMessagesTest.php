@@ -44,15 +44,27 @@ final class ClientFormMessagesTest
         Assert::same($errors['client_age'] ?? null, ['Age must be no greater than 100.']);
     }
 
-    public function aBlankNameAndEmailAreNamedByTheirLabels(): void
+    public function aBlankNameIsNamedByItsLabel(): void
     {
-        $errors = $this->errors('', '', null);
+        $errors = $this->errors('', 'virtual@example.test', null);
 
         Assert::same($errors['client_name'] ?? null, ['Name cannot be blank.']);
-        // the email rule does not skip an empty value, so a blank email is also "not a valid email address"
+    }
+
+    public function aBlankEmailIsAccepted(): void
+    {
+        $errors = $this->errors('Virtual Test', '', null);
+
+        Assert::same($errors['client_email'] ?? null, null);
+    }
+
+    public function anEmailThatIsNotAnAddressIsStillRefused(): void
+    {
+        $errors = $this->errors('Virtual Test', 'not-an-address', null);
+
         Assert::same(
             $errors['client_email'] ?? null,
-            ['Email cannot be blank.', 'Email is not a valid email address.'],
+            ['Email is not a valid email address.'],
         );
     }
 

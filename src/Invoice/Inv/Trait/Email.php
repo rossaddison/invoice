@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Invoice\Inv\Trait;
 
+use App\Invoice\Client\ClientEmailResolver;
 use App\Invoice\Helpers\{MailerHelper, MailerHelperCustomDeps, TemplateHelper};
 use App\Infrastructure\Persistence\{
     Inv\Inv, InvSentLog\InvSentLog,
@@ -36,6 +37,7 @@ trait Email
         #[RouteArgument('id')]
         int $id,
         InvEmailStage0Deps $d,
+        ClientEmailResolver $recipientEmail,
     ): Response {
         $mailerDeps = new MailerHelperCustomDeps($d->ccR, $d->qcR, $d->icR, $d->pcR, $d->socR, $d->cfR, $d->cvR);
         $mailer_helper = new MailerHelper(
@@ -69,7 +71,18 @@ trait Email
         if ($inv_id === null || !($invoice instanceof Inv)) {
             return $this->webService->getRedirectResponse('inv/index');
         }
-        return $this->renderEmailStage0($head, $invoice, $inv_id, $d, $template_helper);
+        $toEmail = $recipientEmail->forClient(
+            $invoice->reqClientId(),
+            $invoice->getClient(),
+        );
+        return $this->renderEmailStage0(
+            $head,
+            $invoice,
+            $inv_id,
+            $d,
+            $template_helper,
+            $toEmail,
+        );
     }
 
     private function renderEmailStage0(
@@ -78,6 +91,7 @@ trait Email
         int $inv_id,
         InvEmailStage0Deps $d,
         TemplateHelper $template_helper,
+        string $toEmail,
     ): Response {
         $custom_fields = [];
         $custom_tables = [
@@ -133,6 +147,7 @@ trait Email
                 ? $d->uiR->repoUserInvUserIdquery($userId)
                 : null,
             'invoice' => $invoice,
+            'toEmail' => $toEmail,
             'pdfTemplates' => $this->emailGetInvoiceTemplates('pdf'),
             'templateTags' => $this->webViewRenderer->renderPartialAsString(
                 '//invoice/emailtemplate/template-tags-with-inv',

@@ -1173,4 +1173,20 @@ final class StoreCoveHelperTest
 
         Assert::instanceOf($error, TaxSchemeCompanyIdNotFoundException::class);
     }
+    public function aClientWithoutAnEmailGivesStorecoveNoEmailAddresses(): void
+    {
+        $inv = $this->invoice($this->client(email: ''));
+
+        Assert::same($this->privately($this->helper(), 'clientEmails', [$inv]), []);
+    }
+
+    public function aClientWithAnEmailGivesStorecoveThatAddress(): void
+    {
+        $inv = $this->invoice($this->client(email: 'virtual@example.test'));
+
+        Assert::same(
+            $this->privately($this->helper(), 'clientEmails', [$inv]),
+            ['virtual@example.test'],
+        );
+    }
 }

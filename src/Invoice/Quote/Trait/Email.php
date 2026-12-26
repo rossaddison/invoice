@@ -13,6 +13,7 @@ use App\Invoice\Quote\{
     QuoteEmailStage2Deps,
     QuotePdfService,
 };
+use App\Invoice\Client\ClientEmailResolver;
 use App\Invoice\Helpers\{MailerHelper, MailerHelperCustomDeps, MailerSendParams, ParseTemplateDeps, TemplateHelper};
 use Yiisoft\{
     Router\HydratorAttribute\RouteArgument,
@@ -34,6 +35,7 @@ trait Email
         WebViewRenderer $head,
         #[RouteArgument('id')] int $id,
         QuoteEmailStage0Deps $d,
+        ClientEmailResolver $recipientEmail,
     ): Response {
         $mailerDeps = new MailerHelperCustomDeps(
             $d->custom->ccR,
@@ -72,7 +74,18 @@ trait Email
         if ($quote_id === null || !($quote instanceof Quote)) {
             return $this->webService->getRedirectResponse('quote/index');
         }
-        return $this->renderEmailStage0Quote($head, $quote, $quote_id, $d, $template_helper);
+        $toEmail = $recipientEmail->forClient(
+            $quote->reqClientId(),
+            $quote->getClient(),
+        );
+        return $this->renderEmailStage0Quote(
+            $head,
+            $quote,
+            $quote_id,
+            $d,
+            $template_helper,
+            $toEmail,
+        );
     }
 
     private function renderEmailStage0Quote(
@@ -81,6 +94,7 @@ trait Email
         int $quote_id,
         QuoteEmailStage0Deps $d,
         TemplateHelper $template_helper,
+        string $toEmail,
     ): Response {
         $custom_fields = [];
         $custom_tables = [
@@ -133,6 +147,7 @@ trait Email
                 ? $d->entity->uiR->repoUserInvUserIdquery($quote->reqUserId())
                 : null,
             'quote' => $quote,
+            'toEmail' => $toEmail,
             'pdfTemplates' => $this->emailGetQuoteTemplates('pdf'),
             'templateTags' => $this->webViewRenderer->renderPartialAsString(
                 '//invoice/emailtemplate/template-tags',
