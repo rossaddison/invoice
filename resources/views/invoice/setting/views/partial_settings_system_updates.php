@@ -108,7 +108,7 @@ echo H::openTag('div', $row); //1
     echo H::tag('p',
         H::a(H::encode($translator->translate('system.updates.status.page')),
             $urlGenerator->generate('site/php-status'))->render(),
-        ['class' => 'mb-3']);
+        ['class' => 'mb-3'])->encode(false);
 
     echo H::tag('p', H::encode($translator->translate('system.updates.select.platform')), ['class' => 'mb-2']);
 

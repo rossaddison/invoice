@@ -8,7 +8,7 @@ use Yiisoft\Router\UrlGeneratorInterface;
 use Yiisoft\Translator\TranslatorInterface as Translator;
 use Yiisoft\Yii\View\Renderer\CommonParametersInjectionInterface;
 use App\Infrastructure\Persistence\Company\Company;
-use App\Infrastructure\Persistence\CompanyPrivate\CompanyPrivate;
+use App\Invoice\CompanyPrivate\CompanyLogoChooser;
 use App\Invoice\Company\CompanyRepository;
 use App\Invoice\CompanyPrivate\CompanyPrivateRepository;
 use App\Invoice\Setting\SettingRepository;
@@ -78,22 +78,18 @@ final readonly class CommonViewInjection implements CommonParametersInjectionInt
                 $companyEmail = $company->getEmail();
                 $arbitrationBody = $company->getArbitrationBody();
                 $arbitrationJurisdiction = $company->getArbitrationJurisdiction();
-                /**
-                 * @var CompanyPrivate $private
-                 */
-                foreach ($companyPrivates as $private) {
-                    // site's logo: take the first logo where the current date falls within
-                    // the logo's start and end dates
-                    if ($private->reqCompanyId() === $company->reqId()
-                        && ($private->getStartDate()?->format('Y-m-d') <
-                            (new \DateTimeImmutable('now'))->format('Y-m-d'))
-                        && ($private->getEndDate()?->format('Y-m-d') >
-                            (new \DateTimeImmutable('now'))->format('Y-m-d'))) {
-                        $companyLogoFileName = $private->getLogoFilename() ?? '';
-                        $companyLogoWidth = $private->getLogoWidth();
-                        $companyLogoHeight = $private->getLogoHeight();
-                        $companyStartDate = $private->getStartDate()?->format('Y-m-d');
-                    }
+                // site's logo: the one whose start and end dates include today
+                $chooser = new CompanyLogoChooser();
+                $id = $company->reqId();
+                $now = new \DateTimeImmutable('now');
+                $private = $chooser->choose($companyPrivates, $id, $now);
+                if (null !== $private) {
+                    $companyLogoFileName = $private->getLogoFilename() ?? '';
+                    $companyLogoWidth = $private->getLogoWidth();
+                    $companyLogoHeight = $private->getLogoHeight();
+                    // a record with no start date falls back to today below
+                    $start = $private->getStartDate();
+                    $companyStartDate = $start?->format('Y-m-d') ?? '';
                 }
             }
         }

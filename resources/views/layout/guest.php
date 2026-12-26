@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Auth\DisplayLogin;
 use App\Invoice\Asset\InvoiceCdnAsset as InvCdn;
 use App\Invoice\Asset\InvoiceNodeModulesAsset as InvNm;
 use App\Invoice\Asset\MonospaceAsset;
@@ -490,6 +491,12 @@ if (null !== $currentPath && $isGuest) {
 }
 
 if (!$isGuest) {
+    // A social login holds the provider's account id: show the provider's
+    // icon instead of the login.
+    $providerIcon = DisplayLogin::providerIcon($user->getLogin());
+    $logoutLabel = $providerIcon === null
+        ? Html::encode($user->getLogin() . ' ' . $t->translate('logout'))
+        : $providerIcon . ' ' . Html::encode($t->translate('logout'));
     echo  new Form()
     ->post($urlGenerator->generate('auth/logout'))
     ->csrf($csrf)
@@ -497,8 +504,7 @@ if (!$isGuest) {
     . Html::openTag('div', ['class' => 'guest-logout'])
     . Button::submit(
         (new I())->addClass('bi bi-box-arrow-right me-1')->render()
-        . Html::encode((preg_replace('/\d+/', '', $user->getLogin()) ?? '')
-        . ' ' . $t->translate('logout')))
+        . $logoutLabel)
         ->encode(false)
         ->addClass('btn btn-outline-danger guest-logout-btn')
     . Html::closeTag('div')

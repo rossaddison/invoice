@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Auth\DisplayLogin;
 use App\Invoice\Family\FamilyLabel;
 use App\Invoice\Asset\InvoiceCdnAsset as InvCdn;
 use App\Invoice\Asset\InvoiceNodeModulesAsset as InvNm;
@@ -240,15 +241,19 @@ if ($bootstrap5LayoutInvoiceNavbarSticky) {
 
 echo $navBar->begin();
 
-// Logout
+// Logout. A social login holds the provider's account id, so show the
+// provider's icon instead of the login.
+$providerIcon = DisplayLogin::providerIcon($userLogin);
+$logoutLabel = $providerIcon === null
+    ? Html::encode($t->translate('menu.logout', ['login' => $userLogin]))
+    : $providerIcon . ' ' . Html::encode($t->translate('logout'));
 echo  new Form()
 ->post($urlGenerator->generate('auth/logout'))
 ->csrf($csrf)
 ->open()
 . Button::submit(
     new I()->addClass('bi bi-box-arrow-right me-1')->render()
-    . Html::encode($t->translate('menu.logout',
-        ['login' => Html::encode(preg_replace('/\d+/', '', $userLogin))])),
+    . $logoutLabel,
 )->encode(false)
 ->addClass('btn btn-outline-danger')
 ->addStyle('font-size: '

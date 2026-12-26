@@ -59,6 +59,21 @@ If the site is down or still shows an older PHP after an upgrade, see
 checking and restarting Apache, finding which PHP the web server loads, and
 the "two PHP modules in `conf.d`" mistake.
 
+### Setting up 2 sub-domains in vultr.com: Useful commands
+Running two or more independent sites on one small Vultr server (Alpine, Apache,
+MariaDB)? See
+[docs/SETTING_UP_TWO_SUBDOMAINS_VULTR.md](docs/SETTING_UP_TWO_SUBDOMAINS_VULTR.md):
+DNS, a database and user for each site, `.env`, virtual hosts, certbot, the first
+administrator, updating and backing up.
+
+### Coverage: pcov and the uncovered `);` line
+A new method can be fully tested and SonarCloud still lists its signature and the
+closing `);` of multi-line calls as uncovered, which holds the 80% new-code gate
+down. See
+[docs/PCOV_MULTILINE_CALL_COVERAGE_DECEMBER_2026.md](docs/PCOV_MULTILINE_CALL_COVERAGE_DECEMBER_2026.md):
+how to spot those lines through the SonarCloud API, and what to do (tests first, then
+single-line calls where readable).
+
 ### Peppol UBL 2.4 E-Invoicing
 Automated generation and transmission of compliant UBL 2.4 documents via the
  Peppol network.

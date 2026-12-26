@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Testo\ViewInjection;
 
 use App\Auth\Permissions;
+use App\Infrastructure\Persistence\Company\Company;
+use App\Infrastructure\Persistence\CompanyPrivate\CompanyPrivate;
 use App\Infrastructure\Persistence\Identity\Identity;
 use App\Infrastructure\Persistence\User\User;
 use App\Invoice\Company\CompanyRepository;
@@ -50,12 +52,33 @@ final class LayoutViewInjectionTest
     }
 
     /**
+     * @param list<object> $rows
+     * @return EntityReader<array-key, object>
+     */
+    private function rows(array $rows): EntityReader
+    {
+        /** @var EntityReader<array-key, object>&\Mockery\MockInterface $reader */
+        $reader = TypedMock::of(EntityReader::class);
+        $reader->shouldReceive('getIterator')->andReturnUsing(
+            static function () use ($rows): \Generator {
+                yield from $rows;
+            },
+        );
+
+        return $reader;
+    }
+
+    /**
      * @param array<string, string> $settingValues
+     * @param list<object> $companyRows
+     * @param list<object> $logoRows
      * @return array<string, mixed>
      */
     private function parameters(
         array $settingValues = [],
         ?bool $staff = null,
+        array $companyRows = [],
+        array $logoRows = [],
     ): array {
         $_ENV['YII_DEBUG'] = 'false';
         $_ENV['BUILD_DATABASE'] = 'false';
@@ -81,9 +104,11 @@ final class LayoutViewInjectionTest
         }
 
         $companies = TypedMock::of(CompanyRepository::class);
-        $companies->shouldReceive('findAllPreloaded')->andReturnUsing(fn (): EntityReader => $this->noRows());
+        $companies->shouldReceive('findAllPreloaded')
+            ->andReturnUsing(fn (): EntityReader => $this->rows($companyRows));
         $companyPrivates = TypedMock::of(CompanyPrivateRepository::class);
-        $companyPrivates->shouldReceive('findAllPreloaded')->andReturnUsing(fn (): EntityReader => $this->noRows());
+        $companyPrivates->shouldReceive('findAllPreloaded')
+            ->andReturnUsing(fn (): EntityReader => $this->rows($logoRows));
 
         $settings = TypedMock::of(SettingRepository::class);
         $settings->shouldReceive('getSetting')->andReturnUsing(
@@ -133,6 +158,86 @@ final class LayoutViewInjectionTest
         Assert::same($parameters['companyLogoWidth'], 80);
         Assert::same($parameters['companyLogoHeight'], 40);
         Assert::same($parameters['companyLogoMargin'], 10);
+    }
+
+    private function currentCompany(): Company
+    {
+        $company = new Company();
+        $company->setId(1);
+        $company->setCurrent(1);
+
+        return $company;
+    }
+
+    private function logo(string $file, ?string $start, ?string $end): CompanyPrivate
+    {
+        $logo = new CompanyPrivate(
+            company_id: 1,
+            logo_filename: $file,
+            logo_width: 90,
+            logo_height: 45,
+            logo_margin: 5,
+        );
+        $logo->setId(1);
+        $logo->setStartDate(null === $start ? null : new \DateTime($start));
+        $logo->setEndDate(null === $end ? null : new \DateTime($end));
+
+        return $logo;
+    }
+
+    public function aCurrentLogoIsUsedByTheLayoutWithItsSize(): void
+    {
+        $parameters = $this->parameters(
+            [],
+            null,
+            [$this->currentCompany()],
+            [$this->logo('brand.png', '2000-01-01', '2999-01-01')],
+        );
+
+        Assert::same($parameters['logoPath'], '/logo/brand.png');
+        Assert::same($parameters['companyLogoWidth'], 90);
+        Assert::same($parameters['companyLogoHeight'], 45);
+        Assert::same($parameters['companyLogoMargin'], 5);
+    }
+
+    public function aLogoWithBlankDatesIsUsedByTheLayout(): void
+    {
+        $parameters = $this->parameters(
+            [],
+            null,
+            [$this->currentCompany()],
+            [$this->logo('brand.png', null, null)],
+        );
+
+        Assert::same($parameters['logoPath'], '/logo/brand.png');
+    }
+
+    public function aScheduledLogoBeatsTheUndatedDefaultInTheLayout(): void
+    {
+        $parameters = $this->parameters(
+            [],
+            null,
+            [$this->currentCompany()],
+            [
+                $this->logo('seasonal.png', '2000-01-01', '2999-01-01'),
+                $this->logo('default.png', null, null),
+            ],
+        );
+
+        Assert::same($parameters['logoPath'], '/logo/seasonal.png');
+    }
+
+    public function anExpiredLogoLeavesTheDefaultLogoInTheLayout(): void
+    {
+        $parameters = $this->parameters(
+            [],
+            null,
+            [$this->currentCompany()],
+            [$this->logo('old.png', '2000-01-01', '2000-12-31')],
+        );
+
+        Assert::same($parameters['logoPath'], '/site/logo.png');
+        Assert::same($parameters['companyLogoWidth'], 80);
     }
 
     public function theLanguageLinksAreFollowedUnlessSecurityAsksForNofollow(): void

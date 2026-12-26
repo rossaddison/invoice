@@ -25,19 +25,12 @@ use Yiisoft\Security\Random;
 use Yiisoft\Session\Flash\Flash;
 use Yiisoft\Session\SessionInterface;
 use Yiisoft\Translator\TranslatorInterface;
-use Yiisoft\Validator\Rule\File;
 use Yiisoft\Validator\ValidatorInterface;
 use Yiisoft\Yii\View\Renderer\WebViewRenderer;
 
 final class CompanyPrivateController extends BaseController
 {
     protected string $controllerName = 'invoice/companyprivate';
-
-    /** @var list<string> */
-    private const array ALLOWED_LOGO_EXTENSIONS = ['gif', 'jpg', 'jpeg', 'png', 'bmp', 'tiff'];
-    /** @var list<string> */
-    private const array ALLOWED_LOGO_MIME_TYPES = ['image/gif', 'image/jpeg', 'image/png', 'image/bmp', 'image/tiff'];
-    private const int MAX_LOGO_UPLOAD_BYTES = 5 * 1024 * 1024;
 
     public function __construct(
         private CompanyPrivateService $companyPrivateService,
@@ -112,16 +105,14 @@ final class CompanyPrivateController extends BaseController
         if ($request->getMethod() === Method::POST) {
             /** @var UploadedFileInterface|null $file */
             $file = $request->getUploadedFiles()['logo_filename'] ?? null;
-            if (!$file instanceof UploadedFileInterface || $file->getError() === UPLOAD_ERR_NO_FILE) {
-                throw new CompanyPrivateException('No file uploaded or temporary file missing.');
-            }
-
-            if ($file->getError() !== UPLOAD_ERR_OK) {
-                throw new CompanyPrivateException('File upload error: ' . $file->getError());
-            }
-
-            if (!$this->validateLogoFile($file)) {
-                throw new CompanyPrivateException('Uploaded logo failed validation.');
+            $problem = $this->logoUploadProblem($file);
+            if (null !== $problem || !$file instanceof UploadedFileInterface) {
+                $this->flashMessage('warning', (string) $problem);
+                // keep what was typed: only the file needs replacing
+                $formHydrator->populate($form, $body);
+                $parameters['form'] = $form;
+                $parameters['alert'] = $this->alert();
+                return $this->webViewRenderer->render('_form', $parameters);
             }
 
             $originalFileName = basename((string) $file->getClientFilename()); // Extract original file name
@@ -143,6 +134,7 @@ final class CompanyPrivateController extends BaseController
                 $parameters['errors'] = $form->getValidationResult()->getErrorMessagesIndexedByProperty();
             }
         }
+        $parameters['alert'] = $this->alert();
         return $this->webViewRenderer->render('_form', $parameters);
     }
 
@@ -171,16 +163,32 @@ final class CompanyPrivateController extends BaseController
     /**
      * Whitelists extension, MIME type (sniffed from the real upload contents), and size.
      */
-    private function validateLogoFile(UploadedFileInterface $file): bool
+    private function logoCheck(): LogoUploadCheck
     {
-        $result = $this->validator->validate($file, [
-            new File(
-                extensions: self::ALLOWED_LOGO_EXTENSIONS,
-                mimeTypes: self::ALLOWED_LOGO_MIME_TYPES,
-                maxSize: self::MAX_LOGO_UPLOAD_BYTES,
-            ),
-        ]);
-        return $result->isValid();
+        return new LogoUploadCheck($this->validator);
+    }
+
+    /**
+     * The reason an uploaded logo cannot be used, in words the user can act
+     * on, or null when it is fine.
+     */
+    private function logoUploadProblem(?UploadedFileInterface $file): ?string
+    {
+        if (!$file instanceof UploadedFileInterface
+            || UPLOAD_ERR_NO_FILE === $file->getError()) {
+            return $this->translator->translate('company.private.logo.no.file');
+        }
+        if (UPLOAD_ERR_OK !== $file->getError()) {
+            $key = 'company.private.logo.upload.error';
+            return $this->translator->translate($key, ['code' => $file->getError()]);
+        }
+        $reasons = $this->logoCheck()->problems($file);
+        if ([] === $reasons) {
+            return null;
+        }
+        $key = 'company.private.logo.refused';
+        $args = ['reasons' => implode(' ', $reasons)];
+        return $this->translator->translate($key, $args);
     }
 
     /**
@@ -205,8 +213,8 @@ final class CompanyPrivateController extends BaseController
     }
 
     /**
-     * A new file upload must pass whitelist validation, then replace the
-     * previous one, or keep the existing file if there's no valid new upload.
+     * A new upload, already checked by edit(), replaces the previous logo, or
+     * the existing one is kept (and the user told) if it cannot be stored.
      */
     private function resolveLogoFilename(
         bool $hasNewFile,
@@ -216,12 +224,20 @@ final class CompanyPrivateController extends BaseController
         string $modifiedOriginalFileName,
         string $existingLogoFilename,
     ): string {
-        $isValidNewUpload = $hasNewFile
-            && $file instanceof UploadedFileInterface
-            && $this->validateLogoFile($file)
-            && !$this->fileUploadingErrors($file, $targetFileName, $targetPublicLogo);
-
-        return $isValidNewUpload ? $modifiedOriginalFileName : $existingLogoFilename;
+        if (!$hasNewFile || !$file instanceof UploadedFileInterface) {
+            return $existingLogoFilename;
+        }
+        $notSaved = $this->fileUploadingErrors(
+            $file,
+            $targetFileName,
+            $targetPublicLogo,
+        );
+        if ($notSaved) {
+            $key = 'company.private.logo.not.saved';
+            $this->flashMessage('warning', $this->translator->translate($key));
+            return $existingLogoFilename;
+        }
+        return $modifiedOriginalFileName;
     }
 
     /**
@@ -271,6 +287,16 @@ final class CompanyPrivateController extends BaseController
             /** @var UploadedFileInterface|null $file */
             $file = $request->getUploadedFiles()['logo_filename'] ?? null;
             $hasNewFile = $file instanceof UploadedFileInterface && $file->getError() !== UPLOAD_ERR_NO_FILE;
+            $problem = $hasNewFile ? $this->logoUploadProblem($file) : null;
+            if (null !== $problem) {
+                // nothing is saved: say why and keep what was typed
+                $this->flashMessage('warning', $problem);
+                $body['logo_filename'] = $existing_logo_filename;
+                $formHydrator->populate($form, $body);
+                $parameters['form'] = $form;
+                $parameters['alert'] = $this->alert();
+                return $this->webViewRenderer->render('_form', $parameters);
+            }
             $body['logo_filename'] = $hasNewFile
             ? (string) $file->getClientFilename()
             : $existing_logo_filename;
@@ -289,8 +315,8 @@ final class CompanyPrivateController extends BaseController
                         $company_private->reqId()
                     );
                 if ($after_save) {
-                    // A new file upload must pass whitelist validation, then replace the
-                    // previous one, or keep the existing file if there's no valid new upload.
+                    // a new upload (already checked above) replaces the previous
+                    // logo, or the existing one is kept if it cannot be stored
                     $after_save->setLogoFilename(
                         $this->resolveLogoFilename(
                             $hasNewFile,
@@ -309,7 +335,11 @@ final class CompanyPrivateController extends BaseController
             }
             $parameters['errors'] = $form->getValidationResult()->getErrorMessagesIndexedByProperty();
         }
-        return $redirect ?? $this->webViewRenderer->render('_form', $parameters);
+        if (null !== $redirect) {
+            return $redirect;
+        }
+        $parameters['alert'] = $this->alert();
+        return $this->webViewRenderer->render('_form', $parameters);
     }
 
     /**

@@ -52,6 +52,18 @@ final class TaxRateRepository extends Select\Repository
     }
 
     /**
+     * The rate marked as the default, or the lowest-id rate when none is.
+     */
+    public function repoDefaultOrFirstQuery(): ?TaxRate
+    {
+        $default = $this->select()
+            ->where(['tax_rate_default' => true])
+            ->orderBy(['id' => 'asc'])
+            ->fetchOne();
+        return $default ?: $this->repoFirstByIdQuery();
+    }
+
+    /**
      * Related logic: see Reader/ReadableDataInterface|InvalidArgumentException
      * @param array|TaxRate $taxRate
      * @throws Throwable

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Invoice\Setting\Trait;
 
 use App\Infrastructure\Persistence\Company\Company;
-use App\Infrastructure\Persistence\CompanyPrivate\CompanyPrivate;
+use App\Invoice\CompanyPrivate\CompanyLogoChooser;
 use Yiisoft\Config\ConfigInterface;
 use Yiisoft\Yii\Runner\Http\HttpApplicationRunner;
 
@@ -44,20 +44,14 @@ trait SettingConfigTrait
                 'phone' => $company->getPhone(),
                 'fax' => $company->getFax(),
             ];
-            /**
-             * @var CompanyPrivate $private
-             */
-            foreach ($this->compPR->findAllPreloaded() as $private) {
-                if ($private->reqCompanyId() === $company->reqId()
-                    // site's logo: take the first logo where the current date
-                    //  falls within the logo's start and end dates
-                    && $private->getStartDate()?->format('Y-m-d')
-                            < (new \DateTimeImmutable('now'))->format('Y-m-d')
-                    && ($private->getEndDate()?->format('Y-m-d')
-                            > (new \DateTimeImmutable('now'))->format('Y-m-d'))) {
-                    $companyLogoFileNameWithSuffix =
-                            (string) $private->getLogoFilename();
-                }
+            // site's logo: the one whose start and end dates include today
+            $chooser = new CompanyLogoChooser();
+            $all = $this->compPR->findAllPreloaded();
+            $now = new \DateTimeImmutable('now');
+            $private = $chooser->choose($all, $company->reqId(), $now);
+            if (null !== $private) {
+                $companyLogoFileNameWithSuffix =
+                        (string) $private->getLogoFilename();
             }
             $company_array['logofilenamewithsuffix'] =
                 (!empty($companyLogoFileNameWithSuffix) ?

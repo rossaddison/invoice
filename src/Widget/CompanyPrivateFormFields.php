@@ -170,10 +170,15 @@ final readonly class CompanyPrivateFormFields
             default => null,
         };
 
+        // a blank date stays blank: it does not limit the logo
         $formattedValue = '';
-        if ($value !== null) {
-            $formattedValue = $value instanceof \DateTimeInterface
-                ? $value->format('Y-m-d')
+        if ($value instanceof \DateTimeInterface) {
+            $formattedValue = $value->format('Y-m-d');
+        } elseif (is_string($value) && '' !== $value) {
+            $parsed = \DateTimeImmutable::createFromFormat('!Y-m-d', $value);
+            $valid = false !== $parsed && $parsed->format('Y-m-d') === $value;
+            $formattedValue = $valid
+                ? $value
                 : (new \DateTimeImmutable('now'))->format('Y-m-d');
         }
 
