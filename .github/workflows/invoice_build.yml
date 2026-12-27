@@ -176,11 +176,17 @@ jobs:
         with:
           fetch-depth: 0
 
+      # pcov records only the folder it is told about, and with none given it
+      # picks src. Testo is configured to measure src and config, so without
+      # this every line of config/ (the route files, for one) reported no hits
+      # even when the config tests load it. vendor is left out to keep the
+      # recording small.
       - name: Install PHP with pcov
         uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
         with:
           php-version: '8.4'
           extensions: fileinfo, pdo, pdo_sqlite, intl, gd, openssl, dom, json, mbstring, curl, uopz, sodium, ctype
+          ini-values: pcov.directory=${{ github.workspace }}, pcov.exclude="~vendor~"
           tools: composer:v2
           coverage: pcov
 
