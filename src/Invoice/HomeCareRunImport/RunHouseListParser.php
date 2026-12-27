@@ -9,6 +9,24 @@ use App\Invoice\HomeCareSchedule\UkPostcode;
 /**
  * Reads a run as it is kept in the lead's document (pasted text),
  * not a tidy format
+ *
+ * @psalm-type Segment = array{
+ *     street: string,
+ *     postcode: string|null,
+ *     declared: int|null,
+ *     continues: bool,
+ *     contracted: bool,
+ *     houses: list<RunHouse>,
+ *     notes: list<string>,
+ *     line: int,
+ * }
+ * @psalm-type Heading = array{
+ *     name: string,
+ *     postcode: string|null,
+ *     declared: int|null,
+ *     continues: bool,
+ *     contracted: bool,
+ * }
  */
 final readonly class RunHouseListParser
 {
@@ -27,7 +45,7 @@ final readonly class RunHouseListParser
     {
         $title = '';
         $headerNotes = [];
-        /** @var list<array{street: string, postcode: string|null, declared: int|null, continues: bool, houses: list<RunHouse>, notes: list<string>, line: int}> $segments */
+        /** @var list<Segment> $segments */
         $segments = [];
         $current = null;
 
@@ -75,7 +93,7 @@ final readonly class RunHouseListParser
 
     /**
      * @param list<string> $headerNotes
-     * @param array<int, array{street: string, postcode: string|null, declared: int|null, continues: bool, houses: list<RunHouse>, notes: list<string>, line: int}> $segments
+     * @param array<int, Segment> $segments
      */
     private function built(string $title, array $headerNotes, array $segments): ParsedRun
     {
@@ -102,21 +120,23 @@ final readonly class RunHouseListParser
                 $segment['houses'],
                 $segment['notes'],
                 $segment['line'],
+                $segment['contracted'],
             );
         }
         return new ParsedRun($title, $headerNotes, $built, $warnings);
     }
 
     /**
-     * @param array{name: string, postcode: string|null, declared: int|null, continues: bool} $heading
-     * @param array<int, array{street: string, postcode: string|null, declared: int|null, continues: bool, houses: list<RunHouse>, notes: list<string>, line: int}> $earlier
-     * @return array{street: string, postcode: string|null, declared: int|null, continues: bool, houses: list<RunHouse>, notes: list<string>, line: int}
+     * @param Heading $heading
+     * @param array<int, Segment> $earlier
+     * @return Segment
      */
     private function newSegment(array $heading, array $earlier, int $lineNo): array
     {
         $name = $heading['name'];
         $postcode = $heading['postcode'];
         $continues = $heading['continues'];
+        $contracted = $heading['contracted'];
         foreach ($earlier as $segment) {
             $same = 0 === strcasecmp($segment['street'], $name);
             // "EXAMPLE CONTINUES" continues "Example Crescent"
@@ -125,6 +145,7 @@ final readonly class RunHouseListParser
                 $name = $segment['street'];
                 $postcode ??= $segment['postcode'];
                 $continues = true;
+                $contracted = $contracted || $segment['contracted'];
                 break;
             }
         }
@@ -133,6 +154,7 @@ final readonly class RunHouseListParser
             'postcode' => $postcode,
             'declared' => $heading['declared'],
             'continues' => $continues,
+            'contracted' => $contracted,
             'houses' => [],
             'notes' => [],
             'line' => $lineNo,
@@ -140,7 +162,7 @@ final readonly class RunHouseListParser
     }
 
     /**
-     * @return array{name: string, postcode: string|null, declared: int|null, continues: bool}|null
+     * @return Heading|null
      */
     private function heading(string $line): ?array
     {
@@ -154,15 +176,25 @@ final readonly class RunHouseListParser
             $postcode = UkPostcode::normalise($pm[1][0] . $pm[2][0]);
             $core = substr($core, 0, $pm[0][1]);
         }
+        // FPS after a street marks work contracted out; the card text is dropped
+        $contracted = 1 === preg_match('/\bFPS\b/', $line);
+        $tagged = 1 === preg_match('/\b(FPS|FCS)\s*$/', $line);
         // a card instruction written after the name ("FPS CARD PUT THROUGH DOOR") is not part of it
         $core = trim((string) preg_replace('/\b(FPS|FCS|CARDS?)\b.*$/', '', $core));
-        $continues = 1 === preg_match('/\bCONTINUES\b/', $line);
-        $name = trim((string) preg_replace('/\bCONTINUES\b/', '', $core));
+        $continues = 1 === preg_match('/\bCONTINUES?\b/', $line);
+        $name = trim((string) preg_replace('/\bCONTINUES?\b/', '', $core));
         $name = trim((string) preg_replace('/\s+/', ' ', $name), " \t,.-");
-        if (!$this->looksLikeAStreet($name, $postcode, $declared, $continues)) {
+        $facts = [$name, $postcode, $declared, $continues, $tagged];
+        if (!$this->looksLikeAStreet(...$facts)) {
             return null;
         }
-        return ['name' => $this->capitalise($name), 'postcode' => $postcode, 'declared' => $declared, 'continues' => $continues];
+        return [
+            'name' => $this->capitalise($name),
+            'postcode' => $postcode,
+            'declared' => $declared,
+            'continues' => $continues,
+            'contracted' => $contracted,
+        ];
     }
 
     /**
@@ -170,13 +202,21 @@ final readonly class RunHouseListParser
      * it, mixed case such as "Hilltop AB1 2CD"), and either a postcode, a count, "continues" or a
      * street word (Road, Crescent...) says so.
      */
-    private function looksLikeAStreet(string $name, ?string $postcode, ?int $declared, bool $continues): bool
-    {
+    private function looksLikeAStreet(
+        string $name,
+        ?string $postcode,
+        ?int $declared,
+        bool $continues,
+        bool $tagged,
+    ): bool {
         $mixedCaseOk = null !== $postcode && 1 !== preg_match('/\d/', $name) && count(explode(' ', $name)) <= 5;
         $shapeOk = '' !== $name
             && ($mixedCaseOk || (1 !== preg_match('/[a-z]/', $name) && 1 === preg_match('/\p{Lu}{2}/u', $name)));
         $hasStreetWord = [] !== array_intersect(explode(' ', $name), self::STREET_WORDS);
-        return $shapeOk && (null !== $postcode || null !== $declared || $continues || $hasStreetWord);
+        // "EDISON FPS": a short name ending in FPS or FCS is a street heading
+        $shortTagged = $tagged && count(explode(' ', $name)) <= 2;
+        $says = null !== $postcode || null !== $declared || $continues;
+        return $shapeOk && ($says || $hasStreetWord || $shortTagged);
     }
 
     private function house(string $line, int $lineNo): ?RunHouse

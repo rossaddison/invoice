@@ -1,0 +1,302 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Testo\Invoice\HomeCareRunImport;
+
+use App\Invoice\HomeCareRunImport\RunHouseListParser;
+use App\Invoice\HomeCareRunImport\RunSqlWriter;
+use Testo\Assert;
+use Testo\Test;
+
+/**
+ * A run kept in the lead's document, with FPS or FCS after each street, becomes
+ * the SQL that loads its streets and dwellings. FPS marks the street (and so
+ * its houses) as contracted. Virtual data only.
+ */
+#[Test]
+final class RunSqlWriterTest
+{
+    private const string SAMPLE = <<<'TEXT'
+TEST RUN 1 JANUARY 2027
+
+TEST AVENUE  ZZ1 1AA FPS
+
+1   Gate is round the back, ask Virtualname first
+2
+EXAMPLE FPS
+6
+SAMPLE ROAD ZZ2 1BB FCS
+3   CANCELLED
+5   it's near the corner
+7
+TEST AVENUE ZZ1 1AA
+9
+EMPTY CLOSE ZZ3 1CC FPS
+Nothing here yet
+TEXT;
+
+    /**
+     * @param array<string, string> $byDistrict
+     * @param list<string> $redact
+     */
+    private function sql(
+        string $default = 'Alpha',
+        array $byDistrict = [],
+        array $redact = [],
+    ): string {
+        $parsed = new RunHouseListParser()->parse(self::SAMPLE);
+
+        return new RunSqlWriter($default, $byDistrict, $redact)->write($parsed);
+    }
+
+    public function fpsAfterAStreetMarksItContracted(): void
+    {
+        $segments = new RunHouseListParser()->parse(self::SAMPLE)->segments;
+
+        Assert::true($segments[0]->contracted);
+        Assert::same($segments[0]->street, 'Test Avenue');
+    }
+
+    public function fcsAfterAStreetLeavesItUnmarked(): void
+    {
+        $segments = new RunHouseListParser()->parse(self::SAMPLE)->segments;
+        $streets = array_map(static fn ($s): string => $s->street, $segments);
+        $at = array_search('Sample Road', $streets, true);
+
+        Assert::true(is_int($at));
+        Assert::false($segments[$at]->contracted);
+    }
+
+    public function aShortNameEndingInFpsIsAStreet(): void
+    {
+        $segments = new RunHouseListParser()->parse(self::SAMPLE)->segments;
+        $streets = array_map(static fn ($s): string => $s->street, $segments);
+
+        Assert::true(in_array('Example', $streets, true));
+    }
+
+    public function aLongNoteEndingInFpsIsNotAStreet(): void
+    {
+        $text = "TEST RUN\nTEST ROAD ZZ1 1AA\n3\nMUST BE CLEANED FPS\n";
+        $segments = new RunHouseListParser()->parse($text)->segments;
+
+        Assert::same(count($segments), 1);
+    }
+
+    public function aStreetThatComesBackKeepsItsMark(): void
+    {
+        $segments = new RunHouseListParser()->parse(self::SAMPLE)->segments;
+        $again = array_values(array_filter(
+            $segments,
+            static fn ($s): bool => $s->street === 'Test Avenue' && $s->continues,
+        ));
+
+        Assert::same(count($again), 1);
+        Assert::true($again[0]->contracted);
+    }
+
+    public function theHouseNumbersOfAStreetMakeItsCommaList(): void
+    {
+        $sql = $this->sql();
+
+        Assert::true(str_contains($sql, "('Test Avenue','1')"));
+        Assert::true(str_contains($sql, "('Test Avenue','9')"));
+        Assert::true(str_contains($sql, 'GROUP_CONCAT(h.num ORDER BY h.seq'));
+    }
+
+    public function aStreetThatCameBackIsOneStreet(): void
+    {
+        $sql = $this->sql();
+
+        Assert::same(substr_count($sql, "('Test Avenue','Alpha'"), 1);
+    }
+
+    public function aNewStreetGoesIntoTheRunOfItsPostcodeDistrict(): void
+    {
+        $sql = $this->sql('Alpha', ['ZZ2' => 'Beta']);
+
+        Assert::true(str_contains($sql, "('Test Avenue','Alpha','ZZ11AA',1)"));
+        Assert::true(str_contains($sql, "('Sample Road','Beta','ZZ21BB',0)"));
+    }
+
+    public function withoutARunANewStreetHasNoRunToSetLater(): void
+    {
+        $parsed = new RunHouseListParser()->parse(self::SAMPLE);
+        $sql = new RunSqlWriter()->write($parsed);
+
+        Assert::true(str_contains($sql, "('Test Avenue',NULL,'ZZ11AA',1)"));
+        Assert::true(str_contains($sql, 'LEFT JOIN category_secondary cs'));
+    }
+
+    public function streetsAreListedByPostcodeSector(): void
+    {
+        $sql = $this->sql();
+
+        Assert::true(str_contains($sql, '--   ZZ1 1 (2): Test Avenue, Example'));
+        Assert::true(str_contains($sql, '--   ZZ2 1 (1): Sample Road'));
+        Assert::false(str_contains($sql, '(no postcode)'));
+    }
+
+    public function aStreetWithoutAPostcodeIsLoadedBetweenItsNeighbours(): void
+    {
+        $sql = $this->sql();
+        $first = (int) strpos($sql, "('Test Avenue','Alpha'");
+        $between = (int) strpos($sql, "('Example','Alpha'");
+        $last = (int) strpos($sql, "('Sample Road','Alpha'");
+
+        Assert::true($first > 0 && $first < $between && $between < $last);
+    }
+
+    public function aSectorsRunBeatsItsDistrictsRun(): void
+    {
+        $sql = $this->sql('Alpha', ['ZZ1' => 'District', 'ZZ1 1' => 'Sector']);
+
+        Assert::true(str_contains($sql, "('Test Avenue','Sector','ZZ11AA',1)"));
+    }
+
+    public function aStreetWrittenShortTakesItsRealNameFromAnAlias(): void
+    {
+        $parsed = new RunHouseListParser()->parse(self::SAMPLE);
+        $writer = new RunSqlWriter('Alpha', [], [], ['sample road' => 'Sample Way']);
+        $sql = $writer->write($parsed);
+
+        Assert::true(str_contains($sql, "('Sample Way','3')"));
+        Assert::false(str_contains($sql, 'Sample Road'));
+    }
+
+    public function continueWithoutAnSAlsoContinuesAStreet(): void
+    {
+        $text = "TEST RUN\nTEST ROAD ZZ1 1AA FCS\n1\n"
+            . "CONTINUE - TEST ROAD ZZ1 1AA FCS\n2\n";
+        $segments = new RunHouseListParser()->parse($text)->segments;
+
+        Assert::same(count($segments), 2);
+        Assert::same($segments[1]->street, 'Test Road');
+        Assert::true($segments[1]->continues);
+    }
+
+    public function aStreetWithoutAPostcodeGetsNull(): void
+    {
+        $sql = $this->sql();
+
+        Assert::true(str_contains($sql, "('Example','Alpha',NULL,1)"));
+    }
+
+    public function aStreetWithNoHouseIsLeftOut(): void
+    {
+        Assert::false(str_contains($this->sql(), 'Empty Close'));
+    }
+
+    public function aCancelledHouseIsSwitchedOffAfterTheGenerator(): void
+    {
+        $sql = $this->sql();
+
+        Assert::true(str_contains($sql, "('Sample Road',3,'','CANCELLED',1)"));
+    }
+
+    public function aNoteIsStoredAndAQuoteInItIsEscaped(): void
+    {
+        $sql = $this->sql();
+
+        Assert::true(str_contains($sql, "'it''s near the corner'"));
+    }
+
+    public function aHouseWithNothingToSayHasNoRowInStepTwo(): void
+    {
+        $sql = $this->sql();
+
+        Assert::false(str_contains($sql, "('Test Avenue',2,"));
+    }
+
+    public function aRedactedNameIsRemovedFromTheNote(): void
+    {
+        $sql = $this->sql('Alpha', [], ['Virtualname']);
+
+        Assert::false(str_contains($sql, 'Virtualname'));
+        Assert::true(str_contains($sql, 'Gate is round the back, ask first'));
+    }
+
+    public function everyHouseOfAContractedStreetIsMarkedInStepTwo(): void
+    {
+        $sql = $this->sql();
+
+        $houses = 'SET d.contracted = 1 WHERE f.contracted = 1';
+        $street = 'SET f.contracted = 1 WHERE t.contracted = 1';
+
+        Assert::true(str_contains($sql, $houses));
+        Assert::true(str_contains($sql, $street));
+    }
+
+    public function aSectorAreaMakesARunNamedAfterThePostcodeSector(): void
+    {
+        $parsed = new RunHouseListParser()->parse(self::SAMPLE);
+        $sql = new RunSqlWriter(null, [], [], [], 'Test Area')->write($parsed);
+
+        Assert::true(str_contains($sql, "('Test Avenue','ZZ1 1',"));
+        Assert::true(str_contains($sql, "('Sample Road','ZZ2 1',"));
+        Assert::true(str_contains($sql, 'INSERT INTO category_secondary'));
+        Assert::true(str_contains($sql, "cp.name = 'Test Area'"));
+    }
+
+    #[Test]
+    public function withoutASectorAreaNoRunIsMade(): void
+    {
+        $parsed = new RunHouseListParser()->parse(self::SAMPLE);
+        $sql = new RunSqlWriter()->write($parsed);
+
+        Assert::false(str_contains($sql, 'INSERT INTO category_secondary'));
+    }
+
+    #[Test]
+    public function aStreetWithNoPostcodeTakesTheSectorOfTheStreetBeforeIt(): void
+    {
+        $parsed = new RunHouseListParser()->parse(self::SAMPLE);
+        $sql = new RunSqlWriter(null, [], [], [], 'Test Area')->write($parsed);
+
+        Assert::true(str_contains($sql, "('Example','ZZ1 1',NULL,1)"));
+    }
+
+    #[Test]
+    public function theAreaIsMadeAndRunsAreLookedForUnderIt(): void
+    {
+        $parsed = new RunHouseListParser()->parse(self::SAMPLE);
+        $writer = new RunSqlWriter(null, ['ZZ1' => 'Alpha'], [], [], 'Test Area');
+        $sql = $writer->write($parsed);
+
+        Assert::true(str_contains($sql, 'INSERT INTO category_primary'));
+        Assert::true(str_contains($sql, "('Test Avenue','Alpha',"));
+        Assert::true(str_contains($sql, 'AND cs.category_primary_id ='));
+    }
+
+    #[Test]
+    public function aStreetIsLookedForOnlyInTheFilesOwnArea(): void
+    {
+        $parsed = new RunHouseListParser()->parse(self::SAMPLE);
+        $sql = new RunSqlWriter(null, [], [], [], 'Test Area')->write($parsed);
+        $scope = 'f.category_primary_id = (SELECT id FROM category_primary'
+            . " WHERE name = 'Test Area' LIMIT 1)";
+
+        Assert::same(substr_count($sql, $scope), 4);
+        Assert::true(str_contains($sql, 'x.category_primary_id = (SELECT id'));
+    }
+
+    #[Test]
+    public function aFirstStreetWithNoPostcodeTakesTheNextStreetsSector(): void
+    {
+        $text = "TEST RUN\nLEAD FPS\n4\nTEST ROAD ZZ5 2AA\n3\n";
+        $parsed = new RunHouseListParser()->parse($text);
+        $sql = new RunSqlWriter(null, [], [], [], 'Test Area')->write($parsed);
+
+        Assert::true(str_contains($sql, "('Lead','ZZ5 2',NULL,1)"));
+    }
+
+    #[Test]
+    public function aRunWithNoStreetGivesACommentAndNoSql(): void
+    {
+        $parsed = new RunHouseListParser()->parse("JUST A TITLE\n");
+        $sql = new RunSqlWriter('Alpha')->write($parsed);
+
+        Assert::same($sql, "-- no street with a house was found\n");
+    }
+}
