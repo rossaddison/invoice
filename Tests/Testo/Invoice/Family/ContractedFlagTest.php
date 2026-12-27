@@ -13,10 +13,18 @@ use App\Invoice\Dwelling\DwellingService;
 use App\Invoice\Family\FamilyForm;
 use App\Invoice\Family\FamilyRepository;
 use App\Invoice\Family\FamilyService;
+use App\Invoice\Family\Widget\FamilyListWidget;
+use App\Invoice\CategoryPrimary\CategoryPrimaryRepository;
+use App\Invoice\CategorySecondary\CategorySecondaryRepository;
 use Mockery as m;
 use ReflectionClass;
 use Testo\Assert;
 use Testo\Test;
+use Tests\Testo\Support\TypedMock;
+use Yiisoft\Router\CurrentRoute;
+use Yiisoft\Router\UrlGeneratorInterface;
+use Yiisoft\Translator\TranslatorInterface;
+use Yiisoft\Yii\DataView\GridView\Column\DataColumn;
 
 /**
  * A street and a dwelling may be marked "contracted". It is off until someone
@@ -156,5 +164,48 @@ final class ContractedFlagTest
 
         Assert::true(DwellingForm::show($dwelling)->isContracted());
         Assert::false(new DwellingForm()->isContracted());
+    }
+    private function contractedCell(Family $family): string
+    {
+        $urls = TypedMock::of(UrlGeneratorInterface::class);
+        $texts = TypedMock::of(TranslatorInterface::class);
+        $texts->shouldReceive('translate')
+            ->andReturnUsing(static fn (string $id): string => $id);
+        // only built here, never called, so uninitialised copies are enough
+        $primaries = new ReflectionClass(CategoryPrimaryRepository::class)
+            ->newInstanceWithoutConstructor();
+        $secondaries = new ReflectionClass(CategorySecondaryRepository::class)
+            ->newInstanceWithoutConstructor();
+        $widget = new FamilyListWidget(new CurrentRoute(), $urls, $texts)
+            ->withCpR($primaries)
+            ->withCsR($secondaries);
+        /** @var list<object> $columns */
+        $columns = new \ReflectionMethod($widget, 'buildColumns')
+            ->invoke($widget);
+        foreach ($columns as $column) {
+            if ($column instanceof DataColumn
+                && $column->property === 'contracted') {
+                Assert::same($column->header, 'contracted');
+                /** @var callable(Family): string $content */
+                $content = $column->content;
+
+                return $content($family);
+            }
+        }
+
+        return 'no contracted column';
+    }
+
+    public function theStreetListTicksAContractedStreet(): void
+    {
+        $family = new Family();
+        $family->setContracted(true);
+
+        Assert::same($this->contractedCell($family), '✔');
+    }
+
+    public function theStreetListLeavesAnOrdinaryStreetBlank(): void
+    {
+        Assert::same($this->contractedCell(new Family()), '');
     }
 }
