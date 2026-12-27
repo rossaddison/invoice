@@ -122,20 +122,37 @@ final class PeppolDemoData
     public static function canFill(ClientPeppol $peppol, string $property): bool
     {
         $values = self::clientPeppolValues();
-        if (!array_key_exists($property, $values)) {
-            return false;
-        }
+        return array_key_exists($property, $values)
+            && self::suitsRecord($peppol, $property, $values);
+    }
+
+    /**
+     * @param array<string, string> $values
+     */
+    private static function suitsRecord(
+        ClientPeppol $peppol,
+        string $property,
+        array $values,
+    ): bool {
         $scheme = self::schemeOf($property);
         if ($scheme !== null) {
-            $held = trim(self::current($peppol, $scheme));
-            return $held === '' || $held === self::SCHEME;
+            return self::blankOr($peppol, $scheme, self::SCHEME);
         }
         $identifier = array_search($property, self::SCHEME_OF, true);
-        if (!is_string($identifier)) {
-            return true;
-        }
-        $held = trim(self::current($peppol, $identifier));
-        return $held === '' || $held === $values[$identifier];
+        return !is_string($identifier)
+            || self::blankOr($peppol, $identifier, $values[$identifier]);
+    }
+
+    /**
+     * Whether a field of the record is blank or already holds our value.
+     */
+    private static function blankOr(
+        ClientPeppol $peppol,
+        string $property,
+        string $ours,
+    ): bool {
+        $held = trim(self::current($peppol, $property));
+        return $held === '' || $held === $ours;
     }
 
     /**
