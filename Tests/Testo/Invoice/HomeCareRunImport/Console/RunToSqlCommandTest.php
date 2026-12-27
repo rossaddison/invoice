@@ -82,6 +82,15 @@ final class RunToSqlCommandTest
         Assert::false(str_contains($out, 'Virtualname'));
     }
 
+    public function aCountThatDoesNotMatchIsWarnedAboutOnStandardError(): void
+    {
+        $lines = ['TEST RUN', 'TEST ROAD ZZ1 1AA (5)', '1', '2'];
+        $tester = $this->run([], $lines);
+
+        Assert::true(str_contains($tester->getErrorOutput(), 'Warning: '));
+        Assert::same($tester->getStatusCode(), 0);
+    }
+
     public function noInputIsAnErrorOnStandardError(): void
     {
         $tester = $this->run([], ['']);

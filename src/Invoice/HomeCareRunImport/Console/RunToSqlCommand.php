@@ -43,9 +43,7 @@ final class RunToSqlCommand extends Command
     #[\Override]
     public function configure(): void
     {
-        $this->setDescription(
-            'Turn run text on standard input into SQL for streets and dwellings.'
-        );
+        $this->setDescription('Turn run text on standard input into SQL.');
         foreach (self::OPTIONS as $name => $help) {
             $this->addOption($name, null, InputOption::VALUE_REQUIRED, $help);
         }
@@ -75,14 +73,13 @@ final class RunToSqlCommand extends Command
         }
         $run = $this->option($input, 'run');
         $area = $this->option($input, 'sector-area');
-        $writer = new RunSqlWriter(
-            '' === $run ? null : $run,
-            self::pairs($this->option($input, 'run-for'), ':', true),
-            self::words($this->option($input, 'redact')),
-            self::pairs($this->option($input, 'alias'), '=', false),
-            '' === $area ? null : $area,
-        );
-        $output->write($writer->write($parsed));
+        $runFor = self::pairs($this->option($input, 'run-for'), ':', true);
+        $redact = self::words($this->option($input, 'redact'));
+        $alias = self::pairs($this->option($input, 'alias'), '=', false);
+        $default = '' === $run ? null : $run;
+        $areaName = '' === $area ? null : $area;
+        $args = [$default, $runFor, $redact, $alias, $areaName];
+        $output->write(new RunSqlWriter(...$args)->write($parsed));
 
         return Command::SUCCESS;
     }
@@ -100,10 +97,7 @@ final class RunToSqlCommand extends Command
     {
         $words = array_map('trim', explode(',', $csv));
 
-        return array_values(array_filter(
-            $words,
-            static fn (string $word): bool => '' !== $word,
-        ));
+        return array_values(array_filter($words, 'strlen'));
     }
 
     /**
