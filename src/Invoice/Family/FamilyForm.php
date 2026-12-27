@@ -25,10 +25,13 @@ final class FamilyForm extends FormModel
     #[Length(max: 10, skipOnEmpty: true)]
     private ?string $postcode = '';
 
+    public bool $contracted = false;
+
     public static function show(Family $family): self
     {
         $form = new self();
         $form->postcode = $family->getPostcode();
+        $form->contracted = $family->isContracted();
         $form->family_name = $family->getFamilyName();
         $form->family_commalist = $family->getFamilyCommalist();
         $form->family_productprefix = $family->getFamilyProductprefix();
@@ -45,6 +48,11 @@ final class FamilyForm extends FormModel
     public function getPostcode(): ?string
     {
         return $this->postcode;
+    }
+
+    public function isContracted(): bool
+    {
+        return $this->contracted;
     }
 
     public function getCategoryPrimaryId(): ?int

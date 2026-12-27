@@ -25,6 +25,11 @@ final readonly class FamilyService
         isset($array['family_productprefix']) ? $model->setFamilyProductprefix((string) $array['family_productprefix']) : '';
         // a missing key leaves the postcode alone; an empty box clears it
         isset($array['postcode']) ? $model->setPostcode((string) $array['postcode']) : '';
+        // an unticked checkbox posts a hidden "0"; a missing key leaves it alone
+        if (isset($array['contracted'])) {
+            $ticked = in_array($array['contracted'], ['1', 1, true], true);
+            $model->setContracted($ticked);
+        }
         $this->repository->save($model);
     }
 

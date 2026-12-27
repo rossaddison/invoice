@@ -45,6 +45,10 @@ final readonly class DwellingService
         isset($array['source']) ? $model->setSource(self::nullableString($array['source'])) : '';
         // a checkbox posts its hidden "0" when unticked, so a missing key (a partial save) leaves it alone
         isset($array['water_point']) ? $model->setWaterPoint(in_array($array['water_point'], ['1', 1, true], true)) : '';
+        if (isset($array['contracted'])) {
+            $ticked = in_array($array['contracted'], ['1', 1, true], true);
+            $model->setContracted($ticked);
+        }
         isset($array['active']) ? $model->setActive(in_array($array['active'], ['1', 1, true], true)) : '';
         isset($array['pull_point']) ? $model->setPullPoint(in_array($array['pull_point'], ['1', 1, true], true)) : '';
     }

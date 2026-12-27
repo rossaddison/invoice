@@ -395,6 +395,12 @@ final class FamilyListWidget extends Widget
                 withSorting: true,
             ),
             new DataColumn(
+                property: 'contracted',
+                header: $t->translate('contracted'),
+                content: static fn (Family $m): string =>
+                    $m->isContracted() ? '✔' : '',
+            ),
+            new DataColumn(
                 'category_primary_id',
                 header: $t->translate('category.primary'),
                 content: static function (Family $m) use ($cpR, $t): string {

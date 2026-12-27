@@ -125,6 +125,13 @@ echo Html::cssFile('/assets/css/family-commalist-picker.css');
                   ?>
                 <?= Html::closeTag('div'); ?>
                 <?= Html::openTag('div', ['class' => 'mb-3']); ?>
+                  <?= Field::checkbox($form, 'contracted')
+                    ->inputLabelAttributes(['class' => 'form-check-label'])
+                    ->inputClass('form-check-input')
+                    ->label($translator->translate('contracted'));
+                  ?>
+                <?= Html::closeTag('div'); ?>
+                <?= Html::openTag('div', ['class' => 'mb-3']); ?>
                   <?= Field::select($form, 'category_primary_id')
     ->label($translator->translate('category.primary'))
     ->addInputAttributes([

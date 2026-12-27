@@ -109,6 +109,12 @@ use Yiisoft\Html\Tag\Form;
                                                 ->label($translator->translate('dwelling.water.point')); ?>
                                        <?= Html::closeTag('div'); ?>
                                        <?= Html::openTag('div', ['class' => 'mt-2']); ?>
+                                            <?= Field::checkbox($form, 'contracted')
+                                                ->inputLabelAttributes(['class' => 'form-check-label'])
+                                                ->inputClass('form-check-input')
+                                                ->label($translator->translate('contracted')); ?>
+                                       <?= Html::closeTag('div'); ?>
+                                       <?= Html::openTag('div', ['class' => 'mt-2']); ?>
                                             <?= Field::checkbox($form, 'active')
                                                 ->inputLabelAttributes(['class' => 'form-check-label'])
                                                 ->inputClass('form-check-input')

@@ -41,6 +41,8 @@ final class DwellingForm extends FormModel
 
     public bool $water_point = false;
 
+    public bool $contracted = false;
+
     private ?\DateTimeImmutable $pull_point_sort_order = null;
 
     public static function show(Dwelling $dwelling): self
@@ -57,6 +59,7 @@ final class DwellingForm extends FormModel
         $form->source = $dwelling->getSource();
         $form->active = $dwelling->isActive();
         $form->water_point = $dwelling->hasWaterPoint();
+        $form->contracted = $dwelling->isContracted();
         $form->pull_point = $dwelling->isPullPoint();
         $form->pull_point_sort_order = $dwelling->getPullPointSortOrder();
         return $form;
@@ -75,6 +78,11 @@ final class DwellingForm extends FormModel
     public function hasWaterPoint(): bool
     {
         return $this->water_point;
+    }
+
+    public function isContracted(): bool
+    {
+        return $this->contracted;
     }
 
     public function isPullPoint(): bool

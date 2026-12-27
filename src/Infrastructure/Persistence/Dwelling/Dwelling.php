@@ -59,6 +59,14 @@ class Dwelling
     #[Column(type: 'boolean', default: false)]
     private bool $water_point = false;
 
+    /**
+     * Whether the work at this house is contracted out. Off until someone says
+     * so. Declared here with a default, like $active, so a dwelling read
+     * before the column exists reads as off.
+     */
+    #[Column(type: 'boolean', default: false)]
+    private bool $contracted = false;
+
     #[Column(type: 'datetime')]
     private \DateTimeImmutable $date_created;
 
@@ -285,6 +293,16 @@ class Dwelling
     public function setWaterPoint(bool $water_point): void
     {
         $this->water_point = $water_point;
+    }
+
+    public function isContracted(): bool
+    {
+        return $this->contracted;
+    }
+
+    public function setContracted(bool $contracted): void
+    {
+        $this->contracted = $contracted;
     }
 
     public function isPullPoint(): bool
