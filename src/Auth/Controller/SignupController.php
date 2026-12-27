@@ -131,12 +131,9 @@ final class SignupController
         $openBankChoice = $this->sR->getSetting('open_banking_provider');
         $openBankingAuthUrl = $this->buildOpenBankingAuthUrl($openBankChoice);
 
-        if ($request->getMethod() === 'POST') {
-            $body = (array) $request->getParsedBody();
-            $remoteIp = $this->clientIp->resolve($request) ?? '';
-            if (!$this->verifyTurnstileRequired((string) ($body['cf-turnstile-response'] ?? ''), $remoteIp)) {
-                return $this->signupFailed(SignupFailureReason::Turnstile);
-            }
+        $turnstileFailed = $this->turnstileFailure($request);
+        if (null !== $turnstileFailed) {
+            return $turnstileFailed;
         }
 
         $redirect = null;
@@ -188,6 +185,25 @@ final class SignupController
                 ? $this->translator->translate('signup.mail.saved.to.file.warning')
                 : '',
         ]);
+    }
+
+    /**
+     * The failed redirect when a submitted form did not pass the Turnstile
+     * check, null when it did or nothing was submitted.
+     */
+    private function turnstileFailure(
+        ServerRequestInterface $request,
+    ): ?ResponseInterface {
+        if ($request->getMethod() !== 'POST') {
+            return null;
+        }
+        $body = (array) $request->getParsedBody();
+        $answer = (string) ($body['cf-turnstile-response'] ?? '');
+        $remoteIp = $this->clientIp->resolve($request) ?? '';
+        if ($this->verifyTurnstileRequired($answer, $remoteIp)) {
+            return null;
+        }
+        return $this->signupFailed(SignupFailureReason::Turnstile);
     }
 
     private function signupFailed(SignupFailureReason $reason): ResponseInterface

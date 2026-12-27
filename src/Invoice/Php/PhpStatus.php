@@ -58,25 +58,33 @@ final class PhpStatus
             'security_end' => self::orNull($row['security_end'] ?? ''),
             'active_end' => self::orNull($row['active_end'] ?? ''),
         ];
-        if (version_compare($branch . '.0', $minimumBranch . '.0', '<')) {
-            return ['verdict' => self::BELOW_MINIMUM] + $facts;
-        }
-        if ($row === null) {
-            return ['verdict' => self::UNKNOWN] + $facts;
-        }
-        if ($facts['security_end'] !== null && $facts['security_end'] < $today) {
-            return ['verdict' => self::END_OF_LIFE] + $facts;
-        }
-        if (
-            $row['latest'] !== ''
-            && version_compare($installed, $row['latest'], '<')
-        ) {
-            return ['verdict' => self::PATCH] + $facts;
-        }
-        if ($facts['active_end'] !== null && $facts['active_end'] < $today) {
-            return ['verdict' => self::SECURITY_ONLY] + $facts;
-        }
-        return ['verdict' => self::CURRENT] + $facts;
+        $below = version_compare($branch . '.0', $minimumBranch . '.0', '<');
+        $verdict = match (true) {
+            $below => self::BELOW_MINIMUM,
+            $row === null => self::UNKNOWN,
+            self::passed($facts['security_end'], $today) => self::END_OF_LIFE,
+            self::behind($installed, $row['latest']) => self::PATCH,
+            self::passed($facts['active_end'], $today) => self::SECURITY_ONLY,
+            default => self::CURRENT,
+        };
+        return ['verdict' => $verdict] + $facts;
+    }
+
+    /**
+     * Whether a day php.net gave (null when it gave none) is before today.
+     */
+    private static function passed(?string $day, string $today): bool
+    {
+        return $day !== null && $day < $today;
+    }
+
+    /**
+     * Whether a newer patch of the branch exists (none when the branch
+     * has no newest patch because it has ended).
+     */
+    private static function behind(string $installed, string $latest): bool
+    {
+        return $latest !== '' && version_compare($installed, $latest, '<');
     }
 
     private static function orNull(string $day): ?string
