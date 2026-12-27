@@ -197,7 +197,7 @@ TEXT;
     {
         $sql = $this->sql();
 
-        Assert::true(str_contains($sql, "('Sample Road',3,'','CANCELLED',1)"));
+        Assert::true(str_contains($sql, "('Sample Road',3,'','CANCELLED',1,1)"));
     }
 
     public function aNoteIsStoredAndAQuoteInItIsEscaped(): void
@@ -304,7 +304,7 @@ TEXT;
         $parsed = $this->parser()->parse($text);
         $sql = new RunSqlWriter('Alpha')->write($parsed);
 
-        Assert::true(str_contains($sql, "('Test Road',1,'','CANCELLED',1)"));
+        Assert::true(str_contains($sql, "('Test Road',1,'','CANCELLED',1,1)"));
     }
 
     #[Test]
@@ -351,7 +351,7 @@ TEXT;
     {
         $sql = $this->sql();
 
-        Assert::true(str_contains($sql, 'LOCATE(n.note, d.note) > 0'));
+        Assert::true(str_contains($sql, "LOCATE(CONCAT('. ', n.note, '. '),"));
         Assert::false(str_contains($sql, 'LIKE'));
     }
 
@@ -385,6 +385,49 @@ TEXT;
         $parsed = $this->parser()->parse($text);
 
         Assert::same(new RunSqlWriter()->warnings($parsed), []);
+    }
+
+    #[Test]
+    public function anEmptyStretchStillMarksItsStreetContracted(): void
+    {
+        $text = "TEST RUN\nTEST ROAD ZZ1 1AA\n1\nTEST ROAD ZZ1 1AA TAGA\n";
+        $sql = new RunSqlWriter('Alpha')->write($this->parser()->parse($text));
+
+        Assert::true(str_contains($sql, "('Test Road','Alpha','ZZ11AA',1)"));
+    }
+
+    #[Test]
+    public function aHouseWithALeadingZeroIsTheSameHouse(): void
+    {
+        $text = "TEST RUN\nTEST ROAD ZZ1 1AA\n01\n1 CANCELLED\n12a\n12A\n";
+        $sql = new RunSqlWriter('Alpha')->write($this->parser()->parse($text));
+
+        Assert::same(substr_count($sql, "('Test Road','01')"), 1);
+        Assert::false(str_contains($sql, "('Test Road','1')"));
+        Assert::same(substr_count($sql, "('Test Road',1,'','CANCELLED',1,1)"), 1);
+        Assert::same(substr_count($sql, "('Test Road','12A')"), 1);
+    }
+
+    #[Test]
+    public function aShortNoteIsNotHiddenInsideALongerOne(): void
+    {
+        $text = "TEST RUN\nTEST ROAD ZZ1 1AA\n4   fronts only\n"
+            . "TEST ROAD CONTINUES\n4   front\n";
+        $sql = new RunSqlWriter('Alpha')->write($this->parser()->parse($text));
+
+        Assert::true(str_contains($sql, "('Test Road',4,'','fronts only',0,1)"));
+        Assert::true(str_contains($sql, "('Test Road',4,'','front',0,2)"));
+    }
+
+    #[Test]
+    public function theSameNoteWrittenTwiceIsKeptOnce(): void
+    {
+        $text = "TEST RUN\nTEST ROAD ZZ1 1AA\n4   front\n"
+            . "TEST ROAD CONTINUES\n4   front\n";
+        $sql = new RunSqlWriter('Alpha')->write($this->parser()->parse($text));
+
+        Assert::true(str_contains($sql, "'front'"));
+        Assert::false(str_contains($sql, 'front. front'));
     }
 
     #[Test]

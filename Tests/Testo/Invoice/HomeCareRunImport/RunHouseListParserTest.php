@@ -62,6 +62,36 @@ TEXT;
         Assert::same($parser->parse($text)->segments[0]->street, 'Test Road');
     }
 
+    public function aTagWordInsideAStreetNameIsKept(): void
+    {
+        $text = "TEST RUN\nOLD HOME ROAD ZZ1 1AA\n3\n";
+        $parser = RunHouseListParser::fromSettings('', 'HOME');
+        $street = $parser->parse($text)->segments[0];
+
+        Assert::same($street->street, 'Old Home Road');
+        Assert::false($street->contracted);
+    }
+
+    public function aTagTypedInLowerCaseInTheSettingsStillMatches(): void
+    {
+        $text = "TEST RUN\nTEST ROAD TAGA\n1\n";
+        $street = RunHouseListParser::fromSettings('', 'taga')
+            ->parse($text)->segments[0];
+
+        Assert::same($street->street, 'Test Road');
+        Assert::true($street->contracted);
+    }
+
+    public function aTagBeforeContinuesStillCountsAsTheLastWord(): void
+    {
+        $text = "TEST RUN\nTEST ROAD ZZ1 1AA\n1\nTEST ROAD TAGA CONTINUES\n2\n";
+        $segments = RunHouseListParser::fromSettings('', 'TAGA')
+            ->parse($text)->segments;
+
+        Assert::same($segments[1]->street, 'Test Road');
+        Assert::true($segments[1]->contracted);
+    }
+
     public function noTagsLeavesTheHeadingAsWritten(): void
     {
         $text = "TEST RUN\nTEST ROAD TAGB\n1\n";

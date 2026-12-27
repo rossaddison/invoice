@@ -6,6 +6,7 @@ namespace App\Invoice\HomeCareRunImport\Console;
 
 use App\Invoice\HomeCareRunImport\RunHouseListParser;
 use App\Invoice\HomeCareRunImport\RunSqlWriter;
+use App\Invoice\Setting\SettingRepository;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
@@ -29,6 +30,11 @@ final class RunToSqlCommand extends Command
 {
     protected static string $defaultName = 'homecare/run-to-sql';
 
+    private const string NO_AREA = 'Give --sector-area=<file name>: the SQL is only'
+        . ' safe when it is kept to one area.';
+    private const string NO_INPUT
+        = 'Nothing on standard input: pipe the run text in.';
+
     /** @var array<string, string> option name => what it does */
     private const array OPTIONS = [
         'run' => 'The run a new street goes into; without it, none.',
@@ -37,8 +43,13 @@ final class RunToSqlCommand extends Command
         'alias' => 'Streets written short or wrongly: "Sample=Sample Way".',
         'tags' => 'Words a street heading may end with: "TAGA,TAGB".',
         'contracted-tags' => 'Tags that mark a street as contracted.',
-        'sector-area' => 'The area (one file, one day) the runs go under.',
+        'sector-area' => 'Required. The area (one file, one day) the runs go under.',
     ];
+
+    public function __construct(private readonly SettingRepository $sR)
+    {
+        parent::__construct();
+    }
 
     #[\Override]
     public function configure(): void
@@ -54,39 +65,48 @@ final class RunToSqlCommand extends Command
         InputInterface $input,
         OutputInterface $output,
     ): int {
+        $errors = $output instanceof ConsoleOutputInterface
+            ? $output->getErrorOutput()
+            : $output;
+        $area = $this->option($input, 'sector-area');
+        if ('' === $area) {
+            $errors->writeln(self::NO_AREA, OutputInterface::OUTPUT_RAW);
+            return Command::FAILURE;
+        }
         $stream = $input instanceof StreamableInputInterface
             ? $input->getStream()
             : null;
         $text = (string) stream_get_contents($stream ?? STDIN);
-        $errors = $output instanceof ConsoleOutputInterface
-            ? $output->getErrorOutput()
-            : $output;
         if ('' === trim($text)) {
-            $errors->writeln('Nothing on standard input: pipe the run text in.');
+            $errors->writeln(self::NO_INPUT, OutputInterface::OUTPUT_RAW);
             return Command::FAILURE;
         }
-        $tags = $this->option($input, 'tags');
-        $contracted = $this->option($input, 'contracted-tags');
-        $parser = RunHouseListParser::fromSettings($tags, $contracted);
-        $parsed = $parser->parse($text);
-        foreach ($parsed->warnings as $warning) {
-            $errors->writeln('Warning: ' . $warning);
-        }
+        $tags = $this->tagsFor($input, 'tags', RunHouseListParser::SETTING_TAGS);
+        $key = RunHouseListParser::SETTING_CONTRACTED_TAGS;
+        $contracted = $this->tagsFor($input, 'contracted-tags', $key);
+        $parsed = RunHouseListParser::fromSettings($tags, $contracted)
+            ->parse($text);
         $run = $this->option($input, 'run');
-        $area = $this->option($input, 'sector-area');
         $runFor = self::pairs($this->option($input, 'run-for'), ':', true);
         $redact = self::words($this->option($input, 'redact'));
         $alias = self::pairs($this->option($input, 'alias'), '=', false);
-        $default = '' === $run ? null : $run;
-        $areaName = '' === $area ? null : $area;
-        $args = [$default, $runFor, $redact, $alias, $areaName];
+        $args = ['' === $run ? null : $run, $runFor, $redact, $alias, $area];
         $writer = new RunSqlWriter(...$args);
-        foreach ($writer->warnings($parsed) as $warning) {
-            $errors->writeln('Warning: ' . $warning);
+        $warnings = [...$parsed->warnings, ...$writer->warnings($parsed)];
+        foreach ($warnings as $warning) {
+            $errors->writeln('Warning: ' . $warning, OutputInterface::OUTPUT_RAW);
         }
-        $output->write($writer->write($parsed));
+        $output->write($writer->write($parsed), false, OutputInterface::OUTPUT_RAW);
 
         return Command::SUCCESS;
+    }
+
+    /** The option when it is given, else what the settings hold. */
+    private function tagsFor(InputInterface $in, string $name, string $key): string
+    {
+        $given = $this->option($in, $name);
+
+        return '' === $given ? $this->sR->getSetting($key) : $given;
     }
 
     private function option(InputInterface $input, string $name): string

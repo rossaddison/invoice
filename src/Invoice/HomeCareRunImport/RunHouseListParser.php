@@ -202,15 +202,12 @@ final readonly class RunHouseListParser
             $postcode = UkPostcode::normalise($pm[1][0] . $pm[2][0]);
             $core = substr($core, 0, $pm[0][1]);
         }
-        // a contracted tag marks the street; tags and card text are dropped
+        // a tag ends the heading, before any card text; it is not the name
         $all = [...$this->tags, ...$this->contractedTags];
-        $contracted = self::mentions($this->contractedTags, $line);
-        $tagged = self::endsWith($all, $line);
-        $words = self::words($all);
-        $stop = '' === $words ? 'CARDS?' : $words . '|CARDS?';
-        // a card instruction written after the name is not part of it
-        $pattern = '/\b(' . $stop . ')\b.*$/';
-        $core = trim((string) preg_replace($pattern, '', $core));
+        $bare = self::beforeCard((string) preg_replace('/\([^)]*\)/', ' ', $line));
+        $contracted = self::endsWith($this->contractedTags, $bare);
+        $tagged = self::endsWith($all, $bare);
+        $core = self::withoutTag($all, self::beforeCard($core));
         $continues = 1 === preg_match('/\bCONTINUES?\b/', $line);
         $name = trim((string) preg_replace('/\bCONTINUES?\b/', '', $core));
         $name = trim((string) preg_replace('/\s+/', ' ', $name), " \t,.-");
@@ -227,15 +224,10 @@ final readonly class RunHouseListParser
         ];
     }
 
-    /**
-     * Whether the name read from a heading line is a street: all capitals (or, with a postcode after
-     * it, mixed case such as "Hilltop AB1 2CD"), and either a postcode, a count, "continues" or a
-     * street word (Road, Crescent...) says so.
-     */
     /** @return list<string> */
     private static function split(string $csv): array
     {
-        $words = array_map('trim', explode(',', $csv));
+        $words = array_map('trim', explode(',', strtoupper($csv)));
 
         return array_values(array_filter($words, 'strlen'));
     }
@@ -250,20 +242,46 @@ final readonly class RunHouseListParser
         return implode('|', $quoted);
     }
 
-    /** @param list<string> $words */
-    private static function mentions(array $words, string $line): bool
+    /** A card instruction written after the name is not part of it. */
+    private static function beforeCard(string $text): string
     {
-        $pattern = '/\b(' . self::words($words) . ')\b/';
-        return [] !== $words && 1 === preg_match($pattern, $line);
+        return (string) preg_replace('/\bCARDS?\b.*$/', '', $text);
+    }
+
+    /**
+     * A tag only counts as the last word of the heading ("CONTINUES" may
+     * follow it), so a street name that holds a tag word is left whole.
+     *
+     * @param list<string> $words
+     * @return non-empty-string
+     */
+    private static function suffix(array $words): string
+    {
+        return '/\b(?:' . self::words($words) . ')\b(?:\s+CONTINUES?)?\s*$/';
     }
 
     /** @param list<string> $words */
-    private static function endsWith(array $words, string $line): bool
+    private static function endsWith(array $words, string $text): bool
     {
-        $pattern = '/\b(' . self::words($words) . ')\s*$/';
-        return [] !== $words && 1 === preg_match($pattern, $line);
+        return [] !== $words && 1 === preg_match(self::suffix($words), $text);
     }
 
+    /** @param list<string> $words */
+    private static function withoutTag(array $words, string $text): string
+    {
+        if ([] === $words) {
+            return trim($text);
+        }
+
+        return trim((string) preg_replace(self::suffix($words), '', $text));
+    }
+
+    /**
+     * Whether the name read from a heading line is a street: all capitals
+     * (or, with a postcode after it, mixed case such as "Hilltop AB1 2CD"),
+     * and either a postcode, a count, "continues" or a street word (Road,
+     * Crescent...) says so.
+     */
     private function looksLikeAStreet(
         string $name,
         ?string $postcode,

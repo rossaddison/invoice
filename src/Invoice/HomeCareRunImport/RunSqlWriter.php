@@ -101,30 +101,36 @@ final readonly class RunSqlWriter
      */
     private function streets(ParsedRun $run): array
     {
-        $segments = array_values(array_filter(
+        $withHouses = array_filter(
             $run->segments,
             static fn (RunSegment $one): bool => [] !== $one->houses,
-        ));
-        $near = self::neighbours($segments);
+        );
+        $near = self::neighbours($withHouses);
         $streets = [];
-        foreach ($segments as $at => $segment) {
+        foreach ($run->segments as $at => $segment) {
             $name = $this->streetName($segment->street);
             $streets[$name] ??= [
                 'postcode' => $segment->postcode,
-                'near' => $near[$at],
+                'near' => null,
                 'contracted' => false,
                 'houses' => [],
             ];
+            $streets[$name]['near'] ??= $near[$at] ?? null;
             $streets[$name]['postcode'] ??= $segment->postcode;
             $streets[$name]['contracted'] = $streets[$name]['contracted']
                 || $segment->contracted;
             foreach ($segment->houses as $house) {
-                $seen = $streets[$name]['houses'][$house->number] ?? null;
-                $streets[$name]['houses'][$house->number] = null === $seen
+                $key = self::houseKey($house->number);
+                $seen = $streets[$name]['houses'][$key] ?? null;
+                $streets[$name]['houses'][$key] = null === $seen
                     ? $house
                     : self::joined($seen, $house);
             }
         }
+        $streets = array_filter(
+            $streets,
+            static fn (array $street): bool => [] !== $street['houses'],
+        );
         uasort(
             $streets,
             static fn (array $a, array $b): int => strcmp(
@@ -142,7 +148,7 @@ final readonly class RunSqlWriter
      * written, before a street that comes back is merged. The borrowed one is
      * kept apart: it is used for the sector (the run) only, never stored.
      *
-     * @param list<RunSegment> $segments
+     * @param array<int, RunSegment> $segments
      * @return array<int, string|null>
      */
     private static function neighbours(array $segments): array
@@ -161,12 +167,23 @@ final readonly class RunSqlWriter
         return $near;
     }
 
+    /** "01" and "1" are one house; "12a" and "12A" too. */
+    private static function houseKey(string $number): string
+    {
+        $found = 1 === preg_match('/^0*(\d+)([A-Za-z]*)$/', $number, $m);
+
+        return $found ? $m[1] . strtoupper($m[2]) : $number;
+    }
+
     /** One house written twice keeps every flag and each distinct note. */
     private static function joined(RunHouse $first, RunHouse $again): RunHouse
     {
         $flags = array_values(array_unique([...$first->flags, ...$again->flags]));
-        $same = '' === $again->note || str_contains($first->note, $again->note);
-        $note = $same ? $first->note : trim($first->note . ' ' . $again->note);
+        $entries = explode('. ', $first->note);
+        $add = '' !== $again->note && !in_array($again->note, $entries, true);
+        $note = $add
+            ? ('' === $first->note ? '' : $first->note . '. ') . $again->note
+            : $first->note;
         return new RunHouse($first->number, $note, $flags, $first->line);
     }
 
@@ -190,8 +207,8 @@ final readonly class RunSqlWriter
         $table = [];
         foreach ($streets as $name => $street) {
             $quoted = self::q($name);
-            foreach (array_keys($street['houses']) as $number) {
-                $houses[] = '(' . $quoted . ',' . self::q((string) $number) . ')';
+            foreach ($street['houses'] as $house) {
+                $houses[] = '(' . $quoted . ',' . self::q($house->number) . ')';
             }
             $postcode = self::compact($street['postcode']);
             $table[] = sprintf(
@@ -318,12 +335,16 @@ final readonly class RunSqlWriter
     }
 
     /**
+     * One row per note entry of each house with something to say, so each
+     * entry is added, or found already there, on its own.
+     *
      * @param array<string, Street> $streets
-     * @return list<string>
+     * @return array{rows: list<string>, parts: int}
      */
-    private function stepTwo(array $streets): array
+    private function noteRows(array $streets): array
     {
         $rows = [];
+        $parts = 0;
         foreach ($streets as $name => $street) {
             foreach ($street['houses'] as $number => $house) {
                 $note = $this->note($house->note);
@@ -331,17 +352,56 @@ final readonly class RunSqlWriter
                 if ('' === $note && !$off) {
                     continue;
                 }
-                preg_match('/^(\d+)([A-Z]*)$/', (string) $number, $parts);
-                $rows[] = sprintf(
-                    '(%s,%d,%s,%s,%d)',
-                    self::q($name),
-                    (int) ($parts[1] ?? 0),
-                    self::q($parts[2] ?? ''),
-                    '' === $note ? 'NULL' : self::q($note),
-                    $off ? 1 : 0,
-                );
+                preg_match('/^(\d+)([A-Z]*)$/', (string) $number, $parts2);
+                $found = array_filter(explode('. ', $note), 'strlen');
+                $entries = [] === $found ? [null] : array_values($found);
+                foreach ($entries as $at => $entry) {
+                    $rows[] = sprintf(
+                        '(%s,%d,%s,%s,%d,%d)',
+                        self::q($name),
+                        (int) ($parts2[1] ?? 0),
+                        self::q($parts2[2] ?? ''),
+                        null === $entry ? 'NULL' : self::q($entry),
+                        $off ? 1 : 0,
+                        $at + 1,
+                    );
+                    $parts = max($parts, $at + 1);
+                }
             }
         }
+        return ['rows' => $rows, 'parts' => $parts];
+    }
+
+    /** @return list<string> the UPDATE that adds one part of each note */
+    private function noteUpdate(int $part): array
+    {
+        return [
+            '-- notes, part ' . $part . ': added to what is there, never repeated',
+            'UPDATE dwelling d',
+            '  JOIN family f ON f.id = d.family_id',
+            '  JOIN n ON n.street = f.family_name' . $this->scope('f'),
+            '        AND n.num = d.house_number_numeric',
+            "        AND n.sfx = COALESCE(d.house_number_suffix, '')",
+            '        AND n.part = ' . $part,
+            ' SET d.note = CASE',
+            '       WHEN n.note IS NULL THEN d.note',
+            "       WHEN d.note IS NULL OR d.note = '' THEN n.note",
+            "       WHEN LOCATE(CONCAT('. ', n.note, '. '),",
+            "                   CONCAT('. ', d.note, '. ')) > 0 THEN d.note",
+            "       ELSE LEFT(CONCAT(d.note, '. ', n.note), 255) END,",
+            '     d.active = IF(n.off = 1, 0, d.active)',
+            ' WHERE d.flat_unit IS NULL;',
+        ];
+    }
+
+    /**
+     * @param array<string, Street> $streets
+     * @return list<string>
+     */
+    private function stepTwo(array $streets): array
+    {
+        $notes = $this->noteRows($streets);
+        $rows = $notes['rows'];
         $names = array_map(
             static fn (string $name): string => '(' . self::q($name) . ')',
             array_keys($streets),
@@ -358,26 +418,16 @@ final readonly class RunSqlWriter
             array_push(
                 $lines,
                 'CREATE TEMPORARY TABLE n (street VARCHAR(100), num INT,'
-                    . ' sfx VARCHAR(5), note VARCHAR(255), off TINYINT);',
+                    . ' sfx VARCHAR(5), note VARCHAR(255), off TINYINT,'
+                    . ' part TINYINT);',
                 'INSERT INTO n VALUES',
                 ' ' . implode(",\n ", $rows) . ';',
                 '',
-                '-- a note is added to one already there, never repeated',
-                'UPDATE dwelling d',
-                '  JOIN family f ON f.id = d.family_id',
-                '  JOIN n ON n.street = f.family_name' . $this->scope('f'),
-                '        AND n.num = d.house_number_numeric',
-                "        AND n.sfx = COALESCE(d.house_number_suffix, '')",
-                ' SET d.note = CASE',
-                "       WHEN n.note IS NULL THEN d.note",
-                "       WHEN d.note IS NULL OR d.note = '' THEN n.note",
-                '       WHEN LOCATE(n.note, d.note) > 0 THEN d.note',
-                "       ELSE LEFT(CONCAT(d.note, '. ', n.note), 255) END,",
-                '     d.active = IF(n.off = 1, 0, d.active)',
-                ' WHERE d.flat_unit IS NULL;',
-                'DROP TEMPORARY TABLE n;',
-                '',
             );
+            for ($part = 1; $part <= $notes['parts']; $part++) {
+                array_push($lines, ...$this->noteUpdate($part));
+            }
+            array_push($lines, 'DROP TEMPORARY TABLE n;', '');
         }
         array_push(
             $lines,
