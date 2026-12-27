@@ -75,6 +75,22 @@ gate, so compare the line numbers with `git diff -U0`.
    than on one. If the gate still fails because of a few such lines, say so in the pull
    request. The SonarCloud gate does not block merging.
 
+## Files outside `src` showed no hits at all
+
+A second cause of "uncovered" lines is not an artefact of the report but of what
+pcov is told to record. Testo is set to measure `src` and `config`
+(`testo.php`), yet pcov records only the folder it is given, and with none given it
+picks `src`. In pull request #193 every line of
+`config/common/routes/routes-invoice.php`, old lines included, showed 0 hits in
+SonarCloud although the config tests load that file. Any pull request that adds a
+route therefore lost those lines from its new-code coverage.
+
+The coverage job in `.github/workflows/invoice_build.yml` now sets
+`pcov.directory` to the workspace and leaves `vendor` out with `pcov.exclude`. How to
+tell whether it worked: after a pull request that touches a route file, the lines of
+that file should show hits in the SonarCloud line view. pcov is not installed on the
+local WAMP (Xdebug is), so this can only be checked on CI.
+
 ## Related
 
 - [SONARCLOUD_FIRST_GATE.md](SONARCLOUD_FIRST_GATE.md) and
