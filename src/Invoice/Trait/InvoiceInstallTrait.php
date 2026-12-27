@@ -248,6 +248,11 @@ trait InvoiceInstallTrait
             // fails with a flash message rather than a crash. See Settings
             // tab "homecare" and HomeCareRunSheetVisionService.
             'homecare_vision_api_key' => '',
+            // Words a pasted run's street heading may end with, and the ones
+            // that mark a street as contracted: comma lists. Kept in the
+            // settings, never in the code. See Settings tab "homecare".
+            'homecare_run_tags' => '',
+            'homecare_run_contracted_tags' => '',
             'install_test_data' => 0,
             'inv_cdn_not_node_module' => 1,
             //1=>None, 2=>Cash, 3=>Cheque, 4=>Card/Direct Debit-Succeeded

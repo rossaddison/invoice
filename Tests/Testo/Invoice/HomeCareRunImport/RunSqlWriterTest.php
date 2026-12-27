@@ -282,7 +282,7 @@ TEXT;
         $scope = 'f.category_primary_id = (SELECT id FROM category_primary'
             . " WHERE name = 'Test Area' LIMIT 1)";
 
-        Assert::same(substr_count($sql, $scope), 4);
+        Assert::same(substr_count($sql, $scope), 5);
         Assert::true(str_contains($sql, 'x.category_primary_id = (SELECT id'));
     }
 
@@ -294,6 +294,75 @@ TEXT;
         $sql = new RunSqlWriter(null, [], [], [], 'Test Area')->write($parsed);
 
         Assert::true(str_contains($sql, "('Lead','ZZ5 2',NULL,1)"));
+    }
+
+    #[Test]
+    public function aCancelledHouseInAContinuingStretchStillSwitchesItOff(): void
+    {
+        $text = "TEST RUN\nTEST ROAD ZZ1 1AA\n1\nTEST ROAD CONTINUES\n"
+            . "1 CANCELLED\n2\n";
+        $parsed = $this->parser()->parse($text);
+        $sql = new RunSqlWriter('Alpha')->write($parsed);
+
+        Assert::true(str_contains($sql, "('Test Road',1,'','CANCELLED',1)"));
+    }
+
+    #[Test]
+    public function aStreetThatComesBackKeepsItsPlaceForNeighbours(): void
+    {
+        $text = "TEST RUN\nFIRST ROAD ZZ1 1AA\n1\nSECOND ROAD ZZ2 1AA\n2\n"
+            . "FIRST ROAD CONTINUES\n3\nTHIRD ROAD TAGA\n4\n";
+        $parsed = $this->parser()->parse($text);
+        $sql = new RunSqlWriter(null, [], [], [], 'Test Area')->write($parsed);
+
+        Assert::true(str_contains($sql, "('Third Road','ZZ1 1',NULL,1)"));
+    }
+
+    #[Test]
+    public function aLongListOfHouseNumbersIsNotCutShort(): void
+    {
+        $sql = $this->sql();
+
+        Assert::true(str_contains($sql, 'SET SESSION group_concat_max_len'));
+    }
+
+    #[Test]
+    public function aNullCommaListCountsAsEmpty(): void
+    {
+        $sql = $this->sql();
+
+        $part = "REPLACE(COALESCE(f.family_commalist, ''),";
+        Assert::true(str_contains($sql, $part));
+    }
+
+    #[Test]
+    public function theAreaIsSetEvenWhenAStreetHasNoRun(): void
+    {
+        $text = "TEST RUN\nTEST ROAD\n1 CANCELLED\n";
+        $parsed = $this->parser()->parse($text);
+        $sql = new RunSqlWriter(null, [], [], [], 'Test Area')->write($parsed);
+
+        Assert::true(str_contains($sql, 'COALESCE(cs.category_primary_id'));
+        Assert::true(str_contains($sql, "('Test Road',NULL,NULL,0)"));
+    }
+
+    #[Test]
+    public function anImportedNoteIsComparedAsLiteralText(): void
+    {
+        $sql = $this->sql();
+
+        Assert::true(str_contains($sql, 'LOCATE(n.note, d.note) > 0'));
+        Assert::false(str_contains($sql, 'LIKE'));
+    }
+
+    #[Test]
+    public function onlyTheImportedStreetsAreMarkedContractedInStepTwo(): void
+    {
+        $sql = $this->sql();
+
+        Assert::true(str_contains($sql, 'CREATE TEMPORARY TABLE s (street'));
+        Assert::true(str_contains($sql, 'JOIN s ON s.street = f.family_name'));
+        Assert::true(str_contains($sql, "('Test Avenue')"));
     }
 
     #[Test]

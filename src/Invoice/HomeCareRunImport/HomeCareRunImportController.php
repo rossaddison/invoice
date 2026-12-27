@@ -45,7 +45,6 @@ final class HomeCareRunImportController extends BaseController
         WebViewRenderer $webViewRenderer,
         WebControllerService $webService,
         Flash $flash,
-        private readonly RunHouseListParser $parser,
         private readonly RunImportService $importer,
         private readonly RunSheetCsv $sheet,
         private readonly CSR $csR,
@@ -106,9 +105,23 @@ final class HomeCareRunImportController extends BaseController
         return $this->previewText($csv);
     }
 
+    /** The tags a heading may end with are kept in the settings, not in the code. */
+    private function parser(): RunHouseListParser
+    {
+        $tags = $this->sR->getSetting(RunHouseListParser::SETTING_TAGS);
+        $key = RunHouseListParser::SETTING_CONTRACTED_TAGS;
+        $contracted = $this->sR->getSetting($key);
+
+        return RunHouseListParser::fromSettings($tags, $contracted);
+    }
+
     private function read(string $text): ParsedRun
     {
-        return $this->sheet->isSheet($text) ? $this->sheet->parse($text) : $this->parser->parse($text);
+        if ($this->sheet->isSheet($text)) {
+            return $this->sheet->parse($text);
+        }
+
+        return $this->parser()->parse($text);
     }
 
     private function previewText(string $text): Response

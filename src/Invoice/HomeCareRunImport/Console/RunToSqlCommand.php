@@ -65,9 +65,10 @@ final class RunToSqlCommand extends Command
             $errors->writeln('Nothing on standard input: pipe the run text in.');
             return Command::FAILURE;
         }
-        $tags = self::words($this->option($input, 'tags'));
-        $contracted = self::words($this->option($input, 'contracted-tags'));
-        $parsed = new RunHouseListParser($tags, $contracted)->parse($text);
+        $tags = $this->option($input, 'tags');
+        $contracted = $this->option($input, 'contracted-tags');
+        $parser = RunHouseListParser::fromSettings($tags, $contracted);
+        $parsed = $parser->parse($text);
         foreach ($parsed->warnings as $warning) {
             $errors->writeln('Warning: ' . $warning);
         }

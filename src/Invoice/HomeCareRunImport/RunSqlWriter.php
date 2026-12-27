@@ -70,12 +70,17 @@ final readonly class RunSqlWriter
      */
     private function streets(ParsedRun $run): array
     {
+        $segments = array_values(array_filter(
+            $run->segments,
+            static fn (RunSegment $one): bool => [] !== $one->houses,
+        ));
+        $near = self::neighbours($segments);
         $streets = [];
-        foreach ($run->segments as $segment) {
+        foreach ($segments as $at => $segment) {
             $name = $this->streetName($segment->street);
             $streets[$name] ??= [
                 'postcode' => $segment->postcode,
-                'near' => null,
+                'near' => $near[$at],
                 'contracted' => false,
                 'houses' => [],
             ];
@@ -83,14 +88,12 @@ final readonly class RunSqlWriter
             $streets[$name]['contracted'] = $streets[$name]['contracted']
                 || $segment->contracted;
             foreach ($segment->houses as $house) {
-                $streets[$name]['houses'][$house->number] ??= $house;
+                $seen = $streets[$name]['houses'][$house->number] ?? null;
+                $streets[$name]['houses'][$house->number] = null === $seen
+                    ? $house
+                    : self::joined($seen, $house);
             }
         }
-        $streets = array_filter(
-            $streets,
-            static fn (array $street): bool => [] !== $street['houses'],
-        );
-        $streets = self::nearby($streets);
         uasort(
             $streets,
             static fn (array $a, array $b): int => strcmp(
@@ -103,26 +106,37 @@ final readonly class RunSqlWriter
 
     /**
      * A street with no postcode is cleaned between the streets around it in
-     * the file, so it borrows the postcode of the street before it, or of the
-     * one after it when it comes first. The borrowed one is kept apart: it is
-     * used for the sector (the run) only, never stored as the street's own.
+     * the file, so it borrows the postcode of the stretch before it, or of the
+     * one after it when it comes first. Every stretch is looked at in the order
+     * written, before a street that comes back is merged. The borrowed one is
+     * kept apart: it is used for the sector (the run) only, never stored.
      *
-     * @param array<string, Street> $streets
-     * @return array<string, Street>
+     * @param list<RunSegment> $segments
+     * @return array<int, string|null>
      */
-    private static function nearby(array $streets): array
+    private static function neighbours(array $segments): array
     {
+        $near = [];
         $known = null;
-        foreach ($streets as $name => $street) {
-            $known = $street['postcode'] ?? $known;
-            $streets[$name]['near'] = $street['postcode'] ?? $known;
+        foreach ($segments as $at => $segment) {
+            $known = $segment->postcode ?? $known;
+            $near[$at] = $segment->postcode ?? $known;
         }
         $next = null;
-        foreach (array_reverse($streets, true) as $name => $street) {
-            $next = $street['postcode'] ?? $next;
-            $streets[$name]['near'] ??= $next;
+        foreach (array_reverse($segments, true) as $at => $segment) {
+            $next = $segment->postcode ?? $next;
+            $near[$at] ??= $next;
         }
-        return $streets;
+        return $near;
+    }
+
+    /** One house written twice keeps every flag and each distinct note. */
+    private static function joined(RunHouse $first, RunHouse $again): RunHouse
+    {
+        $flags = array_values(array_unique([...$first->flags, ...$again->flags]));
+        $same = '' === $again->note || str_contains($first->note, $again->note);
+        $note = $same ? $first->note : trim($first->note . ' ' . $again->note);
+        return new RunHouse($first->number, $note, $flags, $first->line);
     }
 
     /**
@@ -161,6 +175,8 @@ final readonly class RunSqlWriter
             '-- STEP 1: the streets. Read it, then run it in mysql.',
             ...$this->groups($streets),
             'START TRANSACTION;',
+            '-- a long list of house numbers must not be cut short',
+            'SET SESSION group_concat_max_len = 1000000;',
             'CREATE TEMPORARY TABLE h (seq INT AUTO_INCREMENT PRIMARY KEY,'
                 . ' street VARCHAR(100), num VARCHAR(10));',
             'INSERT INTO h (street, num) VALUES',
@@ -178,7 +194,8 @@ final readonly class RunSqlWriter
             "       (SELECT GROUP_CONCAT(h.num ORDER BY h.seq SEPARATOR ', ')",
             '          FROM h WHERE h.street = f.family_name',
             '           AND FIND_IN_SET(h.num,',
-            "               REPLACE(f.family_commalist, ' ', '')) = 0))",
+            "               REPLACE(COALESCE(f.family_commalist, ''),",
+            "                       ' ', '')) = 0))",
             ' WHERE f.family_name IN (SELECT street FROM t)'
                 . $this->scope('f') . ';',
             '',
@@ -191,7 +208,7 @@ final readonly class RunSqlWriter
             'INSERT INTO family (family_name, category_primary_id,',
             '       category_secondary_id, family_commalist,',
             '       family_productprefix, postcode, contracted)',
-            'SELECT t.street, cs.category_primary_id, cs.id,',
+            'SELECT t.street, ' . $this->primaryId() . ', cs.id,',
             "       (SELECT GROUP_CONCAT(h.num ORDER BY h.seq SEPARATOR ', ')",
             "          FROM h WHERE h.street = t.street), 'No:', t.pc,",
             '       t.contracted',
@@ -246,6 +263,17 @@ final readonly class RunSqlWriter
             . self::q($this->sectorArea) . ' LIMIT 1)';
     }
 
+    /** The street's area: its run's, else the requested one. */
+    private function primaryId(): string
+    {
+        if (null === $this->sectorArea) {
+            return 'cs.category_primary_id';
+        }
+        return 'COALESCE(cs.category_primary_id, (SELECT id FROM'
+            . ' category_primary WHERE name = ' . self::q($this->sectorArea)
+            . ' LIMIT 1))';
+    }
+
     /** The run is looked for under the area, when there is one. */
     private function runJoin(): string
     {
@@ -283,9 +311,17 @@ final readonly class RunSqlWriter
                 );
             }
         }
+        $names = array_map(
+            static fn (string $name): string => '(' . self::q($name) . ')',
+            array_keys($streets),
+        );
         $lines = [
             '-- STEP 2: after the generator has made the dwellings.',
             'START TRANSACTION;',
+            'CREATE TEMPORARY TABLE s (street VARCHAR(100));',
+            'INSERT INTO s VALUES',
+            ' ' . implode(",\n ", $names) . ';',
+            '',
         ];
         if ([] !== $rows) {
             array_push(
@@ -304,7 +340,7 @@ final readonly class RunSqlWriter
                 ' SET d.note = CASE',
                 "       WHEN n.note IS NULL THEN d.note",
                 "       WHEN d.note IS NULL OR d.note = '' THEN n.note",
-                "       WHEN d.note LIKE CONCAT('%', n.note, '%') THEN d.note",
+                '       WHEN LOCATE(n.note, d.note) > 0 THEN d.note',
                 "       ELSE LEFT(CONCAT(d.note, '. ', n.note), 255) END,",
                 '     d.active = IF(n.off = 1, 0, d.active)',
                 ' WHERE d.flat_unit IS NULL;',
@@ -314,9 +350,12 @@ final readonly class RunSqlWriter
         }
         array_push(
             $lines,
-            '-- every house of a contracted street is contracted',
+            '-- every house of a contracted street in this file is contracted',
             'UPDATE dwelling d JOIN family f ON f.id = d.family_id',
-            '   SET d.contracted = 1 WHERE f.contracted = 1;',
+            '  JOIN s ON s.street = f.family_name',
+            '   SET d.contracted = 1 WHERE f.contracted = 1'
+                . $this->scope('f') . ';',
+            'DROP TEMPORARY TABLE s;',
             'SELECT COUNT(*) dwellings, SUM(contracted) contracted_dwellings,',
             '       SUM(active = 0) inactive FROM dwelling;',
             'COMMIT;',

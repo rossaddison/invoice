@@ -11,7 +11,6 @@ use App\Invoice\CategoryPrimary\CategoryPrimaryRepository;
 use App\Invoice\CategorySecondary\CategorySecondaryRepository;
 use App\Invoice\HomeCareRunImport\HomeCareRunImportController;
 use App\Invoice\HomeCareRunImport\ParsedRun;
-use App\Invoice\HomeCareRunImport\RunHouseListParser;
 use App\Invoice\HomeCareRunImport\RunImportResult;
 use App\Invoice\HomeCareRunImport\RunImportService;
 use App\Invoice\HomeCareRunImport\RunSheetCsv;
@@ -120,6 +119,12 @@ final class HomeCareRunImportControllerTest
 
         /** @var SettingRepository&m\MockInterface $sR */
         $sR = m::mock(SettingRepository::class);
+        $sR->shouldReceive('getSetting')
+            ->with('homecare_run_tags')
+            ->andReturn('TAGB');
+        $sR->shouldReceive('getSetting')
+            ->with('homecare_run_contracted_tags')
+            ->andReturn('TAGA');
 
         /** @var CategorySecondaryRepository&m\MockInterface $csR */
         $csR = m::mock(CategorySecondaryRepository::class);
@@ -149,7 +154,6 @@ final class HomeCareRunImportControllerTest
             $views,
             $webService,
             $flash,
-            new RunHouseListParser(),
             $importer ?? $this->importer(),
             new RunSheetCsv(),
             $csR,
@@ -222,6 +226,20 @@ final class HomeCareRunImportControllerTest
         Assert::same($parameters['runs'], [7 => 'Run Seven']);
         Assert::same($parameters['primaries'], [3 => 'Windows']);
         Assert::same($parameters['products'], [5 => 'Window clean']);
+    }
+
+    public function theTagsInTheSettingsAreTakenOffTheStreetNames(): void
+    {
+        $this->startRedirects();
+        [$controller] = $this->controller(null, $this->product());
+        $text = "TEST RUN\nTEST ROAD TAGA\n1\n2\n";
+
+        $controller->preview($this->post(['run_text' => $text]));
+
+        $run = $this->rendered[0][1]['run'] ?? null;
+        Assert::true($run instanceof ParsedRun);
+        Assert::same($run->segments[0]->street, 'Test Road');
+        Assert::true($run->segments[0]->contracted);
     }
 
     public function textThatCannotBeReadSendsYouBackWithAWarning(): void

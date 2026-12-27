@@ -54,6 +54,22 @@ TEXT;
         return new RunHouseListParser(['TAGA']);
     }
 
+    public function tagsKeptAsCommaListsAreSplitAndTrimmed(): void
+    {
+        $text = "TEST RUN\nTEST ROAD TAGB\n1\n";
+        $parser = RunHouseListParser::fromSettings(' TAGB , ,TAGC', '');
+
+        Assert::same($parser->parse($text)->segments[0]->street, 'Test Road');
+    }
+
+    public function noTagsLeavesTheHeadingAsWritten(): void
+    {
+        $text = "TEST RUN\nTEST ROAD TAGB\n1\n";
+        $parser = RunHouseListParser::fromSettings('', '');
+
+        Assert::same($parser->parse($text)->segments[0]->street, 'Test Road Tagb');
+    }
+
     public function theTitleAndHeaderNotesComeBeforeTheFirstStreet(): void
     {
         $run = $this->parser()->parse(self::SAMPLE);

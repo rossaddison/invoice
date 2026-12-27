@@ -299,6 +299,34 @@ echo H::openTag('div', ['class' => 'row']); //1
    echo H::closeTag('div'); //4
   echo H::closeTag('div'); //vision-api-key-card
 
+  echo H::openTag('div', ['class' => 'card mb-3', 'id' => 'run-tags']); //tags
+   echo H::openTag('div', ['class' => 'card-header']);
+    echo new H6()->content($translator->translate('homecare.run.tags.title'));
+   echo H::closeTag('div');
+   echo H::openTag('div', ['class' => 'card-body']);
+    echo H::tag('p', $translator->translate('homecare.run.tags.description'),
+        ['class' => 'text-muted']);
+    foreach ([
+        'homecare_run_tags' => 'homecare.run.tags',
+        'homecare_run_contracted_tags' => 'homecare.run.contracted.tags',
+    ] as $runTagKey => $runTagLabel) {
+     $field = 'settings[' . $runTagKey . ']';
+     echo H::openTag('div', ['class' => 'mb-3']);
+      echo H::openTag('label', ['for' => $field]);
+       echo $translator->translate($runTagLabel);
+       echo $s->infoIcon($runTagKey);
+      echo H::closeTag('label');
+      $body[$field] = $s->getSetting($runTagKey);
+      echo new Input()
+           ->type('text')
+           ->class('form-control')
+           ->id($field)
+           ->name($field)
+           ->value(H::encode($body[$field]));
+     echo H::closeTag('div');
+    }
+   echo H::closeTag('div');
+  echo H::closeTag('div'); //run-tags-card
   echo H::openTag('div', ['class' => 'card']); //3
    echo H::openTag('div', ['class' => 'card-header']); //4
     echo new H6()->content($translator->translate('homecare.hidden.columns'));

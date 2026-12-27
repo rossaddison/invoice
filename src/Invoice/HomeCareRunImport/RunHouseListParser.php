@@ -39,6 +39,11 @@ final readonly class RunHouseListParser
         'BANK', 'PATH', 'CIRCLE', 'BOULEVARD', 'MEWS', 'VALE',
     ];
 
+    /** Settings (Settings, HomeCare): comma lists of heading tags. */
+    public const string SETTING_TAGS = 'homecare_run_tags';
+    public const string SETTING_CONTRACTED_TAGS
+        = 'homecare_run_contracted_tags';
+
     private const string POSTCODE_SEARCH = '/\b([A-Z]{1,2}\d[A-Z\d]?)\s*(\d[A-Z]{2})\b/';
 
     /**
@@ -51,6 +56,15 @@ final readonly class RunHouseListParser
         private array $tags = [],
         private array $contractedTags = [],
     ) {
+    }
+
+    /**
+     * A parser for the tags kept as two comma lists, as the settings and the
+     * console command have them: "TAGA,TAGB".
+     */
+    public static function fromSettings(string $tags, string $contracted): self
+    {
+        return new self(self::split($tags), self::split($contracted));
     }
 
     public function parse(string $text): ParsedRun
@@ -218,6 +232,14 @@ final readonly class RunHouseListParser
      * it, mixed case such as "Hilltop AB1 2CD"), and either a postcode, a count, "continues" or a
      * street word (Road, Crescent...) says so.
      */
+    /** @return list<string> */
+    private static function split(string $csv): array
+    {
+        $words = array_map('trim', explode(',', $csv));
+
+        return array_values(array_filter($words, 'strlen'));
+    }
+
     /** @param list<string> $words */
     private static function words(array $words): string
     {
