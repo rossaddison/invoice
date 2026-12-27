@@ -32,6 +32,8 @@ final class CompanyPrivateController extends BaseController
 {
     protected string $controllerName = 'invoice/companyprivate';
 
+    private const string ROUTE_INDEX = 'companyprivate/index';
+
     public function __construct(
         private CompanyPrivateService $companyPrivateService,
         private CompanyPrivateFormFields $formFields,
@@ -82,7 +84,6 @@ final class CompanyPrivateController extends BaseController
         FormHydrator $formHydrator,
         CompanyRepository $companyRepository,
     ): Response {
-        $company_private = new CompanyPrivate();
         $form = new CompanyPrivateForm();
         $parameters = [
             'title' => $this->translator->translate('add'),
@@ -94,26 +95,30 @@ final class CompanyPrivateController extends BaseController
             'companies' => $companyRepository->findAllPreloaded(),
             'company_public' => $this->translator->translate('company.public'),
         ];
-        $aliases = $this->sR->getCompanyPrivateLogosFolderAliases();
-        $targetPath = $aliases->get('@company_private_logos');
-        $targetPublicPath = $aliases->get('@public_logo');
+        [$targetPath] = $this->logoFolders();
         if (!is_writable($targetPath)) {
-            $this->flashMessage('warning', $this->translator->translate('is.not.writable'));
-            return $this->webService->getRedirectResponse('companyprivate/index');
+            $key = 'is.not.writable';
+            $this->flashMessage('warning', $this->translator->translate($key));
+            return $this->webService->getRedirectResponse(self::ROUTE_INDEX);
         }
         if ($request->getMethod() === Method::POST) {
-            return $this->submitAdd(
-                $request,
-                $formHydrator,
-                $company_private,
-                $form,
-                $parameters,
-                $targetPath,
-                $targetPublicPath,
-            );
+            return $this->submitAdd($request, $formHydrator, $form, $parameters);
         }
         $parameters['alert'] = $this->alert();
         return $this->webViewRenderer->render('_form', $parameters);
+    }
+
+    /**
+     * The private and the public logo folders.
+     *
+     * @return array{0: string, 1: string}
+     */
+    private function logoFolders(): array
+    {
+        $aliases = $this->sR->getCompanyPrivateLogosFolderAliases();
+        $private = $aliases->get('@company_private_logos');
+        $public = $aliases->get('@public_logo');
+        return [$private, $public];
     }
 
     /**
@@ -125,11 +130,8 @@ final class CompanyPrivateController extends BaseController
     private function submitAdd(
         Request $request,
         FormHydrator $formHydrator,
-        CompanyPrivate $company_private,
         CompanyPrivateForm $form,
         array $parameters,
-        string $targetPath,
-        string $targetPublicPath,
     ): Response {
         $body = $request->getParsedBody() ?? [];
         /** @var UploadedFileInterface|null $file */
@@ -148,24 +150,14 @@ final class CompanyPrivateController extends BaseController
         $spaceToUnderscore = preg_replace('/\s+/', '_', $originalFileName);
 
         if ($spaceToUnderscore !== null && is_array($body)) {
-            $body['logo_filename'] = $this->processLogoFileUpload(
-                $file,
-                $targetPath,
-                $targetPublicPath,
-                $spaceToUnderscore
-            );
+            $stored = $this->processLogoFileUpload($file, $spaceToUnderscore);
+            $body['logo_filename'] = $stored;
             if ($formHydrator->populateAndValidate($form, $body)) {
-                $this->companyPrivateService->saveCompanyPrivate(
-                    $company_private,
-                    $body,
-                );
-                $created = $this->translator->translate(
-                    'record.successfully.created',
-                );
-                $this->flashMessage('info', $created);
-                return $this->webService->getRedirectResponse(
-                    'companyprivate/index',
-                );
+                $service = $this->companyPrivateService;
+                $service->saveCompanyPrivate(new CompanyPrivate(), $body);
+                $key = 'record.successfully.created';
+                $this->flashMessage('info', $this->translator->translate($key));
+                return $this->webService->getRedirectResponse(self::ROUTE_INDEX);
             }
             $result = $form->getValidationResult();
             $parameters['form'] = $form;
@@ -177,10 +169,9 @@ final class CompanyPrivateController extends BaseController
 
     private function processLogoFileUpload(
         UploadedFileInterface $file,
-        string $targetPath,
-        string $targetPublicPath,
         string $spaceToUnderscore,
     ): string {
+        [$targetPath, $targetPublicPath] = $this->logoFolders();
         $fileInfo = pathinfo($spaceToUnderscore);
         $extension = isset($fileInfo['extension']) ? '.' . $fileInfo['extension'] : '';
         $modified_original_file_name = Random::string(4) . '_' . $fileInfo['filename'] . $extension;
@@ -299,13 +290,9 @@ final class CompanyPrivateController extends BaseController
         CompanyPrivateRepository $companyprivateRepository,
         CompanyRepository $companyRepository,
     ): Response {
-        $company_private = $this->companyprivate(
-            $currentRoute,
-            $companyprivateRepository,
-        );
-        $aliases = $this->sR->getCompanyPrivateLogosFolderAliases();
-        $targetPath = $aliases->get('@company_private_logos');
-        $targetPublicPath = $aliases->get('@public_logo');
+        $repo = $companyprivateRepository;
+        $company_private = $this->companyprivate($currentRoute, $repo);
+        [$targetPath] = $this->logoFolders();
         if (!$company_private || !is_writable($targetPath)) {
             return $this->editRefused($company_private);
         }
@@ -324,12 +311,9 @@ final class CompanyPrivateController extends BaseController
             return $this->submitEdit(
                 $request,
                 $formHydrator,
-                $companyprivateRepository,
+                $repo,
                 $company_private,
-                $form,
                 $parameters,
-                $targetPath,
-                $targetPublicPath,
             );
         }
         $parameters['alert'] = $this->alert();
@@ -343,12 +327,10 @@ final class CompanyPrivateController extends BaseController
     private function editRefused(?CompanyPrivate $company_private): Response
     {
         if ($company_private) {
-            $this->flashMessage(
-                'warning',
-                $this->translator->translate('is.not.writable'),
-            );
+            $key = 'is.not.writable';
+            $this->flashMessage('warning', $this->translator->translate($key));
         }
-        return $this->webService->getRedirectResponse('companyprivate/index');
+        return $this->webService->getRedirectResponse(self::ROUTE_INDEX);
     }
 
     /**
@@ -361,32 +343,29 @@ final class CompanyPrivateController extends BaseController
     private function submitEdit(
         Request $request,
         FormHydrator $formHydrator,
-        CompanyPrivateRepository $companyprivateRepository,
+        CompanyPrivateRepository $repo,
         CompanyPrivate $company_private,
-        CompanyPrivateForm $form,
         array $parameters,
-        string $targetPath,
-        string $targetPublicPath,
     ): Response {
+        $form = CompanyPrivateForm::show($company_private);
+        [$targetPath, $targetPublicPath] = $this->logoFolders();
         /** @var array $body */
         $body = $request->getParsedBody() ?? [];
         // the filename before it was changed
-        $existing_logo_filename = (string) (
-            $body['existing_logo_filename']
-            ?? ($company_private->getLogoFilename() ?? '')
-        );
+        $old = $company_private->getLogoFilename() ?? '';
+        $existing_logo_filename = (string) ($body['existing_logo_filename'] ?? $old);
         // the file that has just been selected, if any
         /** @var UploadedFileInterface|null $file */
         $file = $request->getUploadedFiles()['logo_filename'] ?? null;
         $hasNewFile = $file instanceof UploadedFileInterface
             && $file->getError() !== UPLOAD_ERR_NO_FILE;
         $problem = $hasNewFile ? $this->logoUploadProblem($file) : null;
+        $parameters['form'] = $form;
         if (null !== $problem) {
             // nothing is saved: say why and keep what was typed
             $this->flashMessage('warning', $problem);
             $body['logo_filename'] = $existing_logo_filename;
             $formHydrator->populate($form, $body);
-            $parameters['form'] = $form;
             $parameters['alert'] = $this->alert();
             return $this->webViewRenderer->render('_form', $parameters);
         }
@@ -396,44 +375,34 @@ final class CompanyPrivateController extends BaseController
         if ($formHydrator->populateAndValidate($form, $body)) {
             // Replace the filename's spaces with underscores and add a random
             // string, preventing overwrites
-            $modified_original_file_name = Random::string(4) . '_'
-                . (string) preg_replace('/\s+/', '_', $body['logo_filename']);
+            $safe = (string) preg_replace('/\s+/', '_', $body['logo_filename']);
+            $modified_original_file_name = Random::string(4) . '_' . $safe;
             // Build a unique target file name
             $target_file_name = $targetPath . '/' . $modified_original_file_name;
-            $target_public_logo = $targetPublicPath . '/'
-                . $modified_original_file_name;
+            $public = $targetPublicPath . '/' . $modified_original_file_name;
             // Save the body including the logo_filename field
-            $this->companyPrivateService->saveCompanyPrivate(
-                $company_private,
-                $body,
-            );
+            $service = $this->companyPrivateService;
+            $service->saveCompanyPrivate($company_private, $body);
 
             // Prepare the after save for the logo_filename field
-            $after_save = $companyprivateRepository->repoCompanyPrivatequery(
-                $company_private->reqId()
-            );
+            $after_save = $repo->repoCompanyPrivatequery($company_private->reqId());
             if ($after_save) {
                 // a new upload (already checked above) replaces the previous
                 // logo, or the existing one is kept if it cannot be stored
-                $after_save->setLogoFilename(
-                    $this->resolveLogoFilename(
-                        $hasNewFile,
-                        $file,
-                        $target_file_name,
-                        $target_public_logo,
-                        $modified_original_file_name,
-                        $existing_logo_filename,
-                    ),
+                $stored = $this->resolveLogoFilename(
+                    $hasNewFile,
+                    $file,
+                    $target_file_name,
+                    $public,
+                    $modified_original_file_name,
+                    $existing_logo_filename,
                 );
-                $companyprivateRepository->save($after_save);
+                $after_save->setLogoFilename($stored);
+                $repo->save($after_save);
 
-                $updated = $this->translator->translate(
-                    'record.successfully.updated',
-                );
-                $this->flashMessage('info', $updated);
-                return $this->webService->getRedirectResponse(
-                    'companyprivate/index',
-                );
+                $key = 'record.successfully.updated';
+                $this->flashMessage('info', $this->translator->translate($key));
+                return $this->webService->getRedirectResponse(self::ROUTE_INDEX);
             }
         }
         $result = $form->getValidationResult();
@@ -441,7 +410,6 @@ final class CompanyPrivateController extends BaseController
         $parameters['alert'] = $this->alert();
         return $this->webViewRenderer->render('_form', $parameters);
     }
-
     /**
      * @param CurrentRoute $currentRoute
      * @param CompanyPrivateRepository $companyprivateRepository
@@ -464,10 +432,10 @@ final class CompanyPrivateController extends BaseController
                 unlink($target_public_logo);
                 $this->companyPrivateService->deleteCompanyPrivate($company_private);
                 $this->flashMessage('info', $this->translator->translate('record.successfully.deleted'));
-                return $this->webService->getRedirectResponse('companyprivate/index');
+                return $this->webService->getRedirectResponse(self::ROUTE_INDEX);
             }
         }
-        return $this->webService->getRedirectResponse('companyprivate/index');
+        return $this->webService->getRedirectResponse(self::ROUTE_INDEX);
     }
 
     /**
@@ -495,7 +463,7 @@ final class CompanyPrivateController extends BaseController
             ];
             return $this->webViewRenderer->render('_view', $parameters);
         }
-        return $this->webService->getRedirectResponse('companyprivate/index');
+        return $this->webService->getRedirectResponse(self::ROUTE_INDEX);
     }
 
     /**
@@ -506,7 +474,7 @@ final class CompanyPrivateController extends BaseController
         $canEdit = $this->userService->hasPermission(Permissions::EDIT_INV);
         if (!$canEdit) {
             $this->flashMessage('warning', $this->translator->translate('permission'));
-            return $this->webService->getRedirectResponse('companyprivate/index');
+            return $this->webService->getRedirectResponse(self::ROUTE_INDEX);
         }
         return $canEdit;
     }

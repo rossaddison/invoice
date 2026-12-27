@@ -200,9 +200,10 @@ final class SignupController
         $body = (array) $request->getParsedBody();
         $answer = (string) ($body['cf-turnstile-response'] ?? '');
         $remoteIp = $this->clientIp->resolve($request) ?? '';
-        return $this->verifyTurnstileRequired($answer, $remoteIp)
-            ? null
-            : $this->signupFailed(SignupFailureReason::Turnstile);
+        if ($this->verifyTurnstileRequired($answer, $remoteIp)) {
+            return null;
+        }
+        return $this->signupFailed(SignupFailureReason::Turnstile);
     }
 
     private function signupFailed(SignupFailureReason $reason): ResponseInterface
