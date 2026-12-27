@@ -31,6 +31,14 @@ class Family
     #[Column(type: 'string(10)', nullable: true)]
     private ?string $postcode = null;
 
+    /**
+     * Whether the work on this street is contracted out. Off until someone
+     * says so, so it can later be picked out of the list. Declared here with
+     * a default, for the same reason as $postcode.
+     */
+    #[Column(type: 'boolean', default: false)]
+    private bool $contracted = false;
+
     public function __construct(
         #[Column(type: 'text', nullable: true)]
         private ?string $family_name = '',
@@ -57,6 +65,16 @@ class Family
         $this->postcode = null === $postcode || '' === trim($postcode)
             ? null
             : strtoupper(str_replace(' ', '', $postcode));
+    }
+
+    public function isContracted(): bool
+    {
+        return $this->contracted;
+    }
+
+    public function setContracted(bool $contracted): void
+    {
+        $this->contracted = $contracted;
     }
 
     public function reqId(): int

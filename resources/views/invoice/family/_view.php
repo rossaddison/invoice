@@ -61,6 +61,10 @@ $selectLabel = static function (array $optionsData, int|string|null $value): str
                         $form->getPostcode() ?? '',
                     );
                     ReadOnlyField::render(
+                        $translator->translate('contracted'),
+                        $translator->translate($form->contracted ? 'yes' : 'no'),
+                    );
+                    ReadOnlyField::render(
                         $translator->translate('category.primary'),
                         $selectLabel($categoryPrimaries, $form->getCategoryPrimaryId()),
                     );

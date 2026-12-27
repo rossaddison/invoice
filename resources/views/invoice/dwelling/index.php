@@ -83,6 +83,11 @@ $columns = [
         content: static fn (Dwelling $model) => $model->hasWaterPoint() ? '✔' : '',
     ),
     new DataColumn(
+        'contracted',
+        header: $translator->translate('contracted'),
+        content: static fn (Dwelling $model) => $model->isContracted() ? '✔' : '',
+    ),
+    new DataColumn(
         'active',
         header: $translator->translate('active'),
         content: static fn (Dwelling $model) => $model->isActive() ? '✔' : '',

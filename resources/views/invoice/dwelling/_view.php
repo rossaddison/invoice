@@ -49,6 +49,10 @@ $selectLabel = static function (array $optionsData, int|string|null $value): str
         ReadOnlyField::render($translator->translate('dwelling.flat.unit'), $form->getFlatUnit() ?? '');
         ReadOnlyField::render($translator->translate('note'), $form->getNote() ?? '');
         ReadOnlyField::render($translator->translate('dwelling.water.point'), $form->hasWaterPoint() ? $translator->translate('yes') : $translator->translate('no'));
+        $yes = $translator->translate('yes');
+        $no = $translator->translate('no');
+        $label = $translator->translate('contracted');
+        ReadOnlyField::render($label, $form->contracted ? $yes : $no);
         ReadOnlyField::render($translator->translate('active'), $form->isActive() ? $translator->translate('yes') : $translator->translate('no'));
         ReadOnlyField::render($translator->translate('dwelling.postcode'), $form->getPostcode() ?? '');
         ReadOnlyField::render($translator->translate('dwelling.latitude'), $form->getLatitude() !== null ? (string) $form->getLatitude() : '');
