@@ -13,7 +13,7 @@ namespace App\Invoice\HomeCareRunImport;
  * Dwelling Generator reads, or adds the missing numbers to a street that is
  * already there. The generator is then run in the application. Step 2 puts
  * the notes on the dwellings it made, switches off the cancelled ones and
- * marks the houses of every contracted street (FPS in the heading).
+ * marks the houses of every contracted street (a contracted tag in the heading).
  *
  * @psalm-type Street = array{
  *     postcode: string|null,

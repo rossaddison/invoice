@@ -18,7 +18,8 @@ final readonly class RunSegment
      * @param list<RunHouse> $houses in the order written
      * @param list<string> $notes driving or parking instructions and anything else that is not a house
      * @param int $line the 1-based line of the heading
-     * @param bool $contracted the heading says FPS: the work is contracted out
+     * @param bool $contracted the heading carries a contracted tag, so the
+     *        work is contracted out
      */
     public function __construct(
         public string $street,

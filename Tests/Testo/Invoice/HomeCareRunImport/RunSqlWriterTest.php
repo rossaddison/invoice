@@ -10,8 +10,8 @@ use Testo\Assert;
 use Testo\Test;
 
 /**
- * A run kept in the lead's document, with FPS or FCS after each street, becomes
- * the SQL that loads its streets and dwellings. FPS marks the street (and so
+ * A run kept in the lead's document, with TAGA or TAGB after each street, becomes
+ * the SQL that loads its streets and dwellings. TAGA marks the street (and so
  * its houses) as contracted. Virtual data only.
  */
 #[Test]
@@ -20,21 +20,26 @@ final class RunSqlWriterTest
     private const string SAMPLE = <<<'TEXT'
 TEST RUN 1 JANUARY 2027
 
-TEST AVENUE  ZZ1 1AA FPS
+TEST AVENUE  ZZ1 1AA TAGA
 
 1   Gate is round the back, ask Virtualname first
 2
-EXAMPLE FPS
+EXAMPLE TAGA
 6
-SAMPLE ROAD ZZ2 1BB FCS
+SAMPLE ROAD ZZ2 1BB TAGB
 3   CANCELLED
 5   it's near the corner
 7
 TEST AVENUE ZZ1 1AA
 9
-EMPTY CLOSE ZZ3 1CC FPS
+EMPTY CLOSE ZZ3 1CC TAGA
 Nothing here yet
 TEXT;
+
+    private function parser(): RunHouseListParser
+    {
+        return new RunHouseListParser(['TAGB'], ['TAGA']);
+    }
 
     /**
      * @param array<string, string> $byDistrict
@@ -45,22 +50,22 @@ TEXT;
         array $byDistrict = [],
         array $redact = [],
     ): string {
-        $parsed = new RunHouseListParser()->parse(self::SAMPLE);
+        $parsed = $this->parser()->parse(self::SAMPLE);
 
         return new RunSqlWriter($default, $byDistrict, $redact)->write($parsed);
     }
 
-    public function fpsAfterAStreetMarksItContracted(): void
+    public function aContractedTagAfterAStreetMarksItContracted(): void
     {
-        $segments = new RunHouseListParser()->parse(self::SAMPLE)->segments;
+        $segments = $this->parser()->parse(self::SAMPLE)->segments;
 
         Assert::true($segments[0]->contracted);
         Assert::same($segments[0]->street, 'Test Avenue');
     }
 
-    public function fcsAfterAStreetLeavesItUnmarked(): void
+    public function anOrdinaryTagLeavesAStreetUnmarked(): void
     {
-        $segments = new RunHouseListParser()->parse(self::SAMPLE)->segments;
+        $segments = $this->parser()->parse(self::SAMPLE)->segments;
         $streets = array_map(static fn ($s): string => $s->street, $segments);
         $at = array_search('Sample Road', $streets, true);
 
@@ -68,25 +73,25 @@ TEXT;
         Assert::false($segments[$at]->contracted);
     }
 
-    public function aShortNameEndingInFpsIsAStreet(): void
+    public function aShortNameEndingInATagIsAStreet(): void
     {
-        $segments = new RunHouseListParser()->parse(self::SAMPLE)->segments;
+        $segments = $this->parser()->parse(self::SAMPLE)->segments;
         $streets = array_map(static fn ($s): string => $s->street, $segments);
 
         Assert::true(in_array('Example', $streets, true));
     }
 
-    public function aLongNoteEndingInFpsIsNotAStreet(): void
+    public function aLongNoteEndingInATagIsNotAStreet(): void
     {
-        $text = "TEST RUN\nTEST ROAD ZZ1 1AA\n3\nMUST BE CLEANED FPS\n";
-        $segments = new RunHouseListParser()->parse($text)->segments;
+        $text = "TEST RUN\nTEST ROAD ZZ1 1AA\n3\nMUST BE CLEANED TAGA\n";
+        $segments = $this->parser()->parse($text)->segments;
 
         Assert::same(count($segments), 1);
     }
 
     public function aStreetThatComesBackKeepsItsMark(): void
     {
-        $segments = new RunHouseListParser()->parse(self::SAMPLE)->segments;
+        $segments = $this->parser()->parse(self::SAMPLE)->segments;
         $again = array_values(array_filter(
             $segments,
             static fn ($s): bool => $s->street === 'Test Avenue' && $s->continues,
@@ -122,7 +127,7 @@ TEXT;
 
     public function withoutARunANewStreetHasNoRunToSetLater(): void
     {
-        $parsed = new RunHouseListParser()->parse(self::SAMPLE);
+        $parsed = $this->parser()->parse(self::SAMPLE);
         $sql = new RunSqlWriter()->write($parsed);
 
         Assert::true(str_contains($sql, "('Test Avenue',NULL,'ZZ11AA',1)"));
@@ -157,7 +162,7 @@ TEXT;
 
     public function aStreetWrittenShortTakesItsRealNameFromAnAlias(): void
     {
-        $parsed = new RunHouseListParser()->parse(self::SAMPLE);
+        $parsed = $this->parser()->parse(self::SAMPLE);
         $writer = new RunSqlWriter('Alpha', [], [], ['sample road' => 'Sample Way']);
         $sql = $writer->write($parsed);
 
@@ -167,9 +172,9 @@ TEXT;
 
     public function continueWithoutAnSAlsoContinuesAStreet(): void
     {
-        $text = "TEST RUN\nTEST ROAD ZZ1 1AA FCS\n1\n"
-            . "CONTINUE - TEST ROAD ZZ1 1AA FCS\n2\n";
-        $segments = new RunHouseListParser()->parse($text)->segments;
+        $text = "TEST RUN\nTEST ROAD ZZ1 1AA TAGB\n1\n"
+            . "CONTINUE - TEST ROAD ZZ1 1AA TAGB\n2\n";
+        $segments = $this->parser()->parse($text)->segments;
 
         Assert::same(count($segments), 2);
         Assert::same($segments[1]->street, 'Test Road');
@@ -230,7 +235,7 @@ TEXT;
 
     public function aSectorAreaMakesARunNamedAfterThePostcodeSector(): void
     {
-        $parsed = new RunHouseListParser()->parse(self::SAMPLE);
+        $parsed = $this->parser()->parse(self::SAMPLE);
         $sql = new RunSqlWriter(null, [], [], [], 'Test Area')->write($parsed);
 
         Assert::true(str_contains($sql, "('Test Avenue','ZZ1 1',"));
@@ -242,7 +247,7 @@ TEXT;
     #[Test]
     public function withoutASectorAreaNoRunIsMade(): void
     {
-        $parsed = new RunHouseListParser()->parse(self::SAMPLE);
+        $parsed = $this->parser()->parse(self::SAMPLE);
         $sql = new RunSqlWriter()->write($parsed);
 
         Assert::false(str_contains($sql, 'INSERT INTO category_secondary'));
@@ -251,7 +256,7 @@ TEXT;
     #[Test]
     public function aStreetWithNoPostcodeTakesTheSectorOfTheStreetBeforeIt(): void
     {
-        $parsed = new RunHouseListParser()->parse(self::SAMPLE);
+        $parsed = $this->parser()->parse(self::SAMPLE);
         $sql = new RunSqlWriter(null, [], [], [], 'Test Area')->write($parsed);
 
         Assert::true(str_contains($sql, "('Example','ZZ1 1',NULL,1)"));
@@ -260,7 +265,7 @@ TEXT;
     #[Test]
     public function theAreaIsMadeAndRunsAreLookedForUnderIt(): void
     {
-        $parsed = new RunHouseListParser()->parse(self::SAMPLE);
+        $parsed = $this->parser()->parse(self::SAMPLE);
         $writer = new RunSqlWriter(null, ['ZZ1' => 'Alpha'], [], [], 'Test Area');
         $sql = $writer->write($parsed);
 
@@ -272,7 +277,7 @@ TEXT;
     #[Test]
     public function aStreetIsLookedForOnlyInTheFilesOwnArea(): void
     {
-        $parsed = new RunHouseListParser()->parse(self::SAMPLE);
+        $parsed = $this->parser()->parse(self::SAMPLE);
         $sql = new RunSqlWriter(null, [], [], [], 'Test Area')->write($parsed);
         $scope = 'f.category_primary_id = (SELECT id FROM category_primary'
             . " WHERE name = 'Test Area' LIMIT 1)";
@@ -284,8 +289,8 @@ TEXT;
     #[Test]
     public function aFirstStreetWithNoPostcodeTakesTheNextStreetsSector(): void
     {
-        $text = "TEST RUN\nLEAD FPS\n4\nTEST ROAD ZZ5 2AA\n3\n";
-        $parsed = new RunHouseListParser()->parse($text);
+        $text = "TEST RUN\nLEAD TAGA\n4\nTEST ROAD ZZ5 2AA\n3\n";
+        $parsed = $this->parser()->parse($text);
         $sql = new RunSqlWriter(null, [], [], [], 'Test Area')->write($parsed);
 
         Assert::true(str_contains($sql, "('Lead','ZZ5 2',NULL,1)"));
@@ -294,7 +299,7 @@ TEXT;
     #[Test]
     public function aRunWithNoStreetGivesACommentAndNoSql(): void
     {
-        $parsed = new RunHouseListParser()->parse("JUST A TITLE\n");
+        $parsed = $this->parser()->parse("JUST A TITLE\n");
         $sql = new RunSqlWriter('Alpha')->write($parsed);
 
         Assert::same($sql, "-- no street with a house was found\n");

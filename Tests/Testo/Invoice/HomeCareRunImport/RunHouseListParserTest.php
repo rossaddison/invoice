@@ -22,7 +22,7 @@ People are complaining on the Facebook page
 
 VIRTUAL CRESCENT   ZZ2 1AA
 3  Bi Monthly Leave in October
-SPECIMEN VIEW ( on your right just behind you.)   FPS CARD PUT THROUGH DOOR EACH TIME
+SPECIMEN VIEW ( on your right just behind you.)   TAGA CARD PUT THROUGH DOOR EACH TIME
 3 MUST BE CLEANED !!!!!!!!!!!card through Door
 14
 18  fronts only
@@ -49,9 +49,14 @@ DEMO GARDENS   ZZ6 1AA (8)
 6
 TEXT;
 
+    private function parser(): RunHouseListParser
+    {
+        return new RunHouseListParser(['TAGA']);
+    }
+
     public function theTitleAndHeaderNotesComeBeforeTheFirstStreet(): void
     {
-        $run = (new RunHouseListParser())->parse(self::SAMPLE);
+        $run = $this->parser()->parse(self::SAMPLE);
 
         Assert::same($run->title, 'VIRTUAL AREA (Monthlies) 15th October 26');
         Assert::same($run->headerNotes, ['VIRTUAL 3 MAN RUN CDR', 'People are complaining on the Facebook page']);
@@ -59,7 +64,7 @@ TEXT;
 
     public function streetsAreReadInDrivingOrderWithTheirPostcodes(): void
     {
-        $run = (new RunHouseListParser())->parse(self::SAMPLE);
+        $run = $this->parser()->parse(self::SAMPLE);
 
         Assert::same($run->streets(), ['Virtual Crescent', 'Specimen View', 'Sample Line View', 'Example Crescent', 'Test Rd', 'Demo Gardens']);
         $segments = $run->segments;
@@ -70,7 +75,7 @@ TEXT;
 
     public function aStreetComingBackLaterIsAContinuationOfTheSameStreet(): void
     {
-        $run = (new RunHouseListParser())->parse(self::SAMPLE);
+        $run = $this->parser()->parse(self::SAMPLE);
 
         $later = $run->segments[3];
         Assert::same($later->street, 'Virtual Crescent');
@@ -81,7 +86,7 @@ TEXT;
 
     public function whatIsWrittenBesideAHouseBecomesFlagsAndKeepsTheNote(): void
     {
-        $run = (new RunHouseListParser())->parse(self::SAMPLE);
+        $run = $this->parser()->parse(self::SAMPLE);
         $virtualHouses = $run->segments[0]->houses;
         $george = $run->segments[1]->houses;
 
@@ -99,7 +104,7 @@ TEXT;
 
     public function instructionLinesAreDrivingNotesOnTheStreetNotHouses(): void
     {
-        $run = (new RunHouseListParser())->parse(self::SAMPLE);
+        $run = $this->parser()->parse(self::SAMPLE);
 
         Assert::true(in_array('Wind in drive out of the estate - turn right.', $run->segments[3]->notes, true));
         Assert::true(in_array('SAMPLE RECYCLING', $run->segments[5]->notes, true));
@@ -107,7 +112,7 @@ TEXT;
 
     public function aDeclaredCountThatDisagreesWithTheHousesFoundIsAWarning(): void
     {
-        $run = (new RunHouseListParser())->parse(self::SAMPLE);
+        $run = $this->parser()->parse(self::SAMPLE);
 
         Assert::same(count($run->warnings), 1);
         Assert::true(str_contains($run->warnings[0], 'Demo Gardens says (8) but 2 houses were found'));
@@ -115,7 +120,7 @@ TEXT;
 
     public function theCanonicalFormNumbersEveryHouseInDrivingOrder(): void
     {
-        $canonical = (new RunHouseListParser())->parse(self::SAMPLE)->toCanonical();
+        $canonical = $this->parser()->parse(self::SAMPLE)->toCanonical();
 
         Assert::same($canonical['title'], 'VIRTUAL AREA (Monthlies) 15th October 26');
         Assert::same($canonical['houses'][0]['sequence'], 1);
@@ -125,7 +130,7 @@ TEXT;
     }
     public function aMixedCaseStreetWithAPostcodeIsAStreetAndAHouseBeforeAnyStreetIsAHeaderNote(): void
     {
-        $run = (new RunHouseListParser())->parse("\u{FEFF}SAMPLE RUN\n\n6 DEMO REQUEST BY CUSTOMER\n\nDemo ZZ7 1AA\n\n2\n\n4\n");
+        $run = $this->parser()->parse("\u{FEFF}SAMPLE RUN\n\n6 DEMO REQUEST BY CUSTOMER\n\nDemo ZZ7 1AA\n\n2\n\n4\n");
 
         Assert::same($run->title, 'SAMPLE RUN');
         Assert::same($run->headerNotes, ['6 DEMO REQUEST BY CUSTOMER']);

@@ -41,6 +41,18 @@ final readonly class RunHouseListParser
 
     private const string POSTCODE_SEARCH = '/\b([A-Z]{1,2}\d[A-Z\d]?)\s*(\d[A-Z]{2})\b/';
 
+    /**
+     * @param list<string> $tags words a heading may end with, such as a code
+     *        for who does the work; they are not part of the street's name
+     * @param list<string> $contractedTags tags that mark the street as
+     *        contracted out; they count as tags too
+     */
+    public function __construct(
+        private array $tags = [],
+        private array $contractedTags = [],
+    ) {
+    }
+
     public function parse(string $text): ParsedRun
     {
         $title = '';
@@ -176,11 +188,15 @@ final readonly class RunHouseListParser
             $postcode = UkPostcode::normalise($pm[1][0] . $pm[2][0]);
             $core = substr($core, 0, $pm[0][1]);
         }
-        // FPS after a street marks work contracted out; the card text is dropped
-        $contracted = 1 === preg_match('/\bFPS\b/', $line);
-        $tagged = 1 === preg_match('/\b(FPS|FCS)\s*$/', $line);
-        // a card instruction written after the name ("FPS CARD PUT THROUGH DOOR") is not part of it
-        $core = trim((string) preg_replace('/\b(FPS|FCS|CARDS?)\b.*$/', '', $core));
+        // a contracted tag marks the street; tags and card text are dropped
+        $all = [...$this->tags, ...$this->contractedTags];
+        $contracted = self::mentions($this->contractedTags, $line);
+        $tagged = self::endsWith($all, $line);
+        $words = self::words($all);
+        $stop = '' === $words ? 'CARDS?' : $words . '|CARDS?';
+        // a card instruction written after the name is not part of it
+        $pattern = '/\b(' . $stop . ')\b.*$/';
+        $core = trim((string) preg_replace($pattern, '', $core));
         $continues = 1 === preg_match('/\bCONTINUES?\b/', $line);
         $name = trim((string) preg_replace('/\bCONTINUES?\b/', '', $core));
         $name = trim((string) preg_replace('/\s+/', ' ', $name), " \t,.-");
@@ -202,6 +218,30 @@ final readonly class RunHouseListParser
      * it, mixed case such as "Hilltop AB1 2CD"), and either a postcode, a count, "continues" or a
      * street word (Road, Crescent...) says so.
      */
+    /** @param list<string> $words */
+    private static function words(array $words): string
+    {
+        $quoted = array_map(
+            static fn (string $word): string => preg_quote($word, '/'),
+            $words,
+        );
+        return implode('|', $quoted);
+    }
+
+    /** @param list<string> $words */
+    private static function mentions(array $words, string $line): bool
+    {
+        $pattern = '/\b(' . self::words($words) . ')\b/';
+        return [] !== $words && 1 === preg_match($pattern, $line);
+    }
+
+    /** @param list<string> $words */
+    private static function endsWith(array $words, string $line): bool
+    {
+        $pattern = '/\b(' . self::words($words) . ')\s*$/';
+        return [] !== $words && 1 === preg_match($pattern, $line);
+    }
+
     private function looksLikeAStreet(
         string $name,
         ?string $postcode,
@@ -213,7 +253,7 @@ final readonly class RunHouseListParser
         $shapeOk = '' !== $name
             && ($mixedCaseOk || (1 !== preg_match('/[a-z]/', $name) && 1 === preg_match('/\p{Lu}{2}/u', $name)));
         $hasStreetWord = [] !== array_intersect(explode(' ', $name), self::STREET_WORDS);
-        // "EDISON FPS": a short name ending in FPS or FCS is a street heading
+        // a short name ending in a tag is a street heading
         $shortTagged = $tagged && count(explode(' ', $name)) <= 2;
         $says = null !== $postcode || null !== $declared || $continues;
         return $shapeOk && ($says || $hasStreetWord || $shortTagged);
