@@ -80,7 +80,11 @@ final class RunToSqlCommand extends Command
         $default = '' === $run ? null : $run;
         $areaName = '' === $area ? null : $area;
         $args = [$default, $runFor, $redact, $alias, $areaName];
-        $output->write(new RunSqlWriter(...$args)->write($parsed));
+        $writer = new RunSqlWriter(...$args);
+        foreach ($writer->warnings($parsed) as $warning) {
+            $errors->writeln('Warning: ' . $warning);
+        }
+        $output->write($writer->write($parsed));
 
         return Command::SUCCESS;
     }

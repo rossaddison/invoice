@@ -91,6 +91,15 @@ final class RunToSqlCommandTest
         Assert::same($tester->getStatusCode(), 0);
     }
 
+    public function aNameUnderTwoSectorsIsWarnedAboutOnStandardError(): void
+    {
+        $lines = ['TEST RUN', 'MAIN ROAD ZZ1 1AA', '1', 'MAIN ROAD ZZ2 1AA', '2'];
+        $tester = $this->run([], $lines);
+
+        Assert::true(str_contains($tester->getErrorOutput(), 'Main Road'));
+        Assert::same($tester->getStatusCode(), 0);
+    }
+
     public function noInputIsAnErrorOnStandardError(): void
     {
         $tester = $this->run([], ['']);

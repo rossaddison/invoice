@@ -366,6 +366,28 @@ TEXT;
     }
 
     #[Test]
+    public function oneNameUnderTwoSectorsIsWarnedAbout(): void
+    {
+        $text = "TEST RUN\nMAIN ROAD ZZ1 1AA\n1\nOTHER ROAD ZZ1 1AB\n2\n"
+            . "MAIN ROAD ZZ2 1AA\n3\n";
+        $parsed = $this->parser()->parse($text);
+        $warnings = new RunSqlWriter()->warnings($parsed);
+
+        Assert::same(count($warnings), 1);
+        Assert::true(str_contains($warnings[0], 'Main Road'));
+        Assert::true(str_contains($warnings[0], 'ZZ1 1, ZZ2 1'));
+    }
+
+    #[Test]
+    public function aStreetThatContinuesInOneSectorIsNotWarnedAbout(): void
+    {
+        $text = "TEST RUN\nMAIN ROAD ZZ1 1AA\n1\nMAIN ROAD CONTINUES\n2\n";
+        $parsed = $this->parser()->parse($text);
+
+        Assert::same(new RunSqlWriter()->warnings($parsed), []);
+    }
+
+    #[Test]
     public function aRunWithNoStreetGivesACommentAndNoSql(): void
     {
         $parsed = $this->parser()->parse("JUST A TITLE\n");

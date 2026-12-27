@@ -48,6 +48,37 @@ final readonly class RunSqlWriter
     ) {
     }
 
+    /**
+     * A street is told apart by its name alone, so one name written under two
+     * postcode sectors is read as one street. Say so, so that it can be split.
+     *
+     * @return list<string>
+     */
+    public function warnings(ParsedRun $run): array
+    {
+        $sectors = [];
+        foreach ($run->segments as $segment) {
+            $sector = self::sector($segment->postcode);
+            if ([] !== $segment->houses && '' !== $sector) {
+                $sectors[$this->streetName($segment->street)][$sector] = true;
+            }
+        }
+        $warnings = [];
+        foreach ($sectors as $name => $found) {
+            if (count($found) > 1) {
+                $list = implode(', ', array_keys($found));
+                $warnings[] = sprintf(
+                    '%s is under more than one postcode sector (%s) and is read'
+                    . ' as one street; give them different names to keep them'
+                    . ' apart.',
+                    $name,
+                    $list,
+                );
+            }
+        }
+        return $warnings;
+    }
+
     public function write(ParsedRun $run): string
     {
         $streets = $this->streets($run);
