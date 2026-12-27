@@ -21,6 +21,11 @@ use Yiisoft\Html\Tag\Form;
  * @psalm-var array<array-key, array<array-key, string>|string> $families
  */
 
+// built here, where the indentation is shallow, and echoed in the form below
+$contractedField = Field::checkbox($form, 'contracted')
+    ->inputLabelAttributes(['class' => 'form-check-label'])
+    ->inputClass('form-check-input')
+    ->label($translator->translate('contracted'));
 ?>
 <?= Html::openTag('h1'); ?>
     <?= Html::encode($title); ?>
@@ -107,12 +112,7 @@ use Yiisoft\Html\Tag\Form;
                                                 ->inputLabelAttributes(['class' => 'form-check-label'])
                                                 ->inputClass('form-check-input')
                                                 ->label($translator->translate('dwelling.water.point')); ?>
-                                       <?= Html::closeTag('div'); ?>
-                                       <?= Html::openTag('div', ['class' => 'mt-2']); ?>
-                                            <?= Field::checkbox($form, 'contracted')
-                                                ->inputLabelAttributes(['class' => 'form-check-label'])
-                                                ->inputClass('form-check-input')
-                                                ->label($translator->translate('contracted')); ?>
+                                            <?= $contractedField; ?>
                                        <?= Html::closeTag('div'); ?>
                                        <?= Html::openTag('div', ['class' => 'mt-2']); ?>
                                             <?= Field::checkbox($form, 'active')
