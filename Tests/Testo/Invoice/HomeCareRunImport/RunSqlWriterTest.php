@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Testo\Invoice\HomeCareRunImport;
 
+use App\Invoice\HomeCareRunImport\ParsedRun;
+use App\Invoice\HomeCareRunImport\RunHouse;
 use App\Invoice\HomeCareRunImport\RunHouseListParser;
+use App\Invoice\HomeCareRunImport\RunSegment;
 use App\Invoice\HomeCareRunImport\RunSqlWriter;
 use Testo\Assert;
 use Testo\Test;
@@ -430,6 +433,44 @@ TEXT;
         Assert::false(str_contains($sql, 'front. front'));
     }
 
+    #[Test]
+    public function aNoteOfOnlyUnusualBlanksIsNoNote(): void
+    {
+        $blanks = ["\u{200B}", "\u{2003}\u{2003}", "\u{202F}", "\u{3000}"];
+        $text = "TEST RUN\nTEST ROAD ZZ1 1AA\n";
+        foreach ($blanks as $at => $blank) {
+            $text .= ($at + 1) . $blank . "\n";
+        }
+        $text .= "7   real\n";
+        $sql = new RunSqlWriter('Alpha')->write($this->parser()->parse($text));
+
+        foreach ([1, 2, 3, 4] as $number) {
+            Assert::false(str_contains($sql, "('Test Road',$number,"));
+        }
+        Assert::true(str_contains($sql, "('Test Road',7,'','real',0,1)"));
+    }
+
+    #[Test]
+    public function anUnusualBlankInsideANoteBecomesAnOrdinaryOne(): void
+    {
+        $text = "TEST RUN\nTEST ROAD ZZ1 1AA\n5   front\u{2003}door\n";
+        $sql = new RunSqlWriter('Alpha')->write($this->parser()->parse($text));
+
+        Assert::true(str_contains($sql, "('Test Road',5,'','front door',0,1)"));
+    }
+
+    #[Test]
+    public function aNoteThatIsNotValidUtf8IsNotLost(): void
+    {
+        $house = new RunHouse('5', "cafe\xE9  door", [], 3);
+        $houses = [$house];
+        $seg = new RunSegment('Test Road', 'ZZ1 1AA', null, false, $houses, [], 2);
+        $run = new ParsedRun('TEST RUN', [], [$seg], []);
+        $sql = new RunSqlWriter('Alpha')->write($run);
+
+        Assert::true(str_contains($sql, "('Test Road',5,"));
+        Assert::true(str_contains($sql, 'door'));
+    }
     #[Test]
     public function aRunWithNoStreetGivesACommentAndNoSql(): void
     {

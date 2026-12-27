@@ -506,7 +506,11 @@ final readonly class RunSqlWriter
             $pattern = '/\b' . preg_quote($word, '/') . '\b/i';
             $note = (string) preg_replace($pattern, '', $note);
         }
-        $note = trim((string) preg_replace('/\s+/', ' ', $note), " \t.,-");
+        // non-breaking and zero-width spaces count as blanks; text that is not
+        // valid UTF-8 falls back to plain whitespace so the note is not lost
+        $tidy = preg_replace('/[\s\p{Z}\p{Cf}]+/u', ' ', $note)
+            ?? preg_replace('/\s+/', ' ', $note);
+        $note = trim((string) $tidy, " \t.,-");
         return mb_substr($note, 0, self::NOTE_MAX);
     }
 
