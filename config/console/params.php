@@ -28,6 +28,7 @@ use App\Invoice\As4\Console\As4ResendCommand;
 use App\Invoice\As4\Console\As4RetryCommand;
 use App\Invoice\As4\Console\As4StatusCommand;
 use App\Invoice\As4\Console\As4TestSendCommand;
+use App\Invoice\HomeCareRunImport\Console\RunToSqlCommand;
 use App\Invoice\InvRecurring\Console\ProcessRecurringInvoicesCommand;
 use App\Invoice\PaymentInformation\GatewayStatus\Console\CheckGatewaySandboxesCommand;
 use App\Invoice\PaymentInformation\GatewayStatus\Console\RebuildGatewayStatusCommand;
@@ -62,6 +63,7 @@ return [
             'as4/monitor'         => As4MonitorCommand::class,
             'as4/test-send'       => As4TestSendCommand::class,
             'php/check' => PhpCheckCommand::class,
+            'homecare/run-to-sql' => RunToSqlCommand::class,
             'peppol/prepare-invoice' => PreparePeppolInvoiceCommand::class,
             'peppol/retry-failed' => RetryFailedCommand::class,
             'peppol/schematron-refresh' => RefreshSchematronLatestCommand::class,
