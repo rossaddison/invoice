@@ -9,6 +9,24 @@ use App\Invoice\HomeCareSchedule\UkPostcode;
 /**
  * Reads a run as it is kept in the lead's document (pasted text),
  * not a tidy format
+ *
+ * @psalm-type Segment = array{
+ *     street: string,
+ *     postcode: string|null,
+ *     declared: int|null,
+ *     continues: bool,
+ *     contracted: bool,
+ *     houses: list<RunHouse>,
+ *     notes: list<string>,
+ *     line: int,
+ * }
+ * @psalm-type Heading = array{
+ *     name: string,
+ *     postcode: string|null,
+ *     declared: int|null,
+ *     continues: bool,
+ *     contracted: bool,
+ * }
  */
 final readonly class RunHouseListParser
 {
@@ -21,13 +39,39 @@ final readonly class RunHouseListParser
         'BANK', 'PATH', 'CIRCLE', 'BOULEVARD', 'MEWS', 'VALE',
     ];
 
+    /** Settings (Settings, HomeCare): comma lists of heading tags. */
+    public const string SETTING_TAGS = 'homecare_run_tags';
+    public const string SETTING_CONTRACTED_TAGS
+        = 'homecare_run_contracted_tags';
+
     private const string POSTCODE_SEARCH = '/\b([A-Z]{1,2}\d[A-Z\d]?)\s*(\d[A-Z]{2})\b/';
+
+    /**
+     * @param list<string> $tags words a heading may end with, such as a code
+     *        for who does the work; they are not part of the street's name
+     * @param list<string> $contractedTags tags that mark the street as
+     *        contracted out; they count as tags too
+     */
+    public function __construct(
+        private array $tags = [],
+        private array $contractedTags = [],
+    ) {
+    }
+
+    /**
+     * A parser for the tags kept as two comma lists, as the settings and the
+     * console command have them: "TAGA,TAGB".
+     */
+    public static function fromSettings(string $tags, string $contracted): self
+    {
+        return new self(self::split($tags), self::split($contracted));
+    }
 
     public function parse(string $text): ParsedRun
     {
         $title = '';
         $headerNotes = [];
-        /** @var list<array{street: string, postcode: string|null, declared: int|null, continues: bool, houses: list<RunHouse>, notes: list<string>, line: int}> $segments */
+        /** @var list<Segment> $segments */
         $segments = [];
         $current = null;
 
@@ -75,7 +119,7 @@ final readonly class RunHouseListParser
 
     /**
      * @param list<string> $headerNotes
-     * @param array<int, array{street: string, postcode: string|null, declared: int|null, continues: bool, houses: list<RunHouse>, notes: list<string>, line: int}> $segments
+     * @param array<int, Segment> $segments
      */
     private function built(string $title, array $headerNotes, array $segments): ParsedRun
     {
@@ -102,21 +146,23 @@ final readonly class RunHouseListParser
                 $segment['houses'],
                 $segment['notes'],
                 $segment['line'],
+                $segment['contracted'],
             );
         }
         return new ParsedRun($title, $headerNotes, $built, $warnings);
     }
 
     /**
-     * @param array{name: string, postcode: string|null, declared: int|null, continues: bool} $heading
-     * @param array<int, array{street: string, postcode: string|null, declared: int|null, continues: bool, houses: list<RunHouse>, notes: list<string>, line: int}> $earlier
-     * @return array{street: string, postcode: string|null, declared: int|null, continues: bool, houses: list<RunHouse>, notes: list<string>, line: int}
+     * @param Heading $heading
+     * @param array<int, Segment> $earlier
+     * @return Segment
      */
     private function newSegment(array $heading, array $earlier, int $lineNo): array
     {
         $name = $heading['name'];
         $postcode = $heading['postcode'];
         $continues = $heading['continues'];
+        $contracted = $heading['contracted'];
         foreach ($earlier as $segment) {
             $same = 0 === strcasecmp($segment['street'], $name);
             // "EXAMPLE CONTINUES" continues "Example Crescent"
@@ -125,6 +171,7 @@ final readonly class RunHouseListParser
                 $name = $segment['street'];
                 $postcode ??= $segment['postcode'];
                 $continues = true;
+                $contracted = $contracted || $segment['contracted'];
                 break;
             }
         }
@@ -133,6 +180,7 @@ final readonly class RunHouseListParser
             'postcode' => $postcode,
             'declared' => $heading['declared'],
             'continues' => $continues,
+            'contracted' => $contracted,
             'houses' => [],
             'notes' => [],
             'line' => $lineNo,
@@ -140,7 +188,7 @@ final readonly class RunHouseListParser
     }
 
     /**
-     * @return array{name: string, postcode: string|null, declared: int|null, continues: bool}|null
+     * @return Heading|null
      */
     private function heading(string $line): ?array
     {
@@ -154,29 +202,101 @@ final readonly class RunHouseListParser
             $postcode = UkPostcode::normalise($pm[1][0] . $pm[2][0]);
             $core = substr($core, 0, $pm[0][1]);
         }
-        // a card instruction written after the name ("FPS CARD PUT THROUGH DOOR") is not part of it
-        $core = trim((string) preg_replace('/\b(FPS|FCS|CARDS?)\b.*$/', '', $core));
-        $continues = 1 === preg_match('/\bCONTINUES\b/', $line);
-        $name = trim((string) preg_replace('/\bCONTINUES\b/', '', $core));
+        // a tag ends the heading, before any card text; it is not the name
+        $all = [...$this->tags, ...$this->contractedTags];
+        $bare = self::beforeCard((string) preg_replace('/\([^)]*\)/', ' ', $line));
+        $contracted = self::endsWith($this->contractedTags, $bare);
+        $tagged = self::endsWith($all, $bare);
+        $core = self::withoutTag($all, self::beforeCard($core));
+        $continues = 1 === preg_match('/\bCONTINUES?\b/', $line);
+        $name = trim((string) preg_replace('/\bCONTINUES?\b/', '', $core));
         $name = trim((string) preg_replace('/\s+/', ' ', $name), " \t,.-");
-        if (!$this->looksLikeAStreet($name, $postcode, $declared, $continues)) {
+        $facts = [$name, $postcode, $declared, $continues, $tagged];
+        if (!$this->looksLikeAStreet(...$facts)) {
             return null;
         }
-        return ['name' => $this->capitalise($name), 'postcode' => $postcode, 'declared' => $declared, 'continues' => $continues];
+        return [
+            'name' => $this->capitalise($name),
+            'postcode' => $postcode,
+            'declared' => $declared,
+            'continues' => $continues,
+            'contracted' => $contracted,
+        ];
+    }
+
+    /** @return list<string> */
+    private static function split(string $csv): array
+    {
+        $words = array_map('trim', explode(',', strtoupper($csv)));
+
+        return array_values(array_filter($words, 'strlen'));
+    }
+
+    /** @param list<string> $words */
+    private static function words(array $words): string
+    {
+        $quoted = array_map(
+            static fn (string $word): string => preg_quote($word, '/'),
+            $words,
+        );
+        return implode('|', $quoted);
+    }
+
+    /** A card instruction written after the name is not part of it. */
+    private static function beforeCard(string $text): string
+    {
+        return (string) preg_replace('/\bCARDS?\b.*$/', '', $text);
     }
 
     /**
-     * Whether the name read from a heading line is a street: all capitals (or, with a postcode after
-     * it, mixed case such as "Hilltop AB1 2CD"), and either a postcode, a count, "continues" or a
-     * street word (Road, Crescent...) says so.
+     * A tag only counts as the last word of the heading ("CONTINUES" may
+     * follow it), so a street name that holds a tag word is left whole.
+     *
+     * @param list<string> $words
+     * @return non-empty-string
      */
-    private function looksLikeAStreet(string $name, ?string $postcode, ?int $declared, bool $continues): bool
+    private static function suffix(array $words): string
     {
+        return '/\b(?:' . self::words($words) . ')\b(?:\s+CONTINUES?)?\s*$/';
+    }
+
+    /** @param list<string> $words */
+    private static function endsWith(array $words, string $text): bool
+    {
+        return [] !== $words && 1 === preg_match(self::suffix($words), $text);
+    }
+
+    /** @param list<string> $words */
+    private static function withoutTag(array $words, string $text): string
+    {
+        if ([] === $words) {
+            return trim($text);
+        }
+
+        return trim((string) preg_replace(self::suffix($words), '', $text));
+    }
+
+    /**
+     * Whether the name read from a heading line is a street: all capitals
+     * (or, with a postcode after it, mixed case such as "Hilltop AB1 2CD"),
+     * and either a postcode, a count, "continues" or a street word (Road,
+     * Crescent...) says so.
+     */
+    private function looksLikeAStreet(
+        string $name,
+        ?string $postcode,
+        ?int $declared,
+        bool $continues,
+        bool $tagged,
+    ): bool {
         $mixedCaseOk = null !== $postcode && 1 !== preg_match('/\d/', $name) && count(explode(' ', $name)) <= 5;
         $shapeOk = '' !== $name
             && ($mixedCaseOk || (1 !== preg_match('/[a-z]/', $name) && 1 === preg_match('/\p{Lu}{2}/u', $name)));
         $hasStreetWord = [] !== array_intersect(explode(' ', $name), self::STREET_WORDS);
-        return $shapeOk && (null !== $postcode || null !== $declared || $continues || $hasStreetWord);
+        // a short name ending in a tag is a street heading
+        $shortTagged = $tagged && count(explode(' ', $name)) <= 2;
+        $says = null !== $postcode || null !== $declared || $continues;
+        return $shapeOk && ($says || $hasStreetWord || $shortTagged);
     }
 
     private function house(string $line, int $lineNo): ?RunHouse

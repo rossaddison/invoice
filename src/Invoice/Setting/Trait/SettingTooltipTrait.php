@@ -639,6 +639,17 @@ trait SettingTooltipTrait
                 . ' message rather than a crash when unset.',
                 'where' => 'src/Invoice/HomeCareRunSheet/HomeCareRunSheetVisionService.php.',
             ],
+            'homecare_run_tags' => [
+                'why' => 'Words a street heading in a pasted run may end with,'
+                . ' as a comma list. They are taken off the street name when'
+                . ' the run is read. Leave blank when headings carry none.',
+                'where' => 'src/Invoice/HomeCareRunImport/RunHouseListParser.php.',
+            ],
+            'homecare_run_contracted_tags' => [
+                'why' => 'The words, as a comma list, that mark a street in a'
+                . ' pasted run as contracted out. Each is also a heading tag.',
+                'where' => 'src/Invoice/HomeCareRunImport/RunHouseListParser.php.',
+            ],
             'stop_homecare_signing_up' => [
                 'why' => 'Labelled No home care signup needed. Yes closes the'
                 . ' public HomeCare signup form (/homecare-signup): it redirects'
