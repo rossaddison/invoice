@@ -50,11 +50,6 @@ final class FamilyForm extends FormModel
         return $this->postcode;
     }
 
-    public function isContracted(): bool
-    {
-        return $this->contracted;
-    }
-
     public function getCategoryPrimaryId(): ?int
     {
         return $this->category_primary_id;

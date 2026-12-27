@@ -339,6 +339,7 @@ final class FamilyListWidget extends Widget
         $t   = $this->translator;
         // while Home Care is on the checkboxes also belong to the Dwelling Generator's form (see generateControls())
         $dwellingsForm = $this->homeCareEnabled ? self::DWELLINGS_FORM_ID : null;
+        $on = static fn (Family $m): string => $m->isContracted() ? '✔' : '';
 
         return [
             new CheckboxColumn(
@@ -394,12 +395,7 @@ final class FamilyListWidget extends Widget
                 encodeContent: false,
                 withSorting: true,
             ),
-            new DataColumn(
-                property: 'contracted',
-                header: $t->translate('contracted'),
-                content: static fn (Family $m): string =>
-                    $m->isContracted() ? '✔' : '',
-            ),
+            new DataColumn('contracted', $t->translate('contracted'), content: $on),
             new DataColumn(
                 'category_primary_id',
                 header: $t->translate('category.primary'),

@@ -80,11 +80,6 @@ final class DwellingForm extends FormModel
         return $this->water_point;
     }
 
-    public function isContracted(): bool
-    {
-        return $this->contracted;
-    }
-
     public function isPullPoint(): bool
     {
         return $this->pull_point;

@@ -102,8 +102,8 @@ final class ContractedFlagTest
         $family = new Family();
         $family->setContracted(true);
 
-        Assert::true(FamilyForm::show($family)->isContracted());
-        Assert::false(new FamilyForm()->isContracted());
+        Assert::true(FamilyForm::show($family)->contracted);
+        Assert::false(new FamilyForm()->contracted);
     }
 
     public function aNewDwellingIsNotContracted(): void
@@ -162,8 +162,8 @@ final class ContractedFlagTest
         $dwelling = new Dwelling(family_id: 5, house_number_numeric: 1);
         $dwelling->setContracted(true);
 
-        Assert::true(DwellingForm::show($dwelling)->isContracted());
-        Assert::false(new DwellingForm()->isContracted());
+        Assert::true(DwellingForm::show($dwelling)->contracted);
+        Assert::false(new DwellingForm()->contracted);
     }
     private function contractedCell(Family $family): string
     {

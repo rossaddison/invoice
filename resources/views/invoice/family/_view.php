@@ -62,7 +62,7 @@ $selectLabel = static function (array $optionsData, int|string|null $value): str
                     );
                     ReadOnlyField::render(
                         $translator->translate('contracted'),
-                        $translator->translate($form->isContracted() ? 'yes' : 'no'),
+                        $translator->translate($form->contracted ? 'yes' : 'no'),
                     );
                     ReadOnlyField::render(
                         $translator->translate('category.primary'),
