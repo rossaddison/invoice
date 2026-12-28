@@ -304,6 +304,37 @@ final class DwellingController extends BaseController
         }
     }
 
+    /**
+     * The list's Active and Inactive buttons: sets the ticked dwellings (dwelling_ids[]) active (set_active=1) or
+     * inactive (set_active=0, which also notes them Cancelled), then returns to the street, Active/Inactive/All choice
+     * and page the buttons were pressed on.
+     */
+    public function setActive(Request $request, DwellingRepository $dwellingRepository): Response
+    {
+        $listReturn = DwellingListReturn::fromQueryParams($request->getQueryParams());
+        $posted = $request->getParsedBody();
+        $body = is_array($posted) ? $posted : [];
+        $active = DwellingBulkActive::flag($body['set_active'] ?? null);
+        $ids = DwellingBulkActive::ids($body['dwelling_ids'] ?? null);
+        if (null === $active || [] === $ids) {
+            $this->flashMessage('warning', $this->translator->translate('dwellings.set.none'));
+
+            return $this->webService->getRedirectResponse('dwelling/index', [], $listReturn);
+        }
+        $changed = 0;
+        foreach ($ids as $id) {
+            $dwelling = $this->dwelling($dwellingRepository, $id);
+            if (null !== $dwelling) {
+                $this->dwellingService->setActive($dwelling, $active);
+                ++$changed;
+            }
+        }
+        $done = $active ? 'dwellings.set.active.done' : 'dwellings.set.inactive.done';
+        $this->flashMessage('info', sprintf($this->translator->translate($done), $changed));
+
+        return $this->webService->getRedirectResponse('dwelling/index', [], $listReturn);
+    }
+
     public function edit(
         Request $request,
         FormHydrator $formHydrator,

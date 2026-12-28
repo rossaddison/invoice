@@ -10,8 +10,11 @@ use Yiisoft\Html\Tag\A;
 use Yiisoft\Html\Tag\Div;
 use Yiisoft\Html\Tag\Form;
 use Yiisoft\Html\Tag\I;
+use Yiisoft\Html\Tag\Input\Checkbox;
 use Yiisoft\Yii\DataView\GridView\Column\ActionButton;
 use Yiisoft\Yii\DataView\GridView\Column\ActionColumn;
+use Yiisoft\Yii\DataView\GridView\Column\Base\DataContext;
+use Yiisoft\Yii\DataView\GridView\Column\CheckboxColumn;
 use Yiisoft\Yii\DataView\GridView\Column\DataColumn;
 use Yiisoft\Yii\DataView\GridView\GridView;
 use Yiisoft\Yii\DataView\YiiRouter\UrlCreator;
@@ -47,7 +50,62 @@ $toolbarReset =  new A()
 // back here, not on the unfiltered first page.
 $listReturn = DwellingListReturn::build($filterFamilyId, $status, $paginator->getCurrentPage());
 
+// The ticked dwellings and the Active and Inactive buttons belong to a form of their own by its id, so it can sit
+// outside the toolbar form. The street, Active/Inactive/All choice and page ride on its address, to come back here.
+$activeFormId = 'dwelling-active-form';
+$activeForm = new Form()
+    ->post($urlGenerator->generate('dwelling/setActive', [], $listReturn))
+    ->csrf($csrf)
+    ->id($activeFormId)
+    ->addAttributes(['hx-boost' => 'false'])
+    ->open()
+    . new Form()->close();
+// Emoji, so the buttons read the same in every language; the tooltip is the translated word.
+$activeButtons = Html::tag(
+    'div',
+    Html::button('🏃✅', [
+        'type' => 'submit',
+        'form' => $activeFormId,
+        'name' => 'set_active',
+        'value' => '1',
+        'class' => 'btn btn-success',
+        'id' => 'btn-dwellings-active',
+        'data-bs-toggle' => 'tooltip',
+        'title' => $translator->translate('active'),
+        'aria-label' => $translator->translate('active'),
+    ])->render()
+    . Html::button('⚰️⬜', [
+        'type' => 'submit',
+        'form' => $activeFormId,
+        'name' => 'set_active',
+        'value' => '0',
+        'class' => 'btn btn-secondary',
+        'id' => 'btn-dwellings-inactive',
+        'data-bs-toggle' => 'tooltip',
+        'title' => $translator->translate('inactive'),
+        'aria-label' => $translator->translate('inactive'),
+    ])->render(),
+    ['class' => 'btn-group me-2', 'role' => 'group'],
+)->encode(false)->render();
+
 $columns = [
+    new CheckboxColumn(
+        content: static function (Checkbox $input, DataContext $context) use ($activeFormId): string {
+            $dwelling = $context->data;
+            if (!$dwelling instanceof Dwelling) {
+                return '';
+            }
+            return $input
+                ->addAttributes([
+                    'id' => 'dwelling-' . $dwelling->reqId(),
+                    'name' => 'dwelling_ids[]',
+                    'form' => $activeFormId,
+                ])
+                ->value($dwelling->reqId())
+                ->render();
+        },
+        multiple: false,
+    ),
     new DataColumn(
         'id',
         header: $translator->translate('id'),
@@ -176,9 +234,10 @@ $toolbarString =  new Form()->post($urlGenerator->generate('dwelling/index'))->c
         ->addClass('text-decoration-none')
         ->content('➕')
         ->render()
-    .  new Div()->addClass('float-end m-3')->content($toolbarReset)->encode(false)->render()
+    .  new Div()->addClass('float-end m-3')->content($activeButtons . $toolbarReset)->encode(false)->render()
     .  new Form()->close()
-    . $familyFilter;
+    . $familyFilter
+    . $activeForm;
 
 $gridSummary = $s->gridSummary($paginator, $translator, (int) $s->getSetting('default_list_limit'), $translator->translate('dwelling.plural'), '');
 
