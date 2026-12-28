@@ -78,6 +78,27 @@ final class FamilyController extends BaseController
         $this->urlGenerator = $urlGenerator;
     }
 
+    /**
+     * The list opens grouped as the work is done: by category primary (the
+     * day), then category secondary (the run), then the street's place in
+     * the run. A click on a column heading replaces it.
+     */
+    public const string DEFAULT_SORT
+        = 'category_primary_id,category_secondary_id,street_sort_order';
+
+    public static function sortFor(string $sortString): Sort
+    {
+        return Sort::only([
+            'id',
+            'family_name',
+            'family_commalist',
+            'family_productprefix',
+            'category_primary_id',
+            'category_secondary_id',
+            'street_sort_order',
+        ])->withOrderString($sortString);
+    }
+
     public function index(
         Request $request,
         HtmlResponseFactory $htmlResponseFactory,
@@ -89,9 +110,8 @@ final class FamilyController extends BaseController
     ): Response {
         $q = $request->getQueryParams();
         /** @psalm-suppress MixedAssignment */
-        $sortString = isset($q['sort']) ? (string) $q['sort'] : '-id';
-        $sort = Sort::only(['id', 'family_name', 'family_commalist', 'family_productprefix'])
-            ->withOrderString($sortString);
+        $sortString = isset($q['sort']) ? (string) $q['sort'] : self::DEFAULT_SORT;
+        $sort = self::sortFor($sortString);
         $currentPage = max(1, isset($q['page']) ? (int) $q['page'] : 1);
         // ?category_primary_id=N lists the streets of that category (a run), ?category_secondary_id=N those of one area;
         // once a category is chosen the area choices are only its areas.
