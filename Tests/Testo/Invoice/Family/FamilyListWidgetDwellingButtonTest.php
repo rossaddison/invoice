@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Testo\Invoice\Family;
 
+use App\Invoice\CategoryPrimary\CategoryPrimaryRepository;
+use App\Invoice\CategorySecondary\CategorySecondaryRepository;
 use App\Invoice\Family\Widget\FamilyListWidget;
 use Testo\Assert;
 use Testo\Test;
@@ -11,6 +13,7 @@ use Tests\Testo\Support\TypedMock;
 use Yiisoft\Router\CurrentRoute;
 use Yiisoft\Router\UrlGeneratorInterface;
 use Yiisoft\Translator\TranslatorInterface;
+use Yiisoft\Yii\DataView\GridView\Column\CheckboxColumn;
 
 /**
  * The Dwelling Generator button sits in the family list's toolbar, in a form of its own that the family checkboxes join,
@@ -102,6 +105,24 @@ final class FamilyListWidgetDwellingButtonTest
     {
         Assert::true(str_contains($this->toolbar(true), 'id="btn-generate-products"'));
         Assert::true(str_contains($this->toolbar(false), 'id="btn-generate-products"'));
+    }
+
+    public function theFirstColumnHasASelectAllCheckboxInItsHeader(): void
+    {
+        $urlGenerator = TypedMock::of(UrlGeneratorInterface::class);
+        $urlGenerator->shouldReceive('generate')->andReturn('/x');
+        $translator = TypedMock::of(TranslatorInterface::class);
+        $translator->shouldReceive('translate')->andReturnUsing(static fn (string $id): string => $id);
+        $widget = (new FamilyListWidget(new CurrentRoute(), $urlGenerator, $translator))
+            ->withCpR(TypedMock::of(CategoryPrimaryRepository::class))
+            ->withCsR(TypedMock::of(CategorySecondaryRepository::class));
+        $columns = (new \ReflectionMethod($widget, 'buildColumns'))->invoke($widget);
+
+        Assert::true(is_array($columns));
+        $first = $columns[0] ?? null;
+        Assert::true($first instanceof CheckboxColumn);
+        // multiple selection is what makes the grid draw the header checkbox that ticks the rest
+        Assert::true($first->multiple);
     }
 
     public function theWidgetDefaultsToHomeCareOff(): void
