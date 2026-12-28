@@ -1,9 +1,11 @@
 # Run text to SQL: loading a run document into HomeCare
 
 `php yii homecare/run-to-sql` reads the text of a run document and prints the
-SQL that creates its streets and dwellings. It **never writes a file**: the text
-goes in on standard input and the SQL is printed on screen, so nothing about
-real customers is left on the machine you run it on.
+SQL that creates its streets and dwellings. The command itself **never writes
+a file**: the text goes in on standard input and the SQL is printed on screen.
+Keep it that way. Paste the text rather than reading it from a file. If you do
+use a file (`< run.txt`), it stays on the machine until you delete it, so keep
+it outside the repository and remove it afterwards.
 
 All street names, postcodes, tags and notes below are invented examples.
 
@@ -28,6 +30,10 @@ All street names, postcodes, tags and notes below are invented examples.
 
 ## The steps
 
+**Before you start:** Settings, HomeCare, must have *auto invoicing* enabled
+(`homecare_auto_invoice_enabled` set to `1`). Without it the street list has no
+**Generate dwellings** button and the action refuses the request (step 7).
+
 1. **Update** the install that will run the command (`git pull`, then
    `composer install --no-dev --prefer-dist --optimize-autoloader
    --no-interaction`, then `php yii cache/clear`).
@@ -35,7 +41,9 @@ All street names, postcodes, tags and notes below are invented examples.
    a file in the repository.
 3. **Run the command** (see the examples below) and paste the text when it is
    waiting for input. On Linux press `Ctrl-D` to finish; on Windows PowerShell
-   pipe the clipboard instead: `Get-Clipboard -Raw | php yii ...`.
+   pipe the clipboard instead: `Get-Clipboard -Raw | php yii ...`. The
+   examples show the pasted form first; the `< run.txt` form is only for a file
+   you keep outside the repository.
 4. **Read the warnings** printed on standard error (a count that does not
    match, one street name under two sectors, a street with no houses).
 5. **Read the SQL** before running it. Check the street names, the area name
@@ -47,24 +55,46 @@ All street names, postcodes, tags and notes below are invented examples.
    choose **Generate**, then **Generate dwellings**.
 8. **Run STEP 2** in `mysql`. It adds the notes, switches off cancelled or
    "do not clean" houses, and marks the houses of contracted streets.
-9. **Check the counts** the last query prints, against the run text.
+9. **Check the counts.** The query at the end of STEP 2 counts **every**
+   dwelling in the database, so it only matches the run text on an empty one.
+   Use this one, limited to the area, instead:
+
+   ```sql
+   SELECT COUNT(*) dwellings, SUM(d.contracted) contracted,
+          SUM(d.active = 0) inactive
+   FROM dwelling d
+   JOIN family f ON f.id = d.family_id
+   JOIN category_primary cp ON cp.id = f.category_primary_id
+   WHERE cp.name = 'Sample Day';
+   ```
+
+   Compare it with the run text: the houses listed, the houses in contracted
+   streets, and the cancelled houses.
 
 Running a step again is safe: a house number already in the comma list is not
 added twice, and a note already on a dwelling is not repeated.
 
 ## The command
 
+Pasted input (type the command, press Enter, paste the text, then `Ctrl-D`):
+
 ```
 php yii homecare/run-to-sql --sector-area="Sample Day" \
     --tags="TAGA,TAGB" --contracted-tags="TAGB" \
-    --alias="SAMPLE WY=Sample Way" --redact="Pat,Alex" < run.txt
+    --alias="SAMPLE WY=Sample Way" --redact="Pat,Alex"
+```
+
+Or from a file kept outside the repository, which you then delete:
+
+```
+php yii homecare/run-to-sql --sector-area="Sample Day" ... < ~/run.txt
 ```
 
 ### Switches
 
 | Switch | Required | What it does |
 |--------|----------|--------------|
-| `--sector-area` | **Yes** | The name of the area (the file, one day). It is created if missing, and exactly as typed, so `Sample Day` and `sample day` differ. Every SQL match is limited to this area, so other days are never touched. |
+| `--sector-area` | **Yes** | The name of the area (the file, one day). It is created if missing, spelled as typed. An existing area is found by the database's collation: on the default `utf8mb4_unicode_ci` setup `Sample Day` and `sample day` are the **same** area, so the second reuses the first and adds to its streets. To keep two areas apart, name them differently by more than case. Every SQL match is limited to this area, so other days are never touched. |
 | `--tags` | No | Comma list of words a street heading may end with, for example a code for who cleans it. A tag is not part of the street name. Type it in any case, but it must be in capitals in the document (see rule 3 below). Defaults to the setting below. |
 | `--contracted-tags` | No | Comma list of tags that mark a street as **contracted**: a street (and so every house on it) that is being cleaned on this day's run but **belongs to another company**. The street and its houses are loaded as normal and are then marked Contracted, so you can tell them from your own. These tags count as heading tags as well. |
 | `--alias` | No | A **correction list for street names**. See "In plain words" below. Written as `as written=real name` pairs, comma separated. The left side is matched without regard to case. |
@@ -182,8 +212,10 @@ Command:
 ```
 php yii homecare/run-to-sql --sector-area="Sample Day" \
     --tags="TAGA" --contracted-tags="TAGB" \
-    --alias="SAMPLE WY=Sample Way" < run.txt
+    --alias="SAMPLE WY=Sample Way"
 ```
+
+(paste the text above, then press `Ctrl-D`)
 
 What it does:
 
