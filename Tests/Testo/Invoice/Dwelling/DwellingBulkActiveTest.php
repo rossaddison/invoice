@@ -70,6 +70,21 @@ final class DwellingBulkActiveTest
         );
     }
 
+    public function spacingAroundCancelledDoesNotMakeItANewEntry(): void
+    {
+        foreach ([
+            "Fronts only.  Cancelled",
+            "Fronts only.\tCancelled",
+            "Fronts only.Cancelled",
+            "Fronts only,  cancelled ",
+            "Fronts only;\tCANCELLED.",
+            "Fronts only\nCancelled",
+            "Fronts only\r\n Cancelled",
+        ] as $note) {
+            Assert::same(DwellingBulkActive::noteFor($note, false), $note);
+        }
+    }
+
     public function theWordCancelledInsideALongerEntryDoesNotCount(): void
     {
         Assert::same(

@@ -58,10 +58,8 @@ final class DwellingBulkActive
             return $note;
         }
         $old = trim($note ?? '');
-        foreach (explode(self::SEPARATOR, $old) as $entry) {
-            if (0 === strcasecmp(trim($entry, ' .'), self::CANCELLED)) {
-                return $note;
-            }
+        if (self::hasCancelledEntry($old)) {
+            return $note;
         }
         if ('' === $old) {
             return self::CANCELLED;
@@ -70,5 +68,22 @@ final class DwellingBulkActive
 
         return rtrim(mb_substr($old, 0, $room), ' .')
             . self::SEPARATOR . self::CANCELLED;
+    }
+
+    /**
+     * Whether Cancelled stands as an entry of its own: between full stops,
+     * commas, semicolons or line breaks, with any spacing or tabs around it. A
+     * phrase that merely holds the word (Not cancelled yet) is not an entry.
+     */
+    private static function hasCancelledEntry(string $note): bool
+    {
+        foreach (preg_split('/[.,;]+|\R/u', $note) ?: [] as $entry) {
+            $bare = preg_replace('/^[\s\p{Z}]+|[\s\p{Z}]+$/u', '', $entry) ?? $entry;
+            if (0 === strcasecmp($bare, self::CANCELLED)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }
