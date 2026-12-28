@@ -37,8 +37,17 @@ final class FamilyIndexDefaultSortTest
                 'category_primary_id' => 'asc',
                 'category_secondary_id' => 'asc',
                 'street_sort_order' => 'asc',
+                'id' => 'asc',
             ],
         );
+    }
+
+    public function streetsThatTieKeepOneOrderBecauseTheIdComesLast(): void
+    {
+        $sort = FamilyController::sortFor(FamilyController::DEFAULT_SORT);
+
+        Assert::same(array_slice($this->sortedBy($sort), 0, 4)[3], 'id');
+        Assert::same(array_key_last($sort->getOrder()), 'id');
     }
 
     public function aColumnHeadingStillReplacesTheDefault(): void

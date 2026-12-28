@@ -81,22 +81,26 @@ final class FamilyController extends BaseController
     /**
      * The list opens grouped as the work is done: by category primary (the
      * day), then category secondary (the run), then the street's place in
-     * the run. A click on a column heading replaces it.
+     * the run. The id comes last so streets that tie keep one order from
+     * page to page. A click on a column heading replaces it.
      */
     public const string DEFAULT_SORT
-        = 'category_primary_id,category_secondary_id,street_sort_order';
+        = 'category_primary_id,category_secondary_id,street_sort_order,id';
+
+    /** @var list<string> the fields the list may be sorted on */
+    private const array SORTABLE = [
+        'id',
+        'family_name',
+        'family_commalist',
+        'family_productprefix',
+        'category_primary_id',
+        'category_secondary_id',
+        'street_sort_order',
+    ];
 
     public static function sortFor(string $sortString): Sort
     {
-        return Sort::only([
-            'id',
-            'family_name',
-            'family_commalist',
-            'family_productprefix',
-            'category_primary_id',
-            'category_secondary_id',
-            'street_sort_order',
-        ])->withOrderString($sortString);
+        return Sort::only(self::SORTABLE)->withOrderString($sortString);
     }
 
     public function index(
