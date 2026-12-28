@@ -329,8 +329,9 @@ $subMenuMore = [
 ];
 
 // "Display" flyout groups the list-limit/sticky-header/sticky-navbar
-// preference controls with the two remaining plain links (view/tabIndex,
-// install-test-data) -- bespoke markup (not App\Widget\SubMenu::generate(),
+// preference controls with the remaining plain link (install-test-data; the
+// Settings page itself is the first item of the gear menu) -- bespoke
+// markup (not App\Widget\SubMenu::generate(),
 // which only knows plain link lists) since these rows are interactive
 // controls, not links. Content moved here unchanged from the old flat
 // Settings list; only the wrapping toggle span + nested <ul> is new.
@@ -414,12 +415,6 @@ $displaySubmenu = '<span class="dropdown-item dropdown-submenu-toggle" tabindex=
     . ($bootstrap5LayoutInvoiceNavbarSticky ? ' checked' : '')
     . '></div></div></li>'
     . '<li><hr class="dropdown-divider"></li>'
-    . '<li><a class="dropdown-item" href="'
-    . Html::encode($urlGenerator->generate('setting/tabIndex')) . '"'
-    . ' style="font-size: ' . $bootstrap5LayoutInvoiceNavbarFontSize . 'px;'
-    . ' font-family: ' . Html::encode($bootstrap5LayoutInvoiceNavbarFont) . ';">'
-    . Html::encode($t->translate('view'))
-    . '</a></li>'
     . '<li><a class="dropdown-item'
     // LooseEqualityComparison
     . (($s->getSetting('install_test_data') === '1'
@@ -1273,6 +1268,15 @@ if ((null !== $currentPath) && !$isGuest) {
         ->togglerContent( new I()->addClass('bi bi-gear'))
         ->togglerSize(ButtonSize::LARGE)
         ->items(
+            // The Settings page itself, first in the list and shown as an
+            // emoji so it reads the same in every language. The title is the
+            // translated word, for the tooltip and screen readers.
+            DropdownItem::link('📑',
+                $urlGenerator->generate('setting/tabIndex'),
+                itemAttributes: $itemFontArray + [
+                    'title' => $t->translate('view'),
+                    'aria-label' => $t->translate('view'),
+                ]),
             DropdownItem::link($t->translate('debug') . ': ' . $t->translate('view'),
                 $urlGenerator->generate('setting/debugIndex'),
                     false, !$debugMode,
