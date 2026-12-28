@@ -80,13 +80,17 @@ final class DwellingRepository extends Select\Repository
     }
 
     /**
-     * The dwelling list: the active ones or the inactive ones, optionally on one street (a $family_id of 0 is every
-     * street), in house-number order. The list page shows the active ones until it is told otherwise.
+     * The dwelling list: the active ones, the inactive ones or ($active null) both, optionally on one street (a
+     * $family_id of 0 is every street), in house-number order. The list page shows the active ones until it is told
+     * otherwise.
      * @return EntityReader<array-key, array|object>
      */
-    public function repoListQuery(bool $active, int $family_id = 0): EntityReader
+    public function repoListQuery(?bool $active, int $family_id = 0): EntityReader
     {
-        $query = $this->select()->where(['active' => $active]);
+        $query = $this->select();
+        if (null !== $active) {
+            $query = $query->where(['active' => $active]);
+        }
         if ($family_id > 0) {
             $query = $query->andWhere(['family_id' => $family_id]);
         }
