@@ -44,6 +44,13 @@ echo Html::cssFile('/assets/css/family-commalist-picker.css');
     ->enctypeMultipartFormData()
     ->csrf($csrf)
     ->id('FamilyForm')
+    ->addAttributes([
+        // "__ID__" is replaced by the chosen category primary's id
+        'data-secondaries-url' => $urlGenerator->generate(
+            'family/secondaries',
+            ['category_primary_id' => '__ID__']
+        ),
+    ])
     ->open() ?>
 
 <?= Html::openTag('div', ['class' => 'container-fluid py-3']); ?>
@@ -139,6 +146,7 @@ echo Html::cssFile('/assets/css/family-commalist-picker.css');
     ])
     ->value($form->getCategoryPrimaryId())
     ->prompt($translator->translate('none'))
+    ->addInputAttributes(['id' => 'family-form-category-primary-id'])
     ->optionsData($categoryPrimaries);
 ?>
                 <?= Html::closeTag('div'); ?>
@@ -150,6 +158,7 @@ echo Html::cssFile('/assets/css/family-commalist-picker.css');
     ])
     ->value($form->getCategorySecondaryId())
     ->prompt($translator->translate('none'))
+    ->addInputAttributes(['id' => 'family-form-category-secondary-id'])
     ->optionsData($categorySecondaries);
 ?>
                 <?= Html::closeTag('div'); ?>

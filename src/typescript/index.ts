@@ -23,6 +23,7 @@ import { initStepPopovers } from './google-translate-popover.js';
 import { AllowanceChargeToggleHandler } from './allowance-charge-toggle.js';
 import { initFlashMessageTimer } from './flash-message-timer.js';
 import { initFamilyFormValidation } from './family-form-validation.js';
+import { initFamilyFormSecondaries } from './family-form-secondaries.js';
 import { initDataActions } from './data-actions.js';
 import { initHtmxHooks } from './htmx-hooks.js';
 import { collapseAllocationSidesOnPhones } from './alloc-collapse.js';
@@ -95,6 +96,7 @@ class InvoiceApp {
         // on pages without its target elements, so safe to call everywhere.
         initFlashMessageTimer();
         initFamilyFormValidation();
+        initFamilyFormSecondaries();
         initDataActions();
         initHtmxHooks();
         collapseAllocationSidesOnPhones();
