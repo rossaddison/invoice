@@ -47,16 +47,32 @@ $free = array_filter($rows, static fn (array $row): bool => null === $row['heldB
                 </thead>
                 <tbody>
                 <?php foreach ($rows as $row) : ?>
+                    <?php
+                    $dwellingUrl = $urlGenerator->generate(
+                        'dwelling/edit',
+                        ['id' => $row['id']],
+                    );
+                    $familyId = $row['familyId'];
+                    ?>
                     <tr>
                         <td>
-                        <?php if (null !== $row['familyId']) : ?>
-                            <a href="<?= Html::encode($urlGenerator->generate('family/edit', ['id' => $row['familyId']])); ?>"><?= Html::encode($row['street']); ?></a>
+                        <?php if (null !== $familyId) : ?>
+                            <?= Html::a(
+                                Html::encode($row['street']),
+                                $urlGenerator->generate(
+                                    'family/edit',
+                                    ['id' => $familyId],
+                                ),
+                            )->encode(false) ?>
                         <?php else : ?>
                             <?= Html::encode($row['street']); ?>
                         <?php endif; ?>
                         </td>
                         <td>
-                            <a href="<?= Html::encode($urlGenerator->generate('dwelling/edit', ['id' => $row['id']])); ?>"><?= Html::encode($row['number']); ?></a>
+                            <?= Html::a(
+                                Html::encode($row['number']),
+                                $dwellingUrl,
+                            )->encode(false) ?>
                         </td>
                         <td>
                         <?php if (null !== $row['heldBy']) : ?>
