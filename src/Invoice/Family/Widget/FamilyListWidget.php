@@ -363,7 +363,7 @@ final class FamilyListWidget extends Widget
                     }
                     return '';
                 },
-                multiple: false,
+                multiple: true,
             ),
             new DataColumn(
                 property: 'id',

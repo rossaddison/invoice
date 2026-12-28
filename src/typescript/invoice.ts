@@ -1022,7 +1022,9 @@ export class InvoiceHandler {
     private handleSelectAllCheckboxes(checked: boolean): void {
         const checkboxes = document.querySelectorAll('input[type="checkbox"]') as NodeListOf<HTMLInputElement>;
         checkboxes.forEach(checkbox => {
-            checkbox.checked = checked;
+            if (!checkbox.disabled) {
+                checkbox.checked = checked;
+            }
         });
     }
 
