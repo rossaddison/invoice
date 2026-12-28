@@ -11,6 +11,7 @@ use App\Infrastructure\Persistence\Dwelling\Dwelling;
 use App\Invoice\CategoryPrimary\CategoryPrimaryRepository as cpR;
 use App\Invoice\CategorySecondary\CategorySecondaryRepository as csR;
 use App\Invoice\Family\FamilyFilterLabels;
+use App\Invoice\Dwelling\DwellingStatusFilter;
 use App\Invoice\Family\FamilyRepository;
 use App\Invoice\Setting\SettingRepository as sR;
 use App\User\UserService;
@@ -115,9 +116,9 @@ final class DwellingController extends BaseController
         /** @var mixed $familyQuery */
         $familyQuery = $queryParams['family_id'] ?? '';
         $filterFamilyId = is_string($familyQuery) && ctype_digit($familyQuery) ? (int) $familyQuery : 0;
-        // active unless the list is asked for the inactive ones (?active=0)
-        $showActive = ($queryParams['active'] ?? '1') !== '0';
-        $dwellings = $dwellingRepository->repoListQuery($showActive, $filterFamilyId);
+        // active unless the list is asked for the inactive ones (?active=0) or every one (?active=all)
+        $status = DwellingStatusFilter::fromQuery($queryParams['active'] ?? null);
+        $dwellings = $dwellingRepository->repoListQuery($status->activeFlag(), $filterFamilyId);
         // the grid's page links carry ?page=N, as every other list here; the /page/N route argument is the fallback
         /** @var mixed $pageQuery */
         $pageQuery = $queryParams['page'] ?? '';
@@ -139,7 +140,7 @@ final class DwellingController extends BaseController
             'paginator' => $paginator,
             'families' => self::streetChoices($familyRepository, $cpR, $csR),
             'filterFamilyId' => $filterFamilyId,
-            'showActive' => $showActive,
+            'status' => $status,
             'alert' => $this->alert(),
             'defaultPageSizeOffsetPaginator' => $settingRepository->getSetting('default_list_limit')
                 ? (int) $settingRepository->getSetting('default_list_limit') : 1,

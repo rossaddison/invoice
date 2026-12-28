@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Invoice\Dwelling;
 
 /**
- * The state of the dwelling list (the street filter, the Active/Inactive choice and the page) as the query values that put
+ * The state of the dwelling list (the street filter, the Active/Inactive/All choice and the page) as the query values that put
  * it back: carried from the list to a dwelling's edit page and, after the save, back to the list, so the person is
  * returned to the same street, the same Active/Inactive choice and the same page they came from.
  *
@@ -17,15 +17,16 @@ final readonly class DwellingListReturn
     /**
      * @return array<string, string>
      */
-    public static function build(int $familyId, bool $showActive, int $page): array
-    {
+    public static function build(
+        int $familyId,
+        DwellingStatusFilter $status,
+        int $page,
+    ): array {
         $query = [];
         if ($familyId > 0) {
             $query['family_id'] = (string) $familyId;
         }
-        if (!$showActive) {
-            $query['active'] = '0';
-        }
+        $query += $status->query();
         if ($page > 1) {
             $query['page'] = (string) $page;
         }
@@ -35,7 +36,7 @@ final readonly class DwellingListReturn
 
     /**
      * Reads the same three values back from a request's query, ignoring anything that is not a plain number (or, for
-     * active, the "0" of the inactive list).
+     * active, the "0" of the inactive list or the "all" of every dwelling).
      *
      * @param array<array-key, mixed> $queryParams
      *
@@ -45,7 +46,7 @@ final readonly class DwellingListReturn
     {
         return self::build(
             self::positiveInt($queryParams['family_id'] ?? null),
-            ($queryParams['active'] ?? '1') !== '0',
+            DwellingStatusFilter::fromQuery($queryParams['active'] ?? null),
             self::positiveInt($queryParams['page'] ?? null),
         );
     }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Infrastructure\Persistence\Dwelling\Dwelling;
 use App\Invoice\Dwelling\DwellingListReturn;
+use App\Invoice\Dwelling\DwellingStatusFilter;
 use Yiisoft\Html\Html;
 use Yiisoft\Html\Tag\A;
 use Yiisoft\Html\Tag\Div;
@@ -28,7 +29,7 @@ use Yiisoft\Yii\DataView\YiiRouter\UrlCreator;
  * @var string $csrf
  * @psalm-var array<int, string> $families
  * @var int $filterFamilyId 0 = every street
- * @var bool $showActive true = the active dwellings (the default), false = the inactive ones
+ * @var App\Invoice\Dwelling\DwellingStatusFilter $status the active dwellings (the default), the inactive ones or all
  */
 
 // LooseEqualityComparison
@@ -44,7 +45,7 @@ $toolbarReset =  new A()
 
 // The street, Active/Inactive choice and page this list is on: put on each edit link, so after the save the person lands
 // back here, not on the unfiltered first page.
-$listReturn = DwellingListReturn::build($filterFamilyId, $showActive, $paginator->getCurrentPage());
+$listReturn = DwellingListReturn::build($filterFamilyId, $status, $paginator->getCurrentPage());
 
 $columns = [
     new DataColumn(
@@ -137,7 +138,7 @@ $columns = [
 ];
 
 // A plain GET form: choosing a street reloads the list with ?family_id=N (the blank choice shows every street), and the
-// Active/Inactive choice with ?active=1 or ?active=0. Active is the default.
+// Active/Inactive/All choice with ?active=1, ?active=0 or ?active=all. Active is the default.
 $familyOptions = Html::tag('option', $translator->translate('all'), ['value' => ''])->render();
 foreach ($families as $familyId => $familyName) {
     $familyOptions .= Html::tag('option', Html::encode($familyName), [
@@ -145,8 +146,13 @@ foreach ($families as $familyId => $familyName) {
         'selected' => $familyId === $filterFamilyId,
     ])->encode(false)->render();
 }
-$activeOptions = Html::tag('option', $translator->translate('active'), ['value' => '1', 'selected' => $showActive])->render()
-    . Html::tag('option', $translator->translate('inactive'), ['value' => '0', 'selected' => !$showActive])->render();
+$activeOptions = '';
+foreach (DwellingStatusFilter::cases() as $choice) {
+    $activeOptions .= Html::tag('option', $translator->translate($choice->labelKey()), [
+        'value' => $choice->value,
+        'selected' => $choice === $status,
+    ])->render();
+}
 $familyFilter = new Form()
     ->get($urlGenerator->generate('dwelling/index'))
     ->addClass('d-inline-block ms-2')
@@ -184,7 +190,7 @@ echo GridView::widget()
   ->urlCreator($urlCreator)
   ->urlQueryParameters(
       ($filterFamilyId > 0 ? ['family_id' => (string) $filterFamilyId] : [])
-      + ($showActive ? [] : ['active' => '0']),
+      + $status->query(),
   )
   ->accessibility(true)
   ->bodyRowAttributes(['class' => 'align-middle'])
