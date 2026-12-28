@@ -8,6 +8,9 @@ use App\Invoice\BaseController;
 use App\Invoice\Client\ClientDwellingRepository;
 use App\Invoice\Client\ClientOptionLabels;
 use App\Infrastructure\Persistence\Dwelling\Dwelling;
+use App\Invoice\CategoryPrimary\CategoryPrimaryRepository as cpR;
+use App\Invoice\CategorySecondary\CategorySecondaryRepository as csR;
+use App\Invoice\Family\FamilyFilterLabels;
 use App\Invoice\Family\FamilyRepository;
 use App\Invoice\Setting\SettingRepository as sR;
 use App\User\UserService;
@@ -80,6 +83,8 @@ final class DwellingController extends BaseController
     public function index(
         DwellingRepository $dwellingRepository,
         FamilyRepository $familyRepository,
+        cpR $cpR,
+        csR $csR,
         sR $settingRepository,
         Request $request,
         #[RouteArgument('page')]
@@ -108,10 +113,17 @@ final class DwellingController extends BaseController
                 ->withCurrentPage($totalPages)
                 ->withToken(PageToken::next((string) $totalPages));
         }
+        // the filter names each street with its category primary and secondary, so one street on the monthly and the
+        // bi-monthly run is two choices
+        $streets = FamilyFilterLabels::build(
+            $familyRepository->findAllPreloaded(),
+            $cpR->optionsDataCategoryPrimaries(),
+            $csR->optionsDataCategorySecondaries(),
+        );
         $parameters = [
             'dwellings' => $dwellings,
             'paginator' => $paginator,
-            'families' => $familyRepository->optionsDataAllFamilyNames(),
+            'families' => $streets,
             'filterFamilyId' => $filterFamilyId,
             'showActive' => $showActive,
             'alert' => $this->alert(),
