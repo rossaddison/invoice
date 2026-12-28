@@ -38,6 +38,11 @@ return [
                 ->name('dwelling/setGps')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))
                 ->action([DwellingController::class, 'setGps']),
+        // The list's Active and Inactive buttons: set the ticked dwellings active, or inactive and noted Cancelled.
+        new Post('/dwelling/set-active')
+                ->name('dwelling/setActive')
+                ->middleware(RoutePermission::check(Permissions::EDIT_INV))
+                ->action([DwellingController::class, 'setActive']),
         new Route('/dwelling/view/{id}', [Method::GET, Method::POST])
                 ->name('dwelling/view')
                 ->middleware(RoutePermission::check(Permissions::EDIT_INV))

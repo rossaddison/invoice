@@ -63,6 +63,17 @@ final readonly class DwellingService
         return $value === '' ? null : (float) $value;
     }
 
+    /**
+     * Sets the dwelling active or inactive. Inactive also notes it as Cancelled
+     * (see {@see DwellingBulkActive::noteFor()}).
+     */
+    public function setActive(Dwelling $model, bool $active): void
+    {
+        $model->setActive($active);
+        $model->setNote(DwellingBulkActive::noteFor($model->getNote(), $active));
+        $this->repository->save($model);
+    }
+
     public function deleteDwelling(Dwelling $model): void
     {
         $this->repository->delete($model);
