@@ -15,7 +15,7 @@ use Yiisoft\Html\Tag\Form;
  * @var Yiisoft\Translator\TranslatorInterface $translator
  * @var string $alert
  * @var string $csrf
- * @var list<array{id: int, street: string, number: string, sort: array, heldBy: ?string}> $rows
+ * @var list<array{id: int, familyId: ?int, street: string, number: string, sort: array, heldBy: ?string}> $rows
  * @var array<int, string> $clients client id => label, A to Z
  * @var array<string, string> $actionUrl the query string that names the dwellings (dwelling_ids)
  */
@@ -48,8 +48,16 @@ $free = array_filter($rows, static fn (array $row): bool => null === $row['heldB
                 <tbody>
                 <?php foreach ($rows as $row) : ?>
                     <tr>
-                        <td><?= Html::encode($row['street']); ?></td>
-                        <td><?= Html::encode($row['number']); ?></td>
+                        <td>
+                        <?php if (null !== $row['familyId']) : ?>
+                            <a href="<?= Html::encode($urlGenerator->generate('family/edit', ['id' => $row['familyId']])); ?>"><?= Html::encode($row['street']); ?></a>
+                        <?php else : ?>
+                            <?= Html::encode($row['street']); ?>
+                        <?php endif; ?>
+                        </td>
+                        <td>
+                            <a href="<?= Html::encode($urlGenerator->generate('dwelling/edit', ['id' => $row['id']])); ?>"><?= Html::encode($row['number']); ?></a>
+                        </td>
                         <td>
                         <?php if (null !== $row['heldBy']) : ?>
                             <?= Html::encode(sprintf($translator->translate('dwelling.link.held.by'), $row['heldBy'])); ?>

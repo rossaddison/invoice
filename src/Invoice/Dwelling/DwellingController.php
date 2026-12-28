@@ -217,7 +217,7 @@ final class DwellingController extends BaseController
      *
      * @param list<int> $ids
      *
-     * @return list<array{id: int, street: string, number: string, sort: array, heldBy: ?string}>
+     * @return list<array{id: int, familyId: ?int, street: string, number: string, sort: array, heldBy: ?string}>
      */
     private function linkRows(
         array $ids,
@@ -236,6 +236,7 @@ final class DwellingController extends BaseController
             $holder = $held->repoClientsByDwelling($id)[0] ?? null;
             $rows[] = [
                 'id' => $id,
+                'familyId' => $familyId,
                 'street' => $family?->getFamilyName() ?? '',
                 'number' => $dwelling->getHouseNumberDisplay(),
                 'sort' => [$family?->getFamilyName() ?? '', $dwelling->getHouseNumberNumeric(), $dwelling->getHouseNumberSuffix() ?? ''],
