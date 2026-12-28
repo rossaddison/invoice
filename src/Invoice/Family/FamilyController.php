@@ -201,7 +201,7 @@ final class FamilyController extends BaseController
             'actionName' => 'family/add',
             'actionArguments' => [],
             'categoryPrimaries' => $cpR->optionsDataCategoryPrimaries(),
-            'categorySecondaries' => $csR->optionsDataCategorySecondaries(),
+            'categorySecondaries' => [],
             'errors' => [],
             'errorsCustom' => [],
             'form' => $form,
@@ -217,6 +217,10 @@ final class FamilyController extends BaseController
                 $parameters['errors'] =
                     $form->getValidationResult()->getErrorMessagesIndexedByProperty();
             }
+            $parameters['categorySecondaries'] = self::secondariesOf(
+                $csR,
+                $form->getCategoryPrimaryId()
+            );
             return $this->webViewRenderer->render('_form', $parameters);
         }
         $body = $request->getParsedBody() ?? [];
@@ -225,6 +229,10 @@ final class FamilyController extends BaseController
             $this->familyService->saveFamily($family, $body);
         }
         if (!is_array($body) || !$family->hasIdentity()) {
+            $parameters['categorySecondaries'] = self::secondariesOf(
+                $csR,
+                $form->getCategoryPrimaryId()
+            );
             return $this->webViewRenderer->render('_form', $parameters);
         }
         $family_id = $family->reqId();
@@ -332,7 +340,10 @@ final class FamilyController extends BaseController
             'actionName' => 'family/edit',
             'actionArguments' => ['id' => $familyId = $family->reqId()],
             'categoryPrimaries' => $deps->cpR->optionsDataCategoryPrimaries(),
-            'categorySecondaries' => $deps->csR->optionsDataCategorySecondaries(),
+            'categorySecondaries' => self::secondariesOf(
+                $deps->csR,
+                $form->getCategoryPrimaryId()
+            ),
             'errors' => [],
             'errorsCustom' => [],
             'family' => $family,
@@ -358,6 +369,10 @@ final class FamilyController extends BaseController
                 $parameters['body'] = $body;
                 if (!$returned_form->isValid()) {
                     $parameters['form'] = $returned_form;
+                    $parameters['categorySecondaries'] = self::secondariesOf(
+                        $deps->csR,
+                        $returned_form->getCategoryPrimaryId()
+                    );
                     $parameters['errors'] =
                         $returned_form->getValidationResult()
                                       ->getErrorMessagesIndexedByProperty();
@@ -441,6 +456,21 @@ final class FamilyController extends BaseController
             $this->flashMessage('danger', FamilyLabel::forSettings($this->translator, $this->sR, 'family.history'));
             return $this->webService->getRedirectResponse('family/index');
         }
+    }
+
+    /**
+     * The secondary categories (areas) of one primary category, which is all
+     * the Family form may offer: none until a primary is chosen.
+     *
+     * @return array<array-key, string>
+     */
+    private static function secondariesOf(csR $csR, ?int $categoryPrimaryId): array
+    {
+        return null === $categoryPrimaryId || $categoryPrimaryId < 1
+            ? []
+            : $csR->optionsDataCategorySecondariesWithCategoryPrimaryId(
+                $categoryPrimaryId
+            );
     }
 
     /**
