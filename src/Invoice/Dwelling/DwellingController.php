@@ -8,6 +8,9 @@ use App\Invoice\BaseController;
 use App\Invoice\Client\ClientDwellingRepository;
 use App\Invoice\Client\ClientOptionLabels;
 use App\Infrastructure\Persistence\Dwelling\Dwelling;
+use App\Invoice\CategoryPrimary\CategoryPrimaryRepository as cpR;
+use App\Invoice\CategorySecondary\CategorySecondaryRepository as csR;
+use App\Invoice\Family\FamilyFilterLabels;
 use App\Invoice\Family\FamilyRepository;
 use App\Invoice\Setting\SettingRepository as sR;
 use App\User\UserService;
@@ -46,10 +49,31 @@ final class DwellingController extends BaseController
         $this->factory = $factory;
     }
 
+    /**
+     * The street choices of the filter and of the add, edit and view forms: each
+     * street with its category primary and secondary, so one street on the
+     * monthly and on the bi-monthly run (each on its own day) is two choices.
+     *
+     * @return array<int, string>
+     */
+    private static function streetChoices(
+        FamilyRepository $familyRepository,
+        cpR $cpR,
+        csR $csR,
+    ): array {
+        return FamilyFilterLabels::build(
+            $familyRepository->findAllPreloaded(),
+            $cpR->optionsDataCategoryPrimaries(),
+            $csR->optionsDataCategorySecondaries(),
+        );
+    }
+
     public function add(
         Request $request,
         FormHydrator $formHydrator,
         FamilyRepository $familyRepository,
+        cpR $cpR,
+        csR $csR,
     ): Response {
         $dwelling = new Dwelling();
         $form = new DwellingForm();
@@ -60,7 +84,7 @@ final class DwellingController extends BaseController
             'actionQuery' => [],
             'errors' => [],
             'form' => $form,
-            'families' => $familyRepository->optionsDataAllFamilyNames(),
+            'families' => self::streetChoices($familyRepository, $cpR, $csR),
         ];
 
         if ($request->getMethod() === Method::POST) {
@@ -80,6 +104,8 @@ final class DwellingController extends BaseController
     public function index(
         DwellingRepository $dwellingRepository,
         FamilyRepository $familyRepository,
+        cpR $cpR,
+        csR $csR,
         sR $settingRepository,
         Request $request,
         #[RouteArgument('page')]
@@ -111,7 +137,7 @@ final class DwellingController extends BaseController
         $parameters = [
             'dwellings' => $dwellings,
             'paginator' => $paginator,
-            'families' => $familyRepository->optionsDataAllFamilyNames(),
+            'families' => self::streetChoices($familyRepository, $cpR, $csR),
             'filterFamilyId' => $filterFamilyId,
             'showActive' => $showActive,
             'alert' => $this->alert(),
@@ -282,6 +308,8 @@ final class DwellingController extends BaseController
         FormHydrator $formHydrator,
         DwellingRepository $dwellingRepository,
         FamilyRepository $familyRepository,
+        cpR $cpR,
+        csR $csR,
         #[RouteArgument('id')]
         int $id,
     ): Response {
@@ -295,7 +323,7 @@ final class DwellingController extends BaseController
                 'actionName' => 'dwelling/edit',
                 'actionArguments' => ['id' => $id],
                 'actionQuery' => $listReturn,
-                'families' => $familyRepository->optionsDataAllFamilyNames(),
+                'families' => self::streetChoices($familyRepository, $cpR, $csR),
                 'errors' => [],
                 'form' => $form,
             ];
@@ -318,6 +346,8 @@ final class DwellingController extends BaseController
     public function view(
         DwellingRepository $dwellingRepository,
         FamilyRepository $familyRepository,
+        cpR $cpR,
+        csR $csR,
         #[RouteArgument('id')]
         int $id,
     ): Response {
@@ -330,7 +360,7 @@ final class DwellingController extends BaseController
                 'actionArguments' => ['id' => $id],
                 'form' => $form,
                 'dwelling' => $dwelling,
-                'families' => $familyRepository->optionsDataAllFamilyNames(),
+                'families' => self::streetChoices($familyRepository, $cpR, $csR),
             ];
             return $this->webViewRenderer->render('_view', $parameters);
         }
