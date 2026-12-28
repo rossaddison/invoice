@@ -74,6 +74,13 @@ down. See
 how to spot those lines through the SonarCloud API, and what to do (tests first, then
 single-line calls where readable).
 
+### HomeCare: loading a run document with `homecare/run-to-sql`
+Turning the text of a run document into SQL for streets and dwellings? See
+[docs/RUN_TEXT_TO_SQL_DECEMBER_2026.md](docs/RUN_TEXT_TO_SQL_DECEMBER_2026.md):
+the file, area, run and street model, the steps in order, every switch of
+`php yii homecare/run-to-sql`, and the text format it expects. Nothing is
+written to disk, and the examples use invented data only.
+
 ### Peppol UBL 2.4 E-Invoicing
 Automated generation and transmission of compliant UBL 2.4 documents via the
  Peppol network.
