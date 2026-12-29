@@ -88,7 +88,7 @@ final class FamilyController extends BaseController
         = 'category_primary_id,category_secondary_id,street_sort_order,id';
 
     /** @var list<string> the fields the list may be sorted on */
-    private const array SORTABLE = [
+    public const array SORTABLE = [
         'id',
         'family_name',
         'family_commalist',
@@ -97,11 +97,6 @@ final class FamilyController extends BaseController
         'category_secondary_id',
         'street_sort_order',
     ];
-
-    public static function sortFor(string $sortString): Sort
-    {
-        return Sort::only(self::SORTABLE)->withOrderString($sortString);
-    }
 
     public function index(
         Request $request,
@@ -115,7 +110,7 @@ final class FamilyController extends BaseController
         $q = $request->getQueryParams();
         /** @psalm-suppress MixedAssignment */
         $sortString = isset($q['sort']) ? (string) $q['sort'] : self::DEFAULT_SORT;
-        $sort = self::sortFor($sortString);
+        $sort = Sort::only(self::SORTABLE)->withOrderString($sortString);
         $currentPage = max(1, isset($q['page']) ? (int) $q['page'] : 1);
         // ?category_primary_id=N lists the streets of that category (a run), ?category_secondary_id=N those of one area;
         // once a category is chosen the area choices are only its areas.

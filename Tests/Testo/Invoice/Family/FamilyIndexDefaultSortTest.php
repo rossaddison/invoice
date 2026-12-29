@@ -184,7 +184,8 @@ final class FamilyIndexDefaultSortTest
 
     public function theListOpensByPrimaryThenSecondaryThenStreetOrder(): void
     {
-        $sort = FamilyController::sortFor(FamilyController::DEFAULT_SORT);
+        $sort = Sort::only(FamilyController::SORTABLE)
+            ->withOrderString(FamilyController::DEFAULT_SORT);
 
         Assert::same(
             array_slice($this->sortedBy($sort), 0, 3),
@@ -203,7 +204,8 @@ final class FamilyIndexDefaultSortTest
 
     public function streetsThatTieKeepOneOrderBecauseTheIdComesLast(): void
     {
-        $sort = FamilyController::sortFor(FamilyController::DEFAULT_SORT);
+        $sort = Sort::only(FamilyController::SORTABLE)
+            ->withOrderString(FamilyController::DEFAULT_SORT);
 
         Assert::same(array_slice($this->sortedBy($sort), 0, 4)[3], 'id');
         Assert::same(array_key_last($sort->getOrder()), 'id');
@@ -211,7 +213,8 @@ final class FamilyIndexDefaultSortTest
 
     public function aColumnHeadingStillReplacesTheDefault(): void
     {
-        $sort = FamilyController::sortFor('-family_name');
+        $sort = Sort::only(FamilyController::SORTABLE)
+            ->withOrderString('-family_name');
 
         Assert::same($sort->getOrder(), ['family_name' => 'desc']);
         Assert::same($this->sortedBy($sort)[0], 'family_name');
@@ -219,7 +222,8 @@ final class FamilyIndexDefaultSortTest
 
     public function aFieldThatIsNotListedIsNotSorted(): void
     {
-        $sort = FamilyController::sortFor('password');
+        $sort = Sort::only(FamilyController::SORTABLE)
+            ->withOrderString('password');
 
         Assert::false(in_array('password', $this->sortedBy($sort), true));
     }
