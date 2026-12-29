@@ -8,6 +8,7 @@ use App\Invoice\Family\FamilyLabel;
 use App\Infrastructure\Persistence\Family\Family;
 use App\Invoice\CategoryPrimary\CategoryPrimaryRepository;
 use App\Invoice\CategorySecondary\CategorySecondaryRepository;
+use App\Invoice\Family\FamilyController;
 use App\Widget\GridPagination;
 use Yiisoft\Data\Paginator\OffsetPaginator;
 use Yiisoft\Data\Reader\OrderHelper;
@@ -43,7 +44,7 @@ final class FamilyListWidget extends Widget
     private ?CategorySecondaryRepository $csR = null;
     private string|\Stringable $csrf = '';
     private string $gridSummary = '';
-    private string $sortString = '-id';
+    private string $sortString = FamilyController::DEFAULT_SORT;
     private bool $homeCareEnabled = false;
     /** @var array<array-key, string> */
     private array $categories = [];
