@@ -23,6 +23,8 @@ use Tests\Testo\Support\TypedMock;
 use Testo\Assert;
 use Testo\Test;
 use Yiisoft\Data\Cycle\Reader\EntityReader;
+use Yiisoft\Data\Reader\Filter\Equals;
+use Yiisoft\Data\Reader\FilterInterface;
 use Yiisoft\Data\Reader\Sort;
 use Yiisoft\DataResponse\ResponseFactory\DataResponseFactoryInterface;
 use Yiisoft\DataResponse\ResponseFactory\HtmlResponseFactory;
@@ -51,11 +53,15 @@ final class FamilyIndexDefaultSortTest
     /** @var Sort|null the sort the list's reader was asked to apply */
     private ?Sort $sorted = null;
 
+    /** @var FilterInterface|null the filter the list's reader was given */
+    private ?FilterInterface $filtered = null;
+
     /** @param array<string, string> $query */
     private function visit(array $query): void
     {
         $this->rendered = [];
         $this->sorted = null;
+        $this->filtered = null;
 
         /** @var WebViewRenderer&m\MockInterface $renderer */
         $renderer = m::mock(WebViewRenderer::class);
@@ -130,6 +136,13 @@ final class FamilyIndexDefaultSortTest
         $reader->shouldReceive('withSort')->andReturnUsing(
             function (?Sort $sort) use ($reader): EntityReader {
                 $this->sorted = $sort;
+
+                return $reader;
+            },
+        );
+        $reader->shouldReceive('withFilter')->andReturnUsing(
+            function (FilterInterface $filter) use ($reader): EntityReader {
+                $this->filtered = $filter;
 
                 return $reader;
             },
@@ -260,6 +273,8 @@ final class FamilyIndexDefaultSortTest
         $this->visit(['family_name' => '12']);
 
         Assert::same($this->rendered['familyId'], 12);
+        // the one street is asked for by its id
+        Assert::true($this->filtered instanceof Equals);
         Assert::same($this->rendered['streets'], []);
     }
 
@@ -268,4 +283,5 @@ final class FamilyIndexDefaultSortTest
         $this->visit(['family_name' => 'abc']);
 
         Assert::same($this->rendered['familyId'], 0);
+        Assert::true(null === $this->filtered);
     }}

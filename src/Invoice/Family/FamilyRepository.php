@@ -234,7 +234,6 @@ final class FamilyRepository extends Select\Repository
         int $categoryPrimaryId = 0,
         int $categorySecondaryId = 0,
         array $secondaryIdsOfCategoryPrimary = [],
-        int $familyId = 0,
     ): EntityReader {
         $query = $this->select();
         if ($categoryPrimaryId > 0) {
@@ -242,9 +241,6 @@ final class FamilyRepository extends Select\Repository
         }
         if ($categorySecondaryId > 0) {
             $query = $query->where(['category_secondary_id' => $categorySecondaryId]);
-        }
-        if ($familyId > 0) {
-            $query = $query->where(['id' => $familyId]);
         }
         return $this->prepareDataReader($query);
     }
