@@ -116,14 +116,23 @@ final class FamilyController extends BaseController
         // once a category is chosen the area choices are only its areas.
         $categoryId = FamilyStreetOrderController::idFromQuery($q['category_primary_id'] ?? null);
         $secondaryId = FamilyStreetOrderController::idFromQuery($q['category_secondary_id'] ?? null);
+        // ?family_name=N (the street column's own filter) lists that one street
+        $familyId = FamilyStreetOrderController::idFromQuery(
+            $q['family_name'] ?? null,
+        );
         $secondaries = $categoryId > 0
             ? $csR->optionsDataCategorySecondariesWithCategoryPrimaryId($categoryId)
             : $csR->optionsDataCategorySecondaries();
+        $secondaryIds = $categoryId > 0
+            ? array_map('intval', array_keys($secondaries))
+            : [];
+        $primaries = $cpR->optionsDataCategoryPrimaries();
         /** @psalm-suppress InvalidArgument */
         $paginator = (new OffsetPaginator($familyRepository->findAllFiltered(
             $categoryId,
             $secondaryId,
-            $categoryId > 0 ? array_map('intval', array_keys($secondaries)) : [],
+            $secondaryIds,
+            $familyId,
         )))
             ->withPageSize($this->sR->positiveListLimit())
             ->withCurrentPage($currentPage)
@@ -135,6 +144,17 @@ final class FamilyController extends BaseController
             FamilyLabel::forSettings($this->translator, $this->sR, 'families'),
             '',
         );
+        // the street choices follow the run and area chosen, so every choice
+        // gives a result
+        $streets = FamilyFilterLabels::build(
+            $familyRepository->findAllFiltered(
+                $categoryId,
+                $secondaryId,
+                $secondaryIds,
+            ),
+            $primaries,
+            $secondaries,
+        );
         $body = $request->getParsedBody();
         $homeCareEnabled = $this->sR->getSetting('homecare_auto_invoice_enabled') === '1';
         $widget = FamilyListWidget::widget()
@@ -145,7 +165,8 @@ final class FamilyController extends BaseController
             ->withGridSummary($gridSummary)
             ->withHomeCareEnabled($homeCareEnabled)
             ->withSortString($sortString)
-            ->withFilters($cpR->optionsDataCategoryPrimaries(), $secondaries, $categoryId, $secondaryId);
+            ->withFilters($primaries, $secondaries, $categoryId, $secondaryId)
+            ->withStreetFilter($streets, $familyId);
         if ($request->hasHeader('Hx-Request')) {
             return $htmlResponseFactory->createResponse($widget->render());
         }
@@ -156,10 +177,12 @@ final class FamilyController extends BaseController
             'paginator'               => $paginator,
             'gridSummary'             => $gridSummary,
             'sortString'              => $sortString,
-            'categories'              => $cpR->optionsDataCategoryPrimaries(),
+            'categories'              => $primaries,
             'secondaries'             => $secondaries,
             'categoryId'              => $categoryId,
             'secondaryId'             => $secondaryId,
+            'streets'                 => $streets,
+            'familyId'                => $familyId,
             'homeCareEnabled'         => $homeCareEnabled,
             'modal_generate_products' => $this->indexModalGenerateProducts($taxRateRepository, $unitRepository),
         ];

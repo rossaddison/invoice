@@ -254,4 +254,18 @@ final class FamilyIndexDefaultSortTest
         Assert::true($this->sorted instanceof Sort);
         Assert::same($this->sortedBy($this->sorted)[0], 'family_name');
     }
-}
+
+    public function theStreetFilterInTheAddressReachesTheListPage(): void
+    {
+        $this->visit(['family_name' => '12']);
+
+        Assert::same($this->rendered['familyId'], 12);
+        Assert::same($this->rendered['streets'], []);
+    }
+
+    public function noStreetIsChosenUnlessTheAddressNamesOne(): void
+    {
+        $this->visit(['family_name' => 'abc']);
+
+        Assert::same($this->rendered['familyId'], 0);
+    }}
