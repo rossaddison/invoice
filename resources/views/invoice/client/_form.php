@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use App\Invoice\Client\ClientFormPane;
-use App\Widget\PostCodeFinderLabel;
+use App\Widget\PostCodeFinderLinks;
 use Yiisoft\FormModel\Field;
 use Yiisoft\Html\Html;
 use Yiisoft\Html\Tag\Form;
@@ -64,7 +64,10 @@ use Yiisoft\Json\Json;
     ->id('ClientForm')
     ->open()
 ?>
-<?php $postCodeFinder = new PostCodeFinderLabel($s, $urlGenerator, $translator); ?>
+<?php
+$postCodeFinder = new PostCodeFinderLinks($s, $urlGenerator, $translator);
+$postCodeLinks = $postCodeFinder->links();
+?>
 <?=
     // LooseEqualityComparison
     $s->getSetting('disable_flash_messages') === '0' ? $alert : '';
@@ -204,7 +207,7 @@ use Yiisoft\Json\Json;
         'client_zip',
         'zip',
         false,
-        $postCodeFinder->label($translator->translate('zip')),
+        $postCodeLinks,
     ); ?>
     <?php
       $countryOptions = [];

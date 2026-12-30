@@ -505,7 +505,7 @@ trait SettingTooltipTrait
                 . ' It is linked from the Post Code label on the family,'
                 . ' dwelling, client and company forms. Left empty, the Royal'
                 . ' Mail Find a postcode page is used.',
-                'where' => 'src/Widget/PostCodeFinderLabel.php, used by the family,'
+                'where' => 'src/Widget/PostCodeFinderLinks.php, used by the family,'
                 . ' dwelling, client and company forms.',
             ],
             'capture_gps_on_send' => [

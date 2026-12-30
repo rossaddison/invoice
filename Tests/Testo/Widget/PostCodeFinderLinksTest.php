@@ -9,7 +9,7 @@ use App\Invoice\Company\CompanyForm;
 use App\Invoice\Setting\SettingRepository;
 use App\Widget\ClientFormFields;
 use App\Widget\CompanyFormFields;
-use App\Widget\PostCodeFinderLabel;
+use App\Widget\PostCodeFinderLinks;
 use Testo\Assert;
 use Testo\Test;
 use Tests\Testo\Support\TypedMock;
@@ -17,12 +17,12 @@ use Yiisoft\Router\UrlGeneratorInterface;
 use Yiisoft\Translator\TranslatorInterface;
 
 /**
- * The Post Code label carries a link to the Post Code Finder address (the
+ * Above a Post Code input are a link to the Post Code Finder address (the
  * post_code_finder_url setting) and, beside it, a link to the Settings input
  * where that address is changed. Virtual data only.
  */
 #[Test]
-final class PostCodeFinderLabelTest
+final class PostCodeFinderLinksTest
 {
     private const string CUSTOM = 'https://finder.example.test/postcodes';
 
@@ -35,11 +35,11 @@ final class PostCodeFinderLabelTest
         return $translator;
     }
 
-    private function widget(string $saved): PostCodeFinderLabel
+    private function widget(string $saved): PostCodeFinderLinks
     {
         $settings = TypedMock::of(SettingRepository::class);
         $settings->shouldReceive('getSetting')
-            ->with(PostCodeFinderLabel::SETTING_KEY)
+            ->with(PostCodeFinderLinks::SETTING_KEY)
             ->andReturn($saved);
         $urlGenerator = TypedMock::of(UrlGeneratorInterface::class);
         $urlGenerator->shouldReceive('generate')
@@ -54,7 +54,7 @@ final class PostCodeFinderLabelTest
                     . '#' . ($hash ?? ''),
             );
 
-        return new PostCodeFinderLabel(
+        return new PostCodeFinderLinks(
             $settings,
             $urlGenerator,
             $this->translator(),
@@ -69,7 +69,7 @@ final class PostCodeFinderLabelTest
         );
         Assert::same(
             $this->widget('  ')->finderUrl(),
-            PostCodeFinderLabel::DEFAULT_URL,
+            PostCodeFinderLinks::DEFAULT_URL,
         );
     }
 
@@ -78,16 +78,17 @@ final class PostCodeFinderLabelTest
         Assert::same($this->widget(self::CUSTOM)->finderUrl(), self::CUSTOM);
     }
 
-    public function theLabelTextIsTheLinkToTheFinder(): void
+    public function theWordsPostCodeFinderAreTheLinkToTheFinder(): void
     {
-        $html = $this->widget(self::CUSTOM)->label('Postcode');
+        $html = $this->widget(self::CUSTOM)->links();
 
         Assert::true(str_contains(
             $html,
             '<a href="' . self::CUSTOM . '" target="_blank"',
         ));
+        // a new tab, which cannot reach back into this page
         Assert::true(str_contains($html, 'rel="noopener noreferrer"'));
-        Assert::true(str_contains($html, '>Postcode</a>'));
+        Assert::true(str_contains($html, '>post.code.finder</a>'));
     }
 
     public function theSettingsLinkUsesTheHashArgumentNotAConcatenation(): void
@@ -98,65 +99,75 @@ final class PostCodeFinderLabelTest
             $widget->settingsUrl(),
             '/setting/tabIndex?active=location#post_code_setting',
         );
-        Assert::same(PostCodeFinderLabel::INPUT_ID, 'post_code_setting');
+        Assert::same(PostCodeFinderLinks::INPUT_ID, 'post_code_setting');
         Assert::true(str_contains(
-            $widget->label('Postcode'),
+            $widget->links(),
             'href="/setting/tabIndex?active=location#post_code_setting"',
         ));
     }
 
     public function theSettingsLinkIsAnEmojiWithATitle(): void
     {
-        $html = $this->widget('')->label('Postcode');
+        $html = $this->widget('')->links();
 
         Assert::true(str_contains($html, '⚙️'));
         Assert::true(str_contains($html, 'title="post.code.finder.change"'));
         Assert::true(str_contains($html, 'aria-label="post.code.finder.change"'));
     }
 
+    public function theLinksAreOneLineOutsideAnyLabel(): void
+    {
+        $html = $this->widget('')->links();
+
+        Assert::true(str_starts_with($html, '<div class="mb-1">'));
+        Assert::false(str_contains($html, '<label'));
+    }
+
     public function onlyAWebAddressIsLinked(): void
     {
         foreach (['javascript:alert(1)', 'ftp://x.example.test/a', 'not a url'] as $bad) {
             $widget = $this->widget($bad);
+            $html = $widget->links();
 
             Assert::same($widget->finderUrl(), '');
-            // no link to the finder, only the plain text and the settings link
-            Assert::false(str_contains($widget->label('Postcode'), $bad));
-            Assert::true(str_contains($widget->label('Postcode'), 'Postcode '));
+            // no link to the finder, only the plain words and the settings link
+            Assert::false(str_contains($html, $bad));
+            Assert::false(str_contains($html, 'target="_blank"'));
+            Assert::true(str_contains($html, 'post.code.finder <a'));
         }
     }
 
-    public function theLabelTextIsEncoded(): void
+    public function theClientZipFieldDrawsTheLinksAboveItsInput(): void
     {
-        $html = $this->widget('javascript:x')->label('<b>Post</b>');
-
-        Assert::false(str_contains($html, '<b>'));
-        Assert::true(str_contains($html, '&lt;b&gt;Post&lt;/b&gt;'));
-    }
-
-    public function theClientZipFieldShowsTheLabelHtmlUnencoded(): void
-    {
-        $label = $this->widget('')->label('zip');
+        $links = $this->widget('')->links();
         $fields = new ClientFormFields($this->translator());
 
-        $html = $fields->clientTextField(new ClientForm(), 'client_zip', 'zip', false, $label);
+        $html = $fields->clientTextField(new ClientForm(), 'client_zip', 'zip', false, $links);
 
-        Assert::true(str_contains($html, 'target="_blank"'));
-        Assert::false(str_contains($html, '&lt;a '));
+        $label = (int) strpos($html, '</label>');
+        $finder = (int) strpos($html, 'target="_blank"');
+        $input = (int) strpos($html, '<input');
+        // label first, then the links, then the input
+        Assert::true($label > 0 && $finder > $label && $input > $finder);
+        // the label itself is plain text
+        Assert::true(str_contains($html, '>zip</label>'));
     }
 
-    public function theCompanyZipFieldShowsTheLabelHtmlUnencoded(): void
+    public function theCompanyZipFieldDrawsTheLinksAboveItsInput(): void
     {
-        $label = $this->widget('')->label('zip');
+        $links = $this->widget('')->links();
         $fields = new CompanyFormFields($this->translator());
 
-        $html = $fields->companyTextField(new CompanyForm(), 'zip', 'zip', false, $label);
+        $html = $fields->companyTextField(new CompanyForm(), 'zip', 'zip', false, $links);
 
-        Assert::true(str_contains($html, 'target="_blank"'));
-        Assert::false(str_contains($html, '&lt;a '));
+        $label = (int) strpos($html, '</label>');
+        $finder = (int) strpos($html, 'target="_blank"');
+        $input = (int) strpos($html, '<input');
+        Assert::true($label > 0 && $finder > $label && $input > $finder);
+        Assert::true(str_contains($html, '>zip</label>'));
     }
 
-    public function withoutLabelHtmlTheFieldKeepsItsTranslatedLabel(): void
+    public function withoutLinksTheFieldHasNoFinder(): void
     {
         $fields = new ClientFormFields($this->translator());
 
