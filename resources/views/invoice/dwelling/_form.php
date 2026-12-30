@@ -26,6 +26,8 @@ use Yiisoft\Html\Tag\Form;
 $postCodeFinder = new PostCodeFinderLinks($s, $urlGenerator, $translator);
 $postCodeLinks = $postCodeFinder->links();
 $postcodeText = $translator->translate('dwelling.postcode');
+$vert = PostCodeFinderLinks::THEME;
+$postcodeField = Field::text($form, 'postcode', [], $vert);
 $contractedField = Field::checkbox($form, 'contracted')
     ->inputLabelAttributes(['class' => 'form-check-label'])
     ->inputClass('form-check-input')
@@ -87,7 +89,7 @@ $contractedField = Field::checkbox($form, 'contracted')
                                                 ->placeholder($translator->translate('note')); ?>
                                        <?= Html::closeTag('div'); ?>
                                        <?= Html::openTag('div'); ?>
-                                            <?= Field::text($form, 'postcode')
+                                            <?= $postcodeField
                                                 ->label($postcodeText)
                                                 ->beforeInput($postCodeLinks)
                                                 ->addInputAttributes(['class' => 'form-control form-control-lg', 'maxlength' => 10])

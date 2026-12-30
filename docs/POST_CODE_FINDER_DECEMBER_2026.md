@@ -30,6 +30,9 @@ Settings input where that address is changed.
 The links are not inside the `<label>`. A first version put them in the
 label and they could not be clicked on the family form, so they now sit in
 the field's own `beforeInput()` slot and the label stays plain text.
+The four postcode fields use the non-floating `bootstrap5-vertical` theme
+(`PostCodeFinderLinks::THEME`): in the default floating-label theme the
+label is drawn over the top of the field and would cover the links.
 
 The settings link is built with the URL generator's hash argument, not by
 joining a `#` onto the address:

@@ -27,6 +27,7 @@ final readonly class PostCodeFinderLinks
 
     /** The id of the Settings input: the hash the settings link goes to. */
     public const string INPUT_ID = 'post_code_setting';
+    public const string THEME = 'bootstrap5-vertical';
 
     private const string SETTINGS_TAB = 'location';
 

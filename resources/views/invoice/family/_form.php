@@ -123,7 +123,7 @@ $postCodeLinks = (new PostCodeFinderLinks($s, $urlGenerator, $translator))->link
                   <?= Html::closeTag('div'); ?>
                 <?= Html::closeTag('div'); ?>
                 <?= Html::openTag('div', ['class' => 'mb-3']); ?>
-                  <?= Field::text($form, 'postcode')
+                  <?= Field::text($form, 'postcode', [], PostCodeFinderLinks::THEME)
                     ->label($translator->translate('dwelling.postcode'))
                     ->beforeInput($postCodeLinks)
                     ->addInputAttributes([

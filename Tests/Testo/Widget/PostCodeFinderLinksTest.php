@@ -13,6 +13,7 @@ use App\Widget\PostCodeFinderLinks;
 use Testo\Assert;
 use Testo\Test;
 use Tests\Testo\Support\TypedMock;
+use Yiisoft\Form\Theme\ThemeContainer;
 use Yiisoft\Router\UrlGeneratorInterface;
 use Yiisoft\Translator\TranslatorInterface;
 
@@ -167,6 +168,28 @@ final class PostCodeFinderLinksTest
         Assert::true(str_contains($html, '>zip</label>'));
     }
 
+    public function theFloatingLabelThemeDoesNotPutTheLabelOverTheLinks(): void
+    {
+        $themes = [
+            'default' => [
+                'containerClass' => 'form-floating mb-3',
+                'template' => '{input}{label}{hint}{error}',
+            ],
+            'bootstrap5-vertical' => [
+                'containerClass' => 'mb-3',
+                'template' => "{label}\n{input}\n{hint}\n{error}",
+            ],
+        ];
+        ThemeContainer::initialize($themes, 'default');
+        $links = $this->widget('')->links();
+        $fields = new ClientFormFields($this->translator());
+
+        $html = $fields->clientTextField(new ClientForm(), 'client_zip', 'zip', false, $links);
+        ThemeContainer::initialize();
+
+        Assert::false(str_contains($html, 'form-floating'));
+        Assert::true(strpos($html, '</label>') < strpos($html, '<input'));
+    }
     public function withoutLinksTheFieldHasNoFinder(): void
     {
         $fields = new ClientFormFields($this->translator());

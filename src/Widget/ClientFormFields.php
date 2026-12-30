@@ -46,7 +46,8 @@ final readonly class ClientFormFields
             default => null,
         };
 
-        $field = Field::text($form, $fieldName)
+        $theme = null === $beforeInput ? null : PostCodeFinderLinks::THEME;
+        $field = Field::text($form, $fieldName, [], $theme)
             ->label($this->translator->translate($labelKey))
             ->addInputAttributes([
                 'class' => $cssClass,
