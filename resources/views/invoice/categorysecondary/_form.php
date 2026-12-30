@@ -21,9 +21,6 @@ use Yiisoft\Html\Tag\Form;
  */
 
 ?>
-<?= Html::openTag('h1'); ?>
-    <?= Html::encode($title); ?>
-<?= Html::closeTag('h1'); ?>
 <?= Html::openTag('div', ['class' => 'container-fluid py-3']); ?>
     <?= Html::openTag('div', ['class' => 'row justify-content-center']); ?>
         <?= Html::openTag('div', ['class' => 'col-12 col-lg-10 col-xl-10']); ?>
@@ -43,9 +40,6 @@ use Yiisoft\Html\Tag\Form;
                             <?= Html::openTag('div', ['class' => 'row']); ?>
                                 <?= Html::openTag('div', ['class' => 'col card mb-3']); ?>
                                     <?= Html::openTag('div', ['class' => 'card-header']); ?>
-                                       <?= Html::openTag('h5'); ?>
-                                            <?= Html::encode($title) ?>
-                                       <?= Html::closeTag('h5'); ?>
                                        <?= Html::openTag('div'); ?>
                                              <?= Field::select($form, 'category_primary_id')
                                                 ->addInputAttributes(['class' => 'form-control form-control-lg',])
