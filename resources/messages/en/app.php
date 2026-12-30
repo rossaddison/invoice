@@ -799,6 +799,11 @@ return [
   'dwellings.set.active.done' => '%d dwellings set to active.',
   'dwellings.set.inactive.done' => '%d dwellings set to inactive and noted Cancelled.',
   'dwelling.postcode' => 'Postcode',
+  'post.code.finder' => 'Post Code Finder',
+  'post.code.finder.change' => 'Change the Post Code Finder address',
+  'post.code.finder.description' =>
+    'The web address of a site for looking up a postcode. It is linked from the'
+    . ' Post Code label on the family, dwelling, client and company forms.',
   'dwelling.postcode.pending' => 'No Dwelling linked to this client yet',
   'dwelling.source' => 'Source',
   'dwelling.pull.point' => 'Pull point',

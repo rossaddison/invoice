@@ -500,6 +500,14 @@ trait SettingTooltipTrait
                 . ' resources/views/invoice/inv/guest.php and'
                 . ' src/Invoice/Inv/Widget/InvsColumnBuilder.php.',
             ],
+            'post_code_finder_url' => [
+                'why' => 'The web address of a site for looking up a postcode.'
+                . ' It is linked from the Post Code label on the family,'
+                . ' dwelling, client and company forms. Left empty, the Royal'
+                . ' Mail Find a postcode page is used.',
+                'where' => 'src/Widget/PostCodeFinderLabel.php, used by the family,'
+                . ' dwelling, client and company forms.',
+            ],
             'capture_gps_on_send' => [
                 'why' => 'Placeholder for a not-yet-built feature: capturing the'
                 . ' releasing manager\'s GPS location (and the allocated'
