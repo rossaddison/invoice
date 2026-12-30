@@ -60,13 +60,13 @@ class FamilyCommalistPicker {
                         </div>
 
                         <div class="btn-group btn-group-sm" role="group">
-                            <button type="button" class="btn btn-outline-success" onclick="picker.selectPage()" title="Select all numbers on current page">
+                            <button type="button" class="btn btn-outline-success" data-picker="select-page" title="Select all numbers on current page">
                                 <i class="bi bi-check-square"></i> Page
                             </button>
-                            <button type="button" class="btn btn-outline-warning" onclick="picker.deselectPage()" title="Deselect all numbers on current page">
+                            <button type="button" class="btn btn-outline-warning" data-picker="deselect-page" title="Deselect all numbers on current page">
                                 <i class="bi bi-square"></i> Page
                             </button>
-                            <button type="button" class="btn btn-outline-danger" onclick="picker.clearAll()" title="Clear all selections">
+                            <button type="button" class="btn btn-outline-danger" data-picker="clear-all" title="Clear all selections">
                                 <i class="bi bi-trash"></i> Clear
                             </button>
                         </div>
@@ -77,12 +77,12 @@ class FamilyCommalistPicker {
                 <div class="quick-ranges mb-3">
                     <small class="text-muted d-block mb-2">Quick ranges:</small>
                     <div class="btn-group btn-group-sm flex-wrap" role="group">
-                        <button type="button" class="btn btn-outline-secondary btn-sm" onclick="picker.selectRange(1, 10)" title="Select 1-10">1-10</button>
-                        <button type="button" class="btn btn-outline-secondary btn-sm" onclick="picker.selectRange(11, 25)" title="Select 11-25">11-25</button>
-                        <button type="button" class="btn btn-outline-secondary btn-sm" onclick="picker.selectRange(26, 50)" title="Select 26-50">26-50</button>
-                        <button type="button" class="btn btn-outline-secondary btn-sm" onclick="picker.selectRange(51, 100)" title="Select 51-100">51-100</button>
-                        <button type="button" class="btn btn-outline-secondary btn-sm" onclick="picker.selectRange(101, 150)" title="Select 101-150">101-150</button>
-                        <button type="button" class="btn btn-outline-secondary btn-sm" onclick="picker.selectRange(151, 200)" title="Select 151-200">151-200</button>
+                        <button type="button" class="btn btn-outline-secondary btn-sm" data-picker="select-range" data-start="1" data-end="10" title="Select 1-10">1-10</button>
+                        <button type="button" class="btn btn-outline-secondary btn-sm" data-picker="select-range" data-start="11" data-end="25" title="Select 11-25">11-25</button>
+                        <button type="button" class="btn btn-outline-secondary btn-sm" data-picker="select-range" data-start="26" data-end="50" title="Select 26-50">26-50</button>
+                        <button type="button" class="btn btn-outline-secondary btn-sm" data-picker="select-range" data-start="51" data-end="100" title="Select 51-100">51-100</button>
+                        <button type="button" class="btn btn-outline-secondary btn-sm" data-picker="select-range" data-start="101" data-end="150" title="Select 101-150">101-150</button>
+                        <button type="button" class="btn btn-outline-secondary btn-sm" data-picker="select-range" data-start="151" data-end="200" title="Select 151-200">151-200</button>
                     </div>
                 </div>
 
@@ -92,7 +92,7 @@ class FamilyCommalistPicker {
                         ${paginatedNumbers.map(num => `
                             <button type="button"
                                     class="btn number-btn ${this.selectedNumbers.has(num) ? 'btn-success' : 'btn-outline-secondary'}"
-                                    onclick="picker.toggleNumber(${num})"
+                                    data-picker="toggle" data-value="${num}"
                                     title="Toggle number ${num}">
                                 ${num}
                             </button>
@@ -102,7 +102,7 @@ class FamilyCommalistPicker {
 
                 <!-- Pagination -->
                 <div class="pagination-controls d-flex justify-content-between align-items-center">
-                    <button type="button" class="btn btn-outline-primary btn-sm" onclick="picker.prevPage()" ${this.currentPage === 1 ? 'disabled' : ''}>
+                    <button type="button" class="btn btn-outline-primary btn-sm" data-picker="prev-page" ${this.currentPage === 1 ? 'disabled' : ''}>
                         <i class="bi bi-chevron-left"></i> Previous
                     </button>
 
@@ -110,13 +110,13 @@ class FamilyCommalistPicker {
                         ${[1, 2, 3, 4].map(page => `
                             <button type="button"
                                     class="btn btn-sm me-1 ${page === this.currentPage ? 'btn-primary' : 'btn-outline-primary'}"
-                                    onclick="picker.goToPage(${page})">
+                                    data-picker="go-to-page" data-value="${page}">
                                 ${page}
                             </button>
                         `).join('')}
                     </div>
 
-                    <button type="button" class="btn btn-outline-primary btn-sm" onclick="picker.nextPage()" ${this.currentPage === this.totalPages ? 'disabled' : ''}>
+                    <button type="button" class="btn btn-outline-primary btn-sm" data-picker="next-page" ${this.currentPage === this.totalPages ? 'disabled' : ''}>
                         Next <i class="bi bi-chevron-right"></i>
                     </button>
                 </div>
@@ -219,7 +219,29 @@ class FamilyCommalistPicker {
         this.textarea.dispatchEvent(new Event('input', { bubbles: true }));
     }
 
+    // Buttons carry data-picker attributes and are handled here, because the
+    // page's CSP (no 'unsafe-inline') blocks inline onclick handlers.
+    private handleClick(event: Event): void {
+        const target = event.target as HTMLElement | null;
+        const button = target?.closest<HTMLElement>('[data-picker]');
+        if (!button || !this.container.contains(button)) return;
+        const value = Number.parseInt(button.dataset.value ?? '', 10);
+        const start = Number.parseInt(button.dataset.start ?? '', 10);
+        const end = Number.parseInt(button.dataset.end ?? '', 10);
+        switch (button.dataset.picker) {
+            case 'toggle': this.toggleNumber(value); break;
+            case 'select-page': this.selectPage(); break;
+            case 'deselect-page': this.deselectPage(); break;
+            case 'clear-all': this.clearAll(); break;
+            case 'select-range': this.selectRange(start, end); break;
+            case 'go-to-page': this.goToPage(value); break;
+            case 'prev-page': this.prevPage(); break;
+            case 'next-page': this.nextPage(); break;
+        }
+    }
+
     private attachEventListeners(): void {
+        this.container.addEventListener('click', (e) => this.handleClick(e));
         // Listen for manual textarea changes
         this.textarea.addEventListener('input', () => {
             this.parseInitialValue();
