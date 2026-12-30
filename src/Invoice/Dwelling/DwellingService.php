@@ -64,7 +64,7 @@ final readonly class DwellingService
     }
 
     /**
-     * Sets the dwelling active or inactive. Inactive also notes it as Cancelled
+     * Sets the dwelling active or inactive. Inactive also notes it as Cancelled; active takes that entry out again
      * (see {@see DwellingBulkActive::noteFor()}).
      */
     public function setActive(Dwelling $model, bool $active): void

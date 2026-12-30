@@ -93,10 +93,37 @@ final class DwellingBulkActiveTest
         );
     }
 
-    public function activeLeavesTheNoteAlone(): void
+    public function activeLeavesANoteWithoutCancelledAlone(): void
     {
-        Assert::same(DwellingBulkActive::noteFor('Cancelled', true), 'Cancelled');
         Assert::same(DwellingBulkActive::noteFor(null, true), null);
+        Assert::same(DwellingBulkActive::noteFor('Fronts only', true), 'Fronts only');
+        Assert::same(
+            DwellingBulkActive::noteFor('Not cancelled yet', true),
+            'Not cancelled yet',
+        );
+    }
+
+    public function activeTakesCancelledOutAndKeepsTheRest(): void
+    {
+        $cases = [
+            'Cancelled' => null,
+            '  cancelled. ' => null,
+            'Fronts only. Cancelled' => 'Fronts only',
+            'Fronts only. Cancelled. Cancelled' => 'Fronts only',
+            'Cancelled. Gate code 12' => 'Gate code 12',
+            'Gate, Cancelled, dog' => 'Gate, dog',
+            "Gate\nCancelled\nDog" => "Gate\nDog",
+        ];
+        foreach ($cases as $note => $expected) {
+            Assert::same(DwellingBulkActive::noteFor($note, true), $expected);
+        }
+    }
+
+    public function cancellingThenReactivatingGivesTheOldNoteBack(): void
+    {
+        $cancelled = DwellingBulkActive::noteFor('Fronts only', false);
+
+        Assert::same(DwellingBulkActive::noteFor($cancelled, true), 'Fronts only');
     }
 
     public function aLongNoteIsTrimmedSoCancelledStillFits(): void

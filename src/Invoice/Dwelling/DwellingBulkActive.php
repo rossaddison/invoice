@@ -8,7 +8,8 @@ namespace App\Invoice\Dwelling;
  * What the dwelling list's Active and Inactive buttons post: the ticked
  * dwellings and which way to set them. Setting a dwelling inactive also notes
  * it as Cancelled, added to what the note already says and never repeated,
- * as the run import does.
+ * as the run import does. Setting it active again takes the Cancelled entry
+ * out and keeps the rest of the note.
  */
 final class DwellingBulkActive
 {
@@ -48,14 +49,14 @@ final class DwellingBulkActive
     }
 
     /**
-     * The note after the dwelling is set active or inactive. Active leaves
-     * it alone; inactive adds Cancelled, trimming the old note only so far
-     * as the word must fit.
+     * The note after the dwelling is set active or inactive. Active takes
+     * out any Cancelled entry and keeps the rest; inactive adds Cancelled,
+     * trimming the old note only so far as the word must fit.
      */
     public static function noteFor(?string $note, bool $active): ?string
     {
         if ($active) {
-            return $note;
+            return self::withoutCancelled($note);
         }
         $old = trim($note ?? '');
         if (self::hasCancelledEntry($old)) {
@@ -68,6 +69,28 @@ final class DwellingBulkActive
 
         return rtrim(mb_substr($old, 0, $room), ' .')
             . self::SEPARATOR . self::CANCELLED;
+    }
+
+    /**
+     * The note without its Cancelled entries, each taken out with the full
+     * stop, comma, semicolon or line break that follows it; other entries keep
+     * their own punctuation. A note with none is returned as it is, and one
+     * left empty becomes null.
+     */
+    private static function withoutCancelled(?string $note): ?string
+    {
+        $flags = PREG_SPLIT_DELIM_CAPTURE;
+        $parts = preg_split('/([.,;]+|\R)/u', $note ?? '', -1, $flags);
+        $kept = [];
+        $found = false;
+        foreach (array_chunk($parts ?: [], 2) as $pair) {
+            $isCancelled = self::hasCancelledEntry($pair[0]);
+            $found = $found || $isCancelled;
+            $kept[] = $isCancelled ? '' : implode('', $pair);
+        }
+        $rest = trim(rtrim(implode('', $kept), " \t.,;\r\n"));
+
+        return !$found ? $note : ('' === $rest ? null : $rest);
     }
 
     /**
