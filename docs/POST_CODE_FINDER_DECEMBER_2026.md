@@ -18,12 +18,21 @@ Settings input where that address is changed.
 
 ## The widget
 
-`App\Widget\PostCodeFinderLabel::label($text)` returns the label as HTML:
+`App\Widget\PostCodeFinderLinks::links()` returns one line of HTML, drawn
+**above the Post Code input, under its label**:
 
-- the label text linked to the finder, with `target="_blank"` and
-  `rel="noopener noreferrer"` so it opens in a separate tab;
+- the words **Post Code Finder** linked to the finder, with
+  `target="_blank"` and `rel="noopener noreferrer"` so it opens in a
+  separate tab;
 - a ⚙️ link (an emoji, so it needs no translation) to
   `setting/tabIndex#post_code_setting`.
+
+The links are not inside the `<label>`. A first version put them in the
+label and they could not be clicked on the family form, so they now sit in
+the field's own `beforeInput()` slot and the label stays plain text.
+The four postcode fields use the non-floating `bootstrap5-vertical` theme
+(`PostCodeFinderLinks::THEME`): in the default floating-label theme the
+label is drawn over the top of the field and would cover the links.
 
 The settings link is built with the URL generator's hash argument, not by
 joining a `#` onto the address:
@@ -37,11 +46,10 @@ $urlGenerator->generate(
 );
 ```
 
-The label has to be drawn with its encoding switched off:
-`->label($finder->label($text))->labelConfig(['encode()' => [false]])`.
-`ClientFormFields::clientTextField()` and
-`CompanyFormFields::companyTextField()` take the label HTML as an optional
-last argument and do this themselves.
+On the family and dwelling forms the line is passed with
+`->beforeInput($postCodeLinks)`. `ClientFormFields::clientTextField()` and
+`CompanyFormFields::companyTextField()` take it as an optional last
+argument and do this themselves.
 
 ## Going back to the setting
 
@@ -52,7 +60,7 @@ focus ring.
 
 ## Tests
 
-`Tests/Testo/Widget/PostCodeFinderLabelTest.php`: default and saved address,
+`Tests/Testo/Widget/PostCodeFinderLinksTest.php`: default and saved address,
 the finder link opens a new tab, the settings link comes from the hash
-argument, only web addresses are linked, the label text is encoded, and the
-client and company zip fields draw the label as HTML.
+argument, only web addresses are linked, and the client and company zip
+fields draw the links between the label and the input.

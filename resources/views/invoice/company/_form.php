@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Widget\PostCodeFinderLabel;
+use App\Widget\PostCodeFinderLinks;
 use Yiisoft\FormModel\Field;
 use Yiisoft\Html\Html;
 use Yiisoft\Html\Tag\Form;
@@ -29,7 +29,10 @@ use Yiisoft\Html\Tag\Form;
     <?= Html::encode($title . ' ' . $companyPublic); ?>
 <?= Html::closeTag('h1'); ?>
 
-<?php $postCodeFinder = new PostCodeFinderLabel($s, $urlGenerator, $translator); ?>
+<?php
+$postCodeFinder = new PostCodeFinderLinks($s, $urlGenerator, $translator);
+$postCodeLinks = $postCodeFinder->links();
+?>
 
 <?=  new Form()
     ->post($urlGenerator->generate($actionName, $actionArguments))
@@ -81,7 +84,7 @@ use Yiisoft\Html\Tag\Form;
                         'zip',
                         'zip',
                         false,
-                        $postCodeFinder->label($translator->translate('zip')),
+                        $postCodeLinks,
                     ); ?>
                 <?= Html::closeTag('div'); ?>
                 <?= Html::openTag('div', ['class' => 'mb-3']); ?>

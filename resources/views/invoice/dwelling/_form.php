@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Widget\PostCodeFinderLabel;
+use App\Widget\PostCodeFinderLinks;
 use Yiisoft\FormModel\Field;
 use Yiisoft\Html\Html;
 use Yiisoft\Html\Tag\Form;
@@ -23,11 +23,11 @@ use Yiisoft\Html\Tag\Form;
  */
 
 // built here, where the indentation is shallow, and echoed in the form below
-$postCodeFinder = new PostCodeFinderLabel($s, $urlGenerator, $translator);
-$postcode = $translator->translate('dwelling.postcode');
-$postcodeLabel = $postCodeFinder->label($postcode);
-// the label is HTML: it carries the Post Code Finder links
-$noEncode = ['encode()' => [false]];
+$postCodeFinder = new PostCodeFinderLinks($s, $urlGenerator, $translator);
+$postCodeLinks = $postCodeFinder->links();
+$postcodeText = $translator->translate('dwelling.postcode');
+$vert = PostCodeFinderLinks::THEME;
+$postcodeField = Field::text($form, 'postcode', [], $vert);
 $contractedField = Field::checkbox($form, 'contracted')
     ->inputLabelAttributes(['class' => 'form-check-label'])
     ->inputClass('form-check-input')
@@ -89,9 +89,9 @@ $contractedField = Field::checkbox($form, 'contracted')
                                                 ->placeholder($translator->translate('note')); ?>
                                        <?= Html::closeTag('div'); ?>
                                        <?= Html::openTag('div'); ?>
-                                            <?= Field::text($form, 'postcode')
-                                                ->label($postcodeLabel)
-                                                ->labelConfig($noEncode)
+                                            <?= $postcodeField
+                                                ->label($postcodeText)
+                                                ->beforeInput($postCodeLinks)
                                                 ->addInputAttributes(['class' => 'form-control form-control-lg', 'maxlength' => 10])
                                                 ->value(Html::encode($form->getPostcode() ?? ''))
                                                 ->placeholder($translator->translate('dwelling.postcode')); ?>

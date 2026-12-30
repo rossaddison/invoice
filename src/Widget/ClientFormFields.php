@@ -16,15 +16,15 @@ final readonly class ClientFormFields
     }
 
     /**
-     * Client text field with consistent styling; $labelHtml, when given,
-     * is the label as HTML in place of the translated $labelKey
+     * Client text field with consistent styling; $beforeInput, when given,
+     * is HTML drawn above the input, under the label
      */
     public function clientTextField(
         ClientForm $form,
         string $fieldName,
         string $labelKey,
         bool $required = false,
-        ?string $labelHtml = null,
+        ?string $beforeInput = null,
     ): string {
         $hintKey = $required ? 'hint.this.field.is.required' :
                 'hint.this.field.is.not.required';
@@ -46,16 +46,16 @@ final readonly class ClientFormFields
             default => null,
         };
 
-        $field = Field::text($form, $fieldName)
-            ->label($labelHtml ?? $this->translator->translate($labelKey))
+        $theme = null === $beforeInput ? null : PostCodeFinderLinks::THEME;
+        $field = Field::text($form, $fieldName, [], $theme)
+            ->label($this->translator->translate($labelKey))
             ->addInputAttributes([
                 'class' => $cssClass,
                 'placeholder' => $this->translator->translate($labelKey),
                 'value' => $value ?? '',
             ]);
-        if (null !== $labelHtml) {
-            // the label carries the Post Code Finder links
-            $field = $field->labelConfig(['encode()' => [false]]);
+        if (null !== $beforeInput) {
+            $field = $field->beforeInput($beforeInput);
         }
 
         if ($required) {

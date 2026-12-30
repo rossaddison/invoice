@@ -10,7 +10,7 @@ use Yiisoft\Router\UrlGeneratorInterface;
 use Yiisoft\Translator\TranslatorInterface;
 
 /**
- * The label of a Post Code field with the Post Code Finder link on it, and
+ * The Post Code Finder link for a Post Code field, drawn above its input, and
  * beside it a link to the Settings input where that address is changed
  * (setting/tabIndex#post_code_setting, the Location tab).
  *
@@ -18,7 +18,7 @@ use Yiisoft\Translator\TranslatorInterface;
  * default below is used, so installs from before the setting existed work
  * without a database step. Only an http or https address is linked.
  */
-final readonly class PostCodeFinderLabel
+final readonly class PostCodeFinderLinks
 {
     public const string SETTING_KEY = 'post_code_finder_url';
 
@@ -27,6 +27,7 @@ final readonly class PostCodeFinderLabel
 
     /** The id of the Settings input: the hash the settings link goes to. */
     public const string INPUT_ID = 'post_code_setting';
+    public const string THEME = 'bootstrap5-vertical';
 
     private const string SETTINGS_TAB = 'location';
 
@@ -71,17 +72,18 @@ final readonly class PostCodeFinderLabel
     }
 
     /**
-     * The label as HTML: the text linked to the finder, then the settings
-     * link. Use it with the label's encoding switched off.
+     * The two links as HTML, for above the Post Code input: the finder (the
+     * words Post Code Finder, in a new tab) and the settings link beside it.
+     * Without a usable address the words are plain text.
      */
-    public function label(string $text): string
+    public function links(): string
     {
         $name = $this->translator->translate('post.code.finder');
         $finder = $this->finderUrl();
-        $label = Html::encode($text);
+        $link = Html::encode($name);
         if ('' !== $finder) {
-            $label = Html::a($text, $finder)
-                ->addAttributes(['target' => '_blank', 'title' => $name])
+            $link = Html::a($name, $finder)
+                ->addAttributes(['target' => '_blank'])
                 ->addAttributes(['rel' => 'noopener noreferrer'])
                 ->render();
         }
@@ -90,6 +92,8 @@ final readonly class PostCodeFinderLabel
             ->addAttributes(['title' => $change, 'aria-label' => $change])
             ->render();
 
-        return $label . ' ' . $settings;
+        return Html::div($link . ' ' . $settings, ['class' => 'mb-1'])
+            ->encode(false)
+            ->render();
     }
 }
