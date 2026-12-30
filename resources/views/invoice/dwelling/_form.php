@@ -25,6 +25,9 @@ use Yiisoft\Html\Tag\Form;
 // built here, where the indentation is shallow, and echoed in the form below
 $postCodeFinder = new PostCodeFinderLabel($s, $urlGenerator, $translator);
 $postcode = $translator->translate('dwelling.postcode');
+$postcodeLabel = $postCodeFinder->label($postcode);
+// the label is HTML: it carries the Post Code Finder links
+$noEncode = ['encode()' => [false]];
 $contractedField = Field::checkbox($form, 'contracted')
     ->inputLabelAttributes(['class' => 'form-check-label'])
     ->inputClass('form-check-input')
@@ -87,8 +90,8 @@ $contractedField = Field::checkbox($form, 'contracted')
                                        <?= Html::closeTag('div'); ?>
                                        <?= Html::openTag('div'); ?>
                                             <?= Field::text($form, 'postcode')
-                                                ->label($postCodeFinder->label($postcode))
-                                                ->labelConfig(['encode()' => [false]])
+                                                ->label($postcodeLabel)
+                                                ->labelConfig($noEncode)
                                                 ->addInputAttributes(['class' => 'form-control form-control-lg', 'maxlength' => 10])
                                                 ->value(Html::encode($form->getPostcode() ?? ''))
                                                 ->placeholder($translator->translate('dwelling.postcode')); ?>
