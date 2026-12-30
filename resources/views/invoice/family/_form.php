@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Invoice\Family\FamilyLabel;
+use App\Widget\PostCodeFinderLabel;
 use Yiisoft\FormModel\Field;
 use Yiisoft\Html\Html;
 use Yiisoft\Html\Tag\Form;
@@ -37,6 +38,9 @@ echo Html::cssFile('/assets/css/family-commalist-picker.css');
  *
  */
 
+
+$postcode = $translator->translate('dwelling.postcode');
+$postCodeFinder = new PostCodeFinderLabel($s, $urlGenerator, $translator);
 ?>
 
 <?=  new Form()
@@ -121,7 +125,8 @@ echo Html::cssFile('/assets/css/family-commalist-picker.css');
                 <?= Html::closeTag('div'); ?>
                 <?= Html::openTag('div', ['class' => 'mb-3']); ?>
                   <?= Field::text($form, 'postcode')
-                    ->label($translator->translate('dwelling.postcode'))
+                    ->label($postCodeFinder->label($postcode))
+                    ->labelConfig(['encode()' => [false]])
                     ->addInputAttributes([
                         'class' => 'form-control form-control-lg',
                         'maxlength' => 10,

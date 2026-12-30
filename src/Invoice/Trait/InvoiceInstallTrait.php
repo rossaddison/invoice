@@ -23,6 +23,7 @@ use App\Invoice\Quote\QuoteRepository;
 use App\Invoice\Setting\SettingRepository;
 use App\Invoice\TaxRate\TaxRateRepository;
 use App\Invoice\Unit\UnitRepository;
+use App\Widget\PostCodeFinderLabel;
 use Yiisoft\Security\Random;
 
 trait InvoiceInstallTrait
@@ -184,6 +185,9 @@ trait InvoiceInstallTrait
             // workflow — see Settings tab "Location" and
             // SettingTooltipTrait::tooltipArrayC1(). No effect yet.
             'capture_gps_on_send' => 0,
+            // linked from the Post Code label on the family, dwelling, client
+            // and company forms (App\Widget\PostCodeFinderLabel)
+            'post_code_finder_url' => PostCodeFinderLabel::DEFAULT_URL,
             'enable_tfa_with_disabling' => 0,
             // Archived pdfs are automatically sent to customers from
             // view/invoice...Options...Send
