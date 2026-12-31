@@ -110,7 +110,8 @@ final class FamilyController extends BaseController
     ): Response {
         $q = $request->getQueryParams();
         /** @psalm-suppress MixedAssignment */
-        $sortString = isset($q['sort']) ? (string) $q['sort'] : self::DEFAULT_SORT;
+        $asked = isset($q['sort']) ? (string) $q['sort'] : '';
+        $sortString = FamilySortRequest::normalise($asked, self::DEFAULT_SORT);
         $sort = Sort::only(self::SORTABLE)->withOrderString($sortString);
         $currentPage = max(1, isset($q['page']) ? (int) $q['page'] : 1);
         // ?category_primary_id=N lists the streets of that category (a run), ?category_secondary_id=N those of one area;
