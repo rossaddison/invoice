@@ -50,6 +50,22 @@ describe('family commalist picker', () => {
         expect(textarea().value).toBe('');
     });
 
+    it('selects and deselects every number on the current page', () => {
+        click('[data-picker="select-page"]');
+        expect(textarea().value.split(', ')).toHaveLength(50);
+        click('[data-picker="deselect-page"]');
+        expect(textarea().value).toBe('');
+    });
+
+    it('goes to a numbered page and back to the previous one', () => {
+        click('[data-picker="go-to-page"][data-value="2"]');
+        click(numberButton(51));
+        expect(textarea().value).toBe('2, 5, 51');
+        click('[data-picker="prev-page"]');
+        click(numberButton(7));
+        expect(textarea().value).toBe('2, 5, 7, 51');
+    });
+
     it('goes to the next page and selects a number there', () => {
         click('[data-picker="next-page"]');
         click(numberButton(51));
