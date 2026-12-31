@@ -2003,16 +2003,16 @@
         },
         {
             "name": "cycle/database",
-            "version": "2.24.1",
+            "version": "2.25.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/cycle/database.git",
-                "reference": "9e5b43b8e449a1657609cc68d69a4f4fe5488e4e"
+                "reference": "0331cb7d711da48e13b0cc2cb15e68d8a2b8210f"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/cycle/database/zipball/9e5b43b8e449a1657609cc68d69a4f4fe5488e4e",
-                "reference": "9e5b43b8e449a1657609cc68d69a4f4fe5488e4e",
+                "url": "https://api.github.com/repos/cycle/database/zipball/0331cb7d711da48e13b0cc2cb15e68d8a2b8210f",
+                "reference": "0331cb7d711da48e13b0cc2cb15e68d8a2b8210f",
                 "shasum": ""
             },
             "require": {
@@ -2029,7 +2029,7 @@
             "require-dev": {
                 "bamarni/composer-bin-plugin": "^1.9",
                 "buggregator/trap": "^1.29",
-                "cycle/testing": "^0.1.2",
+                "cycle/testing": "^1.1",
                 "internal/dload": "^1.20",
                 "llm/skills": "^1.23",
                 "mockery/mockery": "^1.6",
@@ -2085,7 +2085,9 @@
                 "cycle-orm",
                 "database",
                 "dbal",
+                "firebird",
                 "mysql",
+                "oracle",
                 "postgresql",
                 "query-builder",
                 "sqlite",
@@ -2103,8 +2105,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-23T08:13:00+00:00",
-            "published-time": "2026-12-23T08:13:20+00:00"
+            "time": "2026-12-30T21:12:36+00:00",
+            "published-time": "2026-12-30T21:13:04+00:00"
         },
         {
             "name": "cycle/entity-behavior",
@@ -3198,16 +3200,16 @@
         },
         {
             "name": "egulias/email-validator",
-            "version": "4.0.5",
+            "version": "4.0.7",
             "source": {
                 "type": "git",
                 "url": "https://github.com/egulias/EmailValidator.git",
-                "reference": "9bef884e12278a7b89b64adbfb9379c021d3c102"
+                "reference": "e5e9c9f956ab8539002cc7c5569f119cd7b599b5"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/egulias/EmailValidator/zipball/9bef884e12278a7b89b64adbfb9379c021d3c102",
-                "reference": "9bef884e12278a7b89b64adbfb9379c021d3c102",
+                "url": "https://api.github.com/repos/egulias/EmailValidator/zipball/e5e9c9f956ab8539002cc7c5569f119cd7b599b5",
+                "reference": "e5e9c9f956ab8539002cc7c5569f119cd7b599b5",
                 "shasum": ""
             },
             "require": {
@@ -3253,7 +3255,7 @@
             ],
             "support": {
                 "issues": "https://github.com/egulias/EmailValidator/issues",
-                "source": "https://github.com/egulias/EmailValidator/tree/4.0.5"
+                "source": "https://github.com/egulias/EmailValidator/tree/4.0.7"
             },
             "funding": [
                 {
@@ -3261,8 +3263,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-11-22T16:52:20+00:00",
-            "published-time": "2026-11-22T22:05:57+00:00"
+            "time": "2026-12-28T15:37:14+00:00",
+            "published-time": "2026-12-28T15:38:22+00:00"
         },
         {
             "name": "fakerphp/faker",
@@ -5745,16 +5747,16 @@
         },
         {
             "name": "mpdf/mpdf",
-            "version": "v8.3.2",
+            "version": "v8.4.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/mpdf/mpdf.git",
-                "reference": "d4e195a353fadecac99be69d9458007cc719acc5"
+                "reference": "c99dd624962db95022f7b1a0596b53825a41387a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/mpdf/mpdf/zipball/d4e195a353fadecac99be69d9458007cc719acc5",
-                "reference": "d4e195a353fadecac99be69d9458007cc719acc5",
+                "url": "https://api.github.com/repos/mpdf/mpdf/zipball/c99dd624962db95022f7b1a0596b53825a41387a",
+                "reference": "c99dd624962db95022f7b1a0596b53825a41387a",
                 "shasum": ""
             },
             "require": {
@@ -5779,6 +5781,7 @@
             "suggest": {
                 "ext-bcmath": "Needed for generation of some types of barcodes",
                 "ext-imagick": "Needed if developing the Mpdf library",
+                "ext-intl": "Needed for locale-aware sorting of index entries",
                 "ext-xml": "Needed mainly for SVG manipulation",
                 "ext-zlib": "Needed for compression of embedded resources, such as fonts"
             },
@@ -5823,8 +5826,8 @@
                     "type": "custom"
                 }
             ],
-            "time": "2026-12-01T09:05:37+00:00",
-            "published-time": "2026-12-01T09:10:13+00:00"
+            "time": "2026-12-30T16:41:13+00:00",
+            "published-time": "2026-12-30T16:49:32+00:00"
         },
         {
             "name": "mpdf/psr-http-message-shim",
@@ -5983,16 +5986,16 @@
         },
         {
             "name": "nesbot/carbon",
-            "version": "3.16.1",
+            "version": "3.17.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/CarbonPHP/carbon.git",
-                "reference": "c4507bf22f272f3d632e77322a5e17a86f1de766"
+                "reference": "05dde16e4a413e72ac500454b4890fb5e4c27057"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/CarbonPHP/carbon/zipball/c4507bf22f272f3d632e77322a5e17a86f1de766",
-                "reference": "c4507bf22f272f3d632e77322a5e17a86f1de766",
+                "url": "https://api.github.com/repos/CarbonPHP/carbon/zipball/05dde16e4a413e72ac500454b4890fb5e4c27057",
+                "reference": "05dde16e4a413e72ac500454b4890fb5e4c27057",
                 "shasum": ""
             },
             "require": {
@@ -6081,8 +6084,8 @@
                     "type": "opencollective"
                 }
             ],
-            "time": "2026-12-21T21:25:25+00:00",
-            "published-time": "2026-12-21T21:38:54+00:00"
+            "time": "2026-12-26T11:48:04+00:00",
+            "published-time": "2026-12-26T11:58:22+00:00"
         },
         {
             "name": "netresearch/jsonmapper",
@@ -6138,19 +6141,20 @@
         },
         {
             "name": "nette/php-generator",
-            "version": "v4.2.5",
+            "version": "v4.2.7",
             "source": {
                 "type": "git",
                 "url": "https://github.com/nette/php-generator.git",
-                "reference": "b12e0c7a10124c8695dc5bb5d5714403df62567b"
+                "reference": "0af52e45f94ed9513fef5dae030e306bfbe4a713"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/nette/php-generator/zipball/b12e0c7a10124c8695dc5bb5d5714403df62567b",
-                "reference": "b12e0c7a10124c8695dc5bb5d5714403df62567b",
+                "url": "https://api.github.com/repos/nette/php-generator/zipball/0af52e45f94ed9513fef5dae030e306bfbe4a713",
+                "reference": "0af52e45f94ed9513fef5dae030e306bfbe4a713",
                 "shasum": ""
             },
             "require": {
+                "ext-tokenizer": "*",
                 "nette/utils": "^4.0.6",
                 "php": "8.1 - 8.6"
             },
@@ -6203,23 +6207,23 @@
             ],
             "support": {
                 "issues": "https://github.com/nette/php-generator/issues",
-                "source": "https://github.com/nette/php-generator/tree/v4.2.5"
+                "source": "https://github.com/nette/php-generator/tree/v4.2.7"
             },
-            "time": "2026-12-16T17:34:06+00:00",
-            "published-time": "2026-12-16T17:35:22+00:00"
+            "time": "2026-12-29T10:25:57+00:00",
+            "published-time": "2026-12-29T10:28:15+00:00"
         },
         {
             "name": "nette/utils",
-            "version": "v4.1.6",
+            "version": "v4.1.7",
             "source": {
                 "type": "git",
                 "url": "https://github.com/nette/utils.git",
-                "reference": "6bf24518accf32cf845bca305e0b92078700fd01"
+                "reference": "08d394957db169a7295fcd455f63af200721610d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/nette/utils/zipball/6bf24518accf32cf845bca305e0b92078700fd01",
-                "reference": "6bf24518accf32cf845bca305e0b92078700fd01",
+                "url": "https://api.github.com/repos/nette/utils/zipball/08d394957db169a7295fcd455f63af200721610d",
+                "reference": "08d394957db169a7295fcd455f63af200721610d",
                 "shasum": ""
             },
             "require": {
@@ -6269,36 +6273,29 @@
                 {
                     "name": "David Grudl",
                     "homepage": "https://davidgrudl.com"
-                },
-                {
-                    "name": "Nette Community",
-                    "homepage": "https://nette.org/contributors"
                 }
             ],
-            "description": "🛠  Nette Utils: lightweight utilities for string & array manipulation, image handling, safe JSON encoding/decoding, validation, slug or strong password generating etc.",
-            "homepage": "https://nette.org",
+            "description": "🛠 Nette Utils: small, well-tested helpers you would otherwise write yourself. Strings and arrays with UTF-8 in mind, safe JSON, images, validators, the file system and more.",
+            "homepage": "https://doc.nette.org/utils",
             "keywords": [
-                "array",
-                "core",
-                "datetime",
+                "arrays",
+                "filesystem",
+                "helpers",
                 "images",
                 "json",
                 "nette",
-                "paginator",
-                "password",
-                "slugify",
-                "string",
-                "unicode",
+                "slug",
+                "strings",
                 "utf-8",
-                "utility",
+                "utilities",
                 "validation"
             ],
             "support": {
                 "issues": "https://github.com/nette/utils/issues",
-                "source": "https://github.com/nette/utils/tree/v4.1.6"
+                "source": "https://github.com/nette/utils/tree/v4.1.7"
             },
-            "time": "2026-10-20T17:07:56+00:00",
-            "published-time": "2026-10-20T17:48:30+00:00"
+            "time": "2026-12-26T19:58:23+00:00",
+            "published-time": "2026-12-26T20:01:47+00:00"
         },
         {
             "name": "nikic/fast-route",
@@ -7009,16 +7006,16 @@
         },
         {
             "name": "php-http/message",
-            "version": "1.16.2",
+            "version": "1.17.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/php-http/message.git",
-                "reference": "06dd5e8562f84e641bf929bfe699ee0f5ce8080a"
+                "reference": "580b25e3f0f5485960264d903a2b850e7808b2b2"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/php-http/message/zipball/06dd5e8562f84e641bf929bfe699ee0f5ce8080a",
-                "reference": "06dd5e8562f84e641bf929bfe699ee0f5ce8080a",
+                "url": "https://api.github.com/repos/php-http/message/zipball/580b25e3f0f5485960264d903a2b850e7808b2b2",
+                "reference": "580b25e3f0f5485960264d903a2b850e7808b2b2",
                 "shasum": ""
             },
             "require": {
@@ -7035,7 +7032,7 @@
                 "guzzlehttp/psr7": "^1.0 || ^2.0",
                 "laminas/laminas-diactoros": "^2.0 || ^3.0",
                 "php-http/message-factory": "^1.0.2",
-                "phpspec/phpspec": "^5.1 || ^6.3 || ^7.1",
+                "phpunit/phpunit": "^8.5.40 || ^9.6.22 || ^10.5.45 || ^11.5.20 || ^12.4 || ^13.0",
                 "slim/slim": "^3.0"
             },
             "suggest": {
@@ -7072,10 +7069,10 @@
             ],
             "support": {
                 "issues": "https://github.com/php-http/message/issues",
-                "source": "https://github.com/php-http/message/tree/1.16.2"
+                "source": "https://github.com/php-http/message/tree/2.17.0"
             },
-            "time": "2024-10-02T11:34:13+00:00",
-            "published-time": "2024-10-02T11:35:49+00:00"
+            "time": "2026-12-28T11:27:10+00:00",
+            "published-time": "2026-12-28T11:30:39+00:00"
         },
         {
             "name": "php-http/promise",
@@ -7132,16 +7129,16 @@
         },
         {
             "name": "php-standard-library/php-standard-library",
-            "version": "6.4.2",
+            "version": "6.5.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/php-standard-library/php-standard-library.git",
-                "reference": "f537759b58ba36c8093505004e1bff7578238736"
+                "reference": "a97f19772983f4196514cbb6e1652af7f8cc9d21"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/php-standard-library/php-standard-library/zipball/f537759b58ba36c8093505004e1bff7578238736",
-                "reference": "f537759b58ba36c8093505004e1bff7578238736",
+                "url": "https://api.github.com/repos/php-standard-library/php-standard-library/zipball/a97f19772983f4196514cbb6e1652af7f8cc9d21",
+                "reference": "a97f19772983f4196514cbb6e1652af7f8cc9d21",
                 "shasum": ""
             },
             "require": {
@@ -7233,12 +7230,12 @@
                 "php-standard-library/vec": "self.version"
             },
             "require-dev": {
-                "carthage-software/mago": "^1.50.0",
+                "carthage-software/mago": "^1.74.0",
                 "ext-brotli": "*",
-                "infection/infection": "^0.32.7",
+                "infection/infection": "^0.35.16",
                 "php-coveralls/php-coveralls": "^2.9.1",
                 "phpbench/phpbench": "^1.7.0",
-                "phpunit/phpunit": "^13.1.14"
+                "phpunit/phpunit": "^13.5.7"
             },
             "suggest": {
                 "ext-sockets": "Gives every TCP connection accepted by Psl\\TCP a private stream context, so TLS options and peer certificates cannot leak between connections of one listener, reports the errno of a failed TCP connect and of a failed receive on a connected UDP socket, connects a UDP socket in place, and binds a Unix socket before it connects",
@@ -7251,7 +7248,7 @@
             "type": "library",
             "extra": {
                 "branch-alias": {
-                    "dev-next": "6.4.x-dev"
+                    "dev-next": "6.5.x-dev"
                 }
             },
             "autoload": {
@@ -7407,7 +7404,7 @@
             "description": "PHP Standard Library",
             "support": {
                 "issues": "https://github.com/php-standard-library/php-standard-library/issues",
-                "source": "https://github.com/php-standard-library/php-standard-library/tree/6.4.2"
+                "source": "https://github.com/php-standard-library/php-standard-library/tree/6.5.0"
             },
             "funding": [
                 {
@@ -7419,8 +7416,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-10-28T08:36:50+00:00",
-            "published-time": "2026-10-28T15:53:46+00:00"
+            "time": "2026-12-30T18:10:28+00:00",
+            "published-time": "2026-12-30T18:19:15+00:00"
         },
         {
             "name": "phpdocumentor/reflection-common",
@@ -11578,16 +11575,16 @@
         },
         {
             "name": "symfony/clock",
-            "version": "v8.2.0",
+            "version": "v8.2.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/clock.git",
-                "reference": "7e6b34563da2870b8041066a12f21e2f69101458"
+                "reference": "edbe94a5a8e5002cb0e8f627c664ed438151c98a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/clock/zipball/7e6b34563da2870b8041066a12f21e2f69101458",
-                "reference": "7e6b34563da2870b8041066a12f21e2f69101458",
+                "url": "https://api.github.com/repos/symfony/clock/zipball/edbe94a5a8e5002cb0e8f627c664ed438151c98a",
+                "reference": "edbe94a5a8e5002cb0e8f627c664ed438151c98a",
                 "shasum": ""
             },
             "require": {
@@ -11631,7 +11628,7 @@
                 "time"
             ],
             "support": {
-                "source": "https://github.com/symfony/clock/tree/v8.2.0"
+                "source": "https://github.com/symfony/clock/tree/v8.2.3"
             },
             "funding": [
                 {
@@ -11651,8 +11648,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-10-12T14:32:11+00:00",
-            "published-time": "2026-11-28T12:13:22+00:00"
+            "time": "2026-12-17T20:47:58+00:00",
+            "published-time": "2026-12-30T11:11:27+00:00"
         },
         {
             "name": "symfony/config",
@@ -14275,16 +14272,16 @@
         },
         {
             "name": "symfony/translation",
-            "version": "v8.2.2",
+            "version": "v8.2.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/translation.git",
-                "reference": "54f1854785d1530bc925058d8e34f424bc53fded"
+                "reference": "4d9794b72c7e1c069e44af642083b8b3ada141ea"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/translation/zipball/54f1854785d1530bc925058d8e34f424bc53fded",
-                "reference": "54f1854785d1530bc925058d8e34f424bc53fded",
+                "url": "https://api.github.com/repos/symfony/translation/zipball/4d9794b72c7e1c069e44af642083b8b3ada141ea",
+                "reference": "4d9794b72c7e1c069e44af642083b8b3ada141ea",
                 "shasum": ""
             },
             "require": {
@@ -14350,7 +14347,7 @@
             "description": "Provides tools to internationalize your application",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/translation/tree/v8.2.2"
+                "source": "https://github.com/symfony/translation/tree/v8.2.3"
             },
             "funding": [
                 {
@@ -14370,8 +14367,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-15T16:58:10+00:00",
-            "published-time": "2026-12-16T08:38:18+00:00"
+            "time": "2026-12-30T09:06:56+00:00",
+            "published-time": "2026-12-30T11:11:05+00:00"
         },
         {
             "name": "symfony/translation-contracts",

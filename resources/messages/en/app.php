@@ -1068,6 +1068,8 @@ return [
   'from.include.in.dropdown' => 'Include this email in the dropdown list',
   'from.name' => 'From Name',
   'front.page' => 'Front Page',
+  'front.page.hide.email' => 'Hide the email address on the front page',
+  'front.page.change.email' => 'Change the email address (Company, Email)',
   'gateway.online.payment' =>
     'Online Payment',
   'gateway.status.page.summary' => 'Page %d of %d',
@@ -4032,7 +4034,8 @@ prior to importing and no existing documents e.g. Invoices.',
   'windowcleaning.home.services.heading' => 'Services we offer',
   'windowcleaning.home.areas.heading' => 'Areas we cover',
   'windowcleaning.home.areas.note' =>
-    'We only work in the areas listed here, so please sign up only if your street is in one of them.',
+    'Online Invoice Payment: You can request that our signup link for online invoice payment'
+    . ' be made available on this site by contacting us via the contact form web address below.',
   'windowcleaning.home.how.heading' => 'How it works',
   'windowcleaning.home.step1' => 'Sign up with your address.',
   'windowcleaning.home.step2' => 'We visit on your street\'s round and send your invoice.',

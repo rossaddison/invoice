@@ -6,6 +6,7 @@ namespace App\Invoice\Setting;
 
 use App\Auth\Permissions;
 use App\Invoice\BaseController;
+use App\Invoice\Company\CompanyRepository;
 // App
 use App\Infrastructure\Persistence\Setting\Setting;
 use App\Invoice\Enum\ServiceType;
@@ -132,6 +133,7 @@ final class SettingController extends BaseController
         PhpVersionCheckService $phpVersionCheckService,
         FastRouteGenerator $urlFastRouteGenerator,
         LocalePolicy $localePolicy,
+        CompanyRepository $cR,
         #[Query('active')]
         ?string $active = null,
     ): Response {
@@ -163,6 +165,7 @@ final class SettingController extends BaseController
                 ?: 16,
             'frontPage' => $this->webViewRenderer->renderPartialAsString($p . 'front_page', [
                 'services_offered' => ServiceType::fromCsv($this->sR->getSetting(ServiceType::SETTING_KEY)),
+                'company_id' => $cR->repoCompanyActivequery()?->reqId(),
             ]),
             'privacyPolicy' => $this->webViewRenderer
                 ->renderPartialAsString($p . 'privacy_policy'),

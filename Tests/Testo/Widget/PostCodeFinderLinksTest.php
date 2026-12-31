@@ -7,6 +7,7 @@ namespace Tests\Testo\Widget;
 use App\Invoice\Client\ClientForm;
 use App\Invoice\Company\CompanyForm;
 use App\Invoice\Setting\SettingRepository;
+use App\Invoice\WindowCleaning\FrontPageContact;
 use App\Widget\ClientFormFields;
 use App\Widget\CompanyFormFields;
 use App\Widget\PostCodeFinderLinks;
@@ -190,6 +191,15 @@ final class PostCodeFinderLinksTest
         Assert::false(str_contains($html, 'form-floating'));
         Assert::true(strpos($html, '</label>') < strpos($html, '<input'));
     }
+    public function theCompanyEmailInputHasTheIdTheSettingLinksTo(): void
+    {
+        $fields = new CompanyFormFields($this->translator());
+
+        $html = $fields->companyEmailField(new CompanyForm());
+
+        Assert::true(str_contains($html, 'id="' . FrontPageContact::COMPANY_EMAIL_ID . '"'));
+    }
+
     public function withoutLinksTheFieldHasNoFinder(): void
     {
         $fields = new ClientFormFields($this->translator());
