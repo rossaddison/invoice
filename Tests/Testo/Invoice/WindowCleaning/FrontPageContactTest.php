@@ -22,6 +22,16 @@ final class FrontPageContactTest
         Assert::false(FrontPageContact::emailHidden('0'));
     }
 
+    public function theVisibleEmailIsEmptyUnlessTheSettingShowsIt(): void
+    {
+        $email = 'info@example.test';
+
+        Assert::same(FrontPageContact::visibleEmail('0', $email), $email);
+        Assert::same(FrontPageContact::visibleEmail('1', $email), '');
+        Assert::same(FrontPageContact::visibleEmail('', $email), '');
+        Assert::same(FrontPageContact::visibleEmail('0', null), '');
+    }
+
     public function anAddressWithASchemeIsKept(): void
     {
         Assert::same(FrontPageContact::webUrl('https://example.test'), 'https://example.test');

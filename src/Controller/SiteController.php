@@ -49,23 +49,16 @@ final class SiteController
             return $this->webViewRenderer->render('index');
         }
         $company = $cR->repoCompanyActivequery();
+        $saved = $sR->getSetting(FrontPageContact::HIDE_EMAIL_KEY);
+        $email = FrontPageContact::visibleEmail($saved, $company?->getEmail());
         return $this->webViewRenderer->render('index_windowcleaning', [
             'companyName' => $company?->getName() ?? '',
-            'companyEmail' => $this->email($sR, $company?->getEmail()),
+            'companyEmail' => $email,
             'companyWeb' => $company?->getWeb() ?? '',
             'companyWhatsApp' => $company?->getWhatsApp() ?? '',
             'areas' => $this->areaNames($cpR),
             'services' => ServiceType::fromCsv($sR->getSetting(ServiceType::SETTING_KEY)),
         ]);
-    }
-
-    /** The email for the front page: empty unless the setting shows it. */
-    private function email(sR $sR, ?string $email): string
-    {
-        $saved = $sR->getSetting(FrontPageContact::HIDE_EMAIL_KEY);
-        $hidden = FrontPageContact::emailHidden($saved);
-
-        return $hidden ? '' : ($email ?? '');
     }
 
     /**

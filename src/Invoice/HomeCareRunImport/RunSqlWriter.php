@@ -24,8 +24,6 @@ namespace App\Invoice\HomeCareRunImport;
  */
 final readonly class RunSqlWriter
 {
-    private const int NOTE_MAX = 255;
-
     /**
      * @param string|null $defaultRun the run (category secondary) a new street
      *        goes into; null leaves a new street with no run, to be set later
@@ -181,9 +179,11 @@ final readonly class RunSqlWriter
         $flags = array_values(array_unique([...$first->flags, ...$again->flags]));
         $entries = explode('. ', $first->note);
         $add = '' !== $again->note && !in_array($again->note, $entries, true);
-        $note = $add
-            ? ('' === $first->note ? '' : $first->note . '. ') . $again->note
-            : $first->note;
+        $note = $first->note;
+        if ($add) {
+            $lead = '' === $first->note ? '' : $first->note . '. ';
+            $note = $lead . $again->note;
+        }
         return new RunHouse($first->number, $note, $flags, $first->line);
     }
 
@@ -206,16 +206,18 @@ final readonly class RunSqlWriter
         $houses = [];
         $table = [];
         foreach ($streets as $name => $street) {
-            $quoted = self::q($name);
+            $quoted = SqlText::q($name);
             foreach ($street['houses'] as $house) {
-                $houses[] = '(' . $quoted . ',' . self::q($house->number) . ')';
+                $houses[] = '(' . $quoted . ',' . SqlText::q($house->number) . ')';
             }
-            $postcode = self::compact($street['postcode']);
+            $postcode = SqlText::compact($street['postcode']);
             $table[] = sprintf(
                 '(%s,%s,%s,%d)',
                 $quoted,
-                self::orNull($this->runFor($street['postcode'] ?? $street['near'])),
-                self::orNull($postcode),
+                SqlText::orNull($this->runFor(
+                    $street['postcode'] ?? $street['near'],
+                )),
+                SqlText::orNull($postcode),
                 $street['contracted'] ? 1 : 0,
             );
         }
@@ -284,7 +286,7 @@ final readonly class RunSqlWriter
         if (null === $this->sectorArea) {
             return [];
         }
-        $area = self::q($this->sectorArea);
+        $area = SqlText::q($this->sectorArea);
         return [
             '-- the area and any run not there yet are made',
             'INSERT INTO category_primary (name)',
@@ -308,7 +310,7 @@ final readonly class RunSqlWriter
         }
         return ' AND ' . $alias . '.category_primary_id = (SELECT id'
             . ' FROM category_primary WHERE name = '
-            . self::q($this->sectorArea) . ' LIMIT 1)';
+            . SqlText::q($this->sectorArea) . ' LIMIT 1)';
     }
 
     /** The street's area: its run's, else the requested one. */
@@ -318,7 +320,7 @@ final readonly class RunSqlWriter
             return 'cs.category_primary_id';
         }
         return 'COALESCE(cs.category_primary_id, (SELECT id FROM'
-            . ' category_primary WHERE name = ' . self::q($this->sectorArea)
+            . ' category_primary WHERE name = ' . SqlText::q($this->sectorArea)
             . ' LIMIT 1))';
     }
 
@@ -331,68 +333,9 @@ final readonly class RunSqlWriter
         }
         return '  FROM t LEFT JOIN category_secondary cs ON cs.name = t.runname'
             . ' AND cs.category_primary_id = (SELECT id FROM category_primary'
-            . ' WHERE name = ' . self::q($this->sectorArea) . ' LIMIT 1)';
+            . ' WHERE name = ' . SqlText::q($this->sectorArea) . ' LIMIT 1)';
     }
 
-    /**
-     * One row per note entry of each house with something to say, so each
-     * entry is added, or found already there, on its own.
-     *
-     * @param array<string, Street> $streets
-     * @return array{rows: list<string>, parts: int}
-     */
-    private function noteRows(array $streets): array
-    {
-        $rows = [];
-        $parts = 0;
-        foreach ($streets as $name => $street) {
-            foreach ($street['houses'] as $number => $house) {
-                $note = $this->note($house->note);
-                $off = $house->isInactive();
-                if ('' === $note && !$off) {
-                    continue;
-                }
-                preg_match('/^(\d+)([A-Z]*)$/', (string) $number, $parts2);
-                $found = array_filter(explode('. ', $note), 'strlen');
-                $entries = [] === $found ? [null] : array_values($found);
-                foreach ($entries as $at => $entry) {
-                    $rows[] = sprintf(
-                        '(%s,%d,%s,%s,%d,%d)',
-                        self::q($name),
-                        (int) ($parts2[1] ?? 0),
-                        self::q($parts2[2] ?? ''),
-                        null === $entry ? 'NULL' : self::q($entry),
-                        $off ? 1 : 0,
-                        $at + 1,
-                    );
-                    $parts = max($parts, $at + 1);
-                }
-            }
-        }
-        return ['rows' => $rows, 'parts' => $parts];
-    }
-
-    /** @return list<string> the UPDATE that adds one part of each note */
-    private function noteUpdate(int $part): array
-    {
-        return [
-            '-- notes, part ' . $part . ': added to what is there, never repeated',
-            'UPDATE dwelling d',
-            '  JOIN family f ON f.id = d.family_id',
-            '  JOIN n ON n.street = f.family_name' . $this->scope('f'),
-            '        AND n.num = d.house_number_numeric',
-            "        AND n.sfx = COALESCE(d.house_number_suffix, '')",
-            '        AND n.part = ' . $part,
-            ' SET d.note = CASE',
-            '       WHEN n.note IS NULL THEN d.note',
-            "       WHEN d.note IS NULL OR d.note = '' THEN n.note",
-            "       WHEN LOCATE(CONCAT('. ', n.note, '. '),",
-            "                   CONCAT('. ', d.note, '. ')) > 0 THEN d.note",
-            "       ELSE LEFT(CONCAT(d.note, '. ', n.note), 255) END,",
-            '     d.active = IF(n.off = 1, 0, d.active)',
-            ' WHERE d.flat_unit IS NULL;',
-        ];
-    }
 
     /**
      * @param array<string, Street> $streets
@@ -400,10 +343,11 @@ final readonly class RunSqlWriter
      */
     private function stepTwo(array $streets): array
     {
-        $notes = $this->noteRows($streets);
+        $noteSql = new RunNoteSql($this->redact);
+        $notes = $noteSql->rows($streets);
         $rows = $notes['rows'];
         $names = array_map(
-            static fn (string $name): string => '(' . self::q($name) . ')',
+            static fn (string $name): string => '(' . SqlText::q($name) . ')',
             array_keys($streets),
         );
         $lines = [
@@ -425,7 +369,8 @@ final readonly class RunSqlWriter
                 '',
             );
             for ($part = 1; $part <= $notes['parts']; $part++) {
-                array_push($lines, ...$this->noteUpdate($part));
+                $scope = $this->scope('f');
+                array_push($lines, ...$noteSql->update($part, $scope));
             }
             array_push($lines, 'DROP TEMPORARY TABLE n;', '');
         }
@@ -497,40 +442,5 @@ final readonly class RunSqlWriter
             ?? $this->runByDistrict[$district]
             ?? $this->defaultRun
             ?? (null === $this->sectorArea || '' === $sector ? null : $sector);
-    }
-
-    /** The note as it is stored: names removed, tidy, at most 255 characters. */
-    private function note(string $note): string
-    {
-        foreach ($this->redact as $word) {
-            $pattern = '/\b' . preg_quote($word, '/') . '\b/i';
-            $note = (string) preg_replace($pattern, '', $note);
-        }
-        // non-breaking and zero-width spaces count as blanks; text that is not
-        // valid UTF-8 falls back to plain whitespace so the note is not lost
-        $tidy = preg_replace('/[\s\p{Z}\p{Cf}]+/u', ' ', $note)
-            ?? preg_replace('/\s+/', ' ', $note);
-        $note = trim((string) $tidy, " \t.,-");
-        return mb_substr($note, 0, self::NOTE_MAX);
-    }
-
-    /** "ZZ1 3NL" is stored as "ZZ13NL". */
-    private static function compact(?string $postcode): ?string
-    {
-        return null === $postcode
-            ? null
-            : strtoupper(str_replace(' ', '', $postcode));
-    }
-
-    /** A SQL string literal, or NULL when there is no value. */
-    private static function orNull(?string $value): string
-    {
-        return null === $value ? 'NULL' : self::q($value);
-    }
-
-    /** A SQL string literal. */
-    private static function q(string $value): string
-    {
-        return "'" . str_replace(['\\', "'"], ['\\\\', "''"], $value) . "'";
     }
 }

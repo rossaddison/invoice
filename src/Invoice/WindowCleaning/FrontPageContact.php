@@ -27,6 +27,12 @@ final class FrontPageContact
         return '0' !== $saved;
     }
 
+    /** The email for the front page: empty unless the saved value shows it. */
+    public static function visibleEmail(string $saved, ?string $email): string
+    {
+        return self::emailHidden($saved) ? '' : ($email ?? '');
+    }
+
     /**
      * The address to open for the company's web address: http and https only,
      * and a bare address such as example.test gets https:// in front. Empty
