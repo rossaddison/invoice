@@ -28,7 +28,7 @@
     "globals": "^17.15.0",
     "js-yaml": "5.6.1",    
     "jsdom": "^31.3.0",
-    "minimatch": ">=11.0.15",
+    "minimatch": ">=11.0.25",
     "npm-check-updates": "^23.1.1",
     "otplib": "^13.6.0",
     "picomatch": "^4.0.7",
@@ -93,7 +93,7 @@
     "body-parser": ">=2.3.0",
     "fast-uri": ">=4.1.2",
     "postcss": ">=8.5.18",
-    "minimatch": ">=11.0.15",
+    "minimatch": ">=11.0.25",
     "@modelcontextprotocol/sdk": {
       "@hono/node-server": ">=2.0.11"
     }
