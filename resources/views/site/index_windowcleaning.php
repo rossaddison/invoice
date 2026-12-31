@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Invoice\WindowCleaning\FrontPageContact;
 use Yiisoft\Html\Html;
 use Yiisoft\Html\Tag\A;
 
@@ -20,10 +21,21 @@ use Yiisoft\Html\Tag\A;
  * @var list<App\Invoice\Enum\ServiceType> $services The services the business offers
  */
 $steps = ['windowcleaning.home.step1', 'windowcleaning.home.step2', 'windowcleaning.home.step3'];
+$mailto = FrontPageContact::mailtoUrl($companyEmail);
+$webUrl = FrontPageContact::webUrl($companyWeb);
+// Email and web address are links; the web address opens in a new tab
+$newTab = ['target' => '_blank', 'rel' => 'noopener noreferrer'];
+$emailHtml = '' === $mailto
+    ? Html::encode($companyEmail) : Html::a($companyEmail, $mailto)->render();
+$webHtml = '' === $webUrl
+    ? Html::encode($companyWeb) : Html::a($companyWeb, $webUrl, $newTab)->render();
+$emailKey = 'windowcleaning.home.contact.email';
+$webKey = 'windowcleaning.home.contact.web';
+$whatsAppKey = 'windowcleaning.home.contact.whatsapp';
 $contacts = array_filter([
-    $translator->translate('windowcleaning.home.contact.email') => $companyEmail,
-    $translator->translate('windowcleaning.home.contact.web') => $companyWeb,
-    $translator->translate('windowcleaning.home.contact.whatsapp') => $companyWhatsApp,
+    $translator->translate($emailKey) => '' === $companyEmail ? '' : $emailHtml,
+    $translator->translate($webKey) => '' === $companyWeb ? '' : $webHtml,
+    $translator->translate($whatsAppKey) => Html::encode($companyWhatsApp),
 ], static fn (string $value): bool => '' !== $value);
 ?>
 <?= Html::openTag('div', ['class' => 'container py-5']); ?>
@@ -81,7 +93,8 @@ $contacts = array_filter([
                 <?= Html::tag('h2', $translator->translate('windowcleaning.home.contact.heading'), ['class' => 'h4 mt-5']); ?>
                 <?= Html::openTag('ul', ['class' => 'list-unstyled']); ?>
                     <?php foreach ($contacts as $label => $value) { ?>
-                        <?= Html::tag('li', $label . ': ' . $value); ?>
+                        <?php $line = Html::encode($label) . ': ' . $value; ?>
+                        <?= Html::tag('li', $line)->encode(false); ?>
                     <?php } ?>
                 <?= Html::closeTag('ul'); ?>
             <?php } ?>

@@ -309,15 +309,43 @@ final class SiteControllerTest
         ]);
     }
 
+    public function indexLeavesTheEmailOutUntilTheSettingShowsIt(): void
+    {
+        /** @var CompanyRepository&m\MockInterface $cR */
+        $cR = m::mock(CompanyRepository::class);
+        $cR->shouldReceive('repoCompanyActivequery')->andReturn(
+            new Company(name: 'Example Cleaning', email: 'info@example.test', web: 'https://example.test'),
+        );
+        $params = [];
+        /** @var WebViewRenderer&m\MockInterface $renderer */
+        $renderer = m::mock(WebViewRenderer::class);
+        $renderer->shouldReceive('withController')->andReturnSelf();
+        $renderer->shouldReceive('render')->andReturnUsing(
+            static function (string $view, array $parameters = []) use (&$params): ResponseInterface {
+                $params = $parameters;
+                return new Psr17Factory()->createResponse(Status::OK)->withHeader(self::RENDERED_VIEW_HEADER, $view);
+            },
+        );
+
+        foreach (['1', ''] as $saved) {
+            $s = $this->windowCleaningSettings('', $saved);
+            new SiteController($renderer)->index($s, $cR, $this->areas([]));
+
+            Assert::same($params['companyEmail'], '');
+            Assert::same($params['companyWeb'], 'https://example.test');
+        }
+    }
     /**
      * @param string $services the services_offered setting value
+     * @param string $hideEmail the no_front_page_email setting value
      */
-    private function windowCleaningSettings(string $services): sR
+    private function windowCleaningSettings(string $services, string $hideEmail = '0'): sR
     {
         /** @var sR&m\MockInterface $s */
         $s = m::mock(sR::class);
         $s->shouldReceive('getSetting')->with('business_type')->andReturn('window_cleaning');
         $s->shouldReceive('getSetting')->with('services_offered')->andReturn($services);
+        $s->shouldReceive('getSetting')->with('no_front_page_email')->andReturn($hideEmail);
         return $s;
     }
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Widget;
 
 use App\Invoice\Company\CompanyForm;
+use App\Invoice\WindowCleaning\FrontPageContact;
 use Yiisoft\FormModel\Field;
 use Yiisoft\Translator\TranslatorInterface;
 
@@ -78,6 +79,7 @@ final readonly class CompanyFormFields
             ->addInputAttributes([
                 'placeholder' => $this->translator->translate('email'),
                 'class' => 'form-control form-control-lg',
+                'id' => FrontPageContact::COMPANY_EMAIL_ID,
                 'value' => $form->email ?? '',
             ])
             ->required(true)
