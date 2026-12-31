@@ -55,9 +55,12 @@ final class DwellingBulkActive
      */
     public static function noteFor(?string $note, bool $active): ?string
     {
-        if ($active) {
-            return self::withoutCancelled($note);
-        }
+        return $active ? self::withoutCancelled($note) : self::withCancelled($note);
+    }
+
+    /** The note with Cancelled added, unless it is there already. */
+    private static function withCancelled(?string $note): ?string
+    {
         $old = trim($note ?? '');
         if (self::hasCancelledEntry($old)) {
             return $note;
@@ -90,7 +93,11 @@ final class DwellingBulkActive
         }
         $rest = trim(rtrim(implode('', $kept), " \t.,;\r\n"));
 
-        return !$found ? $note : ('' === $rest ? null : $rest);
+        if (!$found) {
+            return $note;
+        }
+
+        return '' === $rest ? null : $rest;
     }
 
     /**
@@ -101,7 +108,8 @@ final class DwellingBulkActive
     private static function hasCancelledEntry(string $note): bool
     {
         foreach (preg_split('/[.,;]+|\R/u', $note) ?: [] as $entry) {
-            $bare = preg_replace('/^[\s\p{Z}]+|[\s\p{Z}]+$/u', '', $entry) ?? $entry;
+            $edges = '/(?:^[\s\p{Z}]+)|(?:[\s\p{Z}]+$)/u';
+            $bare = preg_replace($edges, '', $entry) ?? $entry;
             if (0 === strcasecmp($bare, self::CANCELLED)) {
                 return true;
             }
