@@ -423,6 +423,13 @@ final class FamilyListWidget extends Widget
                 filter: $areaFilter,
                 filterFactory: new NoOpFilterFactory(),
             ),
+            new DataColumn(
+                property: 'street_sort_order',
+                header: $t->translate('street.sort.order'),
+                content: static fn (Family $m): string =>
+                    Html::encode((string) $m->getStreetSortOrder()),
+                withSorting: true,
+            ),
             $this->buildActionColumn($ug, $t),
         ];
     }

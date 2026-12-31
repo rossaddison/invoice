@@ -10,6 +10,7 @@ use App\Invoice\Client\ClientDwellingRepository;
 use App\Invoice\Dwelling\DwellingForm;
 use App\Invoice\Dwelling\DwellingRepository;
 use App\Invoice\Dwelling\DwellingService;
+use App\Invoice\Family\FamilyController;
 use App\Invoice\Family\FamilyForm;
 use App\Invoice\Family\FamilyRepository;
 use App\Invoice\Family\FamilyService;
@@ -194,6 +195,52 @@ final class ContractedFlagTest
         }
 
         return 'no contracted column';
+    }
+
+    /** @return DataColumn<*> */
+    private function streetOrderColumn(): DataColumn
+    {
+        $urls = TypedMock::of(UrlGeneratorInterface::class);
+        $texts = TypedMock::of(TranslatorInterface::class);
+        $texts->shouldReceive('translate')
+            ->andReturnUsing(static fn (string $id): string => $id);
+        $cp = new ReflectionClass(CategoryPrimaryRepository::class)
+            ->newInstanceWithoutConstructor();
+        $cs = new ReflectionClass(CategorySecondaryRepository::class)
+            ->newInstanceWithoutConstructor();
+        $widget = new FamilyListWidget(new CurrentRoute(), $urls, $texts)
+            ->withCpR($cp)
+            ->withCsR($cs);
+        /** @var list<object> $columns */
+        $columns = new \ReflectionMethod($widget, 'buildColumns')
+            ->invoke($widget);
+        foreach ($columns as $column) {
+            if ($column instanceof DataColumn
+                && $column->property === 'street_sort_order') {
+                return $column;
+            }
+        }
+
+        throw new \LogicException('no street order column');
+    }
+
+    public function theStreetListHasASortableStreetOrderColumn(): void
+    {
+        $column = $this->streetOrderColumn();
+
+        Assert::same($column->header, 'street.sort.order');
+        Assert::true($column->withSorting);
+        Assert::true(in_array('street_sort_order', FamilyController::SORTABLE, true));
+    }
+
+    public function theStreetOrderColumnShowsTheStreetsPlaceInTheRun(): void
+    {
+        $family = new Family(street_sort_order: 7);
+        /** @var callable(Family): string $content */
+        $content = $this->streetOrderColumn()->content;
+
+        Assert::same($content($family), '7');
+        Assert::same($content(new Family()), '');
     }
 
     public function theStreetListTicksAContractedStreet(): void

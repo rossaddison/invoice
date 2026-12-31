@@ -984,6 +984,7 @@ return [
   'family.name' => 'Family name',
   'family.search' => 'Family Search',
   'street.order' => 'Cleaning Run — Street Order',
+  'street.sort.order' => 'Street Order',
   'street.order.drag.hint' => 'Drag the streets into the order you want to clean them. The order is saved automatically when you drop a row.',
   'street.order.back.to.families' => 'Back to Families',
   'street.order.position' => 'Cleaning run position:',
