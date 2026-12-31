@@ -44,8 +44,8 @@ describe('family commalist picker', () => {
     });
 
     it('selects a quick range and clears all', () => {
-        click('[data-picker="select-range"][data-start="1"][data-end="3"]');
-        expect(textarea().value).toBe('1, 2, 3, 5');
+        click('[data-picker="select-range"][data-start="1"][data-end="10"]');
+        expect(textarea().value).toBe('1, 2, 3, 4, 5, 6, 7, 8, 9, 10');
         click('[data-picker="clear-all"]');
         expect(textarea().value).toBe('');
     });
