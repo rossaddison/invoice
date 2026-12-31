@@ -108,8 +108,8 @@ final class DwellingBulkActive
     private static function hasCancelledEntry(string $note): bool
     {
         foreach (preg_split('/[.,;]+|\R/u', $note) ?: [] as $entry) {
-            $edges = '/(?:^[\s\p{Z}]+)|(?:[\s\p{Z}]+$)/u';
-            $bare = preg_replace($edges, '', $entry) ?? $entry;
+            $lead = preg_replace('/^[\s\p{Z}]+/u', '', $entry) ?? $entry;
+            $bare = preg_replace('/[\s\p{Z}]+$/u', '', $lead) ?? $lead;
             if (0 === strcasecmp($bare, self::CANCELLED)) {
                 return true;
             }
