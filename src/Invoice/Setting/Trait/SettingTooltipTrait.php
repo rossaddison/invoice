@@ -905,6 +905,16 @@ trait SettingTooltipTrait
                 . ' left-right arrow in the e-invoice as well.',
                 'where' => 'settingRepository function currencyConverter'
             ],
+            'no_front_page_email' => [
+                'why' => 'Hides the company\'s email address from the contact'
+                . ' list on the front page when set to Yes. The web address'
+                . ' stays, as a link that opens in a new tab. Hidden unless'
+                . ' saved as No. The link beside it opens the Email field of'
+                . ' the current company, where the address is changed.',
+                'where' => 'src/Controller/SiteController.php,'
+                . ' src/Invoice/WindowCleaning/FrontPageContact.php and'
+                . ' resources/views/site/index_windowcleaning.php.',
+            ],
             'no_front_php_status_page' => [
                 'why' => 'Hides the public PHP Status page, its menu entry'
                 . ' and its home page button when set to Yes. The page shows'

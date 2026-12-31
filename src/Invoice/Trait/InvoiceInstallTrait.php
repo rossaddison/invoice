@@ -276,6 +276,8 @@ trait InvoiceInstallTrait
             'mpdf_auto_language_to_font' => 1,
             'mpdf_show_image_errors' => 1,
             'no_front_about_page' => 1,
+            // the front page hides the company email until this is set to 0
+            'no_front_page_email' => 1,
             'no_front_accreditations_page' => 1,
             // Gates App\Contact\ContactController::interest() (route
             // /interest, the "Request a Trade Quote" form). Had a default

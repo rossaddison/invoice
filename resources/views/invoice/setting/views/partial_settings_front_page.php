@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Invoice\AppConstants;
 use App\Invoice\Enum\ServiceType;
+use App\Invoice\WindowCleaning\FrontPageContact;
 use Yiisoft\Html\Html as H;
 use Yiisoft\Html\Tag\I;
 
@@ -14,6 +15,7 @@ use Yiisoft\Html\Tag\I;
 * @var \Yiisoft\Router\UrlGeneratorInterface $urlGenerator
 * @var array $body
 * @var list<ServiceType> $services_offered The services ticked in the services_offered setting
+* @var int|null $company_id The current company, whose Email the front page shows
 */
 
 echo H::openTag('div', ['class' => 'row']); //1
@@ -394,6 +396,41 @@ echo H::openTag('div', ['class' => 'row']); //1
 
     echo H::closeTag('div'); //5
     echo H::closeTag('div'); //checkboxes wrapper
+    // The email address on the front page contact list; the web address always shows
+    echo H::openTag('div', ['class' => 'form-check mt-3']); //6
+     $snfpe = 'settings[' . FrontPageContact::HIDE_EMAIL_KEY . ']';
+     $body[$snfpe] = $s->getSetting(FrontPageContact::HIDE_EMAIL_KEY);
+     echo H::openTag('input', [
+      'type' => 'hidden',
+      'name' => $snfpe,
+      'value' => '0'
+     ]);
+     echo H::openTag('input', [
+      'type' => 'checkbox',
+      'class' => 'form-check-input',
+      'id' => FrontPageContact::HIDE_EMAIL_ID,
+      'name' => $snfpe,
+      'value' => '1',
+      'checked' => FrontPageContact::emailHidden($body[$snfpe]) ? 'checked' : null
+     ]);
+     echo H::openTag('label', [
+      'class' => 'form-check-label',
+      'for' => FrontPageContact::HIDE_EMAIL_ID
+     ]);
+      echo $translator->translate('front.page.hide.email');
+     echo H::closeTag('label');
+     echo $s->infoIcon(FrontPageContact::HIDE_EMAIL_KEY);
+     // Where the address shown is changed: the Email field of the current company
+     $companyEdit = null === $company_id ? $urlGenerator->generate('company/index')
+      : $urlGenerator->generate(
+       'company/edit',
+       ['id' => $company_id],
+       [],
+       FrontPageContact::COMPANY_EMAIL_ID
+      );
+     $changeEmail = $translator->translate('front.page.change.email');
+     echo ' ' . H::a($changeEmail, $companyEdit);
+    echo H::closeTag('div'); //6
     echo H::openTag('div', ['class' => 'mt-3 border-top pt-3']); //5
      // The services the business offers: saved by Save, and used by the setup button below. The
      // hidden field makes unticking everything still submit the key, so it can be cleared.

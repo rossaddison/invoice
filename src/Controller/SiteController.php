@@ -16,6 +16,7 @@ use App\Invoice\PaymentInformation\GatewayStatus\GatewayStatusRows;
 use App\Invoice\PaymentInformation\GatewayStatus\Widget\GatewayStatusListWidget;
 use App\Invoice\Peppol\PeppolStatusPageBuilder;
 use App\Invoice\Setting\SettingRepository as sR;
+use App\Invoice\WindowCleaning\FrontPageContact;
 use App\Service\WebControllerService;
 use Psr\Http\Message\ResponseInterface as Response;
 use Yiisoft\Data\Paginator\OffsetPaginator;
@@ -50,12 +51,21 @@ final class SiteController
         $company = $cR->repoCompanyActivequery();
         return $this->webViewRenderer->render('index_windowcleaning', [
             'companyName' => $company?->getName() ?? '',
-            'companyEmail' => $company?->getEmail() ?? '',
+            'companyEmail' => $this->email($sR, $company?->getEmail()),
             'companyWeb' => $company?->getWeb() ?? '',
             'companyWhatsApp' => $company?->getWhatsApp() ?? '',
             'areas' => $this->areaNames($cpR),
             'services' => ServiceType::fromCsv($sR->getSetting(ServiceType::SETTING_KEY)),
         ]);
+    }
+
+    /** The email for the front page: empty unless the setting shows it. */
+    private function email(sR $sR, ?string $email): string
+    {
+        $saved = $sR->getSetting(FrontPageContact::HIDE_EMAIL_KEY);
+        $hidden = FrontPageContact::emailHidden($saved);
+
+        return $hidden ? '' : ($email ?? '');
     }
 
     /**
