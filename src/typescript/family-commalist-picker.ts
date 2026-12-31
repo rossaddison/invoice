@@ -241,7 +241,9 @@ class FamilyCommalistPicker {
     }
 
     private attachEventListeners(): void {
-        this.container.addEventListener('click', (e) => this.handleClick(e));
+        this.container.addEventListener('click', (e) => {
+            this.handleClick(e);
+        });
         // Listen for manual textarea changes
         this.textarea.addEventListener('input', () => {
             this.parseInitialValue();

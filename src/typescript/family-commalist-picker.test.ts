@@ -1,12 +1,15 @@
-import { beforeEach, describe, expect, it } from 'vitest';
-import './family-commalist-picker.js';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 function textarea(): HTMLTextAreaElement {
     return document.getElementById('family_commalist') as HTMLTextAreaElement;
 }
 
 function click(selector: string): void {
-    document.querySelector<HTMLElement>(selector)!.click();
+    const element = document.querySelector<HTMLElement>(selector);
+    if (element === null) {
+        throw new Error(`Nothing matches ${selector}`);
+    }
+    element.click();
 }
 
 function numberButton(value: number): string {
@@ -14,12 +17,15 @@ function numberButton(value: number): string {
 }
 
 describe('family commalist picker', () => {
-    beforeEach(() => {
+    beforeEach(async () => {
+        // the picker keeps its instance at module level: start each test afresh
+        vi.resetModules();
         document.body.innerHTML =
             '<textarea id="family_commalist">2, 5</textarea>'
             + '<button id="toggle-picker-btn"></button>'
             + '<div id="commalist-picker-container" style="display: none;">'
             + '<div class="alert"></div></div>';
+        await import('./family-commalist-picker.js');
         globalThis.toggleCommalistPicker?.();
     });
 
