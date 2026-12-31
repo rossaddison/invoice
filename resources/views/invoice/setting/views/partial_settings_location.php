@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Widget\PostCodeFinderLinks;
 use Yiisoft\Html\Html as H;
 use Yiisoft\Html\Tag\H6;
 use Yiisoft\Html\Tag\Option;
@@ -55,6 +56,29 @@ echo H::openTag('div', ['class' => 'row']); //1
           ->selected(($body[$cgos] ?? '0') === '1') // LooseEqualityComparison
           ->content($translator->translate('yes'));
      echo H::closeTag('select');
+    echo H::closeTag('div'); //5
+   echo H::closeTag('div'); //4
+  echo H::closeTag('div'); //3
+
+
+  echo H::openTag('div', ['class' => 'card mt-3']); //3 post code finder card
+   echo H::openTag('div', ['class' => 'card-header']); //4
+    echo new H6()->content($translator->translate('post.code.finder'));
+   echo H::closeTag('div'); //4
+   echo H::openTag('div', ['class' => 'card-body']); //4
+    echo H::tag('p',
+        H::encode($translator->translate('post.code.finder.description')),
+        ['class' => 'text-muted']);
+    echo H::openTag('div', $formGroup); //5
+     $pcf = 'settings[' . PostCodeFinderLinks::SETTING_KEY . ']';
+     echo H::openTag('label', ['for' => PostCodeFinderLinks::INPUT_ID]);
+      echo H::encode($translator->translate('post.code.finder'));
+      echo $s->infoIcon(PostCodeFinderLinks::SETTING_KEY);
+     echo H::closeTag('label');
+     // the id is the hash of the link beside each Post Code label
+     echo H::input('url', $pcf, PostCodeFinderLinks::configuredUrl($s), [
+        'id' => PostCodeFinderLinks::INPUT_ID, 'class' => 'form-control',
+     ]);
     echo H::closeTag('div'); //5
    echo H::closeTag('div'); //4
   echo H::closeTag('div'); //3

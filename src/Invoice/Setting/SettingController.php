@@ -163,6 +163,7 @@ final class SettingController extends BaseController
                 ?: 16,
             'frontPage' => $this->webViewRenderer->renderPartialAsString($p . 'front_page', [
                 'services_offered' => ServiceType::fromCsv($this->sR->getSetting(ServiceType::SETTING_KEY)),
+                'company_id' => $deps->cR->repoCompanyActivequery()?->reqId(),
             ]),
             'privacyPolicy' => $this->webViewRenderer
                 ->renderPartialAsString($p . 'privacy_policy'),

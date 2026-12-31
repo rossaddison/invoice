@@ -14,7 +14,8 @@ use Testo\Test;
 
 /**
  * Setting a dwelling inactive saves it with Cancelled added to its note;
- * setting it active saves it with its note untouched. Virtual data only.
+ * setting it active saves it with the Cancelled entry taken out of its note.
+ * Virtual data only.
  */
 #[Test]
 final class DwellingServiceSetActiveTest
@@ -48,15 +49,15 @@ final class DwellingServiceSetActiveTest
         Assert::same($this->saved, 1);
     }
 
-    public function activeSavesTheDwellingWithItsNoteUntouched(): void
+    public function activeSavesTheDwellingWithCancelledTakenOutOfItsNote(): void
     {
-        $dwelling = new Dwelling(family_id: 4, note: 'Cancelled');
+        $dwelling = new Dwelling(family_id: 4, note: 'Fronts only. Cancelled');
         $dwelling->setActive(false);
 
         $this->service()->setActive($dwelling, true);
 
         Assert::true($dwelling->isActive());
-        Assert::same($dwelling->getNote(), 'Cancelled');
+        Assert::same($dwelling->getNote(), 'Fronts only');
         Assert::same($this->saved, 1);
     }
 }

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Invoice\Client\ClientFormPane;
+use App\Widget\PostCodeFinderLinks;
 use Yiisoft\FormModel\Field;
 use Yiisoft\Html\Html;
 use Yiisoft\Html\Tag\Form;
@@ -62,6 +63,10 @@ use Yiisoft\Json\Json;
     ->csrf($csrf)
     ->id('ClientForm')
     ->open()
+?>
+<?php
+$postCodeFinder = new PostCodeFinderLinks($s, $urlGenerator, $translator);
+$postCodeLinks = $postCodeFinder->links();
 ?>
 <?=
     // LooseEqualityComparison
@@ -197,7 +202,13 @@ use Yiisoft\Json\Json;
     <?= $formFields->clientTextField($form, 'client_address_1', 'street.address', false); ?>
     <?= $formFields->clientTextField($form, 'client_building_number', 'client.building.number', false); ?>
     <?= $formFields->clientTextField($form, 'client_city', 'city', false); ?>
-    <?= $formFields->clientTextField($form, 'client_zip', 'zip', false); ?>
+    <?= $formFields->clientTextField(
+        $form,
+        'client_zip',
+        'zip',
+        false,
+        $postCodeLinks,
+    ); ?>
     <?php
       $countryOptions = [];
       /** @var string $country */

@@ -12,6 +12,7 @@ use App\Invoice\Helpers\Peppol\PeppolArrays;
 use App\Invoice\PaymentMethod\PaymentMethodRepository;
 use App\Invoice\Setting\LocalePolicy;
 use App\Invoice\Setting\SettingRepository;
+use App\Invoice\Company\CompanyRepository;
 use App\Invoice\Setting\SettingTabIndexDeps;
 use App\Invoice\Setting\Trait\SettingTabPartialsTrait;
 use App\Invoice\System\PhpVersionCheckResult;
@@ -52,6 +53,7 @@ final class SettingTabPartialsTest extends TestCase
             $this->createStub(TaxRateRepository::class),
             $this->createStub(CategorySecondaryRepository::class),
             $this->createStub(WorkerRepository::class),
+            $this->createStub(CompanyRepository::class),
         );
         $phpVersion = $this->createStub(PhpVersionCheckService::class);
         $phpVersion->method('getCached')->willReturn($this->createStub(PhpVersionCheckResult::class));

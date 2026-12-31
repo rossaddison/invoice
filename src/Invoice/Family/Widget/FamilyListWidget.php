@@ -8,7 +8,9 @@ use App\Invoice\Family\FamilyLabel;
 use App\Infrastructure\Persistence\Family\Family;
 use App\Invoice\CategoryPrimary\CategoryPrimaryRepository;
 use App\Invoice\CategorySecondary\CategorySecondaryRepository;
+use App\Invoice\Family\FamilyController;
 use App\Widget\GridPagination;
+use App\Widget\NoOpFilterFactory;
 use Yiisoft\Data\Paginator\OffsetPaginator;
 use Yiisoft\Data\Reader\OrderHelper;
 use Yiisoft\Html\Html;
@@ -21,6 +23,7 @@ use Yiisoft\Router\CurrentRoute;
 use Yiisoft\Router\UrlGeneratorInterface;
 use Yiisoft\Translator\TranslatorInterface;
 use Yiisoft\Widget\Widget;
+use Yiisoft\Yii\DataView\Filter\Widget\DropdownFilter;
 use Yiisoft\Yii\DataView\GridView\Column\ActionButton;
 use Yiisoft\Yii\DataView\GridView\Column\ActionColumn;
 use Yiisoft\Yii\DataView\GridView\Column\Base\DataContext;
@@ -29,6 +32,7 @@ use Yiisoft\Yii\DataView\GridView\Column\DataColumn;
 use Yiisoft\Yii\DataView\GridView\GridView;
 use Yiisoft\Yii\DataView\Pagination\OffsetPagination;
 use Yiisoft\Yii\DataView\YiiRouter\UrlCreator;
+use Yiisoft\Yii\DataView\YiiRouter\UrlParameterProvider;
 
 final class FamilyListWidget extends Widget
 {
@@ -43,7 +47,7 @@ final class FamilyListWidget extends Widget
     private ?CategorySecondaryRepository $csR = null;
     private string|\Stringable $csrf = '';
     private string $gridSummary = '';
-    private string $sortString = '-id';
+    private string $sortString = FamilyController::DEFAULT_SORT;
     private bool $homeCareEnabled = false;
     /** @var array<array-key, string> */
     private array $categories = [];
@@ -51,6 +55,9 @@ final class FamilyListWidget extends Widget
     private array $secondaries = [];
     private int $categoryId = 0;
     private int $secondaryId = 0;
+    /** @var array<array-key, string> */
+    private array $streets = [];
+    private int $familyId = 0;
 
     public function __construct(
         private readonly CurrentRoute $currentRoute,
@@ -112,6 +119,20 @@ final class FamilyListWidget extends Widget
         return $new;
     }
 
+    /**
+     * The street choices of the street column's filter, and the one chosen
+     * (0 = all).
+     *
+     * @param array<array-key, string> $streets family id => label
+     */
+    public function withStreetFilter(array $streets, int $familyId): static
+    {
+        $new = clone $this;
+        $new->streets = $streets;
+        $new->familyId = $familyId;
+        return $new;
+    }
+
     public function withGridSummary(string $gridSummary): static
     {
         $new = clone $this;
@@ -146,6 +167,8 @@ final class FamilyListWidget extends Widget
             ...$htmxAttrs,
         ]);
 
+        $street = $this->familyId > 0 ? ['family_name' => "$this->familyId"] : [];
+        $query = $this->filterQueryParameters() + $street;
         $urlCreator = new UrlCreator($this->urlGenerator);
         $urlCreator->__invoke([], OrderHelper::stringToArray($this->sortString));
 
@@ -157,7 +180,8 @@ final class FamilyListWidget extends Widget
             ->columns(...$this->buildColumns())
             ->dataReader($this->paginator)
             ->urlCreator($urlCreator)
-            ->urlQueryParameters($this->filterQueryParameters())
+            ->urlParameterProvider(new UrlParameterProvider($this->currentRoute))
+            ->urlQueryParameters($query)
             ->paginationWidget(GridPagination::forGrid($pagination))
             ->sortableLinkAttributes(['hx-boost' => 'true', ...$htmxAttrs])
             ->filterFormAttributes(['hx-boost' => 'true', ...$htmxAttrs])
@@ -227,8 +251,7 @@ final class FamilyListWidget extends Widget
             . (new Div())->addClass(self::DIV_FLOAT)->content($toolbarReset)->encode(false)->render()
             . (new Form())->close()
             // after the toolbar form closes: a form cannot sit inside another form, and the browser would drop it
-            . $this->dwellingsForm()
-            . $this->filterForm();
+            . $this->dwellingsForm();
     }
 
     /** @return array<string, string> the chosen filters, carried in the sort and page links */
@@ -236,38 +259,6 @@ final class FamilyListWidget extends Widget
     {
         return ($this->categoryId > 0 ? ['category_primary_id' => (string) $this->categoryId] : [])
             + ($this->secondaryId > 0 ? ['category_secondary_id' => (string) $this->secondaryId] : []);
-    }
-
-    /** A plain GET form: choosing a run and/or an area reloads the list with ?category_primary_id=N&category_secondary_id=N. */
-    private function filterForm(): string
-    {
-        $t = $this->translator;
-        return (new Form())
-            ->get($this->urlGenerator->generate(self::ROUTE_INDEX))
-            ->addClass('d-inline-block ms-2')
-            ->addAttributes(['hx-boost' => 'false'])
-            ->open()
-            . $this->filterSelect('category_primary_id', $t->translate('category.primary'), $this->categories, $this->categoryId)
-            . $this->filterSelect('category_secondary_id', $t->translate('category.secondary'), $this->secondaries, $this->secondaryId)
-            . Html::submitButton('🔍', ['class' => 'btn btn-primary ms-1'])
-            . (new Form())->close();
-    }
-
-    /** @param array<array-key, string> $options */
-    private function filterSelect(string $name, string $label, array $options, int $selected): string
-    {
-        $html = Html::tag('option', $this->translator->translate('all'), ['value' => ''])->render();
-        foreach ($options as $id => $optionName) {
-            $html .= Html::tag('option', Html::encode($optionName), [
-                'value' => (string) $id,
-                'selected' => $id === $selected,
-            ])->encode(false)->render();
-        }
-        return Html::tag('select', $html, [
-            'name' => $name,
-            'class' => 'form-select d-inline-block w-auto ms-1',
-            'aria-label' => $label,
-        ])->encode(false)->render();
     }
 
     /**
@@ -340,6 +331,14 @@ final class FamilyListWidget extends Widget
         // while Home Care is on the checkboxes also belong to the Dwelling Generator's form (see generateControls())
         $dwellingsForm = $this->homeCareEnabled ? self::DWELLINGS_FORM_ID : null;
         $on = static fn (Family $m): string => $m->isContracted() ? '✔' : '';
+        $street = FamilyLabel::translate($t, 'family', $this->homeCareEnabled);
+        $streetFilter = $this->filterFor('filter-street', $street, $this->streets);
+        $primary = $t->translate('category.primary');
+        $primaries = $this->categories;
+        $primaryFilter = $this->filterFor('filter-primary', $primary, $primaries);
+        $secondary = $t->translate('category.secondary');
+        $secondaries = $this->secondaries;
+        $areaFilter = $this->filterFor('filter-area', $secondary, $secondaries);
 
         return [
             new CheckboxColumn(
@@ -363,7 +362,7 @@ final class FamilyListWidget extends Widget
                     }
                     return '';
                 },
-                multiple: false,
+                multiple: true,
             ),
             new DataColumn(
                 property: 'id',
@@ -377,6 +376,10 @@ final class FamilyListWidget extends Widget
                 content: static fn (Family $m): string =>
                     '<span data-family-name>' . Html::encode($m->getFamilyName() ?? '') . '</span>',
                 encodeContent: false,
+                // the filter sends the street's id as ?family_name=N (a
+                // drop-down takes its name from the property)
+                filter: $streetFilter,
+                filterFactory: new NoOpFilterFactory(),
                 withSorting: true,
             ),
             new DataColumn(
@@ -405,6 +408,8 @@ final class FamilyListWidget extends Widget
                         ? ($cp->getName() ?? $t->translate('not.set'))
                         : $t->translate('not.set');
                 },
+                filter: $primaryFilter,
+                filterFactory: new NoOpFilterFactory(),
             ),
             new DataColumn(
                 'category_secondary_id',
@@ -415,9 +420,38 @@ final class FamilyListWidget extends Widget
                         ? ($cs->getName() ?? $t->translate('not.set'))
                         : $t->translate('not.set');
                 },
+                filter: $areaFilter,
+                filterFactory: new NoOpFilterFactory(),
+            ),
+            new DataColumn(
+                property: 'street_sort_order',
+                header: $t->translate('street.sort.order'),
+                content: static fn (Family $m): string =>
+                    Html::encode((string) $m->getStreetSortOrder()),
+                withSorting: true,
             ),
             $this->buildActionColumn($ug, $t),
         ];
+    }
+
+    /**
+     * A drop-down in the column header. The list is filtered by hand in
+     * FamilyController::index(), so the grid's own filtering is switched off
+     * (NoOpFilterFactory) as on inv/index; the blank first option means all.
+     *
+     * @param array<array-key, string> $o
+     */
+    private function filterFor(string $id, string $name, array $o): DropdownFilter
+    {
+        $by = $this->translator->translate('filter.by') . ' ' . $name;
+        $attributes = ['id' => $id, 'class' => 'form-select form-select-sm'];
+        $attributes['aria-label'] = $by;
+        $attributes['title'] = $name;
+
+        return DropdownFilter::widget()
+            ->addAttributes($attributes)
+            ->optionsData(array_map('strval', $o))
+            ->useInlineJs(false);
     }
 
     private function buildActionColumn(UrlGeneratorInterface $ug, TranslatorInterface $t): ActionColumn

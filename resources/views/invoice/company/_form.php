@@ -2,12 +2,14 @@
 
 declare(strict_types=1);
 
+use App\Widget\PostCodeFinderLinks;
 use Yiisoft\FormModel\Field;
 use Yiisoft\Html\Html;
 use Yiisoft\Html\Tag\Form;
 
 /**
  * @var App\Invoice\Company\CompanyForm $form
+ * @var App\Invoice\Setting\SettingRepository $s
  * @var App\Widget\Button $button
  * @var App\Widget\CompanyFormFields $formFields
  * @var Yiisoft\Router\UrlGeneratorInterface $urlGenerator
@@ -26,6 +28,11 @@ use Yiisoft\Html\Tag\Form;
 <?= Html::openTag('h1'); ?>
     <?= Html::encode($title . ' ' . $companyPublic); ?>
 <?= Html::closeTag('h1'); ?>
+
+<?php
+$postCodeFinder = new PostCodeFinderLinks($s, $urlGenerator, $translator);
+$postCodeLinks = $postCodeFinder->links();
+?>
 
 <?=  new Form()
     ->post($urlGenerator->generate($actionName, $actionArguments))
@@ -72,7 +79,13 @@ use Yiisoft\Html\Tag\Form;
                     <?= $formFields->companyTextField($form, 'state', 'state', false); ?>
                 <?= Html::closeTag('div'); ?>
                 <?= Html::openTag('div', ['class' => 'mb-3']); ?>
-                    <?= $formFields->companyTextField($form, 'zip', 'zip', false); ?>
+                    <?= $formFields->companyTextField(
+                        $form,
+                        'zip',
+                        'zip',
+                        false,
+                        $postCodeLinks,
+                    ); ?>
                 <?= Html::closeTag('div'); ?>
                 <?= Html::openTag('div', ['class' => 'mb-3']); ?>
                     <?= $formFields->companyTextField($form, 'country', 'country', false); ?>

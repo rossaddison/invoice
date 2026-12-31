@@ -33,6 +33,7 @@ use App\User\UserService;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Yiisoft\Data\Paginator\OffsetPaginator;
+use Yiisoft\Data\Reader\Filter\Equals;
 use Yiisoft\Data\Reader\Sort;
 use Yiisoft\DataResponse\ResponseFactory\DataResponseFactoryInterface;
 use Yiisoft\DataResponse\ResponseFactory\HtmlResponseFactory;
@@ -78,6 +79,26 @@ final class FamilyController extends BaseController
         $this->urlGenerator = $urlGenerator;
     }
 
+    /**
+     * The list opens grouped as the work is done: by category primary (the
+     * day), then category secondary (the run), then the street's place in
+     * the run. The id comes last so streets that tie keep one order from
+     * page to page. A click on a column heading replaces it.
+     */
+    public const string DEFAULT_SORT
+        = 'category_primary_id,category_secondary_id,street_sort_order,id';
+
+    /** @var list<string> the fields the list may be sorted on */
+    public const array SORTABLE = [
+        'id',
+        'family_name',
+        'family_commalist',
+        'family_productprefix',
+        'category_primary_id',
+        'category_secondary_id',
+        'street_sort_order',
+    ];
+
     public function index(
         Request $request,
         HtmlResponseFactory $htmlResponseFactory,
@@ -89,23 +110,32 @@ final class FamilyController extends BaseController
     ): Response {
         $q = $request->getQueryParams();
         /** @psalm-suppress MixedAssignment */
-        $sortString = isset($q['sort']) ? (string) $q['sort'] : '-id';
-        $sort = Sort::only(['id', 'family_name', 'family_commalist', 'family_productprefix'])
-            ->withOrderString($sortString);
+        $asked = isset($q['sort']) ? (string) $q['sort'] : '';
+        $sortString = FamilySortRequest::normalise($asked, self::DEFAULT_SORT);
+        $sort = Sort::only(self::SORTABLE)->withOrderString($sortString);
         $currentPage = max(1, isset($q['page']) ? (int) $q['page'] : 1);
         // ?category_primary_id=N lists the streets of that category (a run), ?category_secondary_id=N those of one area;
         // once a category is chosen the area choices are only its areas.
         $categoryId = FamilyStreetOrderController::idFromQuery($q['category_primary_id'] ?? null);
         $secondaryId = FamilyStreetOrderController::idFromQuery($q['category_secondary_id'] ?? null);
+        // ?family_name=N (the street column's own filter) lists that one street
+        $idOf = FamilyStreetOrderController::idFromQuery(...);
+        $familyId = $idOf($q['family_name'] ?? null);
         $secondaries = $categoryId > 0
             ? $csR->optionsDataCategorySecondariesWithCategoryPrimaryId($categoryId)
             : $csR->optionsDataCategorySecondaries();
+        $secondaryIds = [];
+        if ($categoryId > 0) {
+            $secondaryIds = array_map('intval', array_keys($secondaries));
+        }
+        $primaries = $cpR->optionsDataCategoryPrimaries();
+        $args = [$categoryId, $secondaryId, $secondaryIds];
+        $reader = $familyRepository->findAllFiltered(...$args);
+        if ($familyId > 0) {
+            $reader = $reader->withFilter(new Equals('id', $familyId));
+        }
         /** @psalm-suppress InvalidArgument */
-        $paginator = (new OffsetPaginator($familyRepository->findAllFiltered(
-            $categoryId,
-            $secondaryId,
-            $categoryId > 0 ? array_map('intval', array_keys($secondaries)) : [],
-        )))
+        $paginator = (new OffsetPaginator($reader))
             ->withPageSize($this->sR->positiveListLimit())
             ->withCurrentPage($currentPage)
             ->withSort($sort);
@@ -116,6 +146,10 @@ final class FamilyController extends BaseController
             FamilyLabel::forSettings($this->translator, $this->sR, 'families'),
             '',
         );
+        // the street choices follow the run and area chosen, so every choice
+        // gives a result
+        $choices = $familyRepository->findAllFiltered(...$args);
+        $streets = FamilyFilterLabels::build($choices, $primaries, $secondaries);
         $body = $request->getParsedBody();
         $homeCareEnabled = $this->sR->getSetting('homecare_auto_invoice_enabled') === '1';
         $widget = FamilyListWidget::widget()
@@ -126,7 +160,8 @@ final class FamilyController extends BaseController
             ->withGridSummary($gridSummary)
             ->withHomeCareEnabled($homeCareEnabled)
             ->withSortString($sortString)
-            ->withFilters($cpR->optionsDataCategoryPrimaries(), $secondaries, $categoryId, $secondaryId);
+            ->withFilters($primaries, $secondaries, $categoryId, $secondaryId)
+            ->withStreetFilter($streets, $familyId);
         if ($request->hasHeader('Hx-Request')) {
             return $htmlResponseFactory->createResponse($widget->render());
         }
@@ -137,10 +172,12 @@ final class FamilyController extends BaseController
             'paginator'               => $paginator,
             'gridSummary'             => $gridSummary,
             'sortString'              => $sortString,
-            'categories'              => $cpR->optionsDataCategoryPrimaries(),
+            'categories'              => $primaries,
             'secondaries'             => $secondaries,
             'categoryId'              => $categoryId,
             'secondaryId'             => $secondaryId,
+            'streets'                 => $streets,
+            'familyId'                => $familyId,
             'homeCareEnabled'         => $homeCareEnabled,
             'modal_generate_products' => $this->indexModalGenerateProducts($taxRateRepository, $unitRepository),
         ];

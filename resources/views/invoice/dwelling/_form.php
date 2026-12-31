@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Widget\PostCodeFinderLinks;
 use Yiisoft\FormModel\Field;
 use Yiisoft\Html\Html;
 use Yiisoft\Html\Tag\Form;
@@ -22,14 +23,16 @@ use Yiisoft\Html\Tag\Form;
  */
 
 // built here, where the indentation is shallow, and echoed in the form below
+$postCodeFinder = new PostCodeFinderLinks($s, $urlGenerator, $translator);
+$postCodeLinks = $postCodeFinder->links();
+$postcodeText = $translator->translate('dwelling.postcode');
+$vert = PostCodeFinderLinks::THEME;
+$postcodeField = Field::text($form, 'postcode', [], $vert);
 $contractedField = Field::checkbox($form, 'contracted')
     ->inputLabelAttributes(['class' => 'form-check-label'])
     ->inputClass('form-check-input')
     ->label($translator->translate('contracted'));
 ?>
-<?= Html::openTag('h1'); ?>
-    <?= Html::encode($title); ?>
-<?= Html::closeTag('h1'); ?>
 <?= Html::openTag('div', ['class' => 'container-fluid py-3']); ?>
     <?= Html::openTag('div', ['class' => 'row justify-content-center']); ?>
         <?= Html::openTag('div', ['class' => 'col-12 col-lg-10 col-xl-10']); ?>
@@ -50,9 +53,6 @@ $contractedField = Field::checkbox($form, 'contracted')
                             <?= Html::openTag('div', ['class' => 'row']); ?>
                                 <?= Html::openTag('div', ['class' => 'col card mb-3']); ?>
                                     <?= Html::openTag('div', ['class' => 'card-header']); ?>
-                                       <?= Html::openTag('h5'); ?>
-                                            <?= Html::encode($title) ?>
-                                       <?= Html::closeTag('h5'); ?>
                                        <?= Html::openTag('div'); ?>
                                             <?= Field::select($form, 'family_id')
                                                ->addInputAttributes(['class' => 'form-control form-control-lg',])
@@ -89,8 +89,9 @@ $contractedField = Field::checkbox($form, 'contracted')
                                                 ->placeholder($translator->translate('note')); ?>
                                        <?= Html::closeTag('div'); ?>
                                        <?= Html::openTag('div'); ?>
-                                            <?= Field::text($form, 'postcode')
-                                                ->label($translator->translate('dwelling.postcode'))
+                                            <?= $postcodeField
+                                                ->label($postcodeText)
+                                                ->beforeInput($postCodeLinks)
                                                 ->addInputAttributes(['class' => 'form-control form-control-lg', 'maxlength' => 10])
                                                 ->value(Html::encode($form->getPostcode() ?? ''))
                                                 ->placeholder($translator->translate('dwelling.postcode')); ?>

@@ -799,6 +799,11 @@ return [
   'dwellings.set.active.done' => '%d dwellings set to active.',
   'dwellings.set.inactive.done' => '%d dwellings set to inactive and noted Cancelled.',
   'dwelling.postcode' => 'Postcode',
+  'post.code.finder' => 'Post Code Finder',
+  'post.code.finder.change' => 'Change the Post Code Finder address',
+  'post.code.finder.description' =>
+    'The web address of a site for looking up a postcode. It is linked from the'
+    . ' Post Code label on the family, dwelling, client and company forms.',
   'dwelling.postcode.pending' => 'No Dwelling linked to this client yet',
   'dwelling.source' => 'Source',
   'dwelling.pull.point' => 'Pull point',
@@ -979,6 +984,7 @@ return [
   'family.name' => 'Family name',
   'family.search' => 'Family Search',
   'street.order' => 'Cleaning Run — Street Order',
+  'street.sort.order' => 'Street Order',
   'street.order.drag.hint' => 'Drag the streets into the order you want to clean them. The order is saved automatically when you drop a row.',
   'street.order.back.to.families' => 'Back to Families',
   'street.order.position' => 'Cleaning run position:',
@@ -1063,6 +1069,8 @@ return [
   'from.include.in.dropdown' => 'Include this email in the dropdown list',
   'from.name' => 'From Name',
   'front.page' => 'Front Page',
+  'front.page.hide.email' => 'Hide the email address on the front page',
+  'front.page.change.email' => 'Change the email address (Company, Email)',
   'gateway.online.payment' =>
     'Online Payment',
   'gateway.status.page.summary' => 'Page %d of %d',
@@ -4027,7 +4035,8 @@ prior to importing and no existing documents e.g. Invoices.',
   'windowcleaning.home.services.heading' => 'Services we offer',
   'windowcleaning.home.areas.heading' => 'Areas we cover',
   'windowcleaning.home.areas.note' =>
-    'We only work in the areas listed here, so please sign up only if your street is in one of them.',
+    'Online Invoice Payment: You can request that our signup link for online invoice payment'
+    . ' be made available on this site by contacting us via the contact form web address below.',
   'windowcleaning.home.how.heading' => 'How it works',
   'windowcleaning.home.step1' => 'Sign up with your address.',
   'windowcleaning.home.step2' => 'We visit on your street\'s round and send your invoice.',

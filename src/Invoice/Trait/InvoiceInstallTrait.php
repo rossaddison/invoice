@@ -23,6 +23,7 @@ use App\Invoice\Quote\QuoteRepository;
 use App\Invoice\Setting\SettingRepository;
 use App\Invoice\TaxRate\TaxRateRepository;
 use App\Invoice\Unit\UnitRepository;
+use App\Widget\PostCodeFinderLinks;
 use Yiisoft\Security\Random;
 
 trait InvoiceInstallTrait
@@ -184,6 +185,9 @@ trait InvoiceInstallTrait
             // workflow — see Settings tab "Location" and
             // SettingTooltipTrait::tooltipArrayC1(). No effect yet.
             'capture_gps_on_send' => 0,
+            // linked from the Post Code label on the family, dwelling, client
+            // and company forms (App\Widget\PostCodeFinderLinks)
+            'post_code_finder_url' => PostCodeFinderLinks::DEFAULT_URL,
             'enable_tfa_with_disabling' => 0,
             // Archived pdfs are automatically sent to customers from
             // view/invoice...Options...Send
@@ -272,6 +276,8 @@ trait InvoiceInstallTrait
             'mpdf_auto_language_to_font' => 1,
             'mpdf_show_image_errors' => 1,
             'no_front_about_page' => 1,
+            // the front page hides the company email until this is set to 0
+            'no_front_page_email' => 1,
             'no_front_accreditations_page' => 1,
             // Gates App\Contact\ContactController::interest() (route
             // /interest, the "Request a Trade Quote" form). Had a default

@@ -500,6 +500,14 @@ trait SettingTooltipTrait
                 . ' resources/views/invoice/inv/guest.php and'
                 . ' src/Invoice/Inv/Widget/InvsColumnBuilder.php.',
             ],
+            'post_code_finder_url' => [
+                'why' => 'The web address of a site for looking up a postcode.'
+                . ' It is linked from the Post Code label on the family,'
+                . ' dwelling, client and company forms. Left empty, the Royal'
+                . ' Mail Find a postcode page is used.',
+                'where' => 'src/Widget/PostCodeFinderLinks.php, used by the family,'
+                . ' dwelling, client and company forms.',
+            ],
             'capture_gps_on_send' => [
                 'why' => 'Placeholder for a not-yet-built feature: capturing the'
                 . ' releasing manager\'s GPS location (and the allocated'
@@ -896,6 +904,16 @@ trait SettingTooltipTrait
                 . ' amounts that change with currency conversion with a'
                 . ' left-right arrow in the e-invoice as well.',
                 'where' => 'settingRepository function currencyConverter'
+            ],
+            'no_front_page_email' => [
+                'why' => 'Hides the company\'s email address from the contact'
+                . ' list on the front page when set to Yes. The web address'
+                . ' stays, as a link that opens in a new tab. Hidden unless'
+                . ' saved as No. The link beside it opens the Email field of'
+                . ' the current company, where the address is changed.',
+                'where' => 'src/Controller/SiteController.php,'
+                . ' src/Invoice/WindowCleaning/FrontPageContact.php and'
+                . ' resources/views/site/index_windowcleaning.php.',
             ],
             'no_front_php_status_page' => [
                 'why' => 'Hides the public PHP Status page, its menu entry'
