@@ -26,11 +26,9 @@ final class FamilySortRequest
     {
         $wanted = OrderHelper::stringToArray($requested);
         $base = OrderHelper::stringToArray($default);
-        if ([] === $wanted || $wanted === $base) {
-            return $default;
-        }
         $dropped = [] !== array_diff_key($base, $wanted);
-        if ($dropped && [] === array_diff_key($wanted, $base)) {
+        $onlyKnown = [] === array_diff_key($wanted, $base);
+        if ([] === $wanted || $wanted === $base || ($dropped && $onlyKnown)) {
             return $default;
         }
         $differs = static fn (string $way, string $name): bool
