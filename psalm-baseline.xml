@@ -38,6 +38,11 @@
       <code><![CDATA[CSR::class]]></code>
     </InvalidArgument>
   </file>
+  <file src="src/Infrastructure/Persistence/ChangeLog/ChangeLog.php">
+    <InvalidArgument>
+      <code><![CDATA[ChangeLogRepository::class]]></code>
+    </InvalidArgument>
+  </file>
   <file src="src/Infrastructure/Persistence/Client/Client.php">
     <InvalidArgument>
       <code><![CDATA[ClientRepository::class]]></code>
