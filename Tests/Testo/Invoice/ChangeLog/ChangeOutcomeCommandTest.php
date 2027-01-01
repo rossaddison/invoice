@@ -15,7 +15,7 @@ final class ChangeOutcomeCommandTest
     public function itStartsUnconfirmedAndNeedsNoDatabase(): void
     {
         $outcome = new ChangeOutcome();
-        $command = new ChangeOutcomeCommand($outcome);
+        $command = $outcome->watcher();
 
         Assert::true($command->isReady());
         Assert::false($command->isExecuted());
@@ -28,7 +28,7 @@ final class ChangeOutcomeCommandTest
     public function completingConfirmsAndRollingBackRevokes(): void
     {
         $outcome = new ChangeOutcome();
-        $command = new ChangeOutcomeCommand($outcome);
+        $command = $outcome->watcher();
 
         $command->complete();
         Assert::true($outcome->isCommitted());

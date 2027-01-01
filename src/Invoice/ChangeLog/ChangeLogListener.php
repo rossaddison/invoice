@@ -73,7 +73,7 @@ final readonly class ChangeLogListener
         $done = new ChangeOutcome();
         $c = new PendingChange($role, $action, $done, $state, $key, $was, $now, $at);
         $this->buffer->add($c);
-        $watch = new ChangeOutcomeCommand($done);
+        $watch = $done->watcher();
         $event->command = new Sequence($primary)->addCommand($watch);
     }
 

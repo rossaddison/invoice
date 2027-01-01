@@ -23,6 +23,11 @@ final class ChangeOutcome
         $this->committed = false;
     }
 
+    public function watcher(): ChangeOutcomeCommand
+    {
+        return new ChangeOutcomeCommand($this);
+    }
+
     public function isCommitted(): bool
     {
         return $this->committed;
