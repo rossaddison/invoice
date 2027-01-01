@@ -23,14 +23,6 @@ use Yiisoft\Html\Tag\I;
  */
 trait SettingsTabBootstrap5
 {
-    /** The saved checkbox size; only a setting never saved takes the default 20. */
-    private function checkboxSizeOrDefault(): string
-    {
-        $saved = $this->sR->getSetting('bootstrap5_checkbox_size');
-
-        return '' === $saved ? '20' : $saved;
-    }
-
     /**
      * All bootstrap5 setting keys pre-loaded from the repository.
      *
@@ -38,6 +30,10 @@ trait SettingsTabBootstrap5
      */
     private function buildBootstrap5Body(): array
     {
+        // only a setting never saved takes the default 20
+        $checkbox = $this->sR->getSetting('bootstrap5_checkbox_size');
+        $checkbox = '' === $checkbox ? '20' : $checkbox;
+
         return [
             'settings[bootstrap5_cdn_not_node_module]'
                 => $this->sR->getSetting('bootstrap5_cdn_not_node_module'),
@@ -73,8 +69,7 @@ trait SettingsTabBootstrap5
                 => $this->sR->getSetting('bootstrap5_form_input_height'),
             'settings[bootstrap5_slider_thickness]'
                 => $this->sR->getSetting('bootstrap5_slider_thickness') ?: '32',
-            'settings[bootstrap5_checkbox_size]'
-                => $this->checkboxSizeOrDefault(),
+            'settings[bootstrap5_checkbox_size]' => $checkbox,
             'settings[bootstrap5_calendar_accent_color]'
                 => $this->sR->getSetting('bootstrap5_calendar_accent_color'),
         ];
