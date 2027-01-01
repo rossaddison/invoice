@@ -4,7 +4,8 @@
  * At a desk, right-click the spot in Google Maps: the first menu item is its
  * coordinates ("51.50001, -0.12000"), and clicking it copies them. Pasting
  * that into the box splits it into the two fields. A Google Maps address
- * (".../@51.50001,-0.12000,19z") works too. Anything that is not a real
+ * works too: the place's pin ("!3d51.5!4d-0.12") if it has one, else the map
+ * centre (".../@51.50001,-0.12000,19z"). Anything that is not a real
  * position (out of range, or the 0,0 of "no fix") is refused with a message.
  *
  * The words come from data-* attributes written in the user's language. The
@@ -32,7 +33,8 @@ function isPosition(latitude: number, longitude: number): boolean {
 
 export function parseCoordinates(text: string): Coordinates | null {
     const trimmed = text.trim();
-    const found = PLAIN.exec(trimmed) ?? AT_URL.exec(trimmed) ?? DATA_URL.exec(trimmed);
+    // in a place link the !3d/!4d pair is the pin and the @ pair only where the map is centred
+    const found = PLAIN.exec(trimmed) ?? DATA_URL.exec(trimmed) ?? AT_URL.exec(trimmed);
     if (!found) return null;
     // round first: two tiny values can round to the 0,0 of "no fix"
     const latitude = round6(Number(found[1]));

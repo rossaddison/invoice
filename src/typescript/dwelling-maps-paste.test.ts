@@ -35,6 +35,11 @@ describe('parseCoordinates', () => {
         expect(parseCoordinates(data)).toEqual({ latitude: 51.5, longitude: -0.12 });
     });
 
+    it('prefers the pin of a place link to the centre of the map', () => {
+        const place = 'https://www.google.com/maps/place/x/@51.5,-0.12,14z/data=!3d51.501!4d-0.125';
+        expect(parseCoordinates(place)).toEqual({ latitude: 51.501, longitude: -0.125 });
+    });
+
     it('rounds to six decimal places', () => {
         expect(parseCoordinates('51.123456789, -0.987654321')).toEqual({ latitude: 51.123457, longitude: -0.987654 });
     });
