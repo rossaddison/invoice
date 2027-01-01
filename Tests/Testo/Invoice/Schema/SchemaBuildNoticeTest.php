@@ -18,7 +18,8 @@ final class SchemaBuildNoticeTest
         Assert::false(SchemaBuildNotice::isOn(['BUILD_DATABASE' => '']));
         Assert::false(SchemaBuildNotice::isOn(['BUILD_DATABASE' => '0']));
         Assert::false(SchemaBuildNotice::isOn([]));
-        Assert::false(SchemaBuildNotice::isOn(['BUILD_DATABASE' => true]));
+        Assert::true(SchemaBuildNotice::isOn(['BUILD_DATABASE' => true]));
+        Assert::false(SchemaBuildNotice::isOn(['BUILD_DATABASE' => false]));
     }
 
     public function itIsEmptyWhenOffOrForAGuest(): void

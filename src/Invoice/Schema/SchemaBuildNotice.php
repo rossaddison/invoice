@@ -25,8 +25,7 @@ final class SchemaBuildNotice
      */
     public static function isOn(array $env): bool
     {
-        $value = $env['BUILD_DATABASE'] ?? '';
-        return is_string($value) ? $value !== '' && $value !== '0' : false;
+        return (bool) ($env['BUILD_DATABASE'] ?? false);
     }
 
     /**
