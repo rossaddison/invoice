@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Testo\Invoice\ChangeLog;
 
-use App\Invoice\ChangeLog\ChangeOutcome;
 use App\Invoice\ChangeLog\ChangeOutcomeCommand;
 use Testo\Assert;
 use Testo\Test;
@@ -14,25 +13,23 @@ final class ChangeOutcomeCommandTest
 {
     public function itStartsUnconfirmedAndNeedsNoDatabase(): void
     {
-        $outcome = new ChangeOutcome();
-        $command = $outcome->watcher();
+        $command = new ChangeOutcomeCommand();
 
         Assert::true($command->isReady());
         Assert::false($command->isExecuted());
         Assert::same($command->getDatabase(), null);
-        Assert::false($outcome->isCommitted());
+        Assert::false($command->isCommitted());
         $command->execute();
         Assert::true($command->isExecuted());
     }
 
     public function completingConfirmsAndRollingBackRevokes(): void
     {
-        $outcome = new ChangeOutcome();
-        $command = $outcome->watcher();
+        $command = new ChangeOutcomeCommand();
 
         $command->complete();
-        Assert::true($outcome->isCommitted());
+        Assert::true($command->isCommitted());
         $command->rollBack();
-        Assert::false($outcome->isCommitted());
+        Assert::false($command->isCommitted());
     }
 }

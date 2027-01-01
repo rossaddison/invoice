@@ -70,10 +70,10 @@ final readonly class ChangeLogListener
         $state = $event->state;
         $key = $this->primaryKey;
         $at = $event->timestamp;
-        $done = new ChangeOutcome();
+        $done = new ChangeOutcomeCommand();
         $c = new PendingChange($role, $action, $done, $state, $key, $was, $now, $at);
         $this->buffer->add($c);
-        $watch = $done->watcher();
+        $watch = $done;
         $event->command = new Sequence($primary)->addCommand($watch);
     }
 

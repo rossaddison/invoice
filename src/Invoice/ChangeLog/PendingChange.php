@@ -21,7 +21,7 @@ final readonly class PendingChange
     public function __construct(
         public string $role,
         public ChangeLogAction $action,
-        public ChangeOutcome $outcome,
+        public ChangeOutcomeCommand $outcome,
         public State $state,
         public string $primaryKey,
         public array $old,

@@ -7,7 +7,7 @@ namespace Tests\Testo\Invoice\ChangeLog;
 use App\Invoice\ChangeLog\ChangeLogAction;
 use App\Invoice\ChangeLog\ChangeLogActorInterface;
 use App\Invoice\ChangeLog\ChangeLogBuffer;
-use App\Invoice\ChangeLog\ChangeOutcome;
+use App\Invoice\ChangeLog\ChangeOutcomeCommand;
 use App\Invoice\ChangeLog\ChangeLogWriter;
 use App\Invoice\ChangeLog\PendingChange;
 use Cycle\Database\Config\DatabaseConfig;
@@ -88,8 +88,8 @@ final class ChangeLogWriterTest
         int $id = 7,
     ): PendingChange {
         $state = new State(Node::MANAGED, ['id' => $id, 'title' => 'Virtual note']);
-        $outcome = new ChangeOutcome();
-        $committed ? $outcome->confirm() : null;
+        $outcome = new ChangeOutcomeCommand();
+        $committed ? $outcome->complete() : null;
         return new PendingChange(
             'note',
             $action,

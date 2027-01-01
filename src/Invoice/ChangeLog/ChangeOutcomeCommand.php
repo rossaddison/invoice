@@ -8,8 +8,9 @@ use Cycle\Database\DatabaseInterface;
 use Cycle\ORM\Command\CompleteMethodInterface;
 use Cycle\ORM\Command\RollbackMethodInterface;
 
-/**
- * A command that does nothing itself. It is queued straight after the change
+ * Tells whether the ORM transaction that carried one change committed. It does
+ * nothing itself. It is queued straight after the change
+ * that does nothing itself. It is queued straight after the change
  * it watches: if that change throws, it never runs; if a later command in the
  * same run fails, the runner rolls it back; only when the whole run commits
  * does the runner complete it.
@@ -20,9 +21,7 @@ final class ChangeOutcomeCommand implements
 {
     private bool $executed = false;
 
-    public function __construct(private readonly ChangeOutcome $outcome)
-    {
-    }
+    private bool $committed = false;
 
     #[\Override]
     public function isReady(): bool
@@ -51,12 +50,17 @@ final class ChangeOutcomeCommand implements
     #[\Override]
     public function complete(): void
     {
-        $this->outcome->confirm();
+        $this->committed = true;
     }
 
     #[\Override]
     public function rollBack(): void
     {
-        $this->outcome->revoke();
+        $this->committed = false;
+    }
+
+    public function isCommitted(): bool
+    {
+        return $this->committed;
     }
 }
