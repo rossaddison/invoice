@@ -18,9 +18,9 @@ export interface Coordinates {
 }
 
 // each pattern captures the latitude, then the longitude: a number of up to three digits
-const PLAIN = /^(-?\d{1,3}(?:\.\d+)?)[\s,;]+(-?\d{1,3}(?:\.\d+)?)$/;
-const AT_URL = /@(-?\d{1,3}(?:\.\d+)?),(-?\d{1,3}(?:\.\d+)?)/;
-const DATA_URL = /!3d(-?\d{1,3}(?:\.\d+)?)!4d(-?\d{1,3}(?:\.\d+)?)/;
+const PLAIN = /^(-?\d{1,3}\.?\d*)[\s,;]+(-?\d{1,3}\.?\d*)$/;
+const AT_URL = /@(-?\d{1,3}\.?\d*),(-?\d{1,3}\.?\d*)/;
+const DATA_URL = /!3d(-?\d{1,3}\.?\d*)!4d(-?\d{1,3}\.?\d*)/;
 
 /** Six decimal places is about a tenth of a metre, more than a map click can honestly give. */
 const round6 = (value: number): number => Math.round(value * 1e6) / 1e6;
