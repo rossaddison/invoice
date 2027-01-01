@@ -21,12 +21,16 @@ final readonly class DwellingListReturn
         int $familyId,
         DwellingStatusFilter $status,
         int $page,
+        bool $pullPointsOnly = false,
     ): array {
         $query = [];
         if ($familyId > 0) {
             $query['family_id'] = (string) $familyId;
         }
         $query += $status->query();
+        if ($pullPointsOnly) {
+            $query['pull_point'] = '1';
+        }
         if ($page > 1) {
             $query['page'] = (string) $page;
         }
@@ -48,6 +52,7 @@ final readonly class DwellingListReturn
             self::positiveInt($queryParams['family_id'] ?? null),
             DwellingStatusFilter::fromQuery($queryParams['active'] ?? null),
             self::positiveInt($queryParams['page'] ?? null),
+            '1' === ($queryParams['pull_point'] ?? null),
         );
     }
 

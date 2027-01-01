@@ -85,11 +85,17 @@ final class DwellingRepository extends Select\Repository
      * otherwise.
      * @return EntityReader<array-key, array|object>
      */
-    public function repoListQuery(?bool $active, int $family_id = 0): EntityReader
-    {
+    public function repoListQuery(
+        ?bool $active,
+        int $family_id = 0,
+        bool $pullPointsOnly = false,
+    ): EntityReader {
         $query = $this->select();
+        if ($pullPointsOnly) {
+            $query = $query->where(['pull_point' => true]);
+        }
         if (null !== $active) {
-            $query = $query->where(['active' => $active]);
+            $query = $query->andWhere(['active' => $active]);
         }
         if ($family_id > 0) {
             $query = $query->andWhere(['family_id' => $family_id]);

@@ -157,6 +157,20 @@ final class HomeCareCardHtmlTest
         Assert::true(str_contains($html, 'data-gps-status'));
     }
 
+    public function theDwellingListGetsTheSameButtonForOneDwelling(): void
+    {
+        $labels = $this->labels();
+        $set = HomeCareCardHtml::gpsControl(7, false, $labels, '/u', 'tok');
+        $refresh = HomeCareCardHtml::gpsControl(7, true, $labels, '/u', 'tok');
+
+        Assert::true(str_contains($set, 'data-dwelling-id="7"'));
+        Assert::true(str_contains($set, 'data-has-gps="0"'));
+        Assert::true(str_contains($set, '📡 Set GPS'));
+        Assert::true(str_contains($set, 'data-gps-status'));
+        Assert::true(str_contains($refresh, 'data-has-gps="1"'));
+        Assert::true(str_contains($refresh, '🔄 Refresh GPS'));
+    }
+
     public function aPullPointCardHasNoGpsButtonWhenGpsIsNotEnabled(): void
     {
         $html = HomeCareCardHtml::card($this->house(true, false), $this->labels(), '/inv/view/9', '/dwelling/set-gps', 'tok', false);

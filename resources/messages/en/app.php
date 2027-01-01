@@ -807,6 +807,7 @@ return [
   'dwelling.postcode.pending' => 'No Dwelling linked to this client yet',
   'dwelling.source' => 'Source',
   'dwelling.pull.point' => 'Pull point',
+  'dwelling.pull.point.only' => 'Pull points only',
   'dwelling.water.point' => 'Water point',
   'contracted' => 'Contracted',
   'dwelling.pull.point.delegated' => 'Pull point marked as delegated.',

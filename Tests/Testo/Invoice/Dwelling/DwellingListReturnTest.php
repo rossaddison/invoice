@@ -40,6 +40,27 @@ final class DwellingListReturnTest
         );
     }
 
+    public function thePullPointsOnlyChoiceIsCarried(): void
+    {
+        $active = DwellingStatusFilter::Active;
+        Assert::same(
+            DwellingListReturn::build(0, $active, 1, true),
+            ['pull_point' => '1'],
+        );
+        Assert::same(
+            DwellingListReturn::fromQueryParams(['pull_point' => '1']),
+            ['pull_point' => '1'],
+        );
+    }
+
+    public function anyOtherPullPointValueIsDropped(): void
+    {
+        Assert::same(
+            DwellingListReturn::fromQueryParams(['pull_point' => 'yes']),
+            [],
+        );
+    }
+
     public function aLaterPageIsCarried(): void
     {
         Assert::same(DwellingListReturn::build(0, DwellingStatusFilter::Active, 3), ['page' => '3']);

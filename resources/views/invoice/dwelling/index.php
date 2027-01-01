@@ -5,6 +5,8 @@ declare(strict_types=1);
 use App\Infrastructure\Persistence\Dwelling\Dwelling;
 use App\Invoice\Dwelling\DwellingListReturn;
 use App\Invoice\Dwelling\DwellingStatusFilter;
+use App\Invoice\Inv\Widget\HomeCareCardHtml;
+use App\Invoice\Inv\Widget\HomeCareCardLabels;
 use Yiisoft\Html\Html;
 use Yiisoft\Html\Tag\A;
 use Yiisoft\Html\Tag\Div;
@@ -32,6 +34,7 @@ use Yiisoft\Yii\DataView\YiiRouter\UrlCreator;
  * @var string $csrf
  * @psalm-var array<int, string> $families
  * @var int $filterFamilyId 0 = every street
+ * @var bool $pullPointsOnly only the pull points
  * @var App\Invoice\Dwelling\DwellingStatusFilter $status the active dwellings (the default), the inactive ones or all
  */
 
@@ -48,7 +51,12 @@ $toolbarReset =  new A()
 
 // The street, Active/Inactive choice and page this list is on: put on each edit link, so after the save the person lands
 // back here, not on the unfiltered first page.
-$listReturn = DwellingListReturn::build($filterFamilyId, $status, $paginator->getCurrentPage());
+$listReturn = DwellingListReturn::build(
+    $filterFamilyId,
+    $status,
+    $paginator->getCurrentPage(),
+    $pullPointsOnly,
+);
 
 // The ticked dwellings and the Active and Inactive buttons belong to a form of their own by its id, so it can sit
 // outside the toolbar form. The street, Active/Inactive/All choice and page ride on its address, to come back here.
@@ -87,6 +95,17 @@ $activeButtons = Html::tag(
     ])->render(),
     ['class' => 'btn-group me-2', 'role' => 'group'],
 )->encode(false)->render();
+
+// The pull point column also carries the GPS button of the invoice index cards.
+$gpsLabels = HomeCareCardLabels::fromTranslator($translator);
+$gpsUrl = $urlGenerator->generate('dwelling/setGps');
+$gpsCell = static fn (Dwelling $model): string => HomeCareCardHtml::gpsControl(
+    $model->reqId(),
+    null !== $model->getLatitude() && null !== $model->getLongitude(),
+    $gpsLabels,
+    $gpsUrl,
+    $csrf,
+);
 
 $columns = [
     new CheckboxColumn(
@@ -154,7 +173,10 @@ $columns = [
     new DataColumn(
         'pull_point',
         header: $translator->translate('dwelling.pull.point'),
-        content: static fn (Dwelling $model) => $model->isPullPoint() ? '✔' : '',
+        content: static function (Dwelling $model) use ($gpsCell): string {
+            return $model->isPullPoint() ? '✔ ' . $gpsCell($model) : '';
+        },
+        encodeContent: false,
     ),
     new ActionColumn(buttons: [
         new ActionButton(
@@ -211,6 +233,11 @@ foreach (DwellingStatusFilter::cases() as $choice) {
         'selected' => $choice === $status,
     ])->render();
 }
+$pullPointCheckbox = Html::tag('label', Html::checkbox('pull_point', '1')
+    ->checked($pullPointsOnly)->addClass('form-check-input me-1')->render()
+    . Html::encode($translator->translate('dwelling.pull.point.only')), [
+    'class' => 'ms-2 me-1',
+])->encode(false)->render();
 $familyFilter = new Form()
     ->get($urlGenerator->generate('dwelling/index'))
     ->addClass('d-inline-block ms-2')
@@ -225,6 +252,7 @@ $familyFilter = new Form()
         'class' => 'form-select d-inline-block w-auto ms-1',
         'aria-label' => $translator->translate('active'),
     ])->encode(false)->render()
+    . $pullPointCheckbox
     . Html::submitButton('🔍', ['class' => 'btn btn-primary ms-1'])
     . new Form()->close();
 
@@ -249,7 +277,8 @@ echo GridView::widget()
   ->urlCreator($urlCreator)
   ->urlQueryParameters(
       ($filterFamilyId > 0 ? ['family_id' => (string) $filterFamilyId] : [])
-      + $status->query(),
+      + $status->query()
+      + ($pullPointsOnly ? ['pull_point' => '1'] : []),
   )
   ->accessibility(true)
   ->bodyRowAttributes(['class' => 'align-middle'])

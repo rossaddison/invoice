@@ -111,15 +111,33 @@ final class HomeCareCardHtml
         string $gpsUrl,
         string|Stringable $csrf,
     ): string {
-        $label = $card->hasGps ? $labels->refreshGps : $labels->setGps;
-        $button = Html::tag('button', ($card->hasGps ? '🔄 ' : '📡 ') . Html::encode($label), [
+        $id = $card->dwellingId;
+        if (null === $id) {
+            return '';
+        }
+        return self::gpsControl($id, $card->hasGps, $labels, $gpsUrl, $csrf);
+    }
+
+    /**
+     * The GPS button and its status line for one dwelling; used by the card
+     * and by the pull point column of the dwelling list.
+     */
+    public static function gpsControl(
+        int $dwellingId,
+        bool $hasGps,
+        HomeCareCardLabels $labels,
+        string $gpsUrl,
+        string|Stringable $csrf,
+    ): string {
+        $label = $hasGps ? $labels->refreshGps : $labels->setGps;
+        $button = Html::tag('button', ($hasGps ? '🔄 ' : '📡 ') . Html::encode($label), [
             'type' => 'button',
             'class' => 'btn btn-outline-secondary btn-sm',
             'data-dwelling-gps' => '1',
             'data-gps-url' => $gpsUrl,
-            'data-dwelling-id' => (string) $card->dwellingId,
+            'data-dwelling-id' => (string) $dwellingId,
             'data-csrf' => (string) $csrf,
-            'data-has-gps' => $card->hasGps ? '1' : '0',
+            'data-has-gps' => $hasGps ? '1' : '0',
             'data-label-set' => $labels->setGps,
             'data-label-refresh' => $labels->refreshGps,
             'data-confirm' => $labels->confirmReplaceGps,
