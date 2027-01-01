@@ -70,12 +70,18 @@ refused. Reversal is a single administrator action with a confirmation.
 
 ## Rolled-back changes
 
+Every logged change carries a watcher command that Cycle's runner completes
+only when the whole ORM transaction commits (`ChangeOutcomeCommand`). A create,
+update or delete the database rejects, for example a delete blocked by a
+foreign key that the controller catches, or a run that fails on a later
+command, is therefore never written.
+
 The webshop checkout saves an invoice inside an outer database transaction
-(`InvService::withTransaction`), which rolls back on a stock failure after the
-ORM has already saved it. A buffered create is therefore checked against the
-database before it is written, and dropped if the row is not there. An update
-or delete of a record that still exists cannot be checked this way, so a
-rolled-back one can still be logged.
+(`InvService::withTransaction`), which can roll back after the ORM has
+committed. A buffered create is checked against the database before it is
+written and dropped if the row is not there. An update or delete committed by
+the ORM and then undone by such an outer rollback cannot be checked this way,
+so it can still be logged.
 
 ## Not logged
 

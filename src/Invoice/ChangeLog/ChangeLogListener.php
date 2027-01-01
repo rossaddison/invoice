@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace App\Invoice\ChangeLog;
 
+use Cycle\ORM\Command\Special\Sequence;
 use Cycle\ORM\Entity\Behavior\Attribute\Listen;
 use Cycle\ORM\Entity\Behavior\Event\Mapper\Command\OnCreate;
 use Cycle\ORM\Entity\Behavior\Event\Mapper\Command\OnDelete;
 use Cycle\ORM\Entity\Behavior\Event\Mapper\Command\OnUpdate;
-use Cycle\ORM\Entity\Behavior\Event\MapperEvent;
+use Cycle\ORM\Entity\Behavior\Event\Mapper\QueueCommand;
 
 /**
  * The one listener every table shares (see ChangeLogSchema). It only
@@ -41,10 +42,11 @@ final readonly class ChangeLogListener
         $this->note(ChangeLogAction::Delete, $event);
     }
 
-    private function note(ChangeLogAction $action, MapperEvent $event): void
+    private function note(ChangeLogAction $action, QueueCommand $event): void
     {
         $role = $event->role;
-        if (!$this->buffer->isEnabled()) {
+        $primary = $event->command;
+        if ($primary === null || !$this->buffer->isEnabled()) {
             return;
         }
         /** @var array<string, bool|int|float|string|array|object|null> $row */
@@ -68,9 +70,11 @@ final readonly class ChangeLogListener
         $state = $event->state;
         $key = $this->primaryKey;
         $at = $event->timestamp;
-        $node = $event->node;
-        $c = new PendingChange($role, $action, $node, $state, $key, $was, $now, $at);
+        $done = new ChangeOutcome();
+        $c = new PendingChange($role, $action, $done, $state, $key, $was, $now, $at);
         $this->buffer->add($c);
+        $watch = new ChangeOutcomeCommand($done);
+        $event->command = new Sequence($primary)->addCommand($watch);
     }
 
     /**

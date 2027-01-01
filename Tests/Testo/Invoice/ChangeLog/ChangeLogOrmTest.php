@@ -54,6 +54,15 @@ final class ChangeLogOrmTest
         $create = 'CREATE TABLE note (id INTEGER PRIMARY KEY AUTOINCREMENT,'
             . ' title TEXT, api_token TEXT, deleted_at TEXT)';
         $database->database()->execute($create);
+        $guard = $database->database();
+        $rules = ['DELETE' => 'OLD.title LIKE \'Virtual keep%\'',
+            'UPDATE' => 'NEW.title LIKE \'Virtual refused%\'',
+            'INSERT' => 'NEW.title LIKE \'Virtual refused%\''];
+        foreach ($rules as $on => $when) {
+            $abort = "SELECT RAISE(ABORT, 'refused')";
+            $head = "CREATE TRIGGER no_$on BEFORE $on ON note";
+            $guard->execute("$head WHEN $when BEGIN $abort; END");
+        }
         $softDelete = [SoftDelete::class, ['field' => 'deleted_at']];
         $definition = ChangeLogSchema::withListeners(roles: ['note'], schema: [
             'note' => [
@@ -125,6 +134,60 @@ final class ChangeLogOrmTest
             ['title' => ['old' => 'Virtual before', 'new' => 'Virtual after']],
         );
         Assert::true($changes[0]->wasStored());
+    }
+
+    public function aDeleteTheDatabaseRefusesIsNotLogged(): void
+    {
+        [$buffer, $orm] = $this->boot();
+        $note = $this->note('Virtual keep this');
+        $this->save($orm, $note);
+        $buffer->drain();
+
+        $this->refused(fn() => new EntityManager($orm)->delete($note)->run());
+
+        $changes = $buffer->drain();
+        Assert::same(count($changes), 1);
+        Assert::false($changes[0]->wasStored());
+    }
+
+    public function anUpdateTheDatabaseRefusesIsNotLogged(): void
+    {
+        [$buffer, $orm] = $this->boot();
+        $note = $this->note('Virtual fine');
+        $this->save($orm, $note);
+        $buffer->drain();
+
+        $note->title = 'Virtual refused change';
+        $this->refused(fn() => $this->save($orm, $note));
+
+        $changes = $buffer->drain();
+        Assert::same(count($changes), 1);
+        Assert::false($changes[0]->wasStored());
+    }
+
+    public function aChangeSharingARunWithAFailureIsNotLogged(): void
+    {
+        [$buffer, $orm] = $this->boot();
+        $good = $this->note('Virtual fine');
+        $bad = $this->note('Virtual refused insert');
+
+        $manager = new EntityManager($orm);
+        $this->refused(fn() => $manager->persist($good)->persist($bad)->run());
+
+        foreach ($buffer->drain() as $change) {
+            Assert::false($change->wasStored());
+        }
+    }
+
+    private function refused(callable $run): void
+    {
+        $failed = false;
+        try {
+            $run();
+        } catch (\Throwable) {
+            $failed = true;
+        }
+        Assert::true($failed);
     }
 
     public function aSaveThatChangesNothingIsNotLogged(): void

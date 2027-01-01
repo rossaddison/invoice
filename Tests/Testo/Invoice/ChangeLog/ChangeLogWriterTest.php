@@ -7,6 +7,7 @@ namespace Tests\Testo\Invoice\ChangeLog;
 use App\Invoice\ChangeLog\ChangeLogAction;
 use App\Invoice\ChangeLog\ChangeLogActorInterface;
 use App\Invoice\ChangeLog\ChangeLogBuffer;
+use App\Invoice\ChangeLog\ChangeOutcome;
 use App\Invoice\ChangeLog\ChangeLogWriter;
 use App\Invoice\ChangeLog\PendingChange;
 use Cycle\Database\Config\DatabaseConfig;
@@ -82,17 +83,17 @@ final class ChangeLogWriterTest
     }
 
     private function change(
-        int $status,
+        bool $committed,
         ChangeLogAction $action,
         int $id = 7,
-    ): PendingChange
-    {
-        $state = new State($status, ['id' => $id, 'title' => 'Virtual note']);
-        $node = new Node($status, [], 'note');
+    ): PendingChange {
+        $state = new State(Node::MANAGED, ['id' => $id, 'title' => 'Virtual note']);
+        $outcome = new ChangeOutcome();
+        $committed ? $outcome->confirm() : null;
         return new PendingChange(
             'note',
             $action,
-            $node,
+            $outcome,
             $state,
             'id',
             ['title' => 'Virtual old'],
@@ -117,7 +118,7 @@ final class ChangeLogWriterTest
         $database = $this->database();
         $buffer = new ChangeLogBuffer();
         $buffer->enable();
-        $buffer->add($this->change(Node::MANAGED, ChangeLogAction::Update));
+        $buffer->add($this->change(true, ChangeLogAction::Update));
 
         $written = new ChangeLogWriter($buffer, $database, $this->actor(3), $this->schema())
             ->flush();
@@ -140,7 +141,7 @@ final class ChangeLogWriterTest
         $database = $this->database();
         $buffer = new ChangeLogBuffer();
         $buffer->enable();
-        $buffer->add($this->change(Node::MANAGED, ChangeLogAction::Create));
+        $buffer->add($this->change(true, ChangeLogAction::Create));
 
         new ChangeLogWriter($buffer, $database, $this->actor(null), $this->schema())->flush();
 
@@ -153,7 +154,7 @@ final class ChangeLogWriterTest
         $buffer = new ChangeLogBuffer();
         $buffer->enable();
         $buffer->add(
-            $this->change(Node::SCHEDULED_UPDATE, ChangeLogAction::Update),
+            $this->change(false, ChangeLogAction::Update),
         );
 
         $written = new ChangeLogWriter($buffer, $database, $this->actor(3), $this->schema())
@@ -167,8 +168,8 @@ final class ChangeLogWriterTest
         $database = $this->database();
         $buffer = new ChangeLogBuffer();
         $buffer->enable();
-        $buffer->add($this->change(Node::MANAGED, ChangeLogAction::Create, 8));
-        $buffer->add($this->change(Node::MANAGED, ChangeLogAction::Create, 7));
+        $buffer->add($this->change(true, ChangeLogAction::Create, 8));
+        $buffer->add($this->change(true, ChangeLogAction::Create, 7));
 
         $written = new ChangeLogWriter(
             $buffer,
@@ -186,7 +187,7 @@ final class ChangeLogWriterTest
         $database = $this->database();
         $buffer = new ChangeLogBuffer();
         $buffer->enable();
-        $buffer->add($this->change(Node::MANAGED, ChangeLogAction::Create, 8));
+        $buffer->add($this->change(true, ChangeLogAction::Create, 8));
 
         $written = new ChangeLogWriter(
             $buffer,
@@ -198,22 +199,13 @@ final class ChangeLogWriterTest
         Assert::same($written, 1);
     }
 
-    public function aDeleteCountsAsStoredWhetherHardOrSoft(): void
+    public function onlyACommittedChangeCountsAsStored(): void
     {
-        $hard = $this->change(Node::DELETED, ChangeLogAction::Delete);
-        $soft = $this->change(Node::MANAGED, ChangeLogAction::Delete);
-        $pending = $this->change(Node::SCHEDULED_DELETE, ChangeLogAction::Delete);
+        $committed = $this->change(true, ChangeLogAction::Delete);
+        $pending = $this->change(false, ChangeLogAction::Delete);
 
-        Assert::true($hard->wasStored());
-        Assert::true($soft->wasStored());
+        Assert::true($committed->wasStored());
         Assert::false($pending->wasStored());
-    }
-
-    public function anUpdateLaterDeletedInTheSameRequestIsStillStored(): void
-    {
-        $update = $this->change(Node::DELETED, ChangeLogAction::Update);
-
-        Assert::true($update->wasStored());
     }
 
     public function theRowKeepsTheMomentOfTheChangeNotOfTheFlush(): void
@@ -221,7 +213,7 @@ final class ChangeLogWriterTest
         $database = $this->database();
         $buffer = new ChangeLogBuffer();
         $buffer->enable();
-        $buffer->add($this->change(Node::MANAGED, ChangeLogAction::Update));
+        $buffer->add($this->change(true, ChangeLogAction::Update));
 
         new ChangeLogWriter($buffer, $database, $this->actor(3), $this->schema())->flush();
 
@@ -234,8 +226,8 @@ final class ChangeLogWriterTest
         $database->execute('CREATE UNIQUE INDEX one_route ON change_log (route)');
         $buffer = new ChangeLogBuffer();
         $buffer->enable();
-        $buffer->add($this->change(Node::MANAGED, ChangeLogAction::Update));
-        $buffer->add($this->change(Node::MANAGED, ChangeLogAction::Update));
+        $buffer->add($this->change(true, ChangeLogAction::Update));
+        $buffer->add($this->change(true, ChangeLogAction::Update));
         $previous = ini_set('error_log', sys_get_temp_dir() . '/change-log.log');
 
         $written = new ChangeLogWriter($buffer, $database, $this->actor(3), $this->schema())
@@ -261,7 +253,7 @@ final class ChangeLogWriterTest
         ]))->database();
         $buffer = new ChangeLogBuffer();
         $buffer->enable();
-        $buffer->add($this->change(Node::MANAGED, ChangeLogAction::Update));
+        $buffer->add($this->change(true, ChangeLogAction::Update));
         $previous = ini_set('error_log', sys_get_temp_dir() . '/change-log.log');
 
         $written = new ChangeLogWriter($buffer, $database, $this->actor(3), $this->schema())
