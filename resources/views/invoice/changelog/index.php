@@ -27,11 +27,13 @@ use Yiisoft\Yii\DataView\YiiRouter\UrlCreator;
 echo $s->getSetting('disable_flash_messages') === '0' ? $alert : '';
 
 $route = 'changelog/index';
+$guest = $translator->translate('change.log.guest');
 $tableInput = Html::input('text', 'table', $filterTable, [
     'class' => 'form-control me-2',
     'placeholder' => $translator->translate('change.log.table'),
 ]);
-$userInput = Html::input('number', 'user', $filterUser > 0 ? (string) $filterUser : '', [
+$userValue = $filterUser > 0 ? (string) $filterUser : '';
+$userInput = Html::input('number', 'user', $userValue, [
     'class' => 'form-control me-2',
     'min' => '1',
     'placeholder' => $translator->translate('change.log.user.id'),
@@ -68,12 +70,10 @@ $columns = [
     new DataColumn(
         'user_id',
         header: $translator->translate('change.log.who'),
-        content: static function (ChangeLog $row) use ($logins, $translator): string {
+        content: static function (ChangeLog $row) use ($logins, $guest): string {
             $id = $row->getUserId();
             return Html::encode(
-                $id === null
-                    ? $translator->translate('change.log.guest')
-                    : ($logins[$id] ?? '') . ' #' . $id,
+                $id === null ? $guest : ($logins[$id] ?? '') . ' #' . $id,
             );
         },
         withSorting: false,
