@@ -37,8 +37,11 @@ final class DwellingMapsPicker
      * Where the link goes: the saved position, else the saved postcode, else
      * Google Maps itself (the script swaps in the postcode as it is typed).
      */
-    public static function linkUrl(?float $latitude, ?float $longitude, ?string $postcode): string
-    {
+    public static function linkUrl(
+        ?float $latitude,
+        ?float $longitude,
+        ?string $postcode,
+    ): string {
         if (null !== $latitude && null !== $longitude) {
             return GoogleMapsLink::search($latitude . ',' . $longitude);
         }
@@ -55,8 +58,8 @@ final class DwellingMapsPicker
     public static function labelHtml(TranslatorInterface $t): string
     {
         $text = $t->translate('dwelling.maps.paste');
-        $icon = Html::tag('i', '', ['class' => self::LOCATION_ICON, 'aria-hidden' => 'true'])
-            ->render();
+        $attributes = ['class' => self::LOCATION_ICON, 'aria-hidden' => 'true'];
+        $icon = Html::tag('i', '', $attributes)->render();
         $parts = array_map(Html::encode(...), explode(self::ICON_TOKEN, $text));
 
         return implode($icon, $parts);
@@ -72,8 +75,10 @@ final class DwellingMapsPicker
 
     public static function html(DwellingForm $form, TranslatorInterface $t): string
     {
-        $hasPosition = null !== $form->getLatitude() && null !== $form->getLongitude();
-        $url = self::linkUrl($form->getLatitude(), $form->getLongitude(), $form->getPostcode());
+        $latitude = $form->getLatitude();
+        $longitude = $form->getLongitude();
+        $hasPosition = null !== $latitude && null !== $longitude;
+        $url = self::linkUrl($latitude, $longitude, $form->getPostcode());
         $link = Html::a('🗺️ ' . $t->translate('dwelling.maps.open'), $url, [
             'class' => 'btn btn-outline-primary btn-sm',
             'target' => '_blank',

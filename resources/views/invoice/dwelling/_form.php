@@ -30,6 +30,15 @@ $mapsPicker = DwellingMapsPicker::html($form, $translator);
 $postcodeText = $translator->translate('dwelling.postcode');
 $vert = PostCodeFinderLinks::THEME;
 $postcodeField = Field::text($form, 'postcode', [], $vert);
+$inputClass = 'form-control form-control-lg';
+$postcodeAttributes = [
+    'class' => $inputClass,
+    'maxlength' => 10,
+    'id' => DwellingMapsPicker::POSTCODE_ID,
+];
+$numberAttributes = ['class' => $inputClass, 'type' => 'number', 'step' => 'any'];
+$latitudeAttributes = $numberAttributes + ['id' => DwellingMapsPicker::LATITUDE_ID];
+$longitudeAttributes = $numberAttributes + ['id' => DwellingMapsPicker::LONGITUDE_ID];
 $contractedField = Field::checkbox($form, 'contracted')
     ->inputLabelAttributes(['class' => 'form-check-label'])
     ->inputClass('form-check-input')
@@ -94,20 +103,20 @@ $contractedField = Field::checkbox($form, 'contracted')
                                             <?= $postcodeField
                                                 ->label($postcodeText)
                                                 ->beforeInput($postCodeLinks)
-                                                ->addInputAttributes(['class' => 'form-control form-control-lg', 'maxlength' => 10, 'id' => 'dwelling_postcode'])
+                                                ->addInputAttributes($postcodeAttributes)
                                                 ->value(Html::encode($form->getPostcode() ?? ''))
                                                 ->placeholder($translator->translate('dwelling.postcode')); ?>
                                        <?= Html::closeTag('div'); ?>
                                        <?= Html::openTag('div'); ?>
                                             <?= Field::text($form, 'latitude')
                                                 ->label($translator->translate('dwelling.latitude'))
-                                                ->addInputAttributes(['class' => 'form-control form-control-lg', 'type' => 'number', 'step' => 'any', 'id' => 'dwelling_latitude'])
+                                                ->addInputAttributes($latitudeAttributes)
                                                 ->value($form->getLatitude() !== null ? (string) $form->getLatitude() : ''); ?>
                                        <?= Html::closeTag('div'); ?>
                                        <?= Html::openTag('div'); ?>
                                             <?= Field::text($form, 'longitude')
                                                 ->label($translator->translate('dwelling.longitude'))
-                                                ->addInputAttributes(['class' => 'form-control form-control-lg', 'type' => 'number', 'step' => 'any', 'id' => 'dwelling_longitude'])
+                                                ->addInputAttributes($longitudeAttributes)
                                                 ->value($form->getLongitude() !== null ? (string) $form->getLongitude() : ''); ?>
                                        <?= Html::closeTag('div'); ?>
                                        <?= $mapsPicker; ?>

@@ -134,7 +134,9 @@ describe('refreshMapsLink', () => {
         initDwellingMapsPaste();
         (document.getElementById('dwelling_postcode') as HTMLInputElement).value = 'ZZ2 2BB';
         const link = document.getElementById('link') as HTMLAnchorElement;
-        link.addEventListener('click', (event) => event.preventDefault());
+        link.addEventListener('click', (event) => {
+            event.preventDefault();
+        });
         link.click();
         expect(link.href).toContain('ZZ2%202BB');
     });
