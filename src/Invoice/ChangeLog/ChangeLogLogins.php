@@ -16,7 +16,8 @@ final class ChangeLogLogins
 {
     /**
      * @param OffsetPaginator<array-key, array|object> $paginator
-     * @return array<int, string>
+     * @return array<int, string> login per user id; a user who no longer
+     *     exists maps to an empty string, which the view shows as deleted
      */
     public static function for(
         OffsetPaginator $paginator,

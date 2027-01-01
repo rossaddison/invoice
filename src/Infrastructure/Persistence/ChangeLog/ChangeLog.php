@@ -54,7 +54,7 @@ class ChangeLog
         // the route that made the change, e.g. 'dwelling/edit'
         #[Column(type: 'string(191)', nullable: true)]
         private ?string $route = null,
-        #[Column(type: 'text', nullable: true)]
+        #[Column(type: 'longText', nullable: true)]
         private ?string $changes = null,
         #[Column(type: 'datetime', nullable: true)]
         private ?DateTimeImmutable $reverted_at = null,

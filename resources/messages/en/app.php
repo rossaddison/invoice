@@ -270,6 +270,7 @@ return [
   'change.log.action' => 'Action',
   'change.log.changes' => 'Changes',
   'change.log.guest' => 'Guest or system',
+  'change.log.deleted.user' => 'Deleted user',
   'change.log.route' => 'Route',
   'change.log.table' => 'Table',
   'change.log.user.id' => 'User id',
