@@ -6,6 +6,7 @@ namespace Tests\Testo\Invoice\Setting;
 
 use App\Invoice\BaseController;
 use App\Invoice\InvoiceController;
+use App\Invoice\Setting\CheckboxSize;
 use App\Invoice\Setting\SettingController;
 use App\Invoice\Setting\SettingRepository;
 use ReflectionClass;
@@ -22,9 +23,9 @@ use Tests\Testo\Support\TypedMock;
 #[Test]
 final class CheckboxSizeSettingTest
 {
-    private const string KEY = 'bootstrap5_checkbox_size';
+    private const string KEY = CheckboxSize::SETTING_KEY;
 
-    private const string FORM_KEY = 'settings[bootstrap5_checkbox_size]';
+    private const string FORM_KEY = 'settings[' . CheckboxSize::SETTING_KEY . ']';
 
     /**
      * The settings form's body, read through the controller that uses the
@@ -59,9 +60,10 @@ final class CheckboxSizeSettingTest
         Assert::same($this->body('28')[self::FORM_KEY], '28');
     }
 
-    public function aSavedZeroIsShownNotReplacedByTheDefault(): void
+    public function aSavedSizeOutsideTheRangeIsShownClamped(): void
     {
-        Assert::same($this->body('0')[self::FORM_KEY], '0');
+        Assert::same($this->body('0')[self::FORM_KEY], '16');
+        Assert::same($this->body('900')[self::FORM_KEY], '40');
     }
 
     public function aFreshInstallSeedsTwenty(): void
@@ -69,7 +71,7 @@ final class CheckboxSizeSettingTest
         $controller = new ReflectionClass(InvoiceController::class)
             ->newInstanceWithoutConstructor();
         $method = new ReflectionMethod($controller, 'firstRunDefaultsPartOne');
-        /** @var array<string, mixed> $defaults */
+        /** @var array<string, bool|int|string> $defaults */
         $defaults = $method->invoke($controller);
 
         Assert::same($defaults[self::KEY], '20');

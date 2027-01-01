@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Invoice\Setting\CheckboxSize;
 use Yiisoft\Html\Html as H;
 
 /**
@@ -66,7 +67,7 @@ echo H::openTag('div', ['class' => 'border border-line-1 border-secondary']); //
     echo H::tag('span', 'px', ['class' => 'text-secondary']);
    echo H::closeTag('div');
   echo H::closeTag('div'); //3
-  $checkboxKey = 'settings[bootstrap5_checkbox_size]';
+  $checkboxKey = 'settings[' . CheckboxSize::SETTING_KEY . ']';
   $checkboxValue = (string) $body[$checkboxKey];
   echo H::openTag('div', ['class' => 'col-12 col-md-4']); //3
    echo H::openTag('label', ['for' => $checkboxKey, 'class' => 'form-label']);

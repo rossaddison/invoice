@@ -405,7 +405,7 @@ echo new Title()->content($siteName);
 // intentionally not one of Bootstrap's own `btn-*` variants (none of
 // them land on that hue), so it's a couple of plain rules here rather
 // than a five-line custom Sass variant Bootstrap doesn't build.
-$checkboxSaved = $s->getSetting('bootstrap5_checkbox_size');
+$checkboxSaved = $s->getSetting(CheckboxSize::SETTING_KEY);
 $checkboxCss = CheckboxSize::css(CheckboxSize::fromSetting($checkboxSaved));
 echo new Style()->content(
     'html { font-size: 14px; }'

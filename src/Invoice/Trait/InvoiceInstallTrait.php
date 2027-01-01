@@ -21,6 +21,7 @@ use App\Invoice\PaymentMethod\PaymentMethodRepository;
 use App\Invoice\Product\ProductRepository;
 use App\Invoice\Quote\QuoteRepository;
 use App\Invoice\Setting\SettingRepository;
+use App\Invoice\Setting\CheckboxSize;
 use App\Invoice\TaxRate\TaxRateRepository;
 use App\Invoice\Unit\UnitRepository;
 use App\Widget\PostCodeFinderLinks;
@@ -122,7 +123,7 @@ trait InvoiceInstallTrait
             'bootstrap5_form_font_size' => '14',
             'bootstrap5_form_input_height' => '56',
             'bootstrap5_slider_thickness' => '32',
-            'bootstrap5_checkbox_size' => '20',
+            CheckboxSize::SETTING_KEY => (string) CheckboxSize::DEFAULT,
             'cron_key' => Random::string(32),
             'currency_symbol' => "\u{00A3}",
             'currency_symbol_placement' => 'before',

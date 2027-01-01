@@ -14,6 +14,9 @@ namespace App\Invoice\Setting;
  */
 final class CheckboxSize
 {
+    /** The setting's key, in the settings table and as the form field name. */
+    public const string SETTING_KEY = 'bootstrap5_checkbox_size';
+
     public const int DEFAULT = 20;
 
     public const int MIN = 16;
