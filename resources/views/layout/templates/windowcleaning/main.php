@@ -9,6 +9,7 @@ use App\Asset\AppNodeModulesAsset as AppNm;
 use App\Asset\CookieConsentAsset;
 use App\Widget\PerformanceMetrics;
 use App\Invoice\Php\PhpWarningBanner;
+use App\Invoice\Schema\SchemaBuildNotice;
 use Yiisoft\Html\Html;
 use Yiisoft\Html\Tag\A;
 use Yiisoft\Html\Tag\Button;
@@ -183,6 +184,14 @@ echo new TagHtml()
         $phpWarning,
         $phpWarningUrl,
         $t->translate('php.banner.link'),
+    );
+    echo SchemaBuildNotice::html(
+        $_ENV,
+        !$isGuest,
+        $t->translate('schema.build.notice'),
+        $t->translate('schema.build.loading'),
+        $t->translate('schema.build.took'),
+        microtime(true) - ($_SERVER['REQUEST_TIME_FLOAT'] ?? microtime(true)),
     );
    echo NavBar::widget()
         ->addClass('navbar navbar-dark navbar-expand-sm')
