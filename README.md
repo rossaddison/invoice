@@ -89,6 +89,14 @@ the cause (the grid re-reads `?sort=` after the controller), the rule in
 `FamilySortRequest` and the `FamilySortParameterProvider` that keeps the grid
 from undoing it.
 
+### Change log: who changed what
+Administrators can see each other's changes to the run and the invoices. See
+[docs/CHANGE_LOG_SETUP_JANUARY_2027.md](docs/CHANGE_LOG_SETUP_JANUARY_2027.md)
+for the setup (the `change_log` table, the restart, the check and the
+`CHANGE_LOG=0` switch) and
+[docs/CHANGE_LOG_JANUARY_2027.md](docs/CHANGE_LOG_JANUARY_2027.md) for how it
+works.
+
 ### Peppol UBL 2.4 E-Invoicing
 Automated generation and transmission of compliant UBL 2.4 documents via the
  Peppol network.
