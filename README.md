@@ -81,6 +81,14 @@ the file, area, run and street model, the steps in order, every switch of
 `php yii homecare/run-to-sql`, and the text format it expects. Nothing is
 written to disk, and the examples use invented data only.
 
+### Family list: sorting by a header
+A click on a header of `family/index` (Street Order in particular) only reordered
+rows inside each run. See
+[docs/FAMILY_LIST_SORT_JANUARY_2027.md](docs/FAMILY_LIST_SORT_JANUARY_2027.md):
+the cause (the grid re-reads `?sort=` after the controller), the rule in
+`FamilySortRequest` and the `FamilySortParameterProvider` that keeps the grid
+from undoing it.
+
 ### Peppol UBL 2.4 E-Invoicing
 Automated generation and transmission of compliant UBL 2.4 documents via the
  Peppol network.
