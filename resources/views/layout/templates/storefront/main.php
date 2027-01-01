@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Invoice\Asset\BootstrapCssOnlyAsset;
 use App\Invoice\Asset\BootstrapJsOnlyAsset;
 use App\Invoice\Enum\FlashScope;
+use App\Invoice\Setting\CheckboxSize;
 use App\Invoice\Setting\SettingRepository;
 use App\Webshop\Asset\StorefrontTooltipAsset;
 use App\Webshop\Currency\CurrencyContext;
@@ -404,6 +405,8 @@ echo new Title()->content($siteName);
 // intentionally not one of Bootstrap's own `btn-*` variants (none of
 // them land on that hue), so it's a couple of plain rules here rather
 // than a five-line custom Sass variant Bootstrap doesn't build.
+$checkboxSaved = $s->getSetting(CheckboxSize::SETTING_KEY);
+$checkboxCss = CheckboxSize::css(CheckboxSize::fromSetting($checkboxSaved));
 echo new Style()->content(
     'html { font-size: 14px; }'
     . '.search-department { max-width: 5rem; }'
@@ -426,7 +429,10 @@ echo new Style()->content(
     . '.currency-dropdown-menu::before {'
     . ' top: -8px; border-bottom: 8px solid var(--bs-dropdown-border-color, rgba(0, 0, 0, .15)); }'
     . '.currency-dropdown-menu::after {'
-    . ' top: -7px; border-bottom: 7px solid var(--bs-dropdown-bg, #fff); }',
+    . ' top: -7px; border-bottom: 7px solid var(--bs-dropdown-bg, #fff); }'
+    // the size chosen under Settings > Bootstrap5 for every checkbox (the shop
+    // loads only Bootstrap, so overrides.css is not there to apply it)
+    . $checkboxCss,
 );
 $this->head();
 echo Html::closeTag('head');

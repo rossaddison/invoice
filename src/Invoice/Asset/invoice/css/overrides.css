@@ -419,3 +419,23 @@
         height: auto;
     }
 }
+
+/* Every checkbox takes the size chosen under Settings > Bootstrap5
+   (--checkbox-size, 16 to 40 px, set in the layout), so one setting covers every
+   form and grid. Switches (role="switch", or inside .form-switch) keep their
+   own shape. A .form-check makes room for the bigger box. */
+input[type="checkbox"]:not([role="switch"], .form-switch .form-check-input) {
+    width: var(--checkbox-size, 20px);
+    height: var(--checkbox-size, 20px);
+}
+
+/* Only a .form-check that holds a checkbox: a radio group keeps Bootstrap's own
+   spacing. The floated box does not add height, so the row is given it. */
+.form-check:has(> input[type="checkbox"].form-check-input):not(.form-switch) {
+    padding-left: calc(var(--checkbox-size, 20px) + 0.5rem);
+    min-height: var(--checkbox-size, 20px);
+}
+
+.form-check:not(.form-switch) > input[type="checkbox"].form-check-input {
+    margin-left: calc(-1 * (var(--checkbox-size, 20px) + 0.5rem));
+}

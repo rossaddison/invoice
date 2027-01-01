@@ -9,6 +9,7 @@ use App\Infrastructure\Persistence\Identity\Identity;
 // Entities
 use App\Infrastructure\Persistence\Company\Company;
 use App\Invoice\CompanyPrivate\CompanyLogoChooser;
+use App\Invoice\Setting\CheckboxSize;
 // Repositories
 use App\Invoice\Company\CompanyRepository;
 use App\Invoice\CompanyPrivate\CompanyPrivateRepository;
@@ -135,6 +136,7 @@ final readonly class LayoutViewInjection implements LayoutParametersInjectionInt
             'bootstrap5FormFontSize' => $bs['bootstrap5FormFontSize'],
             'bootstrap5FormInputHeight' => $bs['bootstrap5FormInputHeight'],
             'bootstrap5SliderThickness' => $bs['bootstrap5SliderThickness'],
+            'bootstrap5CheckboxSize' => $bs['bootstrap5CheckboxSize'],
             'appCdnNotNodeModule' => $bs['appCdnNotNodeModule'],
             'invCdnNotNodeModule' => $bs['invCdnNotNodeModule'],
             'title' => 'Home',
@@ -301,6 +303,7 @@ final readonly class LayoutViewInjection implements LayoutParametersInjectionInt
      *     bootstrap5FormFontSize: int,
      *     bootstrap5FormInputHeight: int,
      *     bootstrap5SliderThickness: int,
+     *     bootstrap5CheckboxSize: int,
      *     stopSigningUp: bool,
      *     stopLoggingIn: bool,
      *     stopHomecareSigningUp: bool,
@@ -325,6 +328,8 @@ final readonly class LayoutViewInjection implements LayoutParametersInjectionInt
     private function resolveBootstrapSettings(): array
     {
         $s = $this->settingRepository;
+        $saved = $s->getSetting(CheckboxSize::SETTING_KEY);
+        $checkboxSize = CheckboxSize::fromSetting($saved);
         $settings = [
             'bootstrap5OffcanvasPlacement' =>
                 $s->getSetting('bootstrap5_offcanvas_placement') ?: 'top',
@@ -361,6 +366,7 @@ final readonly class LayoutViewInjection implements LayoutParametersInjectionInt
                 (int) ($s->getSetting('bootstrap5_form_input_height') ?: 60),
             'bootstrap5SliderThickness' =>
                 max(20, min(48, (int) ($s->getSetting('bootstrap5_slider_thickness') ?: 32))),
+            'bootstrap5CheckboxSize' => $checkboxSize,
             'stopSigningUp' =>
                 $s->getSetting('stop_signing_up') === '1', // LooseEqualityComparison
             'stopLoggingIn' =>
