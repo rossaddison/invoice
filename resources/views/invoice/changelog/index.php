@@ -84,7 +84,8 @@ $columns = [
             if ($id === null) {
                 return $guest;
             }
-            $name = $logins[$id] ?? $deleted;
+            $login = $logins[$id] ?? '';
+            $name = $login === '' ? $deleted : $login;
             return $name . ' #' . $id;
         },
         withSorting: false,

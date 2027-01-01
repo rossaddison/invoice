@@ -29,6 +29,13 @@ breaks a page.
 Check that the table is there, for example `SHOW TABLES LIKE 'change_log';`.
 The syncing is also described in [CYCLE_ORM_INDEXING.md](CYCLE_ORM_INDEXING.md).
 
+If the table was made by the first version of the change log (it stored `changes`
+as `TEXT`), repeat the four steps once more: the sync widens the column to
+`LONGTEXT`. Check it with `SHOW COLUMNS FROM change_log LIKE 'changes';`, which
+must say `longtext`. A `TEXT` column holds 65,535 bytes, and a larger edit (a
+long invoice note or terms) would lose its log row. A site that creates the table
+now gets `LONGTEXT` at once.
+
 ## 3. Restart the web server
 
 On the Alpine servers: `rc-service apache2 restart`. Do it after the schema sync
