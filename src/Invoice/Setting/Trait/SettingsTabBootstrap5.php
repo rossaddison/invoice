@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Invoice\Setting\Trait;
 
+use App\Invoice\Setting\CheckboxSize;
 use Yiisoft\Html\Html as H;
 use Yiisoft\Html\Tag\I;
 
@@ -30,6 +31,10 @@ trait SettingsTabBootstrap5
      */
     private function buildBootstrap5Body(): array
     {
+        // clamped here, so the slider, its readout and the applied size agree
+        $saved = $this->sR->getSetting(CheckboxSize::SETTING_KEY);
+        $checkbox = (string) CheckboxSize::fromSetting($saved);
+
         return [
             'settings[bootstrap5_cdn_not_node_module]'
                 => $this->sR->getSetting('bootstrap5_cdn_not_node_module'),
@@ -65,6 +70,7 @@ trait SettingsTabBootstrap5
                 => $this->sR->getSetting('bootstrap5_form_input_height'),
             'settings[bootstrap5_slider_thickness]'
                 => $this->sR->getSetting('bootstrap5_slider_thickness') ?: '32',
+            'settings[' . CheckboxSize::SETTING_KEY . ']' => $checkbox,
             'settings[bootstrap5_calendar_accent_color]'
                 => $this->sR->getSetting('bootstrap5_calendar_accent_color'),
         ];

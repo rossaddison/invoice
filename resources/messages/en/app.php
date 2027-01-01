@@ -195,6 +195,8 @@ return [
     'Form Font Size (px)',
   'bootstrap5.slider.thickness' =>
     'Slider Thickness (px)',
+  'bootstrap5.checkbox.size' =>
+    'Checkbox Size (px)',
   'bootstrap5.form.input.height' =>
     'Form Input Height (px)',
   'bootstrap5.sidebar.background' =>
@@ -794,6 +796,11 @@ return [
   'dwelling.house.number.suffix' => 'House Number Suffix',
   'dwelling.latitude' => 'Latitude',
   'dwelling.longitude' => 'Longitude',
+  'dwelling.maps.open' => 'Open in Google Maps',
+  'dwelling.maps.paste' => 'Right click on {location_icon}, then paste the coordinates here',
+  'dwelling.maps.paste.hint' => 'In Google Maps, right-click the spot (zoom in until the house numbers show) and click the coordinates at the top of the menu to copy them, then paste them here.',
+  'dwelling.maps.paste.done' => 'Latitude and Longitude filled in. Save the dwelling to keep them.',
+  'dwelling.maps.paste.bad' => 'Those are not coordinates. Paste the two numbers Google Maps copies, for example 51.50001, -0.12000.',
   'dwelling.plural' => 'Dwellings',
   'dwellings.set.none' => 'Tick at least one dwelling first.',
   'dwellings.set.active.done' => '%d dwellings set to active.',

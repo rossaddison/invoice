@@ -147,6 +147,29 @@ final class LayoutViewInjectionTest
         ))->getLayoutParameters();
     }
 
+    public function theCheckboxSizeIsAModestDefaultAndStaysInRange(): void
+    {
+        $key = 'bootstrap5_checkbox_size';
+        Assert::same($this->parameters()['bootstrap5CheckboxSize'], 20);
+        Assert::same(
+            $this->parameters([$key => '28'])['bootstrap5CheckboxSize'],
+            28,
+        );
+        Assert::same(
+            $this->parameters([$key => '2'])['bootstrap5CheckboxSize'],
+            16,
+        );
+        // a stored '0' is a value, not a missing setting: it clamps to 16
+        Assert::same(
+            $this->parameters([$key => '0'])['bootstrap5CheckboxSize'],
+            16,
+        );
+        Assert::same(
+            $this->parameters([$key => '900'])['bootstrap5CheckboxSize'],
+            40,
+        );
+    }
+
     public function withNoCompanyTheCompanyParametersAreBlankNotMissing(): void
     {
         $parameters = $this->parameters();
