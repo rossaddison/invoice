@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Invoice\ChangeLog;
 
 use Cycle\Database\DatabaseInterface;
+use Cycle\ORM\SchemaInterface;
 use Throwable;
 
 /**
@@ -21,6 +22,7 @@ final readonly class ChangeLogWriter
         private ChangeLogBuffer $buffer,
         private DatabaseInterface $database,
         private ChangeLogActorInterface $actor,
+        private SchemaInterface $schema,
     ) {
     }
 
@@ -31,7 +33,7 @@ final readonly class ChangeLogWriter
     {
         $stored = [];
         foreach ($this->buffer->drain() as $change) {
-            if ($change->wasStored()) {
+            if ($change->wasStored() && $this->stillThere($change)) {
                 $stored[] = $change;
             }
         }
@@ -43,6 +45,29 @@ final readonly class ChangeLogWriter
         } catch (Throwable $e) {
             error_log('change log not written: ' . $e->getMessage());
             return 0;
+        }
+    }
+
+    /**
+     * A create made inside an outer database transaction that was rolled
+     * back after the ORM had saved it leaves no row, so it is not logged.
+     * Only creates are checked (one cheap query each); an update or delete
+     * of an existing record cannot be told apart this way.
+     */
+    private function stillThere(PendingChange $change): bool
+    {
+        $id = $change->entityId();
+        if ($change->action !== ChangeLogAction::Create || $id === null) {
+            return true;
+        }
+        try {
+            /** @var string $table */
+            $table = $this->schema->define($change->role, SchemaInterface::TABLE);
+            $query = $this->database->select()->from($table);
+
+            return $query->where($change->primaryKey, $id)->count() > 0;
+        } catch (Throwable) {
+            return true;
         }
     }
 

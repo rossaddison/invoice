@@ -6,7 +6,10 @@ namespace Tests\Testo\Invoice\ChangeLog;
 
 use App\Infrastructure\Persistence\ChangeLog\ChangeLog;
 use App\Invoice\ChangeLog\ChangeLogBuffer;
+use App\Invoice\ChangeLog\ChangeLogWriter;
+use Cycle\Annotated\Annotation\Entity;
 use LogicException;
+use ReflectionClass;
 use Testo\Assert;
 use Testo\Test;
 
@@ -51,6 +54,18 @@ final class ChangeLogEntityTest
         Assert::same($row->getRevertedAt(), null);
         Assert::same($row->getRevertedByUserId(), null);
         Assert::true($row->getChangedAt() <= new \DateTimeImmutable('now'));
+    }
+
+    public function theEntityNamesTheTableTheWriterInsertsInto(): void
+    {
+        $attributes = new ReflectionClass(ChangeLog::class)
+            ->getAttributes(Entity::class);
+
+        Assert::same(count($attributes), 1);
+        Assert::same(
+            $attributes[0]->getArguments()['table'] ?? null,
+            ChangeLogWriter::TABLE,
+        );
     }
 
     public function theBufferIgnoresChangesUntilSwitchedOn(): void

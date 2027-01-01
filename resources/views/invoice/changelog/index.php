@@ -53,6 +53,10 @@ $toolbar = new Form()->get($urlGenerator->generate($route))->open()
         ->encode(false)->render()
     . new Form()->close();
 
+// the chosen table and user ride along in each page link (page 2 stays filtered)
+$pageQuery = ($filterTable !== '' ? ['table' => $filterTable] : [])
+    + ($filterUser > 0 ? ['user' => (string) $filterUser] : []);
+
 $columns = [
     new DataColumn(
         'id',
@@ -124,6 +128,7 @@ $summary = $s->gridSummary(
 
 echo GridView::widget()
     ->urlCreator(new UrlCreator($urlGenerator))
+    ->urlQueryParameters($pageQuery)
     ->accessibility(true)
     ->bodyRowAttributes(['class' => 'align-middle'])
     ->tableAttributes(['class' => 'table table-striped', 'id' => 'table-changelog'])

@@ -27,7 +27,7 @@ use DateTimeImmutable;
  * row that has been undone is stamped rather than deleted, so the trail
  * stays complete.
  */
-#[Entity(repository: ChangeLogRepository::class)]
+#[Entity(table: 'change_log', repository: ChangeLogRepository::class)]
 #[Index(columns: ['entity_role', 'entity_id'])]
 #[Index(columns: ['user_id'])]
 #[Index(columns: ['changed_at'])]

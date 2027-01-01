@@ -14,6 +14,8 @@ use Cycle\Database\Config\SQLite\MemoryConnectionConfig;
 use Cycle\Database\Config\SQLiteDriverConfig;
 use Cycle\Database\DatabaseInterface;
 use Cycle\Database\DatabaseManager;
+use Cycle\ORM\Schema;
+use Cycle\ORM\SchemaInterface;
 use Cycle\ORM\Heap\Node;
 use Cycle\ORM\Heap\State;
 use DateTimeImmutable;
@@ -43,7 +45,19 @@ final class ChangeLogWriterTest
             . ' entity_role TEXT, entity_id TEXT, route TEXT, changes TEXT,'
             . ' reverted_at TEXT, reverted_by_user_id INTEGER)',
         );
+        $database->execute('CREATE TABLE note (id INTEGER PRIMARY KEY)');
+        $database->execute('INSERT INTO note (id) VALUES (7)');
         return $database;
+    }
+
+    private function schema(): SchemaInterface
+    {
+        return new Schema([
+            'note' => [
+                SchemaInterface::TABLE => 'note',
+                SchemaInterface::PRIMARY_KEY => 'id',
+            ],
+        ]);
     }
 
     private function actor(?int $userId): ChangeLogActorInterface
@@ -67,9 +81,13 @@ final class ChangeLogWriterTest
         };
     }
 
-    private function change(int $status, ChangeLogAction $action): PendingChange
+    private function change(
+        int $status,
+        ChangeLogAction $action,
+        int $id = 7,
+    ): PendingChange
     {
-        $state = new State($status, ['id' => 7, 'title' => 'Virtual note']);
+        $state = new State($status, ['id' => $id, 'title' => 'Virtual note']);
         $node = new Node($status, [], 'note');
         return new PendingChange(
             'note',
@@ -101,7 +119,7 @@ final class ChangeLogWriterTest
         $buffer->enable();
         $buffer->add($this->change(Node::MANAGED, ChangeLogAction::Update));
 
-        $written = new ChangeLogWriter($buffer, $database, $this->actor(3))
+        $written = new ChangeLogWriter($buffer, $database, $this->actor(3), $this->schema())
             ->flush();
 
         $row = $this->only($database);
@@ -124,7 +142,7 @@ final class ChangeLogWriterTest
         $buffer->enable();
         $buffer->add($this->change(Node::MANAGED, ChangeLogAction::Create));
 
-        new ChangeLogWriter($buffer, $database, $this->actor(null))->flush();
+        new ChangeLogWriter($buffer, $database, $this->actor(null), $this->schema())->flush();
 
         Assert::same($this->only($database)['user_id'], null);
     }
@@ -138,10 +156,46 @@ final class ChangeLogWriterTest
             $this->change(Node::SCHEDULED_UPDATE, ChangeLogAction::Update),
         );
 
-        $written = new ChangeLogWriter($buffer, $database, $this->actor(3))
+        $written = new ChangeLogWriter($buffer, $database, $this->actor(3), $this->schema())
             ->flush();
 
         Assert::same($written, 0);
+    }
+
+    public function aCreateRolledBackByAnOuterTransactionIsNotWritten(): void
+    {
+        $database = $this->database();
+        $buffer = new ChangeLogBuffer();
+        $buffer->enable();
+        $buffer->add($this->change(Node::MANAGED, ChangeLogAction::Create, 8));
+        $buffer->add($this->change(Node::MANAGED, ChangeLogAction::Create, 7));
+
+        $written = new ChangeLogWriter(
+            $buffer,
+            $database,
+            $this->actor(3),
+            $this->schema(),
+        )->flush();
+
+        Assert::same($written, 1);
+        Assert::same($this->only($database)['entity_id'], '7');
+    }
+
+    public function aCreateOfAnUnknownTableIsStillWritten(): void
+    {
+        $database = $this->database();
+        $buffer = new ChangeLogBuffer();
+        $buffer->enable();
+        $buffer->add($this->change(Node::MANAGED, ChangeLogAction::Create, 8));
+
+        $written = new ChangeLogWriter(
+            $buffer,
+            $database,
+            $this->actor(3),
+            new Schema([]),
+        )->flush();
+
+        Assert::same($written, 1);
     }
 
     public function aDeleteCountsAsStoredWhetherHardOrSoft(): void
@@ -169,7 +223,7 @@ final class ChangeLogWriterTest
         $buffer->enable();
         $buffer->add($this->change(Node::MANAGED, ChangeLogAction::Update));
 
-        new ChangeLogWriter($buffer, $database, $this->actor(3))->flush();
+        new ChangeLogWriter($buffer, $database, $this->actor(3), $this->schema())->flush();
 
         Assert::same($this->only($database)['changed_at'], '2027-01-01 10:00:00');
     }
@@ -184,7 +238,7 @@ final class ChangeLogWriterTest
         $buffer->add($this->change(Node::MANAGED, ChangeLogAction::Update));
         $previous = ini_set('error_log', sys_get_temp_dir() . '/change-log.log');
 
-        $written = new ChangeLogWriter($buffer, $database, $this->actor(3))
+        $written = new ChangeLogWriter($buffer, $database, $this->actor(3), $this->schema())
             ->flush();
 
         ini_set('error_log', (string) $previous);
@@ -210,7 +264,7 @@ final class ChangeLogWriterTest
         $buffer->add($this->change(Node::MANAGED, ChangeLogAction::Update));
         $previous = ini_set('error_log', sys_get_temp_dir() . '/change-log.log');
 
-        $written = new ChangeLogWriter($buffer, $database, $this->actor(3))
+        $written = new ChangeLogWriter($buffer, $database, $this->actor(3), $this->schema())
             ->flush();
 
         ini_set('error_log', (string) $previous);

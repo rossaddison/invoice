@@ -68,6 +68,15 @@ is stamped rather than deleted and the trail stays complete. A reversal will:
 Masked values (`********`) cannot be restored, so a reversal of such a field is
 refused. Reversal is a single administrator action with a confirmation.
 
+## Rolled-back changes
+
+The webshop checkout saves an invoice inside an outer database transaction
+(`InvService::withTransaction`), which rolls back on a stock failure after the
+ORM has already saved it. A buffered create is therefore checked against the
+database before it is written, and dropped if the row is not there. An update
+or delete of a record that still exists cannot be checked this way, so a
+rolled-back one can still be logged.
+
 ## Not logged
 
 - Changes made by console commands, cron jobs and imports.
