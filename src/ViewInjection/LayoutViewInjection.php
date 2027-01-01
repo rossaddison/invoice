@@ -364,7 +364,7 @@ final readonly class LayoutViewInjection implements LayoutParametersInjectionInt
             'bootstrap5SliderThickness' =>
                 max(20, min(48, (int) ($s->getSetting('bootstrap5_slider_thickness') ?: 32))),
             'bootstrap5CheckboxSize' =>
-                max(16, min(40, (int) ($s->getSetting('bootstrap5_checkbox_size') ?: 20))),
+                self::checkboxSize($s->getSetting('bootstrap5_checkbox_size')),
             'stopSigningUp' =>
                 $s->getSetting('stop_signing_up') === '1', // LooseEqualityComparison
             'stopLoggingIn' =>
@@ -454,6 +454,15 @@ final readonly class LayoutViewInjection implements LayoutParametersInjectionInt
     {
         // LooseEqualityComparison
         return $this->settingRepository->getSetting($settingKey) === '1';
+    }
+
+    /**
+     * The checkbox size in px, 16 to 40. Only a setting that was never saved
+     * (empty) takes the default 20: a stored '0' is a value and is clamped.
+     */
+    private static function checkboxSize(string $saved): int
+    {
+        return max(16, min(40, '' === $saved ? 20 : (int) $saved));
     }
 
     /** @return array<string, mixed> */

@@ -159,6 +159,11 @@ final class LayoutViewInjectionTest
             $this->parameters([$key => '2'])['bootstrap5CheckboxSize'],
             16,
         );
+        // a stored '0' is a value, not a missing setting: it clamps to 16
+        Assert::same(
+            $this->parameters([$key => '0'])['bootstrap5CheckboxSize'],
+            16,
+        );
         Assert::same(
             $this->parameters([$key => '900'])['bootstrap5CheckboxSize'],
             40,

@@ -429,8 +429,11 @@ input[type="checkbox"]:not([role="switch"]):not(.form-switch .form-check-input) 
     height: var(--checkbox-size, 20px);
 }
 
-.form-check:not(.form-switch) {
+/* Only a .form-check that holds a checkbox: a radio group keeps Bootstrap's own
+   spacing. The floated box does not add height, so the row is given it. */
+.form-check:has(> input[type="checkbox"].form-check-input):not(.form-switch) {
     padding-left: calc(var(--checkbox-size, 20px) + 0.5rem);
+    min-height: var(--checkbox-size, 20px);
 }
 
 .form-check:not(.form-switch) > input[type="checkbox"].form-check-input {
