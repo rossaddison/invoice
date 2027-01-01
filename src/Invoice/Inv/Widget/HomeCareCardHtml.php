@@ -111,10 +111,7 @@ final class HomeCareCardHtml
         string $gpsUrl,
         string|Stringable $csrf,
     ): string {
-        $id = $card->dwellingId;
-        if (null === $id) {
-            return '';
-        }
+        $id = $card->dwellingId ?? 0;
         return self::gpsControl($id, $card->hasGps, $labels, $gpsUrl, $csrf);
     }
 
@@ -130,7 +127,8 @@ final class HomeCareCardHtml
         string|Stringable $csrf,
     ): string {
         $label = $hasGps ? $labels->refreshGps : $labels->setGps;
-        $button = Html::tag('button', ($hasGps ? '🔄 ' : '📡 ') . Html::encode($label), [
+        $icon = $hasGps ? '🔄 ' : '📡 ';
+        $button = Html::tag('button', $icon . Html::encode($label), [
             'type' => 'button',
             'class' => 'btn btn-outline-secondary btn-sm',
             'data-dwelling-gps' => '1',

@@ -27,15 +27,12 @@ final readonly class DwellingPullPointGpsCell
         if (!$dwelling->isPullPoint()) {
             return '';
         }
-        $hasGps = null !== $dwelling->getLatitude()
-            && null !== $dwelling->getLongitude();
-        $control = HomeCareCardHtml::gpsControl(
-            $dwelling->reqId(),
-            $hasGps,
-            $this->labels,
-            $this->gpsUrl,
-            $this->csrf,
-        );
+        $position = [$dwelling->getLatitude(), $dwelling->getLongitude()];
+        $hasGps = !in_array(null, $position, true);
+        $rest = [$this->labels, $this->gpsUrl, $this->csrf];
+
+        $id = $dwelling->reqId();
+        $control = HomeCareCardHtml::gpsControl($id, $hasGps, ...$rest);
 
         return '✔ ' . $control;
     }

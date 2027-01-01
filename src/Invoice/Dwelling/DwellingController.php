@@ -119,13 +119,9 @@ final class DwellingController extends BaseController
         // active unless the list is asked for the inactive ones (?active=0) or every one (?active=all)
         $status = DwellingStatusFilter::fromQuery($queryParams['active'] ?? null);
         // ?pull_point=1 lists only the pull points, so their GPS can be set in turn
-        $pullPointsOnly = '1' === ($queryParams['pull_point'] ?? null);
-        $flag = $status->activeFlag();
-        $dwellings = $dwellingRepository->repoListQuery(
-            $flag,
-            $filterFamilyId,
-            $pullPointsOnly,
-        );
+        $pullPointsOnly = DwellingListReturn::pullPointsOnly($queryParams);
+        $filter = [$status->activeFlag(), $filterFamilyId, $pullPointsOnly];
+        $dwellings = $dwellingRepository->repoListQuery(...$filter);
         // the grid's page links carry ?page=N, as every other list here; the /page/N route argument is the fallback
         /** @var mixed $pageQuery */
         $pageQuery = $queryParams['page'] ?? '';
