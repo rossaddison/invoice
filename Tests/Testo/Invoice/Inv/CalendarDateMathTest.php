@@ -107,17 +107,17 @@ final class CalendarDateMathTest
 
     public function aRolloverMonthIsRejectedRatherThanSilentlyNormalized(): void
     {
-        // createFromFormat('Y-n-j', '2026-13-1') doesn't fail -- it
-        // silently normalizes to 2027-01-01, only surfacing via
+        // createFromFormat('Y-n-j', '2099-13-1') doesn't fail -- it
+        // silently normalizes to 2100-01-01, only surfacing via
         // getLastErrors()'s warning_count (confirmed live, PR #1248's
         // CodeRabbit pass). This locks in the fix: falls back to "now"
         // instead of accepting the rolled-over date.
         $before = new \DateTimeImmutable('today');
         /** @var \DateTimeImmutable $target */
-        $target = $this->invoke('calendarResolveTargetMonth', ['2026', '13']);
+        $target = $this->invoke('calendarResolveTargetMonth', ['2099', '13']);
         $after = new \DateTimeImmutable('today');
 
-        Assert::notSame('2027-01', $target->format('Y-m'));
+        Assert::notSame('2100-01', $target->format('Y-m'));
         $this->assertMatchesCurrentMonth($target, $before, $after);
     }
 
