@@ -135,6 +135,7 @@ final readonly class LayoutViewInjection implements LayoutParametersInjectionInt
             'bootstrap5FormFontSize' => $bs['bootstrap5FormFontSize'],
             'bootstrap5FormInputHeight' => $bs['bootstrap5FormInputHeight'],
             'bootstrap5SliderThickness' => $bs['bootstrap5SliderThickness'],
+            'bootstrap5CheckboxSize' => $bs['bootstrap5CheckboxSize'],
             'appCdnNotNodeModule' => $bs['appCdnNotNodeModule'],
             'invCdnNotNodeModule' => $bs['invCdnNotNodeModule'],
             'title' => 'Home',
@@ -301,6 +302,7 @@ final readonly class LayoutViewInjection implements LayoutParametersInjectionInt
      *     bootstrap5FormFontSize: int,
      *     bootstrap5FormInputHeight: int,
      *     bootstrap5SliderThickness: int,
+     *     bootstrap5CheckboxSize: int,
      *     stopSigningUp: bool,
      *     stopLoggingIn: bool,
      *     stopHomecareSigningUp: bool,
@@ -361,6 +363,8 @@ final readonly class LayoutViewInjection implements LayoutParametersInjectionInt
                 (int) ($s->getSetting('bootstrap5_form_input_height') ?: 60),
             'bootstrap5SliderThickness' =>
                 max(20, min(48, (int) ($s->getSetting('bootstrap5_slider_thickness') ?: 32))),
+            'bootstrap5CheckboxSize' =>
+                max(16, min(40, (int) ($s->getSetting('bootstrap5_checkbox_size') ?: 20))),
             'stopSigningUp' =>
                 $s->getSetting('stop_signing_up') === '1', // LooseEqualityComparison
             'stopLoggingIn' =>

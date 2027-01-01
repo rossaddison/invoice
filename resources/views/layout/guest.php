@@ -73,6 +73,7 @@ use Yiisoft\Bootstrap5\NavStyle;
  * @var string $bootstrap5LayoutGuestNavbarFontSize
  * @var int $bootstrap5FormInputHeight
  * @var int $bootstrap5SliderThickness
+ * @var int $bootstrap5CheckboxSize
  * @var int $bootstrap5FormFontSize
  * @var bool $hasQuotesOrSalesOrders Whether to show the Quote/SalesOrder
  *     nav dropdowns at all — see App\ViewInjection\
@@ -162,6 +163,7 @@ echo Meta::data('theme-color', '#1e73b8');
     . ' --guest-nav-ff: ' . $bootstrap5LayoutGuestNavbarFont . ';'
     . ' --guest-input-height: ' . $bootstrap5FormInputHeight . 'px;'
     . ' --slider-thickness: ' . $bootstrap5SliderThickness . 'px;'
+    . ' --checkbox-size: ' . $bootstrap5CheckboxSize . 'px;'
     . ' --guest-form-fs: ' . $bootstrap5FormFontSize . 'px;'
     // Read by any sticky-positioned content below the navbar (e.g.
     // inv/guest's sticky grid header, overrides.css) so it sticks just

@@ -122,6 +122,7 @@ trait InvoiceInstallTrait
             'bootstrap5_form_font_size' => '14',
             'bootstrap5_form_input_height' => '56',
             'bootstrap5_slider_thickness' => '32',
+            'bootstrap5_checkbox_size' => '20',
             'cron_key' => Random::string(32),
             'currency_symbol' => "\u{00A3}",
             'currency_symbol_placement' => 'before',
