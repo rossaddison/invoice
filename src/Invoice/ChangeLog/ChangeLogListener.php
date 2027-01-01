@@ -53,27 +53,23 @@ final readonly class ChangeLogListener
         $before = $event->node->getData();
         /** @var array<string, bool|int|float|string|array|object|null> $changed */
         $changed = $event->state->getChanges();
+        $kept = array_intersect_key($before, $changed);
         [$old, $new] = match ($action) {
             ChangeLogAction::Create => [[], self::filled($row)],
-            ChangeLogAction::Update => [
-                array_intersect_key($before, $changed),
-                $changed,
-            ],
+            ChangeLogAction::Update => [$kept, $changed],
             ChangeLogAction::Delete => [self::filled($before), []],
         };
         if ($old === [] && $new === []) {
             return;
         }
         $context = $row + $before;
-        $this->buffer->add(new PendingChange(
-            $role,
-            $action,
-            $event->state,
-            $this->primaryKey,
-            ChangeLogMasker::mask($role, $context, $old),
-            ChangeLogMasker::mask($role, $context, $new),
-            $event->timestamp,
-        ));
+        $was = ChangeLogMasker::mask($role, $context, $old);
+        $now = ChangeLogMasker::mask($role, $context, $new);
+        $state = $event->state;
+        $key = $this->primaryKey;
+        $at = $event->timestamp;
+        $change = new PendingChange($role, $action, $state, $key, $was, $now, $at);
+        $this->buffer->add($change);
     }
 
     /**

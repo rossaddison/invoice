@@ -55,16 +55,12 @@ final readonly class PendingChange
      */
     public function changes(): array
     {
-        $fields = array_unique([
-            ...array_keys($this->old),
-            ...array_keys($this->new),
-        ]);
+        $keys = [...array_keys($this->old), ...array_keys($this->new)];
         $changes = [];
-        foreach ($fields as $field) {
-            $changes[$field] = [
-                'old' => $this->old[$field] ?? null,
-                'new' => $this->new[$field] ?? null,
-            ];
+        foreach (array_unique($keys) as $field) {
+            $was = $this->old[$field] ?? null;
+            $now = $this->new[$field] ?? null;
+            $changes[$field] = ['old' => $was, 'new' => $now];
         }
         return $changes;
     }

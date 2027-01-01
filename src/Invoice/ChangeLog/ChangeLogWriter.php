@@ -29,10 +29,12 @@ final readonly class ChangeLogWriter
      */
     public function flush(): int
     {
-        $stored = array_filter(
-            $this->buffer->drain(),
-            static fn(PendingChange $c): bool => $c->wasStored(),
-        );
+        $stored = [];
+        foreach ($this->buffer->drain() as $change) {
+            if ($change->wasStored()) {
+                $stored[] = $change;
+            }
+        }
         if ($stored === []) {
             return 0;
         }

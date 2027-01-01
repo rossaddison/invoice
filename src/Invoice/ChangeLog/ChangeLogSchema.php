@@ -35,10 +35,8 @@ final class ChangeLogSchema
             $listeners = is_array($definition[SchemaInterface::LISTENERS] ?? null)
                 ? $definition[SchemaInterface::LISTENERS]
                 : [];
-            $listeners[] = [
-                ChangeLogListener::class,
-                ['primaryKey' => self::primaryKey($definition)],
-            ];
+            $args = ['primaryKey' => self::primaryKey($definition)];
+            $listeners[] = [ChangeLogListener::class, $args];
             $definition[SchemaInterface::LISTENERS] = $listeners;
             $schema[$role] = $definition;
         }
