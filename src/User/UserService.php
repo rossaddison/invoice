@@ -46,6 +46,16 @@ final class UserService
         return null;
     }
 
+    /**
+     * For pages only administrators may read, where a permission shared with
+     * the observer role (edit.user.inv) would let observers in.
+     */
+    public function isCurrentUserAdmin(): bool
+    {
+        $userId = $this->resolveUserId();
+        return null !== $userId && $this->isAdmin($userId);
+    }
+
     public function hasPermission(string $permission): bool
     {
         // The password step has already put the identity into the session (CurrentUser::login()), so
