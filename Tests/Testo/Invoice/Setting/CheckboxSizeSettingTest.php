@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Testo\Invoice\Setting;
 
+use App\Invoice\BaseController;
+use App\Invoice\InvoiceController;
+use App\Invoice\Setting\SettingController;
 use App\Invoice\Setting\SettingRepository;
-use App\Invoice\Setting\Trait\SettingsTabBootstrap5;
-use App\Invoice\Trait\InvoiceInstallTrait;
+use ReflectionClass;
 use ReflectionMethod;
+use ReflectionProperty;
 use Testo\Assert;
 use Testo\Test;
 use Tests\Testo\Support\TypedMock;
@@ -24,7 +27,10 @@ final class CheckboxSizeSettingTest
     private const string FORM_KEY = 'settings[bootstrap5_checkbox_size]';
 
     /**
-     * @return array<string, string> the settings form's body
+     * The settings form's body, read through the controller that uses the
+     * trait (built without its dependencies: only the repository is needed).
+     *
+     * @return array<string, string>
      */
     private function body(string $saved): array
     {
@@ -32,21 +38,15 @@ final class CheckboxSizeSettingTest
         $settings->shouldReceive('getSetting')->andReturnUsing(
             static fn (string $key): string => self::KEY === $key ? $saved : '',
         );
-        $form = new class ($settings) {
-            use SettingsTabBootstrap5;
+        $controller = new ReflectionClass(SettingController::class)
+            ->newInstanceWithoutConstructor();
+        new ReflectionProperty(BaseController::class, 'sR')
+            ->setValue($controller, $settings);
+        /** @var array<string, string> $body */
+        $body = new ReflectionMethod($controller, 'buildBootstrap5Body')
+            ->invoke($controller);
 
-            public function __construct(private SettingRepository $sR)
-            {
-            }
-
-            /** @return array<string, string> */
-            public function body(): array
-            {
-                return $this->buildBootstrap5Body();
-            }
-        };
-
-        return $form->body();
+        return $body;
     }
 
     public function aSettingNeverSavedShowsTheDefaultOfTwenty(): void
@@ -66,12 +66,11 @@ final class CheckboxSizeSettingTest
 
     public function aFreshInstallSeedsTwenty(): void
     {
-        $installer = new class {
-            use InvoiceInstallTrait;
-        };
-        $method = new ReflectionMethod($installer, 'firstRunDefaultsPartOne');
+        $controller = new ReflectionClass(InvoiceController::class)
+            ->newInstanceWithoutConstructor();
+        $method = new ReflectionMethod($controller, 'firstRunDefaultsPartOne');
         /** @var array<string, mixed> $defaults */
-        $defaults = $method->invoke($installer);
+        $defaults = $method->invoke($controller);
 
         Assert::same($defaults[self::KEY], '20');
     }
