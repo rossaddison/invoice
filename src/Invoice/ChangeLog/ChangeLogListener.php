@@ -68,8 +68,9 @@ final readonly class ChangeLogListener
         $state = $event->state;
         $key = $this->primaryKey;
         $at = $event->timestamp;
-        $change = new PendingChange($role, $action, $state, $key, $was, $now, $at);
-        $this->buffer->add($change);
+        $node = $event->node;
+        $c = new PendingChange($role, $action, $node, $state, $key, $was, $now, $at);
+        $this->buffer->add($c);
     }
 
     /**
@@ -78,6 +79,7 @@ final readonly class ChangeLogListener
      */
     private static function filled(array $row): array
     {
-        return array_filter($row, static fn(mixed $v): bool => $v !== null);
+        $empty = array_filter($row, is_null(...));
+        return array_diff_key($row, $empty);
     }
 }

@@ -70,9 +70,11 @@ final class ChangeLogWriterTest
     private function change(int $status, ChangeLogAction $action): PendingChange
     {
         $state = new State($status, ['id' => 7, 'title' => 'Virtual note']);
+        $node = new Node($status, [], 'note');
         return new PendingChange(
             'note',
             $action,
+            $node,
             $state,
             'id',
             ['title' => 'Virtual old'],
@@ -82,11 +84,11 @@ final class ChangeLogWriterTest
     }
 
     /**
-     * @return array<string, mixed>
+     * @return array<string, bool|int|float|string|null>
      */
     private function only(DatabaseInterface $database): array
     {
-        /** @var list<array<string, mixed>> $rows */
+        /** @var list<array<string, bool|int|float|string|null>> $rows */
         $rows = $database->select()->from('change_log')->fetchAll();
         Assert::same(count($rows), 1);
         return $rows[0];

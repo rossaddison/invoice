@@ -8,7 +8,6 @@ use App\Invoice\BaseController;
 use App\User\UserRepository;
 use Psr\Http\Message\ResponseInterface as Response;
 use Yiisoft\Data\Paginator\OffsetPaginator;
-use Yiisoft\Data\Paginator\PageToken;
 use Yiisoft\Input\Http\Attribute\Parameter\Query;
 use Yiisoft\Router\HydratorAttribute\RouteArgument;
 
@@ -45,8 +44,7 @@ final class ChangeLogController extends BaseController
         );
         $paginator = new OffsetPaginator($reader)
             ->withPageSize($this->sR->positiveListLimit())
-            ->withCurrentPage($current)
-            ->withToken(PageToken::next($finalPage));
+            ->withCurrentPage($current);
         return $this->webViewRenderer->render('index', [
             'paginator' => $paginator,
             'alert' => $this->alert(),

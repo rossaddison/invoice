@@ -30,8 +30,11 @@ use Yiisoft\Yii\View\Renderer\WebViewRenderer;
 #[Test]
 final class ChangeLogControllerTest
 {
-    /** @var array<array-key, mixed> what the index action gave the view */
+    /** @var array<string, bool|int|string|array|object|null> what the view got */
     private array $rendered = [];
+
+    /** @var list<int> the user ids looked up, in order */
+    private array $lookups = [];
 
     /**
      * @param list<ChangeLog> $rows
@@ -77,6 +80,7 @@ final class ChangeLogControllerTest
     ): int
     {
         $this->rendered = [];
+        $this->lookups = [];
         $userService = TypedMock::of(UserService::class);
         $userService->shouldReceive('hasPermission')->andReturn(true);
         $userService->shouldReceive('isCurrentUserAdmin')->andReturn($admin);
@@ -91,6 +95,7 @@ final class ChangeLogControllerTest
         $renderer->shouldReceive('withLayout')->andReturnSelf();
         $renderer->shouldReceive('renderPartialAsString')->andReturn('');
         $renderer->shouldReceive('render')->andReturnUsing(
+            /** @param array<string, bool|int|string|array|object|null> $parameters */
             function (string $view, array $parameters): GuzzleResponse {
                 $this->rendered = $parameters;
 
@@ -116,8 +121,13 @@ final class ChangeLogControllerTest
         $person = TypedMock::of(User::class);
         $person->shouldReceive('getLogin')->andReturn('virtual.admin');
         $users = TypedMock::of(UserRepository::class);
-        $users->shouldReceive('findByPK')->with(5)->andReturn($person);
-        $users->shouldReceive('findByPK')->with(6)->andReturn(null);
+        $users->shouldReceive('findByPK')->andReturnUsing(
+            function (int $id) use ($person): ?User {
+                $this->lookups[] = $id;
+
+                return $id === 5 ? $person : null;
+            },
+        );
 
         $controller = new ChangeLogController(
             $webService,
@@ -179,6 +189,10 @@ final class ChangeLogControllerTest
         ];
         $this->call([], $rows, $asked);
 
-        Assert::same($this->rendered['logins'], [5 => 'virtual.admin', 6 => '']);
+        Assert::same(
+            $this->rendered['logins'],
+            [5 => 'virtual.admin', 6 => ''],
+        );
+        Assert::same($this->lookups, [5, 6]);
     }
 }

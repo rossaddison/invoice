@@ -22,6 +22,7 @@ final readonly class PendingChange
     public function __construct(
         public string $role,
         public ChangeLogAction $action,
+        public Node $node,
         public State $state,
         public string $primaryKey,
         public array $old,
@@ -38,14 +39,15 @@ final readonly class PendingChange
     }
 
     /**
-     * False while the change is still only queued, so one that never ran
+     * False while the change is still only queued, or was rolled back (the
+     * node falls back to its status before the run), so one that never ran
      * is not reported as made. A later operation on the same record (an
      * update then a delete) moves the shared State on to DELETED, and a
      * soft delete leaves it MANAGED, so both count as stored.
      */
     public function wasStored(): bool
     {
-        $status = $this->state->getStatus();
+        $status = $this->node->getStatus();
         return $status === Node::MANAGED || $status === Node::DELETED;
     }
 

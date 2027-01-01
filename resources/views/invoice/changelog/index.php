@@ -72,32 +72,27 @@ $columns = [
         header: $translator->translate('change.log.who'),
         content: static function (ChangeLog $row) use ($logins, $guest): string {
             $id = $row->getUserId();
-            return Html::encode(
-                $id === null ? $guest : ($logins[$id] ?? '') . ' #' . $id,
-            );
+            return $id === null ? $guest : ($logins[$id] ?? '') . ' #' . $id;
         },
         withSorting: false,
     ),
     new DataColumn(
         'action',
         header: $translator->translate('change.log.action'),
-        content: static fn (ChangeLog $row): string
-            => Html::encode($row->getAction()),
+        content: static fn (ChangeLog $row): string => $row->getAction(),
         withSorting: false,
     ),
     new DataColumn(
         'entity_role',
         header: $translator->translate('change.log.table'),
-        content: static fn (ChangeLog $row): string => Html::encode(
-            $row->getEntityRole() . ' #' . ($row->getEntityId() ?? '?'),
-        ),
+        content: static fn (ChangeLog $row): string
+            => $row->getEntityRole() . ' #' . ($row->getEntityId() ?? '?'),
         withSorting: false,
     ),
     new DataColumn(
         'route',
         header: $translator->translate('change.log.route'),
-        content: static fn (ChangeLog $row): string
-            => Html::encode($row->getRoute() ?? ''),
+        content: static fn (ChangeLog $row): string => $row->getRoute() ?? '',
         withSorting: false,
     ),
     new DataColumn(
@@ -105,7 +100,8 @@ $columns = [
         header: $translator->translate('change.log.changes'),
         encodeContent: false,
         content: static function (ChangeLog $row): string {
-            /** @var array<string, array{old: mixed, new: mixed}> $changes */
+            /** @var array<string, array{old: bool|int|float|string|null,
+             *     new: bool|int|float|string|null}> $changes */
             $changes = json_decode($row->getChanges() ?? '[]', true) ?: [];
             $lines = [];
             foreach ($changes as $field => $pair) {
