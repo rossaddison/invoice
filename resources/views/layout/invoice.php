@@ -36,6 +36,7 @@ use Yiisoft\Html\Tag\I;
 use Yiisoft\Html\Tag\Img;
 use Yiisoft\Html\Tag\Style;
 use App\Invoice\Php\PhpWarningBanner;
+use App\Invoice\Schema\SchemaBuildNotice;
 use Yiisoft\Html\Html;
 use Yiisoft\Html\Tag\Meta;
 /**
@@ -190,6 +191,14 @@ echo PhpWarningBanner::html(
     $phpWarning,
     $phpWarningUrl,
     $t->translate('php.banner.link'),
+);
+echo SchemaBuildNotice::html(
+    $_ENV,
+    true,
+    $t->translate('schema.build.notice'),
+    $t->translate('schema.build.loading'),
+    $t->translate('schema.build.took'),
+    microtime(true) - ($_SERVER['REQUEST_TIME_FLOAT'] ?? microtime(true)),
 );
 
 $offcanvasPlacement = match ($bootstrap5OffcanvasPlacement) {

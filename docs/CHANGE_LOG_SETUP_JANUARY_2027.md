@@ -26,6 +26,13 @@ breaks a page.
 3. Load any page of the site once, so the schema is rebuilt and the table made.
 4. Set `BUILD_DATABASE=` (empty) in `.env` again.
 
+While `BUILD_DATABASE` is set, a signed-in user sees a yellow strip at the top of
+every page saying the schema is rebuilt on every page, with the seconds that page
+took. Following a link or submitting a form also covers the page with "Building
+the database schema. Please wait" until the next page arrives, because that next
+page is the one that pays for the rebuild. Guests see nothing. When the strip is
+gone, `BUILD_DATABASE` is empty again.
+
 Check that the table is there, for example `SHOW TABLES LIKE 'change_log';`.
 The syncing is also described in [CYCLE_ORM_INDEXING.md](CYCLE_ORM_INDEXING.md).
 
