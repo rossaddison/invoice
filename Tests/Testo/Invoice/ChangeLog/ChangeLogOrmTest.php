@@ -12,6 +12,7 @@ use Cycle\Database\Config\DatabaseConfig;
 use Cycle\Database\Config\SQLite\MemoryConnectionConfig;
 use Cycle\Database\Config\SQLiteDriverConfig;
 use Cycle\Database\DatabaseManager;
+use Cycle\Database\Exception\StatementException;
 use Cycle\ORM\Entity\Behavior\EventDrivenCommandGenerator;
 use Cycle\ORM\Entity\Behavior\Listener\SoftDelete;
 use Cycle\ORM\EntityManager;
@@ -174,7 +175,9 @@ final class ChangeLogOrmTest
         $manager = new EntityManager($orm);
         $this->refused(fn() => $manager->persist($good)->persist($bad)->run());
 
-        foreach ($buffer->drain() as $change) {
+        $changes = $buffer->drain();
+        Assert::same(count($changes), 2);
+        foreach ($changes as $change) {
             Assert::false($change->wasStored());
         }
     }
@@ -184,7 +187,7 @@ final class ChangeLogOrmTest
         $failed = false;
         try {
             $run();
-        } catch (\Throwable) {
+        } catch (StatementException) {
             $failed = true;
         }
         Assert::true($failed);

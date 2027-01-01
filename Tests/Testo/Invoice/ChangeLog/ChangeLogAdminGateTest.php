@@ -7,6 +7,7 @@ namespace Tests\Testo\Invoice\ChangeLog;
 use App\Infrastructure\Persistence\Identity\Identity;
 use App\User\UserRepository;
 use App\User\UserService;
+use App\Invoice\ChangeLog\ChangeLogListener;
 use App\Invoice\ChangeLog\ChangeLogSchema;
 use App\Invoice\UserInv\UserInvRepository;
 use Cycle\ORM\Schema;
@@ -39,13 +40,14 @@ final class ChangeLogAdminGateTest
         if ($userId !== null) {
             $identity = TypedMock::of(Identity::class);
             $identity->shouldReceive('getUserId')->andReturn($userId);
+            $identity->shouldReceive('getId')->andReturn((string) ($userId + 90));
         }
         $current = TypedMock::of(CurrentUser::class);
         $current->shouldReceive('getIdentity')->andReturn($identity);
         $manager = TypedMock::of(Manager::class);
-        $manager->shouldReceive('getRolesByUserId')->andReturn(
-            array_map(static fn (string $name): Role => new Role($name), $roles),
-        );
+        $roleList = array_map(static fn (string $n): Role => new Role($n), $roles);
+        $lookup = $manager->shouldReceive('getRolesByUserId');
+        $lookup->with($userId)->andReturn($roleList);
 
         return new UserService(
             $current,
@@ -85,8 +87,9 @@ final class ChangeLogAdminGateTest
 
         $schema = $build($provider);
 
-        $dwelling = json_encode($schema->define('dwelling', SchemaInterface::LISTENERS));
-        Assert::same(substr_count((string) $dwelling, 'primaryKey'), 1);
+        $wanted = [[ChangeLogListener::class, ['primaryKey' => 'id']]];
+        $found = json_encode($schema->define('dwelling', SchemaInterface::LISTENERS));
+        Assert::same($found, json_encode($wanted));
         Assert::same($schema->define('setting', SchemaInterface::LISTENERS), null);
     }
 

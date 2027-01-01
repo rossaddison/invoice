@@ -16,7 +16,7 @@ the schema cache needs no rebuild for it.
 1. The Cycle command generator fires `OnCreate` / `OnUpdate` / `OnDelete`.
 2. The listener works out the changed fields (old and new) and puts them in
    `ChangeLogBuffer`. The buffer is switched on only by a web request
-   (`config/web/events.php`), so console commands and imports log nothing and
+   (`config/web/events.php`), so console commands log nothing and
    use no memory.
 3. After the response has been sent (`AfterEmit`), `ChangeLogWriter` writes the
    buffered rows with a plain insert. It skips any change whose transaction did
@@ -85,5 +85,6 @@ so it can still be logged.
 
 ## Not logged
 
-- Changes made by console commands, cron jobs and imports.
+- Changes made by console commands and cron jobs. A run import started from the
+  browser is a web request, so its saves are logged.
 - Anything written with raw SQL rather than the ORM.

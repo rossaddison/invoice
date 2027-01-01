@@ -46,7 +46,8 @@ the not-found page.
 ## Which tables are logged
 
 `categoryPrimary`, `categorySecondary`, `family`, `dwelling` and `inv`, to keep
-the load low. Console commands, cron jobs and imports are not logged. Fields
+the load low. Console commands and cron jobs are not logged; a browser
+import is. Fields
 that look like a password, token, key, hash or secret are stored as `********`.
 
 ## Switching it off, and on
