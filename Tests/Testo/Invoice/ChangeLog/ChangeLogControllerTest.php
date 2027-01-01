@@ -120,12 +120,12 @@ final class ChangeLogControllerTest
         $users->shouldReceive('findByPK')->with(6)->andReturn(null);
 
         $controller = new ChangeLogController(
+            $webService,
+            $userService,
+            $translator,
+            $renderer,
             $session,
             $settings,
-            $translator,
-            $userService,
-            $renderer,
-            $webService,
             $flash,
         );
         $response = $controller->index(

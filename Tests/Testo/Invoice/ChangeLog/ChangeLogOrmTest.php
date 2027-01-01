@@ -187,6 +187,18 @@ final class ChangeLogOrmTest
         Assert::true($changes[1]->wasStored());
     }
 
+    public function aCreateWithEveryFieldEmptyLogsNothing(): void
+    {
+        [$buffer, $orm] = $this->boot();
+        $note = new stdClass();
+        $note->title = null;
+        $note->api_token = null;
+
+        $this->save($orm, $note);
+
+        Assert::same($buffer->drain(), []);
+    }
+
     public function aSecretIsMaskedNotStored(): void
     {
         [$buffer, $orm] = $this->boot();
