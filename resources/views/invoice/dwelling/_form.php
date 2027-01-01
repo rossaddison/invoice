@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Invoice\Dwelling\DwellingMapsPicker;
 use App\Widget\PostCodeFinderLinks;
 use Yiisoft\FormModel\Field;
 use Yiisoft\Html\Html;
@@ -25,6 +26,7 @@ use Yiisoft\Html\Tag\Form;
 // built here, where the indentation is shallow, and echoed in the form below
 $postCodeFinder = new PostCodeFinderLinks($s, $urlGenerator, $translator);
 $postCodeLinks = $postCodeFinder->links();
+$mapsPicker = DwellingMapsPicker::html($form, $translator);
 $postcodeText = $translator->translate('dwelling.postcode');
 $vert = PostCodeFinderLinks::THEME;
 $postcodeField = Field::text($form, 'postcode', [], $vert);
@@ -92,22 +94,23 @@ $contractedField = Field::checkbox($form, 'contracted')
                                             <?= $postcodeField
                                                 ->label($postcodeText)
                                                 ->beforeInput($postCodeLinks)
-                                                ->addInputAttributes(['class' => 'form-control form-control-lg', 'maxlength' => 10])
+                                                ->addInputAttributes(['class' => 'form-control form-control-lg', 'maxlength' => 10, 'id' => 'dwelling_postcode'])
                                                 ->value(Html::encode($form->getPostcode() ?? ''))
                                                 ->placeholder($translator->translate('dwelling.postcode')); ?>
                                        <?= Html::closeTag('div'); ?>
                                        <?= Html::openTag('div'); ?>
                                             <?= Field::text($form, 'latitude')
                                                 ->label($translator->translate('dwelling.latitude'))
-                                                ->addInputAttributes(['class' => 'form-control form-control-lg', 'type' => 'number', 'step' => 'any'])
+                                                ->addInputAttributes(['class' => 'form-control form-control-lg', 'type' => 'number', 'step' => 'any', 'id' => 'dwelling_latitude'])
                                                 ->value($form->getLatitude() !== null ? (string) $form->getLatitude() : ''); ?>
                                        <?= Html::closeTag('div'); ?>
                                        <?= Html::openTag('div'); ?>
                                             <?= Field::text($form, 'longitude')
                                                 ->label($translator->translate('dwelling.longitude'))
-                                                ->addInputAttributes(['class' => 'form-control form-control-lg', 'type' => 'number', 'step' => 'any'])
+                                                ->addInputAttributes(['class' => 'form-control form-control-lg', 'type' => 'number', 'step' => 'any', 'id' => 'dwelling_longitude'])
                                                 ->value($form->getLongitude() !== null ? (string) $form->getLongitude() : ''); ?>
                                        <?= Html::closeTag('div'); ?>
+                                       <?= $mapsPicker; ?>
                                        <?= Html::openTag('div', ['class' => 'mt-2']); ?>
                                             <?= Field::checkbox($form, 'water_point')
                                                 ->inputLabelAttributes(['class' => 'form-check-label'])

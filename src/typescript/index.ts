@@ -32,6 +32,7 @@ import { initTabHashRestore } from './tab-hash-restore.js';
 import { initJavascriptAnalysisFaq, initCodeceptionChecklistFaq } from './faq-pages.js';
 import { initInvIndex } from './inv-index.js';
 import { initDwellingGps } from './dwelling-gps.js';
+import { initDwellingMapsPaste } from './dwelling-maps-paste.js';
 import { initMobilePreview } from './mobile-preview-toggle.js';
 import { initSliderPaginator } from './slider-paginator.js';
 import { initQuoteIndex } from './quote-index.js';
@@ -114,6 +115,7 @@ class InvoiceApp {
         initClientAddresses();
         initNavFlyoutSubmenu();
         initDwellingGps(); // delegated click: no-ops unless a pull point card's GPS button is on the page
+        initDwellingMapsPaste(); // delegated input/click: no-ops unless the dwelling form's Google Maps paste box is on the page
         initMobilePreview(); // every page, staff only (data-mobile-preview on <body>)
         initSliderPaginator(); // delegated input/change: no-ops unless a page or page size slider is on the page
         globalThis.NProgress?.start();
