@@ -44,11 +44,15 @@ final class ChangeLogSwitchTest
         ]);
         $before = $_ENV['CHANGE_LOG'] ?? null;
 
-        $_ENV['CHANGE_LOG'] = '0';
-        $off = $defs[SchemaInterface::class]($provider);
-        unset($_ENV['CHANGE_LOG']);
-        $on = $defs[SchemaInterface::class]($provider);
-        $before === null ? null : $_ENV['CHANGE_LOG'] = $before;
+        try {
+            $_ENV['CHANGE_LOG'] = '0';
+            $off = $defs[SchemaInterface::class]($provider);
+            unset($_ENV['CHANGE_LOG']);
+            $on = $defs[SchemaInterface::class]($provider);
+        } finally {
+            unset($_ENV['CHANGE_LOG']);
+            $before === null ? null : $_ENV['CHANGE_LOG'] = $before;
+        }
 
         Assert::same($off->define('dwelling', SchemaInterface::LISTENERS), null);
         $listeners = json_encode($on->define('dwelling', SchemaInterface::LISTENERS));

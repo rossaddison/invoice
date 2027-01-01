@@ -17,7 +17,8 @@ final class ChangeLogSwitch
     private const array OFF = ['0', 'false', 'off', 'no'];
 
     /**
-     * @param array<array-key, mixed> $env normally $_ENV
+     * @param array<array-key, bool|int|float|string|array|object|null> $env
+     *     normally $_ENV
      */
     public static function isOn(array $env): bool
     {
