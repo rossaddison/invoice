@@ -28,6 +28,7 @@ echo $s->getSetting('disable_flash_messages') === '0' ? $alert : '';
 
 $route = 'changelog/index';
 $guest = $translator->translate('change.log.guest');
+$deleted = $translator->translate('change.log.deleted.user');
 $tableInput = Html::input('text', 'table', $filterTable, [
     'class' => 'form-control me-2',
     'placeholder' => $translator->translate('change.log.table'),
@@ -74,9 +75,17 @@ $columns = [
     new DataColumn(
         'user_id',
         header: $translator->translate('change.log.who'),
-        content: static function (ChangeLog $row) use ($logins, $guest): string {
+        content: static function (ChangeLog $row) use (
+            $logins,
+            $guest,
+            $deleted,
+        ): string {
             $id = $row->getUserId();
-            return $id === null ? $guest : ($logins[$id] ?? '') . ' #' . $id;
+            if ($id === null) {
+                return $guest;
+            }
+            $name = $logins[$id] ?? $deleted;
+            return $name . ' #' . $id;
         },
         withSorting: false,
     ),
