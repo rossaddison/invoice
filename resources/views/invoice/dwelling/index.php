@@ -227,9 +227,13 @@ foreach (DwellingStatusFilter::cases() as $choice) {
         'selected' => $choice === $status,
     ])->render();
 }
-$pullPointCheckbox = Html::tag('label', Html::checkbox('pull_point', '1')
-    ->checked($pullPointsOnly)->addClass('form-check-input me-1')->render()
-    . Html::encode($translator->translate('dwelling.pull.point.only')), [
+$pullKey = DwellingListReturn::PULL_POINT_PARAM;
+$pullOn = DwellingListReturn::PULL_ON;
+$pullPointQuery = $pullPointsOnly ? [$pullKey => $pullOn] : [];
+$pullPointBox = Html::checkbox($pullKey, $pullOn)->checked($pullPointsOnly)
+    ->addClass('form-check-input me-1')->render();
+$pullPointText = Html::encode($translator->translate('dwelling.pull.point.only'));
+$pullPointCheckbox = Html::tag('label', $pullPointBox . $pullPointText, [
     'class' => 'ms-2 me-1',
 ])->encode(false)->render();
 $familyFilter = new Form()
@@ -272,7 +276,7 @@ echo GridView::widget()
   ->urlQueryParameters(
       ($filterFamilyId > 0 ? ['family_id' => (string) $filterFamilyId] : [])
       + $status->query()
-      + ($pullPointsOnly ? ['pull_point' => '1'] : []),
+      + $pullPointQuery,
   )
   ->accessibility(true)
   ->bodyRowAttributes(['class' => 'align-middle'])

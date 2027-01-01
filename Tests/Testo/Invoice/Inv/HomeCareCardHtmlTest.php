@@ -147,7 +147,9 @@ final class HomeCareCardHtmlTest
         Assert::true(str_contains($html, 'data-gps-url="/dwelling/set-gps"'));
         Assert::true(str_contains($html, 'data-dwelling-id="5"'));
         Assert::true(str_contains($html, 'data-csrf="tok"'));
-        Assert::true(str_contains($html, 'data-confirm="Replace?"'));
+        Assert::true(str_contains($html, 'data-gps-confirm="Replace?"'));
+        // data-confirm is asked on every click by data-actions.ts: twice
+        Assert::false(str_contains($html, ' data-confirm='));
         Assert::true(str_contains($html, 'data-msg-reading="Reading"'));
         Assert::true(str_contains($html, 'data-msg-denied="Denied"'));
         Assert::true(str_contains($html, 'data-msg-unavailable="Unavailable"'));

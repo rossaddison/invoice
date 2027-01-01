@@ -17,6 +17,11 @@ namespace App\Invoice\Dwelling;
  */
 final readonly class DwellingListReturn
 {
+    /** The query key of the pull-points-only choice, and the value for on. */
+    public const string PULL_POINT_PARAM = 'pull_point';
+
+    public const string PULL_ON = '1';
+
     /**
      * @return array<string, string>
      */
@@ -32,7 +37,7 @@ final readonly class DwellingListReturn
         }
         $query += $status->query();
         if ($pullPointsOnly) {
-            $query['pull_point'] = '1';
+            $query[self::PULL_POINT_PARAM] = self::PULL_ON;
         }
         if ($page > 1) {
             $query['page'] = (string) $page;
@@ -67,7 +72,7 @@ final readonly class DwellingListReturn
      */
     public static function pullPointsOnly(array $queryParams): bool
     {
-        return '1' === ($queryParams['pull_point'] ?? null);
+        return self::PULL_ON === ($queryParams[self::PULL_POINT_PARAM] ?? null);
     }
 
     private static function positiveInt(mixed $value): int

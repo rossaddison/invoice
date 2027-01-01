@@ -3,7 +3,9 @@
  *
  * An admin standing at a pull point taps the button; the phone's position is read and posted to the URL in the
  * button's data-gps-url, where the server checks it (accuracy, range, pull point only) and replaces the Dwelling's
- * coordinates. When the Dwelling already has coordinates (data-has-gps="1") the admin is asked first.
+ * coordinates. When the Dwelling already has coordinates (data-has-gps="1") the admin is asked first, with the
+ * words in data-gps-confirm: not data-confirm, which data-actions.ts asks on every click, so a cancel there
+ * cannot stop this handler and the admin would be asked twice.
  *
  * Every word shown to the admin comes from data-* attributes the server wrote in the user's language.
  * The click handler is delegated from the document, so it keeps working when HTMX swaps the cards in.
@@ -76,7 +78,7 @@ function markAsSet(button: HTMLButtonElement, latitude: number, longitude: numbe
 
 export async function setDwellingGps(button: HTMLButtonElement, deps: GpsDeps = defaultDeps()): Promise<void> {
     const data = button.dataset;
-    if (data['hasGps'] === '1' && !deps.confirm(data['confirm'] ?? '')) return;
+    if (data['hasGps'] === '1' && !deps.confirm(data['gpsConfirm'] ?? '')) return;
     if (!deps.geolocation) {
         setStatus(button, data['msgUnsupported'] ?? '', false);
         return;

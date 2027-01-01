@@ -8,7 +8,7 @@ const card = (hasGps: boolean): HTMLButtonElement => {
             <div class="card-footer">
                 <button type="button" data-dwelling-gps="1" data-gps-url="/dwelling/set-gps" data-dwelling-id="7"
                     data-csrf="tok" data-has-gps="${hasGps ? '1' : '0'}" data-label-refresh="Refresh GPS"
-                    data-confirm="Replace?" data-msg-reading="Reading" data-msg-denied="Denied"
+                    data-gps-confirm="Replace?" data-msg-reading="Reading" data-msg-denied="Denied"
                     data-msg-unavailable="Unavailable" data-msg-unsupported="Unsupported" data-msg-network="Offline">Set GPS</button>
                 <span data-gps-status></span>
             </div>

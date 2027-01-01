@@ -138,7 +138,7 @@ final class HomeCareCardHtml
             'data-has-gps' => $hasGps ? '1' : '0',
             'data-label-set' => $labels->setGps,
             'data-label-refresh' => $labels->refreshGps,
-            'data-confirm' => $labels->confirmReplaceGps,
+            'data-gps-confirm' => $labels->confirmReplaceGps,
             'data-msg-reading' => $labels->gpsReading,
             'data-msg-denied' => $labels->gpsDenied,
             'data-msg-unavailable' => $labels->gpsUnavailable,
