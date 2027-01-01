@@ -7,6 +7,7 @@ use App\Infrastructure\Persistence\As4Message\CycleOrmAs4MessageRepository;
 use App\Infrastructure\Persistence\Client\Client;
 use App\Infrastructure\Persistence\Product\Product;
 use App\Infrastructure\Persistence\UserRbacLink\UserRbacLink;
+use App\Invoice\ChangeLog\ChangeLogSchema;
 use App\Invoice\Client\ClientDwellingRepository;
 use App\Invoice\Product\ProductNameTypeRepository;
 use App\Invoice\UserInv\UserRbacLinkRepository;
@@ -16,8 +17,12 @@ use Cycle\ORM\Collection\DoctrineCollectionFactory;
 use Cycle\ORM\Factory;
 use Cycle\ORM\FactoryInterface;
 use Cycle\ORM\ORMInterface;
+use Cycle\ORM\Schema;
+use Cycle\ORM\SchemaInterface;
 use Cycle\ORM\Select;
+use Cycle\Schema\Provider\SchemaProviderInterface;
 use Yiisoft\Data\Writer\DataWriterInterface;
+use Yiisoft\Yii\Cycle\Exception\SchemaWasNotProvidedException;
 
 /** @var array $params */
 
@@ -31,6 +36,16 @@ return [
             $factory,
             new DoctrineCollectionFactory(),
         );
+    },
+
+    // The compiled schema plus the shared change-log listener on every
+    // table, see App\Invoice\ChangeLog\ChangeLogSchema.
+    SchemaInterface::class => static function (
+        SchemaProviderInterface $schemaProvider,
+    ): SchemaInterface {
+        $schema = $schemaProvider->read()
+            ?? throw new SchemaWasNotProvidedException();
+        return new Schema(ChangeLogSchema::withListeners($schema));
     },
 
     // Explicit binding so Yii3 DI can resolve UserRbacLinkRepository directly,

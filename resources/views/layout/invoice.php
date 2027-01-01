@@ -313,6 +313,7 @@ $subMenuAccess = [
             $t->translate('user.account') => ['userinv/index', []],
             $t->translate('password.change') => ['auth/change', []],
             $t->translate('user.api.list') => ['user/index', []],
+            $t->translate('change.log') => ['changelog/index', []],
         ],
     ],
 ];
