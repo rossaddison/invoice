@@ -66,21 +66,23 @@ echo H::openTag('div', ['class' => 'border border-line-1 border-secondary']); //
     echo H::tag('span', 'px', ['class' => 'text-secondary']);
    echo H::closeTag('div');
   echo H::closeTag('div'); //3
+  $checkboxKey = 'settings[bootstrap5_checkbox_size]';
+  $checkboxValue = (string) $body[$checkboxKey];
   echo H::openTag('div', ['class' => 'col-12 col-md-4']); //3
-   echo H::openTag('label', ['for' => 'settings[bootstrap5_checkbox_size]', 'class' => 'form-label']);
+   echo H::openTag('label', ['for' => $checkboxKey, 'class' => 'form-label']);
     echo $translator->translate('bootstrap5.checkbox.size');
    echo H::closeTag('label');
    echo H::openTag('div', ['class' => 'd-flex align-items-center gap-2']);
-    // every checkbox on every form takes this size (overrides.css, --checkbox-size); the slider shows the value
-    echo H::input('range', 'settings[bootstrap5_checkbox_size]', (string)$body['settings[bootstrap5_checkbox_size]'], [
-     'id'                => 'settings[bootstrap5_checkbox_size]',
+    // every checkbox takes this size (overrides.css, --checkbox-size)
+    echo H::input('range', $checkboxKey, $checkboxValue, [
+     'id'                => $checkboxKey,
      'class'             => 'form-range',
      'min'               => '16',
      'max'               => '40',
      'step'              => '2',
      'data-range-output' => 'true',
     ]);
-    echo H::tag('output', (string)$body['settings[bootstrap5_checkbox_size]'], ['class' => 'text-nowrap']);
+    echo H::tag('output', $checkboxValue, ['class' => 'text-nowrap']);
     echo H::tag('span', 'px', ['class' => 'text-secondary']);
    echo H::closeTag('div');
   echo H::closeTag('div'); //3

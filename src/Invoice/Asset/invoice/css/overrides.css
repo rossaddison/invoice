@@ -424,7 +424,7 @@
    (--checkbox-size, 16 to 40 px, set in the layout), so one setting covers every
    form and grid. Switches (role="switch", or inside .form-switch) keep their
    own shape. A .form-check makes room for the bigger box. */
-input[type="checkbox"]:not([role="switch"]):not(.form-switch .form-check-input) {
+input[type="checkbox"]:not([role="switch"], .form-switch .form-check-input) {
     width: var(--checkbox-size, 20px);
     height: var(--checkbox-size, 20px);
 }

@@ -327,6 +327,7 @@ final readonly class LayoutViewInjection implements LayoutParametersInjectionInt
     private function resolveBootstrapSettings(): array
     {
         $s = $this->settingRepository;
+        $checkboxSaved = $s->getSetting('bootstrap5_checkbox_size');
         $settings = [
             'bootstrap5OffcanvasPlacement' =>
                 $s->getSetting('bootstrap5_offcanvas_placement') ?: 'top',
@@ -363,8 +364,7 @@ final readonly class LayoutViewInjection implements LayoutParametersInjectionInt
                 (int) ($s->getSetting('bootstrap5_form_input_height') ?: 60),
             'bootstrap5SliderThickness' =>
                 max(20, min(48, (int) ($s->getSetting('bootstrap5_slider_thickness') ?: 32))),
-            'bootstrap5CheckboxSize' =>
-                self::checkboxSize($s->getSetting('bootstrap5_checkbox_size')),
+            'bootstrap5CheckboxSize' => self::checkboxSize($checkboxSaved),
             'stopSigningUp' =>
                 $s->getSetting('stop_signing_up') === '1', // LooseEqualityComparison
             'stopLoggingIn' =>
