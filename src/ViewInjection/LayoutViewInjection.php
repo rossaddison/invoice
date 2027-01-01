@@ -328,9 +328,8 @@ final readonly class LayoutViewInjection implements LayoutParametersInjectionInt
     private function resolveBootstrapSettings(): array
     {
         $s = $this->settingRepository;
-        $checkboxSize = CheckboxSize::fromSetting(
-            $s->getSetting('bootstrap5_checkbox_size'),
-        );
+        $saved = $s->getSetting('bootstrap5_checkbox_size');
+        $checkboxSize = CheckboxSize::fromSetting($saved);
         $settings = [
             'bootstrap5OffcanvasPlacement' =>
                 $s->getSetting('bootstrap5_offcanvas_placement') ?: 'top',
