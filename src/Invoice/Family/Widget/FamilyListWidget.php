@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Invoice\Family\Widget;
 
 use App\Invoice\Family\FamilyLabel;
+use App\Invoice\Family\FamilySortParameterProvider;
 use App\Infrastructure\Persistence\Family\Family;
 use App\Invoice\CategoryPrimary\CategoryPrimaryRepository;
 use App\Invoice\CategorySecondary\CategorySecondaryRepository;
@@ -180,7 +181,7 @@ final class FamilyListWidget extends Widget
             ->columns(...$this->buildColumns())
             ->dataReader($this->paginator)
             ->urlCreator($urlCreator)
-            ->urlParameterProvider(new UrlParameterProvider($this->currentRoute))
+            ->urlParameterProvider($this->sortAwareProvider())
             ->urlQueryParameters($query)
             ->paginationWidget(GridPagination::forGrid($pagination))
             ->sortableLinkAttributes(['hx-boost' => 'true', ...$htmxAttrs])
@@ -194,6 +195,12 @@ final class FamilyListWidget extends Widget
             ->noResultsText($this->translator->translate('no.records'))
             ->toolbar($this->buildToolbarString())
             ->render();
+    }
+
+    private function sortAwareProvider(): FamilySortParameterProvider
+    {
+        $inner = new UrlParameterProvider($this->currentRoute);
+        return new FamilySortParameterProvider($inner, $this->sortString);
     }
 
     private function buildToolbarString(): string
