@@ -9,6 +9,7 @@ use App\Infrastructure\Persistence\Identity\Identity;
 // Entities
 use App\Infrastructure\Persistence\Company\Company;
 use App\Invoice\CompanyPrivate\CompanyLogoChooser;
+use App\Invoice\Setting\CheckboxSize;
 // Repositories
 use App\Invoice\Company\CompanyRepository;
 use App\Invoice\CompanyPrivate\CompanyPrivateRepository;
@@ -327,9 +328,9 @@ final readonly class LayoutViewInjection implements LayoutParametersInjectionInt
     private function resolveBootstrapSettings(): array
     {
         $s = $this->settingRepository;
-        // never saved (empty): 20. A stored '0' is a value and clamps to 16.
-        $saved = $s->getSetting('bootstrap5_checkbox_size');
-        $checkboxSize = max(16, min(40, '' === $saved ? 20 : (int) $saved));
+        $checkboxSize = CheckboxSize::fromSetting(
+            $s->getSetting('bootstrap5_checkbox_size'),
+        );
         $settings = [
             'bootstrap5OffcanvasPlacement' =>
                 $s->getSetting('bootstrap5_offcanvas_placement') ?: 'top',
