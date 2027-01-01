@@ -10,7 +10,7 @@ use Yiisoft\Router\Route\Get;
 return [
     RoutePermission::invoiceGroup(
         new Get('/changelog')
-            ->middleware(RoutePermission::check(Permissions::EDIT_USER_INV))
+            ->middleware(RoutePermission::check(Permissions::VIEW_CHANGE_LOG))
             ->action([ChangeLogController::class, 'index'])
             ->name('changelog/index'),
     ),

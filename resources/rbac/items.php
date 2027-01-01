@@ -16,6 +16,7 @@ return [
             'entry.to.base.controller',
             'manage.hmrc',
             'invite.customer',
+            'view.change.log',
         ],
     ],
     [
@@ -112,6 +113,12 @@ return [
     ],
     [
         'name' => 'invite.customer',
+        'type' => 'permission',
+        'updated_at' => 1797000000,
+        'created_at' => 1797000000,
+    ],
+    [
+        'name' => 'view.change.log',
         'type' => 'permission',
         'updated_at' => 1797000000,
         'created_at' => 1797000000,

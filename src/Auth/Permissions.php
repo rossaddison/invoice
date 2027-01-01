@@ -30,4 +30,7 @@ final class Permissions
 
     /** Admin-only: HMRC MTD VAT filing/backend endpoints (config/common/routes/routes-backend.php). */
     public const string MANAGE_HMRC = 'manage.hmrc';
+
+    /** Admin-only: the universal change log of who changed what (config/common/routes/routes-change-log.php). */
+    public const string VIEW_CHANGE_LOG = 'view.change.log';
 }
