@@ -37,6 +37,15 @@ Secrets are never stored: a field whose name looks like a password, token, key,
 hash or secret is recorded as `********`, and a `setting` row's value is masked
 when its key looks secret (`ChangeLogMasker`).
 
+## Switching it off
+
+Put `CHANGE_LOG=0` (or `false`, `off`, `no`) in the site's `.env`. The next
+request builds the ORM schema without the listener, so nothing is buffered or
+written and there is no per-change cost. No deploy or cache clear is needed
+(Apache with `mod_php` reads `.env` on each request; with PHP-FPM or a worker,
+restart it). Remove the line, or leave it empty, to switch it back on. The
+existing rows and the viewer page stay as they are.
+
 ## Which tables
 
 Only the run and the invoices, to keep the load on the app low: `categoryPrimary`,

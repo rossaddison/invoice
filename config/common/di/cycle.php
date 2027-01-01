@@ -8,6 +8,7 @@ use App\Infrastructure\Persistence\Client\Client;
 use App\Infrastructure\Persistence\Product\Product;
 use App\Infrastructure\Persistence\UserRbacLink\UserRbacLink;
 use App\Invoice\ChangeLog\ChangeLogSchema;
+use App\Invoice\ChangeLog\ChangeLogSwitch;
 use App\Invoice\Client\ClientDwellingRepository;
 use App\Invoice\Product\ProductNameTypeRepository;
 use App\Invoice\UserInv\UserRbacLinkRepository;
@@ -38,14 +39,15 @@ return [
         );
     },
 
-    // The compiled schema plus the shared change-log listener on every
-    // table, see App\Invoice\ChangeLog\ChangeLogSchema.
+    // The compiled schema plus the shared change-log listener on the logged
+    // tables (CHANGE_LOG=0 in .env leaves it out), see ChangeLogSchema.
     SchemaInterface::class => static function (
         SchemaProviderInterface $schemaProvider,
     ): SchemaInterface {
         $schema = $schemaProvider->read()
             ?? throw new SchemaWasNotProvidedException();
-        return new Schema(ChangeLogSchema::withListeners($schema));
+        $on = ChangeLogSwitch::isOn($_ENV);
+        return new Schema($on ? ChangeLogSchema::withListeners($schema) : $schema);
     },
 
     // Explicit binding so Yii3 DI can resolve UserRbacLinkRepository directly,
