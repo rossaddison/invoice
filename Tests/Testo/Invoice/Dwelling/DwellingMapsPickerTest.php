@@ -93,11 +93,13 @@ final class DwellingMapsPickerTest
 
     public function theLinkOpensInANewTabWithoutHandingOverTheOpener(): void
     {
-        $html = $this->html();
+        $found = preg_match('/<a [^>]*>/', $this->html(), $anchor);
 
-        Assert::true(str_contains($html, 'target="_blank"'));
-        Assert::true(str_contains($html, 'rel="noopener noreferrer"'));
-        Assert::true(str_contains($html, 'dwelling.maps.open'));
+        Assert::same($found, 1);
+        Assert::true(str_contains($anchor[0], 'href="https://www.google.com/maps"'));
+        Assert::true(str_contains($anchor[0], 'target="_blank"'));
+        Assert::true(str_contains($anchor[0], 'rel="noopener noreferrer"'));
+        Assert::true(str_contains($this->html(), 'dwelling.maps.open'));
     }
 
     public function thePasteBoxNamesTheFieldsItFillsAndItsWords(): void
@@ -120,5 +122,6 @@ final class DwellingMapsPickerTest
 
         Assert::true(str_contains($html, 'data-search-from="dwelling_postcode"'));
         Assert::true(str_contains($html, 'data-has-coordinates="0"'));
+        Assert::true(str_contains($html, 'data-empty-href="https://www.google.com/maps"'));
     }
 }

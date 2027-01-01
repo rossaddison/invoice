@@ -34,10 +34,11 @@ export function parseCoordinates(text: string): Coordinates | null {
     const trimmed = text.trim();
     const found = PLAIN.exec(trimmed) ?? AT_URL.exec(trimmed) ?? DATA_URL.exec(trimmed);
     if (!found) return null;
-    const latitude = Number(found[1]);
-    const longitude = Number(found[2]);
+    // round first: two tiny values can round to the 0,0 of "no fix"
+    const latitude = round6(Number(found[1]));
+    const longitude = round6(Number(found[2]));
     if (!isPosition(latitude, longitude)) return null;
-    return { latitude: round6(latitude), longitude: round6(longitude) };
+    return { latitude, longitude };
 }
 
 function setStatus(box: HTMLInputElement, message: string, ok: boolean): void {
@@ -81,8 +82,14 @@ export function refreshMapsLink(link: HTMLAnchorElement): void {
     const source = sourceId ? document.getElementById(sourceId) : null;
     const base = link.dataset['searchBase'];
     if (!(source instanceof HTMLInputElement) || !base) return;
+    if (link.dataset['hasCoordinates'] === '1') return;
     const postcode = source.value.trim();
-    if (link.dataset['hasCoordinates'] === '1' || postcode === '') return;
+    // a cleared postcode must not leave the link on the last search
+    const empty = link.dataset['emptyHref'];
+    if (postcode === '') {
+        if (empty) link.href = empty;
+        return;
+    }
     link.href = base + encodeURIComponent(postcode);
 }
 

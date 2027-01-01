@@ -7,7 +7,7 @@ const form = (): void => {
         <input id="dwelling_latitude" type="number" step="any">
         <input id="dwelling_longitude" type="number" step="any">
         <a id="link" href="https://www.google.com/maps" data-search-from="dwelling_postcode"
-            data-search-base="https://www.google.com/maps/search/?api=1&query=" data-has-coordinates="0">Open</a>
+            data-search-base="https://www.google.com/maps/search/?api=1&query=" data-empty-href="https://www.google.com/maps"\n            data-has-coordinates="0">Open</a>
         <input id="paste" data-maps-paste="1" data-latitude-target="dwelling_latitude"
             data-longitude-target="dwelling_longitude" data-status-target="status"
             data-msg-done="Filled" data-msg-bad="Not coordinates">
@@ -46,6 +46,8 @@ describe('parseCoordinates', () => {
         expect(parseCoordinates('0, 0')).toBeNull();
         expect(parseCoordinates('91, 0.5')).toBeNull();
         expect(parseCoordinates('51.5, 181')).toBeNull();
+        // not zero as typed, but zero once rounded to six decimal places
+        expect(parseCoordinates('0.0000001, 0.0000001')).toBeNull();
     });
 });
 
@@ -63,10 +65,13 @@ describe('pasteCoordinates', () => {
     });
 
     it('leaves the fields alone and says so when the text is not coordinates', () => {
+        (document.getElementById('dwelling_latitude') as HTMLInputElement).value = '50.1';
+        (document.getElementById('dwelling_longitude') as HTMLInputElement).value = '-1.2';
         const box = document.getElementById('paste') as HTMLInputElement;
         box.value = 'not numbers';
         pasteCoordinates(box);
-        expect(value('dwelling_latitude')).toBe('');
+        expect(value('dwelling_latitude')).toBe('50.1');
+        expect(value('dwelling_longitude')).toBe('-1.2');
         expect(text('status')).toBe('Not coordinates');
         expect(document.getElementById('status')?.classList.contains('text-danger')).toBe(true);
     });
@@ -101,6 +106,17 @@ describe('refreshMapsLink', () => {
 
     it('keeps the link when no postcode is typed', () => {
         const link = document.getElementById('link') as HTMLAnchorElement;
+        refreshMapsLink(link);
+        expect(link.href).toBe('https://www.google.com/maps');
+    });
+
+    it('goes back to Google Maps without a search when the postcode is cleared', () => {
+        const postcode = document.getElementById('dwelling_postcode') as HTMLInputElement;
+        const link = document.getElementById('link') as HTMLAnchorElement;
+        postcode.value = 'ZZ1 1AA';
+        refreshMapsLink(link);
+        expect(link.href).toContain('ZZ1%201AA');
+        postcode.value = '  ';
         refreshMapsLink(link);
         expect(link.href).toBe('https://www.google.com/maps');
     });

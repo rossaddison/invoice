@@ -80,6 +80,7 @@ final class DwellingMapsPicker
             'rel' => 'noopener noreferrer',
             'data-search-from' => self::POSTCODE_ID,
             'data-search-base' => GoogleMapsLink::SEARCH_URL,
+            'data-empty-href' => self::MAPS_HOME,
             'data-has-coordinates' => $hasPosition ? '1' : '0',
         ])->encode(false)->render();
         $box = Html::input('text', '', '', [
