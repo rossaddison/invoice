@@ -81,8 +81,8 @@ final class DwellingRepository extends Select\Repository
 
     /**
      * The dwelling list: the active ones, the inactive ones or ($active null) both, optionally on one street (a
-     * $family_id of 0 is every street), in house-number order. The list page shows the active ones until it is told
-     * otherwise.
+     * $family_id of 0 is every street) and optionally only the pull points (?pull_point=1 on the list), in
+     * house-number order. The list page shows the active ones until it is told otherwise.
      * @return EntityReader<array-key, array|object>
      */
     public function repoListQuery(

@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace App\Invoice\Dwelling;
 
 /**
- * The state of the dwelling list (the street filter, the Active/Inactive/All choice and the page) as the query values that put
+ * The state of the dwelling list (the street filter, the Active/Inactive/All choice, the pull-point-only choice
+ * (?pull_point=1) and the page) as the query values that put
  * it back: carried from the list to a dwelling's edit page and, after the save, back to the list, so the person is
- * returned to the same street, the same Active/Inactive choice and the same page they came from.
+ * returned to the same street, the same Active/Inactive choice, the same pull-point-only choice and the same page they
+ * came from.
  *
  * Only values that differ from the list's default are kept (every street, active, page 1), so a plain list gives an
  * empty array and a plain address.
@@ -39,8 +41,8 @@ final readonly class DwellingListReturn
     }
 
     /**
-     * Reads the same three values back from a request's query, ignoring anything that is not a plain number (or, for
-     * active, the "0" of the inactive list or the "all" of every dwelling).
+     * Reads the same four values back from a request's query, ignoring anything that is not a plain number (or, for
+     * active, the "0" of the inactive list or the "all" of every dwelling; for pull_point, exactly "1").
      *
      * @param array<array-key, mixed> $queryParams
      *

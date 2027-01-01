@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 use App\Infrastructure\Persistence\Dwelling\Dwelling;
 use App\Invoice\Dwelling\DwellingListReturn;
+use App\Invoice\Dwelling\DwellingPullPointGpsCell;
 use App\Invoice\Dwelling\DwellingStatusFilter;
-use App\Invoice\Inv\Widget\HomeCareCardHtml;
 use App\Invoice\Inv\Widget\HomeCareCardLabels;
 use Yiisoft\Html\Html;
 use Yiisoft\Html\Tag\A;
@@ -97,13 +97,9 @@ $activeButtons = Html::tag(
 )->encode(false)->render();
 
 // The pull point column also carries the GPS button of the invoice index cards.
-$gpsLabels = HomeCareCardLabels::fromTranslator($translator);
-$gpsUrl = $urlGenerator->generate('dwelling/setGps');
-$gpsCell = static fn (Dwelling $model): string => HomeCareCardHtml::gpsControl(
-    $model->reqId(),
-    null !== $model->getLatitude() && null !== $model->getLongitude(),
-    $gpsLabels,
-    $gpsUrl,
+$gpsCell = new DwellingPullPointGpsCell(
+    HomeCareCardLabels::fromTranslator($translator),
+    $urlGenerator->generate('dwelling/setGps'),
     $csrf,
 );
 
@@ -173,9 +169,7 @@ $columns = [
     new DataColumn(
         'pull_point',
         header: $translator->translate('dwelling.pull.point'),
-        content: static function (Dwelling $model) use ($gpsCell): string {
-            return $model->isPullPoint() ? '✔ ' . $gpsCell($model) : '';
-        },
+        content: static fn (Dwelling $model): string => $gpsCell->render($model),
         encodeContent: false,
     ),
     new ActionColumn(buttons: [
