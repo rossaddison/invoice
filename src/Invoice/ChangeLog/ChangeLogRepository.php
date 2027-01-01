@@ -22,7 +22,9 @@ final class ChangeLogRepository extends Select\Repository
         string $role = '',
         int $userId = 0,
     ): EntityReader {
-        $query = $this->select()->orderBy('id', 'DESC');
+        $query = $this->select()
+            ->orderBy('changed_at', 'DESC')
+            ->orderBy('id', 'DESC');
         $query = $role !== '' ? $query->where('entity_role', $role) : $query;
         $query = $userId > 0 ? $query->where('user_id', $userId) : $query;
         return new EntityReader($query);

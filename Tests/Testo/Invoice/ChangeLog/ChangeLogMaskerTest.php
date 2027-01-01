@@ -28,11 +28,13 @@ final class ChangeLogMaskerTest
         $masked = ChangeLogMasker::mask('user', [], [
             'passwordHash' => 'virtual-hash',
             'api_key' => null,
+            'url_key' => 'virtual-link-key',
             'login' => 'virtual.user',
         ]);
 
         Assert::same($masked['passwordHash'], ChangeLogMasker::MASK);
         Assert::same($masked['api_key'], null);
+        Assert::same($masked['url_key'], ChangeLogMasker::MASK);
         Assert::same($masked['login'], 'virtual.user');
     }
 

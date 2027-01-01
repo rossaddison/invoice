@@ -13,6 +13,7 @@ use Cycle\Database\Config\SQLite\MemoryConnectionConfig;
 use Cycle\Database\Config\SQLiteDriverConfig;
 use Cycle\Database\DatabaseManager;
 use Cycle\ORM\Entity\Behavior\EventDrivenCommandGenerator;
+use Cycle\ORM\Entity\Behavior\Listener\SoftDelete;
 use Cycle\ORM\EntityManager;
 use Cycle\ORM\Factory;
 use Cycle\ORM\Mapper\StdMapper;
@@ -37,7 +38,7 @@ final class ChangeLogOrmTest
     /**
      * @return array{ChangeLogBuffer, ORM}
      */
-    private function boot(bool $enabled = true): array
+    private function boot(bool $enabled = true, bool $soft = false): array
     {
         $buffer = new ChangeLogBuffer();
         $enabled ? $buffer->enable() : null;
@@ -51,8 +52,9 @@ final class ChangeLogOrmTest
             ],
         ]));
         $create = 'CREATE TABLE note (id INTEGER PRIMARY KEY AUTOINCREMENT,'
-            . ' title TEXT, api_token TEXT)';
+            . ' title TEXT, api_token TEXT, deleted_at TEXT)';
         $database->database()->execute($create);
+        $softDelete = [SoftDelete::class, ['field' => 'deleted_at']];
         $definition = ChangeLogSchema::withListeners(roles: ['note'], schema: [
             'note' => [
                 SchemaInterface::ENTITY => stdClass::class,
@@ -62,10 +64,12 @@ final class ChangeLogOrmTest
                 SchemaInterface::PRIMARY_KEY => 'id',
                 SchemaInterface::COLUMNS => [
                     'id' => 'id', 'title' => 'title', 'api_token' => 'api_token',
+                    'deleted_at' => 'deleted_at',
                 ],
                 SchemaInterface::TYPECAST => ['id' => 'int'],
                 SchemaInterface::SCHEMA => [],
                 SchemaInterface::RELATIONS => [],
+                SchemaInterface::LISTENERS => $soft ? [$softDelete] : [],
             ],
         ]);
         $schema = new Schema($definition);
@@ -149,6 +153,38 @@ final class ChangeLogOrmTest
         Assert::same($changes[0]->action, ChangeLogAction::Delete);
         Assert::same($changes[0]->changes()['title']['old'], 'Virtual gone');
         Assert::true($changes[0]->wasStored());
+    }
+
+    public function aSoftDeleteIsLoggedAsAStoredDelete(): void
+    {
+        [$buffer, $orm] = $this->boot(true, true);
+        $note = $this->note('Virtual soft');
+        $this->save($orm, $note);
+        $buffer->drain();
+
+        new EntityManager($orm)->delete($note)->run();
+
+        $changes = $buffer->drain();
+        Assert::same(count($changes), 1);
+        Assert::same($changes[0]->action, ChangeLogAction::Delete);
+        Assert::true($changes[0]->wasStored());
+    }
+
+    public function anUpdateThenADeleteInOneRequestLogsBothAsStored(): void
+    {
+        [$buffer, $orm] = $this->boot();
+        $note = $this->note('Virtual first');
+        $this->save($orm, $note);
+        $buffer->drain();
+
+        $note->title = 'Virtual second';
+        $this->save($orm, $note);
+        new EntityManager($orm)->delete($note)->run();
+
+        $changes = $buffer->drain();
+        Assert::same(count($changes), 2);
+        Assert::true($changes[0]->wasStored());
+        Assert::true($changes[1]->wasStored());
     }
 
     public function aSecretIsMaskedNotStored(): void

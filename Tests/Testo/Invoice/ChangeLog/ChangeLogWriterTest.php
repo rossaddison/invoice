@@ -16,6 +16,7 @@ use Cycle\Database\DatabaseInterface;
 use Cycle\Database\DatabaseManager;
 use Cycle\ORM\Heap\Node;
 use Cycle\ORM\Heap\State;
+use DateTimeImmutable;
 use Testo\Assert;
 use Testo\Test;
 
@@ -76,6 +77,7 @@ final class ChangeLogWriterTest
             'id',
             ['title' => 'Virtual old'],
             ['title' => 'Virtual note'],
+            new DateTimeImmutable('2027-01-01 10:00:00'),
         );
     }
 
@@ -140,14 +142,55 @@ final class ChangeLogWriterTest
         Assert::same($written, 0);
     }
 
-    public function aDeleteCountsAsStoredOnceTheRowIsGone(): void
+    public function aDeleteCountsAsStoredWhetherHardOrSoft(): void
     {
-        $delete = $this->change(Node::DELETED, ChangeLogAction::Delete);
+        $hard = $this->change(Node::DELETED, ChangeLogAction::Delete);
+        $soft = $this->change(Node::MANAGED, ChangeLogAction::Delete);
         $pending = $this->change(Node::SCHEDULED_DELETE, ChangeLogAction::Delete);
 
-        Assert::true($delete->wasStored());
+        Assert::true($hard->wasStored());
+        Assert::true($soft->wasStored());
         Assert::false($pending->wasStored());
     }
+
+    public function anUpdateLaterDeletedInTheSameRequestIsStillStored(): void
+    {
+        $update = $this->change(Node::DELETED, ChangeLogAction::Update);
+
+        Assert::true($update->wasStored());
+    }
+
+    public function theRowKeepsTheMomentOfTheChangeNotOfTheFlush(): void
+    {
+        $database = $this->database();
+        $buffer = new ChangeLogBuffer();
+        $buffer->enable();
+        $buffer->add($this->change(Node::MANAGED, ChangeLogAction::Update));
+
+        new ChangeLogWriter($buffer, $database, $this->actor(3))->flush();
+
+        Assert::same($this->only($database)['changed_at'], '2027-01-01 10:00:00');
+    }
+
+    public function aFailedWriteLeavesNoPartOfTheRequestBehind(): void
+    {
+        $database = $this->database();
+        $database->execute('CREATE UNIQUE INDEX one_route ON change_log (route)');
+        $buffer = new ChangeLogBuffer();
+        $buffer->enable();
+        $buffer->add($this->change(Node::MANAGED, ChangeLogAction::Update));
+        $buffer->add($this->change(Node::MANAGED, ChangeLogAction::Update));
+        $previous = ini_set('error_log', sys_get_temp_dir() . '/change-log.log');
+
+        $written = new ChangeLogWriter($buffer, $database, $this->actor(3))
+            ->flush();
+
+        ini_set('error_log', (string) $previous);
+        $rows = $database->select()->from('change_log')->fetchAll();
+        Assert::same($written, 0);
+        Assert::same($rows, []);
+    }
+
 
     public function aFailureToWriteNeverBreaksTheRequest(): void
     {

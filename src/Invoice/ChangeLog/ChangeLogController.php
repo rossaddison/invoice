@@ -20,7 +20,8 @@ use Yiisoft\Translator\TranslatorInterface;
 use Yiisoft\Yii\View\Renderer\WebViewRenderer;
 
 /**
- * The administrators' read-only trail of who changed what. Reversal is
+ * The administrators' read-only trail of who changed what, for administrators
+ * only (the observer role shares edit.user.inv). Reversal is
  * deliberately not here yet: see ChangeLog::$reverted_at for the room left.
  */
 final class ChangeLogController extends BaseController
@@ -59,6 +60,9 @@ final class ChangeLogController extends BaseController
         #[Query('user')]
         ?int $queryUser = null,
     ): Response {
+        if (!$this->userService->isCurrentUserAdmin()) {
+            return $this->webService->getNotFoundResponse();
+        }
         $finalPage = $queryPage ?? $page;
         /** @psalm-var positive-int $current */
         $current = (int) $finalPage > 0 ? (int) $finalPage : 1;

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Invoice\ChangeLog;
 
 use Cycle\Database\DatabaseInterface;
-use DateTimeImmutable;
 use Throwable;
 
 /**
@@ -52,18 +51,20 @@ final readonly class ChangeLogWriter
     {
         $userId = $this->actor->userId();
         $route = $this->actor->route();
-        $now = new DateTimeImmutable('now');
-        foreach ($changes as $change) {
-            $this->database->insert(self::TABLE)->values([
-                'changed_at' => $now,
-                'user_id' => $userId,
-                'action' => $change->action->value,
-                'entity_role' => $change->role,
-                'entity_id' => $change->entityId(),
-                'route' => $route,
-                'changes' => self::encode($change),
-            ])->run();
-        }
+        // one transaction, so a request's rows are all written or none are
+        $this->database->transaction(function () use ($changes, $userId, $route) {
+            foreach ($changes as $change) {
+                $this->database->insert(self::TABLE)->values([
+                    'changed_at' => $change->at,
+                    'user_id' => $userId,
+                    'action' => $change->action->value,
+                    'entity_role' => $change->role,
+                    'entity_id' => $change->entityId(),
+                    'route' => $route,
+                    'changes' => self::encode($change),
+                ])->run();
+            }
+        });
         return count($changes);
     }
 

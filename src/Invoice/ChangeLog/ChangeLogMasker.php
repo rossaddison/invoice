@@ -20,7 +20,8 @@ final class ChangeLogMasker
     private const string SETTING_KEY = 'setting_key';
     private const string SETTING_VALUE = 'setting_value';
     private const string SECRET_NAME =
-        '/pass|secret|token|api_?key|hash|salt|private|credential|otp|tfa/i';
+        '/pass|secret|token|api_?key|url_?key|hash|salt|private|credential'
+        . '|otp|tfa/i';
 
     /**
      * The only tables that are logged: the run (streets and their

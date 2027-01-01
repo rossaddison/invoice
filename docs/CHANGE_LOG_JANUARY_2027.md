@@ -2,8 +2,8 @@
 
 Several administrators now edit the same system, so every record inserted,
 updated or deleted during a signed-in web request is written to one table,
-`change_log`, and shown on **Access → Change log** (`/changelog`, gated by
-`EDIT_USER_INV`, the administrator permission).
+`change_log`, and shown on **Access → Change log** (`/invoice/changelog`, gated by
+the `admin` role only).
 
 ## How it is attached
 

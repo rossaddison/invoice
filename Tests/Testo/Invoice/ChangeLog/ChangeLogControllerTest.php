@@ -67,12 +67,22 @@ final class ChangeLogControllerTest
      * @param array{table?: string, user?: int} $query
      * @param list<ChangeLog> $rows
      * @param list<array{string, int}> $asked the repository's calls
+     * @return int the response status
      */
-    private function call(array $query, array $rows, array &$asked): void
+    private function call(
+        array $query,
+        array $rows,
+        array &$asked,
+        bool $admin = true,
+    ): int
     {
         $this->rendered = [];
         $userService = TypedMock::of(UserService::class);
         $userService->shouldReceive('hasPermission')->andReturn(true);
+        $userService->shouldReceive('isCurrentUserAdmin')->andReturn($admin);
+        $webService = TypedMock::of(WebControllerService::class);
+        $webService->shouldReceive('getNotFoundResponse')
+            ->andReturnUsing(static fn (): GuzzleResponse => new GuzzleResponse(404));
         $translator = TypedMock::of(TranslatorInterface::class);
         $translator->shouldReceive('translate')
             ->andReturnUsing(static fn (string $key): string => $key);
@@ -115,10 +125,10 @@ final class ChangeLogControllerTest
             $translator,
             $userService,
             $renderer,
-            TypedMock::of(WebControllerService::class),
+            $webService,
             $flash,
         );
-        $controller->index(
+        $response = $controller->index(
             $log,
             $users,
             '1',
@@ -126,6 +136,17 @@ final class ChangeLogControllerTest
             $query['table'] ?? null,
             $query['user'] ?? null,
         );
+
+        return $response->getStatusCode();
+    }
+
+    public function anObserverIsRefusedEvenWithTheSharedPermission(): void
+    {
+        $asked = [];
+        $status = $this->call([], [], $asked, false);
+
+        Assert::same($status, 404);
+        Assert::same($asked, []);
     }
 
     public function theFiltersReachTheRepository(): void

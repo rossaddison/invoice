@@ -72,6 +72,7 @@ final readonly class ChangeLogListener
             $this->primaryKey,
             ChangeLogMasker::mask($role, $context, $old),
             ChangeLogMasker::mask($role, $context, $new),
+            $event->timestamp,
         ));
     }
 

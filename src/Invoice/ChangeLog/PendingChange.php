@@ -6,6 +6,7 @@ namespace App\Invoice\ChangeLog;
 
 use Cycle\ORM\Heap\Node;
 use Cycle\ORM\Heap\State;
+use DateTimeImmutable;
 
 /**
  * One change the ORM has queued but not yet necessarily stored. The record
@@ -25,6 +26,7 @@ final readonly class PendingChange
         public string $primaryKey,
         public array $old,
         public array $new,
+        public DateTimeImmutable $at,
     ) {
     }
 
@@ -36,15 +38,15 @@ final readonly class PendingChange
     }
 
     /**
-     * False when the transaction did not go through, so a change that was
-     * rolled back is never reported as made.
+     * False while the change is still only queued, so one that never ran
+     * is not reported as made. A later operation on the same record (an
+     * update then a delete) moves the shared State on to DELETED, and a
+     * soft delete leaves it MANAGED, so both count as stored.
      */
     public function wasStored(): bool
     {
-        $done = $this->action === ChangeLogAction::Delete
-            ? Node::DELETED
-            : Node::MANAGED;
-        return $this->state->getStatus() === $done;
+        $status = $this->state->getStatus();
+        return $status === Node::MANAGED || $status === Node::DELETED;
     }
 
     /**
