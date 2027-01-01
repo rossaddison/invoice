@@ -8,14 +8,15 @@ import {
 const OVERLAY = 'schema-build-overlay';
 
 function page(body: string): void {
-    document.body.innerHTML = body;
+    const parsed = new DOMParser().parseFromString(body, 'text/html');
+    document.body.replaceChildren(...Array.from(parsed.body.childNodes));
 }
 
 const NOTICE = '<div id="schema-build-notice" data-loading-text="Building, wait"></div>';
 
 function clickOn(el: Element, init: MouseEventInit = {}): MouseEvent {
     const event = new MouseEvent('click', { bubbles: true, cancelable: true, button: 0, ...init });
-    const stop = (e: Event): void => e.preventDefault();
+    const stop = (e: Event): void => { e.preventDefault(); };
     document.addEventListener('click', stop, { once: true });
     el.dispatchEvent(event);
     document.removeEventListener('click', stop);

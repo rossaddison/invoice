@@ -41,7 +41,7 @@ export function hideSchemaBuildOverlay(): void {
 function leavesThePage(link: HTMLAnchorElement, event: MouseEvent): boolean {
     const href = link.getAttribute('href') ?? '';
     const sameOrigin = link.origin === window.location.origin;
-    const inPage = href === '' || href.startsWith('#') || href.startsWith('javascript:');
+    const inPage = href === '' || href.startsWith('#');
     const newTab = link.target !== '' && link.target !== '_self';
     const modified = event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0;
     return sameOrigin && !inPage && !newTab && !modified && !link.hasAttribute('download');
