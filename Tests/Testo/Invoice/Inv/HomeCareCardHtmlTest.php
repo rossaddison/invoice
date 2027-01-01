@@ -147,7 +147,9 @@ final class HomeCareCardHtmlTest
         Assert::true(str_contains($html, 'data-gps-url="/dwelling/set-gps"'));
         Assert::true(str_contains($html, 'data-dwelling-id="5"'));
         Assert::true(str_contains($html, 'data-csrf="tok"'));
-        Assert::true(str_contains($html, 'data-confirm="Replace?"'));
+        Assert::true(str_contains($html, 'data-gps-confirm="Replace?"'));
+        // data-confirm is asked on every click by data-actions.ts: twice
+        Assert::false(str_contains($html, ' data-confirm='));
         Assert::true(str_contains($html, 'data-msg-reading="Reading"'));
         Assert::true(str_contains($html, 'data-msg-denied="Denied"'));
         Assert::true(str_contains($html, 'data-msg-unavailable="Unavailable"'));
@@ -155,6 +157,20 @@ final class HomeCareCardHtmlTest
         Assert::true(str_contains($html, 'data-msg-network="Offline"'));
         Assert::true(str_contains($html, 'data-label-refresh="Refresh GPS"'));
         Assert::true(str_contains($html, 'data-gps-status'));
+    }
+
+    public function theDwellingListGetsTheSameButtonForOneDwelling(): void
+    {
+        $labels = $this->labels();
+        $set = HomeCareCardHtml::gpsControl(7, false, $labels, '/u', 'tok');
+        $refresh = HomeCareCardHtml::gpsControl(7, true, $labels, '/u', 'tok');
+
+        Assert::true(str_contains($set, 'data-dwelling-id="7"'));
+        Assert::true(str_contains($set, 'data-has-gps="0"'));
+        Assert::true(str_contains($set, '📡 Set GPS'));
+        Assert::true(str_contains($set, 'data-gps-status'));
+        Assert::true(str_contains($refresh, 'data-has-gps="1"'));
+        Assert::true(str_contains($refresh, '🔄 Refresh GPS'));
     }
 
     public function aPullPointCardHasNoGpsButtonWhenGpsIsNotEnabled(): void

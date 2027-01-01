@@ -80,13 +80,18 @@ final class DwellingRepository extends Select\Repository
     }
 
     /**
-     * The dwelling list: the active ones, the inactive ones or ($active null) both, optionally on one street (a
-     * $family_id of 0 is every street), in house-number order. The list page shows the active ones until it is told
+     * The dwelling list: the active ones, the inactive ones or ($active null)
+     * both, optionally on one street (a $family_id of 0 is every street) and
+     * optionally only the pull points (?pull_point=1 on the list), in
+     * house-number order. The list page shows the active ones until it is told
      * otherwise.
      * @return EntityReader<array-key, array|object>
      */
-    public function repoListQuery(?bool $active, int $family_id = 0): EntityReader
-    {
+    public function repoListQuery(
+        ?bool $active,
+        int $family_id = 0,
+        bool $pullPointsOnly = false,
+    ): EntityReader {
         $query = $this->select();
         if (null !== $active) {
             $query = $query->where(['active' => $active]);
@@ -94,6 +99,7 @@ final class DwellingRepository extends Select\Repository
         if ($family_id > 0) {
             $query = $query->andWhere(['family_id' => $family_id]);
         }
+        $query = $pullPointsOnly ? $query->andWhere(['pull_point' => true]) : $query;
         return new EntityReader(
             $query->orderBy(['family_id' => 'asc', 'house_number_numeric' => 'asc', 'house_number_suffix' => 'asc']),
         );

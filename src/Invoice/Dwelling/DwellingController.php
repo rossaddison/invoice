@@ -118,7 +118,10 @@ final class DwellingController extends BaseController
         $filterFamilyId = is_string($familyQuery) && ctype_digit($familyQuery) ? (int) $familyQuery : 0;
         // active unless the list is asked for the inactive ones (?active=0) or every one (?active=all)
         $status = DwellingStatusFilter::fromQuery($queryParams['active'] ?? null);
-        $dwellings = $dwellingRepository->repoListQuery($status->activeFlag(), $filterFamilyId);
+        // ?pull_point=1 lists only the pull points, so their GPS can be set in turn
+        $pullPointsOnly = DwellingListReturn::pullPointsOnly($queryParams);
+        $filter = [$status->activeFlag(), $filterFamilyId, $pullPointsOnly];
+        $dwellings = $dwellingRepository->repoListQuery(...$filter);
         // the grid's page links carry ?page=N, as every other list here; the /page/N route argument is the fallback
         /** @var mixed $pageQuery */
         $pageQuery = $queryParams['page'] ?? '';
@@ -141,6 +144,7 @@ final class DwellingController extends BaseController
             'families' => self::streetChoices($familyRepository, $cpR, $csR),
             'filterFamilyId' => $filterFamilyId,
             'status' => $status,
+            'pullPointsOnly' => $pullPointsOnly,
             'alert' => $this->alert(),
             'defaultPageSizeOffsetPaginator' => $settingRepository->getSetting('default_list_limit')
                 ? (int) $settingRepository->getSetting('default_list_limit') : 1,
