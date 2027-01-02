@@ -46,6 +46,29 @@ written and there is no per-change cost. No deploy or cache clear is needed
 restart it). Remove the line, or leave it empty, to switch it back on. The
 existing rows and the viewer page stay as they are.
 
+## Filters in the headers
+
+The index has a filter row under the column headers, like `inv/index`. Pick a
+value or type one and press Enter; the filters combine and are kept when you
+change page. The red button clears them.
+
+| Column | Filter |
+|--------|--------|
+| When | a day (`2027-01-31`) or a month (`2027-01`) |
+| Who | a menu of the people who have made a logged change |
+| Action | create, update or delete |
+| Table | a menu of the tables that have a logged change |
+| Record | the record's id |
+| Route | part of the route name, e.g. `edit` |
+| Changes | text inside the changes, e.g. a street name |
+| Revert | yes (already reverted) or no |
+
+Each filter is a query parameter (`filterWhen`, `filterUser`, `filterAction`,
+`filterTable`, `filterRecord`, `filterRoute`, `filterChanges`,
+`filterReverted`), read by `ChangeLogFilter` and applied by
+`ChangeLogRepository::repoListQuery()`, so a filtered list can be bookmarked.
+The menus come from `ChangeLogFacets`, which lists what is in the log.
+
 ## Which tables
 
 Only the run and the invoices, to keep the load on the app low: `categoryPrimary`,

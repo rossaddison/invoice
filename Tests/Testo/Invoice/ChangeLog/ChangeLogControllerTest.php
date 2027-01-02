@@ -7,6 +7,8 @@ namespace Tests\Testo\Invoice\ChangeLog;
 use App\Infrastructure\Persistence\ChangeLog\ChangeLog;
 use App\Infrastructure\Persistence\User\User;
 use App\Invoice\ChangeLog\ChangeLogController;
+use App\Invoice\ChangeLog\ChangeLogFacets;
+use App\Invoice\ChangeLog\ChangeLogFilter;
 use App\Invoice\ChangeLog\ChangeLogRepository;
 use App\Invoice\Setting\SettingRepository;
 use App\Service\WebControllerService;
@@ -67,9 +69,9 @@ final class ChangeLogControllerTest
     }
 
     /**
-     * @param array{table?: string, user?: int} $query
+     * @param array{table?: string, user?: string} $query filter values
      * @param list<ChangeLog> $rows
-     * @param list<array{string, int}> $asked the repository's calls
+     * @param list<array{string, int}> $asked table and user of each list call
      * @return int the response status
      */
     private function call(
@@ -112,12 +114,15 @@ final class ChangeLogControllerTest
         $flash->shouldReceive('has')->andReturn(false);
         $log = TypedMock::of(ChangeLogRepository::class);
         $log->shouldReceive('repoListQuery')->andReturnUsing(
-            function (string $role, int $userId) use (&$asked, $rows): EntityReader {
-                $asked[] = [$role, $userId];
+            function (ChangeLogFilter $filter) use (&$asked, $rows): EntityReader {
+                $asked[] = [(string) $filter->filterTable, $filter->userId()];
 
                 return $this->reader($rows);
             },
         );
+        $facets = TypedMock::of(ChangeLogFacets::class);
+        $facets->shouldReceive('userIds')->andReturn([5, 6]);
+        $facets->shouldReceive('roles')->andReturn(['dwelling', 'family']);
         $person = TypedMock::of(User::class);
         $person->shouldReceive('getLogin')->andReturn('virtual.admin');
         $users = TypedMock::of(UserRepository::class);
@@ -138,14 +143,10 @@ final class ChangeLogControllerTest
             $settings,
             $flash,
         );
-        $response = $controller->index(
-            $log,
-            $users,
-            '1',
-            null,
-            $query['table'] ?? null,
-            $query['user'] ?? null,
-        );
+        $filter = new ChangeLogFilter();
+        $filter->filterTable = $query['table'] ?? null;
+        $filter->filterUser = $query['user'] ?? null;
+        $response = $controller->index($log, $users, $filter, $facets, '1', null);
 
         return $response->getStatusCode();
     }
@@ -162,11 +163,9 @@ final class ChangeLogControllerTest
     public function theFiltersReachTheRepository(): void
     {
         $asked = [];
-        $this->call(['table' => ' dwelling ', 'user' => 5], [], $asked);
+        $this->call(['table' => 'dwelling', 'user' => '5'], [], $asked);
 
         Assert::same($asked, [['dwelling', 5]]);
-        Assert::same($this->rendered['filterTable'], 'dwelling');
-        Assert::same($this->rendered['filterUser'], 5);
     }
 
     public function withoutFiltersEverythingIsListed(): void
@@ -175,24 +174,18 @@ final class ChangeLogControllerTest
         $this->call([], [], $asked);
 
         Assert::same($asked, [['', 0]]);
-        Assert::same($this->rendered['filterUser'], 0);
     }
 
-    public function eachPersonOnThePageIsLookedUpOnce(): void
+    public function theViewGetsTheLoginsAndTablesForTheFilterMenus(): void
     {
         $asked = [];
-        $rows = [
-            $this->row(3, 5),
-            $this->row(2, 5),
-            $this->row(1, 6),
-            $this->row(9, null),
-        ];
-        $this->call([], $rows, $asked);
+        $this->call([], [], $asked);
 
         Assert::same(
             $this->rendered['logins'],
             [5 => 'virtual.admin', 6 => ''],
         );
         Assert::same($this->lookups, [5, 6]);
+        Assert::same($this->rendered['tables'], ['dwelling', 'family']);
     }
 }

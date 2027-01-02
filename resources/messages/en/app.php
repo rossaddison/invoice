@@ -272,6 +272,8 @@ return [
   'change.log.guest' => 'Guest or system',
   'change.log.deleted.user' => 'Deleted user',
   'change.log.revert' => 'Revert',
+  'change.log.when.hint' => 'YYYY-MM or YYYY-MM-DD',
+  'change.log.record' => 'Record',
   'change.log.reverted' => 'Reverted',
   'change.log.revert.title' => 'Revert this change',
   'change.log.revert.confirm' => 'Put the old values back',
