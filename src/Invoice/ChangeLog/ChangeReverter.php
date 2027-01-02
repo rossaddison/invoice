@@ -49,13 +49,14 @@ final readonly class ChangeReverter
         if (!$plan->isPossible()) {
             return $plan;
         }
-        return $this->database->transaction(function () use ($logId): ChangeRevertPlan {
+        $run = function () use ($logId): ChangeRevertPlan {
             $plan = $this->plan($logId);
             if ($plan->isPossible()) {
                 $this->apply($logId, $plan);
             }
             return $plan;
-        });
+        };
+        return $this->database->transaction($run);
     }
 
     private function apply(int $logId, ChangeRevertPlan $plan): void
@@ -81,7 +82,8 @@ final readonly class ChangeReverter
             'changes' => json_encode($reversal, JSON_THROW_ON_ERROR),
         ])->run();
         $stamp = ['reverted_at' => $now, 'reverted_by_user_id' => $userId];
-        $this->database->update(ChangeLogWriter::TABLE, $stamp, ['id' => $logId])->run();
+        $table = ChangeLogWriter::TABLE;
+        $this->database->update($table, $stamp, ['id' => $logId])->run();
     }
 
     /**
@@ -111,7 +113,8 @@ final readonly class ChangeReverter
                 }
             }
         } catch (Throwable) {
-            return new ChangeRevertPlan(ChangeRevertRefusal::Unreadable, $role, $entityId);
+            $why = ChangeRevertRefusal::Unreadable;
+            return new ChangeRevertPlan($why, $role, $entityId);
         }
         $refusal = $current === null ? ChangeRevertRefusal::RecordMissing : null;
         return new ChangeRevertPlan($refusal, $role, $entityId, $fields);
@@ -125,12 +128,18 @@ final readonly class ChangeReverter
      *     new: bool|int|float|string|null,
      * }>|null $changes
      */
-    private static function refusalFor(array $log, ?array $changes): ?ChangeRevertRefusal
+    private static function refusalFor(
+        array $log,
+        ?array $changes,
+    ): ?ChangeRevertRefusal
     {
         return match (true) {
-            $log['reverted_at'] !== null => ChangeRevertRefusal::AlreadyReverted,
-            $log['action'] !== ChangeLogAction::Update->value => ChangeRevertRefusal::NotAnUpdate,
-            $changes === null || $log['entity_id'] === null => ChangeRevertRefusal::Unreadable,
+            $log['reverted_at'] !== null
+                => ChangeRevertRefusal::AlreadyReverted,
+            $log['action'] !== ChangeLogAction::Update->value
+                => ChangeRevertRefusal::NotAnUpdate,
+            $changes === null || $log['entity_id'] === null
+                => ChangeRevertRefusal::Unreadable,
             self::hasMask($changes) => ChangeRevertRefusal::Masked,
             default => null,
         };
@@ -223,7 +232,8 @@ final readonly class ChangeReverter
         $a = self::text($current);
         $b = self::text($logged);
         $number = is_numeric($a) && is_numeric($b) && (float) $a === (float) $b;
-        return $a === $b || $number || self::sameDay($a, $b) || self::sameDay($b, $a);
+        $day = self::sameDay($a, $b) || self::sameDay($b, $a);
+        return $a === $b || $number || $day;
     }
 
     /** a DATE column reads '2027-01-01', the log holds '2027-01-01 00:00:00' */
