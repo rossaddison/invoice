@@ -27,10 +27,13 @@ The quick way, from the project root:
 php bin/sync-schema.php
 ```
 
-It switches the build on for that one run only, deletes `runtime/schema.php`,
-rebuilds the schema and the tables, and writes the schema back. `.env` is never
-edited, so there is nothing to reset. Restart Apache afterwards (section 3). The
-manual steps below do the same thing.
+It switches the build on for that one run only, rebuilds the schema and the
+tables, and writes the schema back. `.env` is never edited, so there is nothing to
+reset, and the old `runtime/schema.php` stays until the new one is ready, so a
+failed run leaves the site as it was. It prints the database it synced: check
+it is the one the site uses, because the command line can inherit different
+database settings from the web server. Restart Apache (or PHP-FPM) afterwards
+(section 3). The manual steps below do the same thing.
 
 1. Set `BUILD_DATABASE=true` in `.env`.
 2. Delete `runtime/schema.php`.
