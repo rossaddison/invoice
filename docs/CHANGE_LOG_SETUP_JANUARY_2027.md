@@ -21,6 +21,24 @@ The table is a Cycle entity, so the schema sync creates it. Until it exists the
 log writes nothing: a failed write is reported with `error_log` and never
 breaks a page.
 
+The quick way, from the project root, run as the user the web server runs as:
+
+```
+php bin/sync-schema.php
+```
+
+It switches the build on for that one run only, rebuilds the schema and the
+tables, and writes the schema back. `.env` is never edited, so there is nothing to
+reset, and the old `runtime/schema.php` stays until the new one is ready. That
+protects only the file: the table sync changes the database before the file is
+written and is not rolled back. So the script first writes a gzipped dump of the
+database to `backups/` (the same service and file names as the
+`setting/backup-database` command) and stops without syncing if that fails;
+`--no-backup` skips it. Run it when the site is quiet. It prints the database it synced: check
+it is the one the site uses, because the command line can inherit different
+database settings from the web server. Restart Apache (or PHP-FPM) afterwards
+(section 3). The manual steps below do the same thing.
+
 1. Set `BUILD_DATABASE=true` in `.env`.
 2. Delete `runtime/schema.php`.
 3. Load any page of the site once, so the schema is rebuilt and the table made.
