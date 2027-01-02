@@ -44,7 +44,7 @@
         "brick/math": ">=1",
         "brick/money": ">=0.15.2",
         "cebe/markdown": "^1.2.1@dev",
-        "checkout/checkout-sdk-php": "^5.3",
+        "checkout/checkout-sdk-php": "^6.0",
         "chillerlan/php-qrcode": "^6.0.1",
         "cycle/annotated": "^4.7.0",
         "cycle/database": "^2.24.1",
