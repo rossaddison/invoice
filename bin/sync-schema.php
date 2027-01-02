@@ -9,10 +9,15 @@
  * and written back to runtime/schema.php, BUILD_DATABASE off again. Here
  * BUILD_DATABASE is switched on only inside this process, so .env is never
  * touched and there is nothing to reset afterwards. The old schema file stays
- * until the new one is ready, so a failed run leaves the site as it was.
+ * until the new one is ready. That protects only the file: the table sync is
+ * not rolled back. So before anything is changed the script writes a gzipped
+ * dump to backups/ (the same service and file names as the
+ * setting/backup-database command, which also prunes old ones). If the dump
+ * fails nothing is synced. Run it when the site is quiet.
  *
  * Usage (from the project root, as the user Apache runs as if possible):
  *   php bin/sync-schema.php
+ *   php bin/sync-schema.php --no-backup   (skip the dump, at your own risk)
  *
  * Afterwards restart Apache (rc-service apache2 restart), or PHP-FPM if the site
  * runs on it, so it drops its opcache copy of the
@@ -23,6 +28,7 @@
 
 declare(strict_types=1);
 
+use App\Invoice\Setting\DatabaseBackupService;
 use Cycle\Database\DatabaseInterface;
 use Cycle\ORM\SchemaInterface;
 use Yiisoft\Yii\Runner\Console\ConsoleApplicationRunner;
@@ -30,6 +36,17 @@ use Yiisoft\Yii\Runner\Console\ConsoleApplicationRunner;
 const SCHEMA_FILE = __DIR__ . '/../runtime/schema.php';
 const BUILD_KEY = 'BUILD_DATABASE';
 const ENV_KEY = 'YII_ENV';
+
+/** The same folder and file names as the setting/backup-database command. */
+function backupPath(): string
+{
+    $dir = dirname(__DIR__) . '/backups';
+    if (!is_dir($dir) && !mkdir($dir, 0755, true) && !is_dir($dir)) {
+        throw new RuntimeException('Cannot create ' . $dir);
+    }
+
+    return $dir . '/invoice_backup_' . date('Ymd_His') . '.sql.gz';
+}
 
 chdir(dirname(__DIR__));
 require_once dirname(__DIR__) . '/autoload.php';
@@ -47,6 +64,7 @@ $_SERVER[BUILD_KEY] = true;
 // provider ignores the old file, and writes the new one only after the build
 // and the table sync succeeded. A failed run leaves the old schema in place, and
 // requests arriving during the run keep reading it.
+$backup = !in_array('--no-backup', $argv, true);
 $before = is_file(SCHEMA_FILE) ? (int) filemtime(SCHEMA_FILE) : 0;
 $started = microtime(true);
 
@@ -58,8 +76,14 @@ try {
         environment: $_ENV[ENV_KEY],
     );
     $container = $runner->getContainer();
+    $database = $container->get(DatabaseInterface::class);
+    if ($backup) {
+        $dump = backupPath();
+        new DatabaseBackupService($database)->writeGzippedDump($dump);
+        echo "Backup written: $dump\n";
+    }
     $schema = $container->get(SchemaInterface::class);
-    $source = $container->get(DatabaseInterface::class)->getDriver()->getSource();
+    $source = $database->getDriver()->getSource();
 } catch (Throwable $e) {
     fwrite(STDERR, 'Schema build failed: ' . $e->getMessage() . "\n");
     exit(1);

@@ -29,8 +29,12 @@ php bin/sync-schema.php
 
 It switches the build on for that one run only, rebuilds the schema and the
 tables, and writes the schema back. `.env` is never edited, so there is nothing to
-reset, and the old `runtime/schema.php` stays until the new one is ready, so a
-failed run leaves the site as it was. It prints the database it synced: check
+reset, and the old `runtime/schema.php` stays until the new one is ready. That
+protects only the file: the table sync changes the database before the file is
+written and is not rolled back. So the script first writes a gzipped dump of the
+database to `backups/` (the same service and file names as the
+`setting/backup-database` command) and stops without syncing if that fails;
+`--no-backup` skips it. Run it when the site is quiet. It prints the database it synced: check
 it is the one the site uses, because the command line can inherit different
 database settings from the web server. Restart Apache (or PHP-FPM) afterwards
 (section 3). The manual steps below do the same thing.
