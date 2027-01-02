@@ -127,6 +127,32 @@ $columns = [
         },
         withSorting: false,
     ),
+    new DataColumn(
+        'reverted_at',
+        header: $translator->translate('change.log.revert'),
+        encodeContent: false,
+        content: static function (ChangeLog $row) use (
+            $translator,
+            $urlGenerator,
+        ): string {
+            $at = $row->getRevertedAt();
+            if ($at !== null) {
+                $when = $at->format('d-M-Y H:i');
+                $label = $translator->translate('change.log.reverted');
+                return '<small>' . Html::encode($label . ' ' . $when) . '</small>';
+            }
+            if ($row->getAction() !== 'update') {
+                return '';
+            }
+            return new A()->addClass('btn btn-sm btn-outline-danger')
+                ->content($translator->translate('change.log.revert'))
+                ->href($urlGenerator->generate(
+                    'changelog/revertForm',
+                    ['id' => (string) $row->reqId()],
+                ))->render();
+        },
+        withSorting: false,
+    ),
 ];
 $summary = $s->gridSummary(
     $paginator,

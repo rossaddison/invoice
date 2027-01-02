@@ -53,20 +53,34 @@ Only the run and the invoices, to keep the load on the app low: `categoryPrimary
 Every other table gets no listener at all, so it costs nothing. Add a role to
 that list to log another table.
 
-## Room left for reversal (not built)
+## Reverting a change
 
-`reverted_at` and `reverted_by_user_id` exist on every row, so an undone change
-is stamped rather than deleted and the trail stays complete. A reversal will:
+An administrator can put a logged **update** back. Each update row in the viewer
+has a **Revert** button that opens a confirmation page (`changelog/revert/{id}`)
+listing, for each field, what the record holds now and what it will go back to.
+The **Put the old values back** button posts the reversal. The route needs
+`edit.inv` (admin only) and the controller checks the admin role again.
 
-1. load the row, check `entity_role` / `entity_id` still exist and that the
-   current values still equal the row's `new` values (otherwise a later edit
-   would be overwritten),
-2. write the `old` values back through the ORM (which logs the reversal as its
-   own row),
-3. stamp the original row.
+`ChangeReverter` does the work inside one transaction:
 
-Masked values (`********`) cannot be restored, so a reversal of such a field is
-refused. Reversal is a single administrator action with a confirmation.
+1. It checks that the row is an update that has not been reverted, that no value
+   was masked (`********` cannot be restored), that the record still exists and
+   that every changed field still holds the value the change gave it. If a later
+   edit has changed any of them the reversal is refused, so it never overwrites
+   newer work. Numbers, booleans and a date against a date-time at midnight are
+   compared by value, not by text.
+2. It writes the `old` values back with plain queries (not the ORM, so the
+   listener does not run).
+3. It logs the reversal as an update of its own, by the administrator who
+   confirmed it, with the values swapped. That row can itself be reverted, which
+   puts the change back.
+4. It stamps the original row with `reverted_at` and `reverted_by_user_id`
+   instead of deleting it, so the trail stays complete.
+
+Creates and deletes are not reversible: only an update row shows the button.
+A refused reversal says why (already reverted, secret hidden in the log, record
+gone, changed since, or unreadable row).
+
 
 ## Rolled-back changes
 
