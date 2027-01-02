@@ -48,10 +48,11 @@ rc-update add crond default
 crontab -u apache -e
 ```
 
-and add one line (02:15 every day, server time):
+and add one line (02:15 every day, server time; `umask 077` makes each new
+dump readable by its owner only):
 
 ```
-15 2 * * * cd /var/www/invoice && php yii setting/backup-database --keep=14 >> runtime/logs/backup-cron.log 2>&1
+15 2 * * * umask 077; cd /var/www/invoice && php yii setting/backup-database --keep=14 >> runtime/logs/backup-cron.log 2>&1
 ```
 
 Tomorrow morning check that a new file is in `backups/` and that
@@ -63,12 +64,28 @@ Tomorrow morning check that a new file is in `backups/` and that
   bad sync, not against losing the server. Copy `backups/` somewhere else now and
   then (for example to your own machine) until that is automated.
 - **It holds real customer data.** Keep `backups/` at mode 750, never copy it into
-  the repository, and delete copies you no longer need.
+  the repository, and delete copies you no longer need. The deployment steps in
+  [WSL_TO_ALPINE_DEPLOYMENT.md](WSL_TO_ALPINE_DEPLOYMENT.md) run
+  `chmod -R 755 /var/www/invoice/`, which also opens `backups/` and every dump in
+  it to other users on the server. After that step, run
+  `chmod 750 backups && chmod 640 backups/*`.
+- **A dump is not a consistent snapshot.** The tables are read one after another,
+  with no lock. A write that lands while the dump runs can leave a dump with, for
+  example, child rows whose parent is missing, and `gzip -t` cannot tell. That is
+  why it runs at 02:15; do not run it during busy hours or while an import is
+  running.
+- **A failed dump can go unnoticed, and pruning keeps going.** A full disk or an
+  error part way can leave a partial `.sql.gz` in `backups/`, and a later run
+  counts it among the newest 14 and may delete a good backup in its place. Look at
+  `runtime/logs/backup-cron.log` from time to time for `Backup failed` or other
+  errors, delete any partial (suspiciously small) file, keep free disk space, and
+  keep copies elsewhere.
 - **Restoring** is a normal SQL import of the `.sql.gz` (for example
   `gunzip -c file.sql.gz | mariadb <database>`). Try a restore into a scratch
   database once, so you know it works before you need it.
-- `php bin/sync-schema.php` writes its own dump first, with the same file names,
-  so the `--keep` pruning above also counts those.
+- The data reset action writes `invoice_pre_reset_*.sql.gz` files in the same
+  folder. `--keep` does not prune those, so delete them by hand when they are no
+  longer needed.
 - The dump is built through the app's own database layer (no `mysqldump`), so it
   works without shell access to the database tools. A very large database makes it
   slower, not different.
