@@ -270,6 +270,21 @@ final class FamilyRepository extends Select\Repository
     }
 
     /**
+     * The streets that have a postcode, for filling in their coordinates.
+     *
+     * @return list<Family>
+     */
+    public function repoStreetsWithPostcode(): array
+    {
+        /** @var list<Family> */
+        return $this
+            ->select()
+            ->where('postcode', '!=', null)
+            ->orderBy('id')
+            ->fetchAll();
+    }
+
+    /**
      * @return int
      */
     public function repoTestDataCount(): int

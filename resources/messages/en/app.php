@@ -821,6 +821,13 @@ return [
   'post.code.finder.description' =>
     'The web address of a site for looking up a postcode. It is linked from the'
     . ' Post Code label on the family, dwelling, client and company forms.',
+  'postcodes.io.url' => 'Postcodes.io address (street coordinates)',
+  'postcodes.io.url.description' =>
+    'The web address of the postcodes.io bulk lookup. The command homecare/'
+    . 'fill-street-coordinates sends it street postcodes, and only postcodes, to'
+    . ' give each street coordinates for its Street View link. This is not the'
+    . ' Post Code Finder above, which is a page for people to use.',
+  'street.view' => 'Street View',
   'dwelling.postcode.pending' => 'No Dwelling linked to this client yet',
   'dwelling.source' => 'Source',
   'dwelling.pull.point' => 'Pull point',

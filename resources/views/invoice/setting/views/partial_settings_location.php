@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Invoice\StreetCoordinates\PostcodesIoLookup;
 use App\Widget\PostCodeFinderLinks;
 use Yiisoft\Html\Html as H;
 use Yiisoft\Html\Tag\H6;
@@ -78,6 +79,27 @@ echo H::openTag('div', ['class' => 'row']); //1
      // the id is the hash of the link beside each Post Code label
      echo H::input('url', $pcf, PostCodeFinderLinks::configuredUrl($s), [
         'id' => PostCodeFinderLinks::INPUT_ID, 'class' => 'form-control',
+     ]);
+    echo H::closeTag('div'); //5
+   echo H::closeTag('div'); //4
+  echo H::closeTag('div'); //3
+
+  echo H::openTag('div', ['class' => 'card mt-3']); //3 postcodes.io card
+   echo H::openTag('div', ['class' => 'card-header']); //4
+    echo new H6()->content($translator->translate('postcodes.io.url'));
+   echo H::closeTag('div'); //4
+   echo H::openTag('div', ['class' => 'card-body']); //4
+    echo H::tag('p',
+        H::encode($translator->translate('postcodes.io.url.description')),
+        ['class' => 'text-muted']);
+    echo H::openTag('div', $formGroup); //5
+     $pio = 'settings[' . PostcodesIoLookup::SETTING_KEY . ']';
+     echo H::openTag('label', ['for' => 'postcodes_io_setting']);
+      echo H::encode($translator->translate('postcodes.io.url'));
+      echo $s->infoIcon(PostcodesIoLookup::SETTING_KEY);
+     echo H::closeTag('label');
+     echo H::input('url', $pio, PostcodesIoLookup::configuredUrl($s), [
+        'id' => 'postcodes_io_setting', 'class' => 'form-control',
      ]);
     echo H::closeTag('div'); //5
    echo H::closeTag('div'); //4

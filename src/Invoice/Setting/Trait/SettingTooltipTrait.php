@@ -508,6 +508,16 @@ trait SettingTooltipTrait
                 'where' => 'src/Widget/PostCodeFinderLinks.php, used by the family,'
                 . ' dwelling, client and company forms.',
             ],
+            'postcodes_io_url' => [
+                'why' => 'The web address of the postcodes.io bulk lookup, used'
+                . ' by the homecare/fill-street-coordinates command to give each'
+                . ' street the coordinates of its postcode, for the Street View'
+                . ' links. Only postcodes are sent to it. Separate from the Post'
+                . ' Code Finder, which is a page for people to use. Left empty,'
+                . ' https://api.postcodes.io/postcodes is used.',
+                'where' => 'src/Invoice/StreetCoordinates/PostcodesIoLookup.php,'
+                . ' used by the homecare/fill-street-coordinates command.',
+            ],
             'capture_gps_on_send' => [
                 'why' => 'Placeholder for a not-yet-built feature: capturing the'
                 . ' releasing manager\'s GPS location (and the allocated'

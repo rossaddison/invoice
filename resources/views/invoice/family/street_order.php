@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Invoice\Family\FamilyLabel;
+use App\Invoice\Helpers\StreetViewLink;
 use App\Infrastructure\Persistence\Family\Family;
 use Yiisoft\Html\Html as H;
 
@@ -131,6 +132,22 @@ echo H::openTag('div', ['class' => 'row']);
           echo (string) $position;
          echo H::closeTag('span');
          echo H::encode($street->getFamilyName() ?? '');
+         // Street View at the start of the street: its postcode's coordinates, or a
+         // postcode map search until homecare/fill-street-coordinates has run
+         $streetView = StreetViewLink::at(
+             $street->getLatitude(),
+             $street->getLongitude(),
+             $street->getPostcode(),
+         );
+         if ('' !== $streetView) {
+             echo ' ' . H::a('👁', $streetView, [
+                 'target' => '_blank',
+                 'rel' => 'noopener noreferrer',
+                 'draggable' => 'false',
+                 'title' => $translator->translate('street.view'),
+                 'aria-label' => $translator->translate('street.view'),
+             ])->render();
+         }
         echo H::closeTag('li');
         $position++;
     }
