@@ -197,6 +197,27 @@ class MpdfHelper
     }
 
     /**
+     * Writes the PDF to $path and streams nothing, for the console (the email
+     * of a run sheet). Not archived, so no copy is left in the uploads folder.
+     */
+    public function pdfToFile(
+        string $html,
+        string $title,
+        SR $sR,
+        string $path,
+    ): void {
+        $sR->loadSettings();
+        $aliases = $this->ensureUploadsFolderExists($sR);
+        $ctx = new PdfCreateContext('', null, null, false, false, [], null);
+        $mpdf = $this->writeHtmlToPdf(
+            $this->getCssFile($aliases),
+            $html,
+            $this->initializePdf($sR, $title . '.pdf', $ctx),
+        );
+        $mpdf->Output($path, self::DEST_FILE);
+    }
+
+    /**
      * Inside the archive folder, as the download, Telegram and archived-files lookups all expect. The folder
      * constant has no trailing separator, so the file name used to be glued onto it
      * (Uploads/Archive2026-11-21_x.pdf) and landed in Uploads/ instead.

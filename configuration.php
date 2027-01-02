@@ -20,7 +20,10 @@ return [
             '$di',
             'web/di/*.php',
         ],
-        'di-console' => '$di',
+        'di-console' => [
+            '$di',
+            'console/di/view.php',
+        ],
         'di-providers' => [],
         'di-providers-web' => [
             '$di-providers',

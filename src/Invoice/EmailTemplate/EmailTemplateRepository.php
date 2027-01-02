@@ -94,6 +94,15 @@ final class EmailTemplateRepository extends Select\Repository
         return  $query->fetchOne() ?: null;
     }
 
+    /** The first template with exactly this title, whatever its type. */
+    public function repoTitlequery(string $title): ?EmailTemplate
+    {
+        /** @var EmailTemplate|null */
+        return $this
+            ->select()
+            ->where(['email_template_title' => $title])
+            ->fetchOne();
+    }
     /**
     * @psalm-return EntityReader<array-key, array|object>
     */

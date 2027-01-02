@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Invoice\Family;
 
-use App\Infrastructure\Persistence\Family\Family;
 use App\Invoice\BaseController;
 use App\Invoice\CategoryPrimary\CategoryPrimaryRepository as cpR;
 use App\Invoice\CategorySecondary\CategorySecondaryRepository as csR;
@@ -12,7 +11,6 @@ use App\Invoice\Dwelling\DwellingRepository as DwR;
 use App\Invoice\Family\FamilyRepository as fR;
 use App\Invoice\Helpers\MpdfHelper;
 use App\Invoice\Helpers\PdfCreateContext;
-use App\Invoice\Helpers\RunRouteLegs;
 use App\Invoice\Setting\SettingRepository as sR;
 use App\Service\WebControllerService;
 use App\User\UserService;
@@ -121,33 +119,29 @@ final class FamilyStreetOrderController extends BaseController
         cpR $categoryPrimaryRepository,
         DwR $dwellingRepository,
     ): string {
-        $filtered = $this->streetOrderFiltered(
-            $request->getQueryParams(),
+        $q = $request->getQueryParams();
+        return $this->runSheet()->html(
+            self::idFromQuery($q['category_secondary_id'] ?? null),
+            self::idFromQuery($q['category_primary_id'] ?? null),
             $familyRepository,
             $categorySecondaryRepository,
             $categoryPrimaryRepository,
+            $dwellingRepository,
         );
-        // the streets are read once, so their active dwellings can be fetched in one query and listed under each street
-        /** @var list<Family> $streets */
-        $streets = iterator_to_array($filtered['streets'], false);
-        $dwellingsByStreet = [];
-        foreach ($dwellingRepository->repoActiveByFamilyIdsQuery(
-            array_map(static fn (Family $street): int => $street->reqId(), $streets),
-        ) as $dwelling) {
-            $dwellingsByStreet[$dwelling->getFamilyId() ?? 0][] = $dwelling;
-        }
-        return $this->webViewRenderer->renderPartialAsString('//invoice/family/street_order_pdf', [
-            'streets'           => $streets,
-            'dwellingsByStreet' => $dwellingsByStreet,
-            's'                 => $this->sR,
-            'title'    => $this->translator->translate('street.order.run.sheet'),
-            'allAreas' => $categorySecondaryRepository->optionsDataCategorySecondaries(),
-        ] + $filtered);
+    }
+
+    private function runSheet(): StreetOrderRunSheet
+    {
+        return new StreetOrderRunSheet(
+            $this->webViewRenderer,
+            $this->translator,
+            $this->sR,
+        );
     }
 
     /**
-     * What the street order page and its PDF both show: the streets of the chosen category (primary, a run) and/or
-     * secondary category (an area), the choices for the two dropdowns and the route legs of the whole category.
+     * What the street order page and its PDF both show, see
+     * StreetOrderRunSheet::filtered().
      *
      * @param array<array-key, mixed> $queryParams
      *
@@ -166,34 +160,15 @@ final class FamilyStreetOrderController extends BaseController
         csR $categorySecondaryRepository,
         cpR $categoryPrimaryRepository,
     ): array {
-        $secondaryId = self::idFromQuery($queryParams['category_secondary_id'] ?? null);
-        $categoryId = self::idFromQuery($queryParams['category_primary_id'] ?? null);
-        $secondaries = $categoryId > 0
-            ? $categorySecondaryRepository->optionsDataCategorySecondariesWithCategoryPrimaryId($categoryId)
-            : $categorySecondaryRepository->optionsDataCategorySecondaries();
-        // the route is of the whole category (a run), in street order, whatever area is chosen to reorder
-        $routeLegs = [];
-        if ($categoryId > 0) {
-            $stops = [];
-            /** @var Family $street */
-            foreach ($familyRepository->findAllByStreetOrder(0, $categoryId, array_map('intval', array_keys($secondaries))) as $street) {
-                $stops[] = RunRouteLegs::stop($street->getFamilyName(), $street->getPostcode());
-            }
-            $routeLegs = RunRouteLegs::legs($stops);
-        }
-        return [
-            'routeLegs'   => $routeLegs,
-            'streets'     => $familyRepository->findAllByStreetOrder(
-                $secondaryId,
-                $categoryId,
-                $categoryId > 0 ? array_map('intval', array_keys($secondaries)) : [],
-            ),
-            'secondaries' => $secondaries,
-            'secondaryId' => $secondaryId,
-            'categories'  => $categoryPrimaryRepository->optionsDataCategoryPrimaries(),
-            'categoryId'  => $categoryId,
-        ];
+        return $this->runSheet()->filtered(
+            self::idFromQuery($queryParams['category_secondary_id'] ?? null),
+            self::idFromQuery($queryParams['category_primary_id'] ?? null),
+            $familyRepository,
+            $categorySecondaryRepository,
+            $categoryPrimaryRepository,
+        );
     }
+
 
     public static function idFromQuery(mixed $value): int
     {
