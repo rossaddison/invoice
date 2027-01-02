@@ -110,7 +110,7 @@
         "yiisoft/data": "^2.0.1",
         "yiisoft/data-cycle": "dev-master",
         "yiisoft/data-response": "^2.2.0",
-        "yiisoft/db": "^2.0.1",
+        "yiisoft/db": "^2.1.2",
         "yiisoft/db-mysql": "^2",
         "yiisoft/definitions": "^3.4.2",
         "yiisoft/di": "^1.5.0",
