@@ -4,32 +4,24 @@ declare(strict_types=1);
 
 namespace App\Invoice\ChangeLog;
 
-use App\Infrastructure\Persistence\ChangeLog\ChangeLog;
 use App\User\UserRepository;
-use Yiisoft\Data\Paginator\OffsetPaginator;
 
 /**
- * The login name for each user id on one page of the log, looked up once
- * per user. A user deleted since is simply absent from the map.
+ * The login of each person in the log, looked up once per person, for the
+ * Who column and the Who filter. A user who has been deleted since maps to
+ * an empty string, which the view shows as "Deleted user".
  */
 final class ChangeLogLogins
 {
     /**
-     * @param OffsetPaginator<array-key, array|object> $paginator
-     * @return array<int, string> login per user id; a user who no longer
-     *     exists maps to an empty string, which the view shows as deleted
+     * @param list<int> $userIds
+     * @return array<int, string> login per user id
      */
-    public static function for(
-        OffsetPaginator $paginator,
-        UserRepository $users,
-    ): array {
+    public static function forIds(array $userIds, UserRepository $users): array
+    {
         $logins = [];
-        /** @var ChangeLog $row */
-        foreach ($paginator->read() as $row) {
-            $id = $row->getUserId();
-            if ($id !== null && !isset($logins[$id])) {
-                $logins[$id] = $users->findByPK($id)?->getLogin() ?? '';
-            }
+        foreach ($userIds as $id) {
+            $logins[$id] = $users->findByPK($id)?->getLogin() ?? '';
         }
         return $logins;
     }

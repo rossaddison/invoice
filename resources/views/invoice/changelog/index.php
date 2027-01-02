@@ -3,60 +3,80 @@
 declare(strict_types=1);
 
 use App\Infrastructure\Persistence\ChangeLog\ChangeLog;
+use App\Invoice\Asset\YiiDataViewNoInlineJsAsset;
+use App\Widget\NoOpFilterFactory;
 use Yiisoft\Html\Html;
 use Yiisoft\Html\Tag\A;
 use Yiisoft\Html\Tag\Div;
-use Yiisoft\Html\Tag\Form;
 use Yiisoft\Html\Tag\I;
+use Yiisoft\Yii\DataView\Filter\Widget\DropdownFilter;
+use Yiisoft\Yii\DataView\Filter\Widget\TextInputFilter;
 use Yiisoft\Yii\DataView\GridView\Column\DataColumn;
 use Yiisoft\Yii\DataView\GridView\GridView;
 use Yiisoft\Yii\DataView\YiiRouter\UrlCreator;
+use Yiisoft\Yii\DataView\YiiRouter\UrlParameterProvider;
 
 /**
  * @var App\Invoice\Setting\SettingRepository $s
  * @var App\Widget\GridComponents $gridComponents
+ * @var Yiisoft\Assets\AssetManager $assetManager
  * @var Yiisoft\Data\Paginator\OffsetPaginator $paginator
+ * @var Yiisoft\Router\CurrentRoute $currentRoute
  * @var Yiisoft\Translator\TranslatorInterface $translator
  * @var Yiisoft\Router\FastRoute\UrlGenerator $urlGenerator
  * @var string $alert
- * @var string $filterTable
- * @var int $filterUser
  * @var array<int, string> $logins
+ * @var list<string> $tables
  */
 
+// DropdownFilter's change listener, without an inline handler (CSP)
+$assetManager->register(YiiDataViewNoInlineJsAsset::class);
 echo $s->getSetting('disable_flash_messages') === '0' ? $alert : '';
 
 $route = 'changelog/index';
 $guest = $translator->translate('change.log.guest');
 $deleted = $translator->translate('change.log.deleted.user');
-$tableInput = Html::input('text', 'table', $filterTable, [
-    'class' => 'form-control me-2',
-    'placeholder' => $translator->translate('change.log.table'),
-]);
-$userValue = $filterUser > 0 ? (string) $filterUser : '';
-$userInput = Html::input('number', 'user', $userValue, [
-    'class' => 'form-control me-2',
-    'min' => '1',
-    'placeholder' => $translator->translate('change.log.user.id'),
-]);
-$apply = Html::submitButton(
-    $translator->translate('filter.by'),
-    ['class' => 'btn btn-primary me-1'],
-);
+$all = $translator->translate('all');
+$by = $translator->translate('filter.by') . ' ';
+
+$people = ['' => $all];
+foreach ($logins as $userId => $login) {
+    $people[(string) $userId] = ($login === '' ? $deleted : $login)
+        . ' #' . $userId;
+}
+$places = ['' => $all];
+foreach ($tables as $table) {
+    $places[$table] = $table;
+}
+$actions = ['' => $all];
+foreach (['create', 'update', 'delete'] as $action) {
+    $actions[$action] = $action;
+}
+$yesNo = [
+    '' => $all,
+    'yes' => $translator->translate('yes'),
+    'no' => $translator->translate('no'),
+];
+/** @param array<array-key, string> $options */
+$menu = static fn (string $label, array $options): DropdownFilter
+    => DropdownFilter::widget()
+        ->addAttributes(['aria-label' => $by . $label, 'class' => 'form-select'])
+        ->optionsData($options)
+        ->useInlineJs(false);
+$text = static fn (string $label, string $hint = ''): TextInputFilter
+    => TextInputFilter::widget()->addAttributes([
+        'aria-label' => $by . $label,
+        'placeholder' => $hint,
+        'class' => 'form-control',
+    ]);
+
 $reset = new A()
-    ->addClass('btn btn-danger')
+    ->addClass('btn btn-danger m-2')
     ->content(new I()->addClass('bi bi-bootstrap-reboot'))
     ->href($urlGenerator->generate($route))
     ->render();
-$toolbar = new Form()->get($urlGenerator->generate($route))->open()
-    . new Div()->addClass('d-flex m-3')
-        ->content($tableInput . $userInput . $apply . $reset)
-        ->encode(false)->render()
-    . new Form()->close();
-
-// the chosen table and user ride along in each page link (page 2 stays filtered)
-$pageQuery = ($filterTable !== '' ? ['table' => $filterTable] : [])
-    + ($filterUser > 0 ? ['user' => (string) $filterUser] : []);
+$toolbar = new Div()->addClass('d-flex justify-content-end')
+    ->content($reset)->encode(false)->render();
 
 $columns = [
     new DataColumn(
@@ -66,14 +86,19 @@ $columns = [
         withSorting: false,
     ),
     new DataColumn(
-        'changed_at',
+        'filterWhen',
         header: $translator->translate('change.log.when'),
         content: static fn (ChangeLog $row): string
             => $row->getChangedAt()->format('d-M-Y H:i:s'),
+        filter: $text(
+            $translator->translate('change.log.when'),
+            $translator->translate('change.log.when.hint'),
+        ),
+        filterFactory: new NoOpFilterFactory(),
         withSorting: false,
     ),
     new DataColumn(
-        'user_id',
+        'filterUser',
         header: $translator->translate('change.log.who'),
         content: static function (ChangeLog $row) use (
             $logins,
@@ -88,29 +113,44 @@ $columns = [
             $name = $login === '' ? $deleted : $login;
             return $name . ' #' . $id;
         },
+        filter: $menu($translator->translate('change.log.who'), $people),
+        filterFactory: new NoOpFilterFactory(),
         withSorting: false,
     ),
     new DataColumn(
-        'action',
+        'filterAction',
         header: $translator->translate('change.log.action'),
         content: static fn (ChangeLog $row): string => $row->getAction(),
+        filter: $menu($translator->translate('change.log.action'), $actions),
+        filterFactory: new NoOpFilterFactory(),
         withSorting: false,
     ),
     new DataColumn(
-        'entity_role',
+        'filterTable',
         header: $translator->translate('change.log.table'),
-        content: static fn (ChangeLog $row): string
-            => $row->getEntityRole() . ' #' . ($row->getEntityId() ?? '?'),
+        content: static fn (ChangeLog $row): string => $row->getEntityRole(),
+        filter: $menu($translator->translate('change.log.table'), $places),
+        filterFactory: new NoOpFilterFactory(),
         withSorting: false,
     ),
     new DataColumn(
-        'route',
+        'filterRecord',
+        header: $translator->translate('change.log.record'),
+        content: static fn (ChangeLog $row): string => $row->getEntityId() ?? '?',
+        filter: $text($translator->translate('change.log.record')),
+        filterFactory: new NoOpFilterFactory(),
+        withSorting: false,
+    ),
+    new DataColumn(
+        'filterRoute',
         header: $translator->translate('change.log.route'),
         content: static fn (ChangeLog $row): string => $row->getRoute() ?? '',
+        filter: $text($translator->translate('change.log.route')),
+        filterFactory: new NoOpFilterFactory(),
         withSorting: false,
     ),
     new DataColumn(
-        'changes',
+        'filterChanges',
         header: $translator->translate('change.log.changes'),
         encodeContent: false,
         content: static function (ChangeLog $row): string {
@@ -125,10 +165,12 @@ $columns = [
             }
             return '<small>' . implode('<br>', $lines) . '</small>';
         },
+        filter: $text($translator->translate('change.log.changes')),
+        filterFactory: new NoOpFilterFactory(),
         withSorting: false,
     ),
     new DataColumn(
-        'reverted_at',
+        'filterReverted',
         header: $translator->translate('change.log.revert'),
         encodeContent: false,
         content: static function (ChangeLog $row) use (
@@ -151,6 +193,8 @@ $columns = [
                     ['id' => (string) $row->reqId()],
                 ))->render();
         },
+        filter: $menu($translator->translate('change.log.reverted'), $yesNo),
+        filterFactory: new NoOpFilterFactory(),
         withSorting: false,
     ),
 ];
@@ -163,8 +207,8 @@ $summary = $s->gridSummary(
 );
 
 echo GridView::widget()
+    ->urlParameterProvider(new UrlParameterProvider($currentRoute))
     ->urlCreator(new UrlCreator($urlGenerator))
-    ->urlQueryParameters($pageQuery)
     ->accessibility(true)
     ->bodyRowAttributes(['class' => 'align-middle'])
     ->tableAttributes(['class' => 'table table-striped', 'id' => 'table-changelog'])

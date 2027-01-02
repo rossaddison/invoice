@@ -23,14 +23,12 @@ final class ChangeLogController extends BaseController
     public function index(
         ChangeLogRepository $repository,
         UserRepository $userRepository,
+        ChangeLogFilter $filter,
+        ChangeLogFacets $facets,
         #[RouteArgument('page')]
         string $page = '1',
         #[Query('page')]
         ?string $queryPage = null,
-        #[Query('table')]
-        ?string $queryTable = null,
-        #[Query('user')]
-        ?int $queryUser = null,
     ): Response {
         if (!$this->userService->isCurrentUserAdmin()) {
             return $this->webService->getNotFoundResponse();
@@ -38,19 +36,17 @@ final class ChangeLogController extends BaseController
         $finalPage = $queryPage ?? $page;
         /** @psalm-var positive-int $current */
         $current = (int) $finalPage > 0 ? (int) $finalPage : 1;
-        $reader = $repository->repoListQuery(
-            trim($queryTable ?? ''),
-            $queryUser ?? 0,
-        );
-        $paginator = new OffsetPaginator($reader)
+        $paginator = new OffsetPaginator($repository->repoListQuery($filter))
             ->withPageSize($this->sR->positiveListLimit())
             ->withCurrentPage($current);
         return $this->webViewRenderer->render('index', [
             'paginator' => $paginator,
             'alert' => $this->alert(),
-            'logins' => ChangeLogLogins::for($paginator, $userRepository),
-            'filterTable' => trim($queryTable ?? ''),
-            'filterUser' => $queryUser ?? 0,
+            'logins' => ChangeLogLogins::forIds(
+                $facets->userIds(),
+                $userRepository,
+            ),
+            'tables' => $facets->roles(),
         ]);
     }
 

@@ -7,6 +7,7 @@ namespace Tests\Testo\Invoice\ChangeLog;
 use App\Infrastructure\Persistence\ChangeLog\ChangeLog;
 use App\Infrastructure\Persistence\User\User;
 use App\Invoice\ChangeLog\ChangeLogActor;
+use App\Invoice\ChangeLog\ChangeLogFilter;
 use App\Invoice\ChangeLog\ChangeLogRepository;
 use App\User\UserService;
 use Cycle\Database\Config\DatabaseConfig;
@@ -82,28 +83,43 @@ final class ChangeLogRepositoryTest
         return [new ChangeLogRepository($select), $database];
     }
 
+    /**
+     * @param array<string, string|int|null> $more
+     */
     private function add(
         DatabaseInterface $database,
         string $at,
         int $user,
         string $role,
+        array $more = [],
     ): void {
-        $database->insert('change_log')->values([
+        $base = [
             'changed_at' => $at,
             'user_id' => $user,
             'action' => 'update',
             'entity_role' => $role,
-        ])->run();
+        ];
+        $database->insert('change_log')->values($more + $base)->run();
     }
 
     /**
+     * @param array<string, string> $set the filter properties to set
      * @return list<string> "role/user" of each row, newest first
      */
-    private function listed(ChangeLogRepository $repository, string $role, int $user): array
+    private function listed(ChangeLogRepository $repository, array $set = []): array
     {
+        $filter = new ChangeLogFilter();
+        $filter->filterWhen = $set['filterWhen'] ?? null;
+        $filter->filterUser = $set['filterUser'] ?? null;
+        $filter->filterAction = $set['filterAction'] ?? null;
+        $filter->filterTable = $set['filterTable'] ?? null;
+        $filter->filterRecord = $set['filterRecord'] ?? null;
+        $filter->filterRoute = $set['filterRoute'] ?? null;
+        $filter->filterChanges = $set['filterChanges'] ?? null;
+        $filter->filterReverted = $set['filterReverted'] ?? null;
         $seen = [];
         /** @var ChangeLog $row */
-        foreach ($repository->repoListQuery($role, $user)->read() as $row) {
+        foreach ($repository->repoListQuery($filter)->read() as $row) {
             $seen[] = $row->getEntityRole() . '/' . (string) $row->getUserId();
         }
 
@@ -118,12 +134,71 @@ final class ChangeLogRepositoryTest
         $this->add($database, '2027-01-01 10:00:00', 1, 'family');
 
         Assert::same(
-            $this->listed($repository, '', 0),
+            $this->listed($repository),
             ['family/2', 'family/1', 'dwelling/1'],
         );
-        Assert::same($this->listed($repository, 'family', 0), ['family/2', 'family/1']);
-        Assert::same($this->listed($repository, '', 1), ['family/1', 'dwelling/1']);
-        Assert::same($this->listed($repository, 'dwelling', 2), []);
+        $family = ['filterTable' => 'family'];
+        Assert::same($this->listed($repository, $family), ['family/2', 'family/1']);
+        Assert::same(
+            $this->listed($repository, ['filterUser' => '1']),
+            ['family/1', 'dwelling/1'],
+        );
+        $none = ['filterTable' => 'dwelling', 'filterUser' => '2'];
+        Assert::same($this->listed($repository, $none), []);
+        Assert::same($this->listed($repository, ['filterUser' => 'x']), [
+            'family/2', 'family/1', 'dwelling/1',
+        ]);
+    }
+
+    public function aDayOrAMonthNarrowsByWhen(): void
+    {
+        [$repository, $database] = $this->rig();
+        $this->add($database, '2026-12-31 23:59:59', 1, 'dwelling');
+        $this->add($database, '2027-01-01 00:00:00', 1, 'family');
+        $this->add($database, '2027-01-31 12:00:00', 2, 'family');
+        $this->add($database, '2027-02-01 00:00:00', 2, 'inv');
+
+        $day = $this->listed($repository, ['filterWhen' => '2027-01-01']);
+        Assert::same($day, ['family/1']);
+        $month = $this->listed($repository, ['filterWhen' => '2027-01']);
+        Assert::same($month, ['family/2', 'family/1']);
+        $bad = $this->listed($repository, ['filterWhen' => '2027-13']);
+        Assert::same(count($bad), 4);
+        $junk = $this->listed($repository, ['filterWhen' => 'last week']);
+        Assert::same(count($junk), 4);
+    }
+
+    public function actionRecordRouteAndChangesAreFilteredToo(): void
+    {
+        [$repository, $database] = $this->rig();
+        $this->add($database, '2027-01-01 09:00:00', 1, 'dwelling', [
+            'action' => 'create', 'entity_id' => '5', 'route' => 'dwelling/add',
+            'changes' => '{"street":{"old":null,"new":"Virtual Lane"}}',
+        ]);
+        $this->add($database, '2027-01-01 10:00:00', 2, 'family', [
+            'entity_id' => '6', 'route' => 'family/edit',
+            'changes' => '{"name":{"old":"a","new":"b"}}',
+        ]);
+
+        $create = $this->listed($repository, ['filterAction' => 'create']);
+        Assert::same($create, ['dwelling/1']);
+        Assert::same($this->listed($repository, ['filterRecord' => '6']), ['family/2']);
+        Assert::same($this->listed($repository, ['filterRoute' => 'edit']), ['family/2']);
+        $lane = $this->listed($repository, ['filterChanges' => 'Virtual Lane']);
+        Assert::same($lane, ['dwelling/1']);
+    }
+
+    public function revertedRowsCanBeShownOrHidden(): void
+    {
+        [$repository, $database] = $this->rig();
+        $this->add($database, '2027-01-01 09:00:00', 1, 'dwelling');
+        $this->add($database, '2027-01-01 10:00:00', 2, 'family', [
+            'reverted_at' => '2027-01-02 08:00:00', 'reverted_by_user_id' => 3,
+        ]);
+
+        Assert::same($this->listed($repository, ['filterReverted' => 'yes']), ['family/2']);
+        Assert::same($this->listed($repository, ['filterReverted' => 'no']), ['dwelling/1']);
+        Assert::same(count($this->listed($repository, ['filterReverted' => ''])), 2);
     }
 
     public function theActorReportsTheSignedInUserAndTheRoute(): void
