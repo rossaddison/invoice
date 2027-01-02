@@ -284,8 +284,8 @@ final class HomeCareSignupFormTest
 
     public function anEmailOverTheColumnLengthFailsValidation(): void
     {
-        $tooLong = str_repeat('a', 64) . '@' . str_repeat('b', 190) . '.com';
-        Assert::true(strlen($tooLong) > HomeCareSignupForm::EMAIL_MAX_LENGTH);
+        // Built from the limit, so it is over it whatever the limit becomes.
+        $tooLong = 'a@' . str_repeat('b', HomeCareSignupForm::EMAIL_MAX_LENGTH) . '.com';
 
         Assert::false($this->validWith(['email' => $tooLong]));
     }

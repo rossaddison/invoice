@@ -110,13 +110,6 @@
                 <file name="src/Invoice/Peppol/SmpResolver.php" />
             </errorLevel>
         </WeakHash>
-        <!-- Data/language files that assign to file-scope variables consumed by require callers -->
-        <UnusedVariable>
-            <errorLevel type="suppress">
-                <file name="src/Invoice/Language/English/app_lang.php" />
-                <file name="src/Invoice/InvoiceController.php" />
-            </errorLevel>
-        </UnusedVariable>
         <!-- filterSignature()'s $filter param exists only so
              ReflectionMethod::getParameters() can hand back a
              ReflectionParameter typed as InvIndexFilter, keyed by its exact
