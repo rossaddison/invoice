@@ -61,7 +61,7 @@ final readonly class RunSheetEmailService
         }
         $template = $this->templates->repoTitlequery($templateTitle);
         if ($template === null) {
-            $text = "No email template titled '$templateTitle'.";
+            $text = "No unique email template titled '$templateTitle'.";
             return $this->out(RunSheetEmailStatus::NoTemplate, $text);
         }
         $problem = $this->templateProblem($template);
