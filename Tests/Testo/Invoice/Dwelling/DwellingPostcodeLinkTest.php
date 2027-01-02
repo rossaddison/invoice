@@ -85,6 +85,61 @@ final class DwellingPostcodeLinkTest
         Assert::same(DwellingPostcodeLink::html(5, $this->repository(5, $this->dwelling('')), 'Pending'), '<span title="Pending" aria-label="Pending">⏳</span>');
     }
 
+    private function pullPoint(?float $latitude, ?float $longitude): Dwelling
+    {
+        return new Dwelling(
+            family_id: 1,
+            house_number_numeric: 12,
+            postcode: 'ZZ999ZZ',
+            latitude: $latitude,
+            longitude: $longitude,
+            pull_point: true,
+        );
+    }
+
+    public function aPullPointWithAPositionHasAStreetViewLink(): void
+    {
+        $dwelling = $this->pullPoint(51.5, -0.1);
+
+        $html = DwellingPostcodeLink::html(5, $this->repository(5, $dwelling));
+
+        Assert::true(str_contains($html, 'map_action=pano&amp;viewpoint=51.5,-0.1'));
+        Assert::true(str_contains($html, 'destination=51.5%2C-0.1'));
+        Assert::true(str_contains($html, 'title="Street View"'));
+    }
+
+    public function theStreetViewTitleCanBeChanged(): void
+    {
+        $dwelling = $this->pullPoint(51.5, -0.1);
+
+        $html = DwellingPostcodeLink::html(
+            5,
+            $this->repository(5, $dwelling),
+            '',
+            'Pull point',
+            'Vue de la rue',
+        );
+
+        Assert::true(str_contains($html, 'title="Vue de la rue"'));
+    }
+
+    public function aPullPointWithoutAPositionHasNoStreetViewLink(): void
+    {
+        $dwelling = $this->pullPoint(null, null);
+
+        $html = DwellingPostcodeLink::html(5, $this->repository(5, $dwelling));
+
+        Assert::false(str_contains($html, 'map_action=pano'));
+        Assert::true(str_contains($html, 'destination=ZZ999ZZ'));
+    }
+
+    public function aDwellingThatIsNotAPullPointHasNoStreetViewLink(): void
+    {
+        $html = DwellingPostcodeLink::html(5, $this->repository(5, $this->dwelling('ZZ999ZZ')));
+
+        Assert::false(str_contains($html, 'map_action=pano'));
+    }
+
     public function invIndexColumnRendersTheClientsDwellingPostcode(): void
     {
         $column = $this->column($this->repository(5, $this->dwelling('EC1A1BB')), true);

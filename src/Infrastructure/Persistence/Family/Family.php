@@ -39,6 +39,17 @@ class Family
     #[Column(type: 'boolean', default: false)]
     private bool $contracted = false;
 
+    /**
+     * Where the start of the street is, from the postcode (the
+     * homecare/fill-street-coordinates command), so a Street View link can be
+     * made. Declared here with a default, for the same reason as $postcode.
+     */
+    #[Column(type: 'float', nullable: true)]
+    private ?float $latitude = null;
+
+    #[Column(type: 'float', nullable: true)]
+    private ?float $longitude = null;
+
     public function __construct(
         #[Column(type: 'text', nullable: true)]
         private ?string $family_name = '',
@@ -65,6 +76,22 @@ class Family
         $this->postcode = null === $postcode || '' === trim($postcode)
             ? null
             : strtoupper(str_replace(' ', '', $postcode));
+    }
+
+    public function getLatitude(): ?float
+    {
+        return $this->latitude;
+    }
+
+    public function getLongitude(): ?float
+    {
+        return $this->longitude;
+    }
+
+    public function setCoordinates(?float $latitude, ?float $longitude): void
+    {
+        $this->latitude = $latitude;
+        $this->longitude = $longitude;
     }
 
     public function isContracted(): bool

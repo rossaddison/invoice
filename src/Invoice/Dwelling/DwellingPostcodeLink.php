@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Invoice\Dwelling;
 
 use App\Invoice\Helpers\GoogleMapsLink;
+use App\Invoice\Helpers\StreetViewLink;
 use Yiisoft\Html\Html;
 
 /**
@@ -26,6 +27,7 @@ final class DwellingPostcodeLink
         DwellingRepository $dwR,
         string $pendingTitle = '',
         string $pullPointTitle = '',
+        string $streetViewTitle = 'Street View',
     ): string {
         $dwelling = $dwellingId === null ? null : $dwR->repoDwellingQuery($dwellingId);
         $postcode = $dwelling?->getPostcode() ?? '';
@@ -48,6 +50,28 @@ final class DwellingPostcodeLink
             self::PULL_POINT_ICON . '🧭',
             GoogleMapsLink::directionsTo($destination),
             ['target' => '_blank', 'rel' => 'noopener noreferrer', 'title' => $pullPointTitle, 'aria-label' => $pullPointTitle]
-        )->render();
+        )->render() . self::streetView($latitude, $longitude, $streetViewTitle);
+    }
+
+    /**
+     * Street View at the pull point's saved meeting point. With no saved position
+     * there is nothing more to offer than the postcode link beside it.
+     */
+    private static function streetView(
+        ?float $latitude,
+        ?float $longitude,
+        string $title,
+    ): string {
+        $url = StreetViewLink::at($latitude, $longitude, null);
+        if ('' === $url) {
+            return '';
+        }
+
+        return ' ' . Html::a('👁', $url, [
+            'target' => '_blank',
+            'rel' => 'noopener noreferrer',
+            'title' => $title,
+            'aria-label' => $title,
+        ])->render();
     }
 }

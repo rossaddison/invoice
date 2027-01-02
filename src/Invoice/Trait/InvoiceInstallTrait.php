@@ -24,6 +24,7 @@ use App\Invoice\Setting\SettingRepository;
 use App\Invoice\Setting\CheckboxSize;
 use App\Invoice\TaxRate\TaxRateRepository;
 use App\Invoice\Unit\UnitRepository;
+use App\Invoice\StreetCoordinates\PostcodesIoLookup;
 use App\Widget\PostCodeFinderLinks;
 use Yiisoft\Security\Random;
 
@@ -190,6 +191,10 @@ trait InvoiceInstallTrait
             // linked from the Post Code label on the family, dwelling, client
             // and company forms (App\Widget\PostCodeFinderLinks)
             'post_code_finder_url' => PostCodeFinderLinks::DEFAULT_URL,
+            // where homecare/fill-street-coordinates looks postcodes up, see
+            // App\Invoice\StreetCoordinates\PostcodesIoLookup. Not the post
+            // code finder above, which is a page for people to use.
+            'postcodes_io_url' => PostcodesIoLookup::DEFAULT_URL,
             'enable_tfa_with_disabling' => 0,
             // Archived pdfs are automatically sent to customers from
             // view/invoice...Options...Send
