@@ -53,8 +53,12 @@ echo new Table()
     ]),
      new Tr()
     ->dataStrings([
-        'Rebuild the schema and sync the tables in one step. BUILD_DATABASE is switched on for that run only, the old schema stays until the new one is written, and the database synced is printed. Run as the web server user, then restart Apache.',
-        'Editing .env BUILD_DATABASE, deleting runtime/schema.php and reverting .env afterwards.',
+        'Rebuild the schema and sync the tables in one step. '
+        . 'BUILD_DATABASE is switched on for that run only, the old schema '
+        . 'stays until the new one is written, and the database synced is '
+        . 'printed. Run as the web server user, then restart Apache.',
+        'Editing .env BUILD_DATABASE, deleting runtime/schema.php '
+        . 'and reverting .env afterwards.',
         'php bin/sync-schema.php',
         '{root}\bin\sync-schema.php',
     ]),
