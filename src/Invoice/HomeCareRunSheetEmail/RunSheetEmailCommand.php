@@ -58,10 +58,17 @@ final class RunSheetEmailCommand extends Command
             $io->error('--date must be a real date as Y-m-d.');
             return ExitCode::UNSPECIFIED_ERROR;
         }
+        $dryRun = (bool) $input->getOption('dry-run');
+        // This console entry point does not load the web-only FileMailer
+        // override, so a live send here would reach real recipients.
+        if (!$dryRun && MailDelivery::savesToFile($_ENV)) {
+            $io->error('Live delivery is disabled: MAIL_TO_FILE is not set to send for real under YII_ENV=dev. Use --dry-run.');
+            return ExitCode::UNSPECIFIED_ERROR;
+        }
         $outcome = $this->service->send(
             $date,
             $input->getOption('template'),
-            $input->getOption('dry-run'),
+            $dryRun,
         );
         $io->writeln($outcome->status->value . ': ' . $outcome->message);
         return $outcome->status->isFailure()
