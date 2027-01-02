@@ -47,8 +47,10 @@ so no worker keeps the old schema.
 2. Open **Access → Change log** (`/invoice/changelog`). The change should be the
    first row, with your user, the route and the old and new values.
 
-Only users with the `admin` role can open the page; an observer or guest gets
-the not-found page.
+Only users with the `admin` role can open the page. The route asks for
+`edit.inv`, which only `admin` holds: an observer gets a 403 page, and a
+visitor who is not signed in is sent to the login page. The controller checks
+the admin role again and would return the not-found page.
 
 ## Which tables are logged
 
