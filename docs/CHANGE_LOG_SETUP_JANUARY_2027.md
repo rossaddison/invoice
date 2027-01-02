@@ -21,7 +21,7 @@ The table is a Cycle entity, so the schema sync creates it. Until it exists the
 log writes nothing: a failed write is reported with `error_log` and never
 breaks a page.
 
-The quick way, from the project root:
+The quick way, from the project root, run as the user the web server runs as:
 
 ```
 php bin/sync-schema.php
