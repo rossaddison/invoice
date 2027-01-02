@@ -40,7 +40,8 @@ $action = $refusal === null
         . '</div>' . $back;
 $title = Html::encode($translator->translate('change.log.revert.title'));
 $head = [];
-foreach (['field' => 'field', 'now' => 'revert.now', 'to' => 'revert.to'] as $k => $key) {
+$keys = ['field' => 'field', 'now' => 'revert.now', 'to' => 'revert.to'];
+foreach ($keys as $k => $key) {
     $head[$k] = Html::encode($translator->translate('change.log.' . $key));
 }
 ?>
