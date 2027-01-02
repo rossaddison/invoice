@@ -224,6 +224,38 @@ final class HomeCareSignupFormTest
         Assert::false($result->isValid());
     }
 
+    /**
+     * An address over the length limit whose parts are each within the format
+     * limits (a local part of 64, domain labels of 63). It grows with the limit.
+     */
+    private function overLimitEmail(): string
+    {
+        $labels = intdiv(HomeCareSignupForm::EMAIL_MAX_LENGTH, 64) + 1;
+        $domain = implode('.', array_fill(0, $labels, str_repeat('b', 63)));
+
+        return str_repeat('a', 64) . '@' . $domain . '.com';
+    }
+
+    /**
+     * True when the Length rule, not only the Email rule, rejected the email.
+     * The Email rule refuses an over-limit address too, so validWith() alone
+     * would still pass if the Length rule were removed.
+     */
+    private function lengthRuleRejectsEmail(string $email): bool
+    {
+        $form = $this->makeForm();
+        $values = $this->validValues();
+        $values['email'] = $email;
+        $this->hydrate($form, $values);
+        $errors = new Validator()->validate($form)
+            ->getErrorMessagesIndexedByProperty()['email'] ?? [];
+
+        return array_filter(
+            $errors,
+            static fn (string $m): bool => str_contains($m, 'at most'),
+        ) !== [];
+    }
+
     /** @param array<string, string|int> $overrides */
     private function validWith(array $overrides): bool
     {
@@ -284,8 +316,8 @@ final class HomeCareSignupFormTest
 
     public function anEmailOverTheColumnLengthFailsValidation(): void
     {
-        // Built from the limit, so it is over it whatever the limit becomes.
-        $tooLong = 'a@' . str_repeat('b', HomeCareSignupForm::EMAIL_MAX_LENGTH) . '.com';
+        $tooLong = $this->overLimitEmail();
+        Assert::true($this->lengthRuleRejectsEmail($tooLong));
 
         Assert::false($this->validWith(['email' => $tooLong]));
     }
