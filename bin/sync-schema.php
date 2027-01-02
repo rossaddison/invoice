@@ -38,10 +38,27 @@ ini_set('memory_limit', '-1');
 $_ENV['BUILD_DATABASE'] = true;
 $_SERVER['BUILD_DATABASE'] = true;
 
-if (is_file(SCHEMA_FILE) && !unlink(SCHEMA_FILE)) {
-    fwrite(STDERR, "Cannot delete runtime/schema.php: check its owner.\n");
-    exit(1);
+// Keep the live schema in place so requests keep working during the rebuild.
+// Write-only mode does not read the existing file, so it is safe to leave it.
+// Keep a backup so it can be restored if the rebuild fails.
+const SCHEMA_BACKUP = SCHEMA_FILE . '.bak';
+$backedUp = false;
+if (is_file(SCHEMA_FILE)) {
+    if (!copy(SCHEMA_FILE, SCHEMA_BACKUP)) {
+        fwrite(STDERR, "Cannot back up runtime/schema.php: check its owner.\n");
+        exit(1);
+    }
+    $backedUp = true;
 }
+
+$succeeded = false;
+register_shutdown_function(static function () use (&$succeeded, $backedUp): void {
+    if ($succeeded || !$backedUp || !is_file(SCHEMA_BACKUP)) {
+        return;
+    }
+    // Restore the previous, usable schema after a failed or aborted rebuild.
+    rename(SCHEMA_BACKUP, SCHEMA_FILE);
+});
 
 $started = microtime(true);
 
@@ -61,6 +78,11 @@ try {
 if (!is_file(SCHEMA_FILE)) {
     fwrite(STDERR, "The build ran but runtime/schema.php was not written.\n");
     exit(1);
+}
+
+$succeeded = true;
+if ($backedUp) {
+    unlink(SCHEMA_BACKUP);
 }
 
 $roles = count($schema->getRoles());
