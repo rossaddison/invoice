@@ -383,6 +383,7 @@ jobs:
             php${{ matrix.php }}-openssl \
             php${{ matrix.php }}-pdo \
             php${{ matrix.php }}-pdo_sqlite \
+            php${{ matrix.php }}-pdo_mysql \
             php${{ matrix.php }}-pecl-apcu \
             php${{ matrix.php }}-simplexml \
             php${{ matrix.php }}-sodium \

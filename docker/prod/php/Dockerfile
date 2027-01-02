@@ -18,7 +18,7 @@ RUN set -eux  \
       $PHPIZE_DEPS icu-dev libzip-dev zlib-dev \
 	\
 	&& docker-php-ext-configure zip \
-	&& docker-php-ext-install -j$(nproc) intl zip \
+	&& docker-php-ext-install -j$(nproc) intl zip pdo_mysql \
 	&& docker-php-ext-enable opcache \
 	\
 	&& runDeps="$( \
