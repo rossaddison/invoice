@@ -65,7 +65,8 @@ return [
             'as4/test-send'       => As4TestSendCommand::class,
             'php/check' => PhpCheckCommand::class,
             'homecare/run-to-sql' => RunToSqlCommand::class,
-            'homecare/fill-street-coordinates' => FillStreetCoordinatesCommand::class,
+            'homecare/fill-street-coordinates'
+                => FillStreetCoordinatesCommand::class,
             'peppol/prepare-invoice' => PreparePeppolInvoiceCommand::class,
             'peppol/retry-failed' => RetryFailedCommand::class,
             'peppol/schematron-refresh' => RefreshSchematronLatestCommand::class,

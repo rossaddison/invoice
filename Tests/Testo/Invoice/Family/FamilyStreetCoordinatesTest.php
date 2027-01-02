@@ -46,8 +46,8 @@ final class FamilyStreetCoordinatesTest
         /** @var Select<Family>&m\MockInterface $select */
         $select = m::mock(Select::class);
         $select->shouldReceive('where')
-            ->once()->with('postcode', '!=', null)->andReturnSelf();
-        $select->shouldReceive('orderBy')->once()->with('id')->andReturnSelf();
+            ->once()->withArgs(['postcode', '!=', null])->andReturnSelf();
+        $select->shouldReceive('orderBy')->once()->withArgs(['id'])->andReturnSelf();
         $select->shouldReceive('fetchAll')->once()->andReturn([$street]);
         $writer = TypedMock::of(EntityWriter::class);
 
