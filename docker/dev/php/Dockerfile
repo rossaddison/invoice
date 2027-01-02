@@ -23,6 +23,7 @@ RUN apk add --no-cache \
       $PHPIZE_DEPS \
     && pecl install amqp-1.11.0 \
     && docker-php-ext-enable amqp \
+    && docker-php-ext-install -j$(nproc) pdo_mysql \
     && apk del --purge $PHPIZE_DEPS \
     && pecl clear-cache \
     && rm -rf /tmp/pear \

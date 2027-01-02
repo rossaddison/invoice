@@ -30,6 +30,7 @@ RUN set -eux  \
     && apk add --no-cache --virtual .pgsql-deps  \
       $runDeps postgresql-dev so:libpq.so.5 \
 	&& docker-php-ext-install -j$(nproc) pdo_pgsql \
+    && docker-php-ext-install -j$(nproc) pdo_mysql \
     \
     && apk add oniguruma-dev \
     && docker-php-ext-install mbstring \
