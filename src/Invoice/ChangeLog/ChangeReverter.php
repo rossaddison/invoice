@@ -132,8 +132,27 @@ final readonly class ChangeReverter
             $log['action'] !== ChangeLogAction::Update->value => ChangeRevertRefusal::NotAnUpdate,
             $changes === null || $log['entity_id'] === null => ChangeRevertRefusal::Unreadable,
             self::hasMask($changes) => ChangeRevertRefusal::Masked,
+            self::hasPaidStatus($changes) => ChangeRevertRefusal::PaidStatus,
             default => null,
         };
+    }
+
+    /**
+     * Moving an invoice into or out of paid status also records a payment and
+     * settles the balance, which a raw field reversal does not undo.
+     *
+     * @param array<string, array{
+     *     old: bool|int|float|string|null,
+     *     new: bool|int|float|string|null,
+     * }> $changes
+     */
+    private static function hasPaidStatus(array $changes): bool
+    {
+        if (!isset($changes['status_id'])) {
+            return false;
+        }
+        $values = $changes['status_id'];
+        return self::text($values['old'] ?? '') === '4' || self::text($values['new'] ?? '') === '4';
     }
 
     /**

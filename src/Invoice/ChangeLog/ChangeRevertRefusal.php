@@ -13,6 +13,7 @@ enum ChangeRevertRefusal: string
     case AlreadyReverted = 'reverted';
     case NotAnUpdate = 'not.update';
     case Masked = 'masked';
+    case PaidStatus = 'paid';
     case RecordMissing = 'missing';
     case ChangedSince = 'changed';
     case Unreadable = 'unreadable';

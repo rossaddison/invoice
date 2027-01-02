@@ -282,6 +282,7 @@ return [
   'change.log.refuse.reverted' => 'This change has already been reverted.',
   'change.log.refuse.not.update' => 'Only an update can be reverted.',
   'change.log.refuse.masked' => 'A secret value was hidden in the log, so it cannot be put back.',
+  'change.log.refuse.paid' => 'A change to or from the paid status moves payments and balances too, so it cannot be put back here. Correct the payment instead.',
   'change.log.refuse.missing' => 'The record no longer exists.',
   'change.log.refuse.changed' => 'The record has been changed since, so reverting would overwrite a later edit.',
   'change.log.refuse.unreadable' => 'This log row cannot be read, so it cannot be reverted.',
